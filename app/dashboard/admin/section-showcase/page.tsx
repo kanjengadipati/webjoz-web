@@ -369,10 +369,10 @@ export default function SectionShowcasePage() {
   const allSectionOptions = useMemo(() => {
     return (SECTION_VARIANT_OPTIONS[selectedSection] ?? []).map((opt) => ({
       ...opt,
-      label: getVariantLabel(selectedSection, opt.value),
-      description: getVariantDescription(selectedSection, opt.value),
+      label: getVariantLabel(selectedSection, opt.value, t),
+      description: getVariantDescription(selectedSection, opt.value, t),
     }));
-  }, [selectedSection]);
+  }, [selectedSection, t]);
 
   // Hidden set for currently selected section
   const currentSectionHiddenSet = useMemo(() => {

@@ -1101,6 +1101,12 @@ export function SiteWizard({
             template_id: preview.previewData?.template_id || selectTemplate(chat.businessSubType || chat.businessType),
             subdomain,
             language: chat.siteLanguageRef.current ?? chat.siteLanguage ?? "id",
+            // v2 taxonomy — dipakai editor untuk menandai varian yang cocok.
+            // Tanpa ini /sites/:id mengembalikan archetype kosong dan endpoint
+            // variant-eligibility tidak pernah dipanggil.
+            business_archetype: chat.archetypeRef.current || chat.archetype || undefined,
+            business_industry_id: chat.industryIdRef.current || chat.industryId || undefined,
+            business_industry_custom: chat.industryCustom || undefined,
           }),
         },
         token

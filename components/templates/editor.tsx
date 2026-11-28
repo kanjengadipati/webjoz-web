@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useMemo, useContext } from "react";
 import { SparkleGenAI } from "@/components/sparkle-icon";
-import { SECTION_VARIANT_OPTIONS, getVariantLabel, getVariantGroupLabel } from "@/components/sections/variant-registry";
+import { SECTION_VARIANT_OPTIONS, getVariantLabel, getVariantDescription, getVariantGroupLabel } from "@/components/sections/variant-registry";
 import { ChevronDown, Check, LayoutGrid, Pencil } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { getSectionLabel } from "@/app/dashboard/sites/[id]/editor-utils";
@@ -800,7 +800,7 @@ export const PreviewSectionWrapper: React.FC<{
                             value: v.value,
                             label: getVariantLabel(section, v.value, t),
                             group: v.group ? getVariantGroupLabel(v.group, locale) : undefined,
-                            description: v.description,
+                            description: getVariantDescription(section, v.value, t),
                             preview: badges.length > 0 ? (
                               <div className="relative">
                                 <VariantWireframe section={section} variant={v.value} />

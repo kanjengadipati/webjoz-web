@@ -2441,37 +2441,69 @@ export interface Translations {
       featureMarkerLeaf: string;
       heroStyle: string;
       heroCentered: string;
+      heroCenteredDesc: string;
       heroSplit: string;
+      heroSplitDesc: string;
       heroFullBleed: string;
+      heroFullBleedDesc: string;
       heroImageCarousel: string;
+      heroImageCarouselDesc: string;
       heroCarouselSplit: string;
+      heroCarouselSplitDesc: string;
       heroCarouselFilmstrip: string;
+      heroCarouselFilmstripDesc: string;
       heroMinimalist: string;
+      heroMinimalistDesc: string;
       heroMinimalistElegant: string;
+      heroMinimalistElegantDesc: string;
       heroTechSaaS: string;
+      heroTechSaaSDesc: string;
       heroNeoBrutalist: string;
+      heroNeoBrutalistDesc: string;
       heroBentoGrid: string;
+      heroBentoGridDesc: string;
       heroSplitEditorial: string;
+      heroSplitEditorialDesc: string;
       heroNaturalOrganic: string;
+      heroNaturalOrganicDesc: string;
       heroPersonalBillboard: string;
+      heroPersonalBillboardDesc: string;
       heroProfileCutout: string;
+      heroProfileCutoutDesc: string;
       heroPortraitShowcase: string;
+      heroPortraitShowcaseDesc: string;
       heroWorkPreviewStrip: string;
+      heroWorkPreviewStripDesc: string;
       heroChronologyBadge: string;
+      heroChronologyBadgeDesc: string;
       heroFloatingCard: string;
+      heroFloatingCardDesc: string;
       heroArchPortrait: string;
+      heroArchPortraitDesc: string;
       heroCollageMosaic: string;
+      heroCollageMosaicDesc: string;
       heroProofBar: string;
+      heroProofBarDesc: string;
       heroVideoBg: string;
+      heroVideoBgDesc: string;
       heroBookingForm: string;
+      heroBookingFormDesc: string;
       heroLocationMap: string;
+      heroLocationMapDesc: string;
       heroProductShowcase: string;
+      heroProductShowcaseDesc: string;
       heroCinematic: string;
+      heroCinematicDesc: string;
       heroEditorialAsymmetric: string;
+      heroEditorialAsymmetricDesc: string;
       heroFloatingLayers: string;
+      heroFloatingLayersDesc: string;
       heroCinematicImmersive: string;
+      heroCinematicImmersiveDesc: string;
       heroVisualMosaic: string;
+      heroVisualMosaicDesc: string;
       heroBentoHero: string;
+      heroBentoHeroDesc: string;
       variantProductTable: string;
       variantSpotlight: string;
       variantMenuCarousel: string;
@@ -6658,37 +6690,69 @@ export const translations: Record<Locale, Translations> = {
         featureMarkerLeaf: "Daun (Alami / Organik)",
         heroStyle: "Gaya Hero",
         heroCentered: "Hero: Tengah (Centered)",
+        heroCenteredDesc: "Headline dan tombol aksi rata tengah dengan latar bersih dan proporsional.",
         heroSplit: "Hero: Split Screen",
+        heroSplitDesc: "Teks headline dan tombol di kiri, media visual/gambar besar di kanan.",
         heroFullBleed: "Hero: Full Bleed",
+        heroFullBleedDesc: "Latar gambar/media penuh layar dengan teks overlay elegan di atasnya.",
         heroImageCarousel: "Hero: Carousel Gambar",
+        heroImageCarouselDesc: "Slideshow gambar latar bergilir otomatis dengan kontrol navigasi dan transisi halus.",
         heroCarouselSplit: "Hero: Carousel Split Card",
+        heroCarouselSplitDesc: "Dua kolom: teks stabil di kiri, kartu slider foto berbingkai dengan preview mengintip di kanan.",
         heroCarouselFilmstrip: "Hero: Carousel Filmstrip",
+        heroCarouselFilmstripDesc: "Headline terpusat di atas dengan deretan kartu galeri horizontal berjalan kontinu (marquee).",
         heroMinimalist: "Hero: Minimalis",
+        heroMinimalistDesc: "Tipografi bersih tanpa distraksi elemen berlebih, fokus pada pesan utama.",
         heroMinimalistElegant: "Hero: Minimalis Elegan",
+        heroMinimalistElegantDesc: "Tipografi kontras tinggi bergaya editorial majalah dengan aksen halus.",
         heroTechSaaS: "Hero: Tech SaaS",
+        heroTechSaaSDesc: "Headline modern, badge rilis aplikasi, dan mockup produk/UI interaktif.",
         heroNeoBrutalist: "Hero: Neo-Brutalist",
+        heroNeoBrutalistDesc: "Border tegas hitam pekat, bayangan tajam kontras, dan elemen grafis mencolok.",
         heroBentoGrid: "Hero: Bento Grid",
+        heroBentoGridDesc: "Komposisi kotak modular asimetris menampilkan beragam fitur dan keunggulan.",
         heroSplitEditorial: "Hero: Editorial Split",
+        heroSplitEditorialDesc: "Tata letak ala majalah desain kontemporer dengan tipografi ekspresif.",
         heroNaturalOrganic: "Hero: Natural Organik",
+        heroNaturalOrganicDesc: "Bentuk kurva lembut, palet natural, dan nuansa hangat bersahabat.",
         heroPersonalBillboard: "Hero: Billboard Personal",
+        heroPersonalBillboardDesc: "Foto profil besar dengan kartu highlight pencapaian dan spesialisasi.",
         heroProfileCutout: "Hero: Profil Cutout",
+        heroProfileCutoutDesc: "Foto figur/orang cutout dengan bio card perkenalan dan nama besar; ideal untuk portofolio personal & kreator.",
         heroPortraitShowcase: "Hero: Showcase Potret",
+        heroPortraitShowcaseDesc: "Potret vertikal elegan dengan ringkasan peran profesional dan kontak cepat.",
         heroWorkPreviewStrip: "Hero: Strip Karya Unggulan",
+        heroWorkPreviewStripDesc: "Headline ringkas dengan deretan cuplikan thumbnail proyek langsung di hero.",
         heroChronologyBadge: "Hero: Badge Kronologi",
+        heroChronologyBadgeDesc: "Hero dengan penanda milestone tahunan atau rekam jejak karier.",
         heroFloatingCard: "Hero: Kartu Melayang",
+        heroFloatingCardDesc: "Foto besar dengan kartu teks melayang menimpa foto; rapi dan meyakinkan.",
         heroArchPortrait: "Hero: Bingkai Lengkung",
+        heroArchPortraitDesc: "Foto berbingkai lengkung dengan stempel badge; kesan hangat dan elegan.",
         heroCollageMosaic: "Hero: Kolase Mosaik",
+        heroCollageMosaicDesc: "Tiga foto asimetris di samping headline; cocok untuk bisnis visual.",
         heroProofBar: "Hero: Bukti Angka",
+        heroProofBarDesc: "Headline tegas dengan baris angka pencapaian dan jam buka.",
         heroVideoBg: "Hero: Video Latar",
+        heroVideoBgDesc: "Video latar berulang otomatis dengan foto poster sebagai cadangan; sinematik dan hidup.",
         heroBookingForm: "Hero: Formulir Pesanan",
+        heroBookingFormDesc: "Hero dua kolom dengan formulir pemesanan langsung; fokus pada konversi cepat.",
         heroLocationMap: "Hero: Peta Lokasi",
+        heroLocationMapDesc: "Hero dua kolom dengan peta lokasi langsung dari data kontak; cocok untuk bisnis lokal.",
         heroProductShowcase: "Hero: Showcase Produk",
+        heroProductShowcaseDesc: "Foto produk full-bleed dengan headline editorial besar dan badge stamp dekoratif; ideal untuk toko, brand produk, dan e-commerce.",
         heroCinematic: "Hero: Sinematik",
+        heroCinematicDesc: "Background gelap dengan headline center serif besar dan foto-foto floating tersebar; cocok untuk fotografer, videografer, dan creative studio.",
         heroEditorialAsymmetric: "Hero: Editorial Asimetris",
+        heroEditorialAsymmetricDesc: "Tata letak asimetris dengan headline besar di kiri dan kartu visual keluar dari grid; cocok untuk agensi, konsultan, dan bisnis profesional.",
         heroFloatingLayers: "Hero: Lapisan Melayang (3D)",
+        heroFloatingLayersDesc: "Elemen visual bertumpuk dalam perspektif dinamis: kartu dashboard, produk, dan metrik interaktif; cocok untuk software, SaaS, dan teknologi.",
         heroCinematicImmersive: "Hero: Sinematik Imersif",
+        heroCinematicImmersiveDesc: "Layar penuh sinematik berbingkai dengan headline bawah dan kartu aksi elegan; cocok untuk hotel, travel, restoran, dan hospitality.",
         heroVisualMosaic: "Hero: Mosaik Visual",
+        heroVisualMosaicDesc: "Split 50:50 dengan tipografi editorial bersih di kiri dan mosaik foto multi-rasio asimetris di kanan; cocok untuk fotografi, interior, properti, dan portofolio.",
         heroBentoHero: "Hero: Bento Hero Kontemporer",
+        heroBentoHeroDesc: "Headline terpusat di atas dengan panel bento grid modular di bawah (foto, statistik, misi, dan tim); cocok untuk SaaS, startup, dan company profile.",
         variantProductTable: "Tabel Spesifikasi",
         variantSpotlight: "Sorotan Produk",
         variantMenuCarousel: "Carousel Horizontal",
@@ -11266,37 +11330,69 @@ export const translations: Record<Locale, Translations> = {
         featureMarkerLeaf: "Leaf (Natural / Organic)",
         heroStyle: "Hero Style",
         heroCentered: "Hero: Centered",
+        heroCenteredDesc: "Headline and action button centered on a clean, balanced background.",
         heroSplit: "Hero: Split Screen",
+        heroSplitDesc: "Headline and button on the left, large visual media on the right.",
         heroFullBleed: "Hero: Full Bleed",
+        heroFullBleedDesc: "Full-screen image or media background with elegant overlaid text.",
         heroImageCarousel: "Hero: Image Carousel",
+        heroImageCarouselDesc: "Auto-rotating background image slideshow with navigation controls and smooth transitions.",
         heroCarouselSplit: "Hero: Split Card Carousel",
+        heroCarouselSplitDesc: "Two columns: stable text on the left, a framed photo slider with a peeking preview on the right.",
         heroCarouselFilmstrip: "Hero: Filmstrip Marquee",
+        heroCarouselFilmstripDesc: "Centered headline above a continuously running horizontal gallery strip (marquee).",
         heroMinimalist: "Hero: Minimalist",
+        heroMinimalistDesc: "Clean typography with no distracting elements, focused on the core message.",
         heroMinimalistElegant: "Hero: Minimalist Elegant",
+        heroMinimalistElegantDesc: "High-contrast magazine-style editorial typography with subtle accents.",
         heroTechSaaS: "Hero: Tech SaaS",
+        heroTechSaaSDesc: "Modern headline, product launch badge, and interactive product/UI mockup.",
         heroNeoBrutalist: "Hero: Neo-Brutalist",
+        heroNeoBrutalistDesc: "Bold black borders, sharp contrasting shadows, and striking graphic elements.",
         heroBentoGrid: "Hero: Bento Grid",
+        heroBentoGridDesc: "Asymmetric modular grid composition showcasing a range of features and strengths.",
         heroSplitEditorial: "Hero: Editorial Split",
+        heroSplitEditorialDesc: "Contemporary design-magazine layout with expressive typography.",
         heroNaturalOrganic: "Hero: Natural Organic",
+        heroNaturalOrganicDesc: "Soft curves, natural palette, and a warm, friendly feel.",
         heroPersonalBillboard: "Hero: Personal Billboard",
+        heroPersonalBillboardDesc: "Large profile photo with achievement and specialization highlight cards.",
         heroProfileCutout: "Hero: Profile Cutout",
+        heroProfileCutoutDesc: "Cutout portrait with intro bio card and large name; ideal for personal portfolios and creators.",
         heroPortraitShowcase: "Hero: Portrait Showcase",
+        heroPortraitShowcaseDesc: "Elegant vertical portrait with professional role summary and quick contact.",
         heroWorkPreviewStrip: "Hero: Featured Work Strip",
+        heroWorkPreviewStripDesc: "Concise headline with a row of project thumbnail previews right in the hero.",
         heroChronologyBadge: "Hero: Chronology Badge",
+        heroChronologyBadgeDesc: "Hero with annual milestone markers or a career timeline.",
         heroFloatingCard: "Hero: Floating Card",
+        heroFloatingCardDesc: "Large photo with a floating text card over it; neat and convincing.",
         heroArchPortrait: "Hero: Arch Portrait",
+        heroArchPortraitDesc: "Arched-framed photo with a badge stamp; warm and elegant.",
         heroCollageMosaic: "Hero: Collage Mosaic",
+        heroCollageMosaicDesc: "Three asymmetric photos beside the headline; great for visual businesses.",
         heroProofBar: "Hero: Proof Bar",
+        heroProofBarDesc: "Bold headline with a row of achievement figures and opening hours.",
         heroVideoBg: "Hero: Video Background",
+        heroVideoBgDesc: "Auto-looping video background with a poster photo fallback; cinematic and lively.",
         heroBookingForm: "Hero: Booking Form",
+        heroBookingFormDesc: "Two-column hero with a direct booking form; focused on fast conversion.",
         heroLocationMap: "Hero: Location Map",
+        heroLocationMapDesc: "Two-column hero with a live location map from contact data; great for local businesses.",
         heroProductShowcase: "Hero: Product Showcase",
+        heroProductShowcaseDesc: "Full-bleed product photo with a large editorial headline and decorative stamp badge; ideal for shops, product brands, and e-commerce.",
         heroCinematic: "Hero: Cinematic",
+        heroCinematicDesc: "Dark background with a large centered serif headline and scattered floating photos; great for photographers, videographers, and creative studios.",
         heroEditorialAsymmetric: "Hero: Editorial Asymmetric",
+        heroEditorialAsymmetricDesc: "Asymmetric layout with a large headline on the left and a visual card breaking out of the grid; great for agencies, consultants, and professional businesses.",
         heroFloatingLayers: "Hero: Floating Layers (3D)",
+        heroFloatingLayersDesc: "Layered visuals in dynamic perspective: dashboard cards, products, and interactive metrics; great for software, SaaS, and technology.",
         heroCinematicImmersive: "Hero: Cinematic Immersive",
+        heroCinematicImmersiveDesc: "Framed full-screen cinematic hero with a bottom headline and elegant action card; great for hotels, travel, restaurants, and hospitality.",
         heroVisualMosaic: "Hero: Visual Mosaic",
+        heroVisualMosaicDesc: "50:50 split with clean editorial typography on the left and an asymmetric multi-ratio photo mosaic on the right; great for photography, interiors, property, and portfolios.",
         heroBentoHero: "Hero: Contemporary Bento Hero",
+        heroBentoHeroDesc: "Centered headline above a modular bento grid (photos, stats, mission, and team); great for SaaS, startups, and company profiles.",
         variantProductTable: "Spec Table",
         variantSpotlight: "Product Spotlight",
         variantMenuCarousel: "Horizontal Carousel",
