@@ -706,6 +706,31 @@ export function SiteWizard({
     }
   }, [preview.resultClear, preview.previewState]);
 
+  // Sync wireframe & result-preview description saat bahasa berubah.
+  // Kasus wireframe: ditangani di handleSelectLanguage (use-wizard-chat).
+  // Kasus result: konten sudah ter-generate → update hero.subheadline via template lokal (0 token AI).
+  React.useEffect(() => {
+    if (!chat.siteLanguage) return;
+    if (preview.previewState !== "result") return;
+    const currentSubheadline = (preview.previewData?.content?.hero as Record<string, any> | undefined)?.subheadline as string | undefined;
+    // Hanya refresh jika subheadline tampak auto-generated (English atau Bahasa Indonesia template),
+    // bukan teks hasil edit manual user yang panjang/spesifik.
+    const isAutoSub =
+      !currentSubheadline ||
+      /^(Providing|Serving|Offering|Capturing|Cinematic|Creative|Modern|Strategic|Fast|Professional|Showcasing|Freshly)/i.test(currentSubheadline) ||
+      /^(Menyajikan|Melayani|Penginapan|Penyedia|Layanan|Potong|Pusat|Membuat|Jasa|Produksi|Solusi|Memproduksi|Menyediakan)/i.test(currentSubheadline);
+    if (!isAutoSub) return;
+    const refreshed = generateDescriptionFromBusinessName(
+      chat.businessName,
+      { subType: chat.businessSubType, type: chat.businessType },
+      chat.siteLanguage
+    );
+    if (refreshed) {
+      preview.updateField("hero", "subheadline", refreshed);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chat.siteLanguage]);
+
   const writtenCharCount = useMemo(() => {
     return JSON.stringify(preview.streamedSections).length;
   }, [preview.streamedSections]);
