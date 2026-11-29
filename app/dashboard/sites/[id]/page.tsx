@@ -2057,6 +2057,43 @@ export default function SiteEditorPage() {
                     </div>
                   </div>
 
+                  {/* Color Mode Toggle Visibility */}
+                  <div className="flex items-center justify-between gap-3 p-2 rounded-xl border border-border bg-sidebar-muted/30">
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <span className="text-[11px] font-semibold text-sidebar-foreground leading-snug">
+                        {locale === "en" ? "Dark/Light Button" : "Tombol Gelap / Terang"}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground leading-snug">
+                        {locale === "en" ? "Show toggle on public site" : "Tampilkan tombol switch di website"}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateDesignTokenField(
+                          "layout",
+                          "show_color_mode_toggle",
+                          designToken?.layout?.show_color_mode_toggle === false ? true : false
+                        )
+                      }
+                      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                        designToken?.layout?.show_color_mode_toggle !== false
+                          ? "bg-primary"
+                          : "bg-muted-foreground/40"
+                      }`}
+                      role="switch"
+                      aria-checked={designToken?.layout?.show_color_mode_toggle !== false}
+                    >
+                      <span
+                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                          designToken?.layout?.show_color_mode_toggle !== false
+                            ? "translate-x-4"
+                            : "translate-x-0.5"
+                        }`}
+                      />
+                    </button>
+                  </div>
+
                   {/* Palet Warna */}
                   <div className="space-y-3">
                     <BrandLogoColorPicker

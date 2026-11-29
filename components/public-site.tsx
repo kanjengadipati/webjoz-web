@@ -558,7 +558,9 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
       ? isEN ? "Switch to light mode" : "Ganti ke mode terang"
       : isEN ? "Switch to dark mode" : "Ganti ke mode gelap";
 
-  const themeToggleButton = (
+  const showColorModeToggle = rawDesignToken?.layout?.show_color_mode_toggle !== false;
+
+  const themeToggleButton = showColorModeToggle ? (
     <button
       type="button"
       onClick={toggleThemeMode}
@@ -572,7 +574,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     >
       {resolvedThemeMode === "dark" ? <SunIcon size="sm" /> : <MoonIcon size="sm" />}
     </button>
-  );
+  ) : null;
 
   const showDomainBanner = siteId && siteInfo?.status === "published";
   const domainUrl = siteInfo?.subdomain
