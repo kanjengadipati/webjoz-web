@@ -8,6 +8,22 @@ import type { PreviewData, PreviewState } from "./types";
 import type { StreamSection, LayoutAlternative } from "@/hooks/use-generate-stream";
 import { TEMPLATE_DEFAULT_DESIGN_TOKENS } from "@/lib/template-defaults";
 
+export interface LayoutOptionItem {
+  index: number;
+  heroStyle: string;
+  templateId: string;
+  isBase: boolean;
+  changedSectionsCount: number;
+  paletteOverride?: {
+    primary?: string;
+    accent?: string;
+    background?: string;
+    surface?: string;
+    text?: string;
+  };
+  themeModeOverride?: string;
+}
+
 export function useWizardPreview() {
   const [previewState, setPreviewState] = useState<PreviewState>("wireframe");
   const [previewData, setPreviewData] = useState<PreviewData | null>(null);
@@ -25,6 +41,9 @@ export function useWizardPreview() {
   // Snapshot token asli (palet/mode/hero) sebelum alur pool template menimpanya dengan default template.
   const poolBaseRef = useRef<{ palette?: any; theme_mode?: any; hero_style?: any; hero?: any } | null>(null);
   const layoutBaseRef = useRef<{ hero_style?: string; section_variants: Record<string, any> } | null>(null);
+  // Snapshot foto hero awal (image_url + image_credit) agar saat berpindah ke profile-cutout
+  // lalu kembali ke varian lain, foto stok awal tetap dapat dipulihkan.
+  const baseHeroImageRef = useRef<{ image_url?: string; image_credit?: any } | null>(null);
   const [regenCount, setRegenCount] = useState(0);
   const [hasUnsavedEdits, setHasUnsavedEdits] = useState(false);
   const [previewHistory, setPreviewHistory] = useState<PreviewData[]>([]);
@@ -265,6 +284,7 @@ export function useWizardPreview() {
   }, [previewState, smoothProgress, resultClear]);
 
   const setLayoutAlternatives = useCallback((alts: LayoutAlternative[], baseLayout?: Record<string, any> | null) => {
+    baseHeroImageRef.current = null;
     const sv = baseLayout?.section_variants;
     if (!alts.length || !sv || typeof sv !== "object") {
       setLayoutAlternativesState([]);
@@ -283,11 +303,60 @@ export function useWizardPreview() {
   const layoutOptionCount = usingLayoutAlternatives ? layoutAlternatives.length + 1 : templatePool.length;
   const layoutOptionIndex = usingLayoutAlternatives ? layoutIndex : templatePoolIndex;
 
-  const handleSwitchTemplate = useCallback(() => {
+  const layoutOptions: LayoutOptionItem[] = useMemo(() => {
+    if (usingLayoutAlternatives && layoutBaseRef.current) {
+      const baseHero = layoutBaseRef.current.hero_style || (layoutBaseRef.current.section_variants?.hero as string) || "split";
+      const baseSv = layoutBaseRef.current.section_variants || {};
+      const opts: LayoutOptionItem[] = [
+        {
+          index: 0,
+          heroStyle: baseHero,
+          templateId: "TEMPLATE_DYNAMIC",
+          isBase: true,
+          changedSectionsCount: 0,
+        },
+      ];
+      layoutAlternatives.forEach((alt, i) => {
+        const hero = alt.hero_style || alt.section_variants?.hero || baseHero;
+        let changed = 0;
+        for (const [k, v] of Object.entries(alt.section_variants || {})) {
+          if (k !== "hero" && baseSv[k] !== v) changed++;
+        }
+        opts.push({
+          index: i + 1,
+          heroStyle: hero,
+          templateId: "TEMPLATE_DYNAMIC",
+          isBase: false,
+          changedSectionsCount: changed,
+        });
+      });
+      return opts;
+    }
+    return templatePool.map((tplId, idx) => {
+      const tplDefault = TEMPLATE_DEFAULT_DESIGN_TOKENS[tplId];
+      const baseTok = poolBaseRef.current;
+      const heroStyle = idx === 0
+        ? (baseTok?.hero || baseTok?.hero_style || previewData?.design_token?.layout?.hero_style || "split")
+        : (tplDefault?.layout?.hero_style || "split");
+      return {
+        index: idx,
+        heroStyle,
+        templateId: tplId,
+        isBase: idx === 0,
+        changedSectionsCount: 0,
+        paletteOverride: idx === 0 ? baseTok?.palette : tplDefault?.palette,
+        themeModeOverride: idx === 0 ? baseTok?.theme_mode : tplDefault?.theme_mode,
+      };
+    });
+  }, [usingLayoutAlternatives, layoutAlternatives, templatePool, previewData?.design_token?.layout?.hero_style]);
+
+  const selectLayoutOption = useCallback((targetIndex: number) => {
     const base = layoutBaseRef.current;
     if (layoutAlternatives.length > 0 && base && previewData?.template_id === "TEMPLATE_DYNAMIC") {
+      const total = layoutAlternatives.length + 1;
+      const nextIndex = ((targetIndex % total) + total) % total;
+      if (nextIndex === layoutIndex) return;
       setIsSwitchingTemplate(true);
-      const nextIndex = (layoutIndex + 1) % (layoutAlternatives.length + 1);
       const alt = nextIndex === 0 ? null : layoutAlternatives[nextIndex - 1];
       setLayoutIndex(nextIndex);
       setPreviewData(prev => {
@@ -306,8 +375,34 @@ export function useWizardPreview() {
         }
         const hero = alt?.hero_style ?? base.hero_style ?? (layout as any).hero_style;
         if (hero) nextSv.hero = hero;
+
+        // Kelola foto stok hero saat masuk/keluar profile-cutout agar tidak menempel foto landscape stok.
+        if (!baseHeroImageRef.current && prev.content?.hero) {
+          baseHeroImageRef.current = {
+            image_url: prev.content.hero.image_url,
+            image_credit: prev.content.hero.image_credit ?? null,
+          };
+        }
+        let nextContent = prev.content;
+        if (hero === "profile-cutout" && prev.content?.hero?.image_credit?.name) {
+          nextContent = {
+            ...prev.content,
+            hero: { ...prev.content.hero, image_url: "", image_credit: null },
+          };
+        } else if (hero !== "profile-cutout" && !prev.content?.hero?.image_url && baseHeroImageRef.current?.image_url) {
+          nextContent = {
+            ...prev.content,
+            hero: {
+              ...prev.content.hero,
+              image_url: baseHeroImageRef.current.image_url,
+              image_credit: baseHeroImageRef.current.image_credit ?? null,
+            },
+          };
+        }
+
         return {
           ...prev,
+          content: nextContent,
           design_token: {
             ...prev.design_token,
             layout: { ...layout, ...(hero ? { hero_style: hero } : {}), section_variants: nextSv },
@@ -318,8 +413,10 @@ export function useWizardPreview() {
       return;
     }
     if (templatePool.length <= 1) return;
+    const total = templatePool.length;
+    const nextIndex = ((targetIndex % total) + total) % total;
+    if (nextIndex === templatePoolIndex) return;
     setIsSwitchingTemplate(true);
-    const nextIndex = (templatePoolIndex + 1) % templatePool.length;
     const nextTemplateId = templatePool[nextIndex];
     const wasIndex = templatePoolIndex;
     setTemplatePoolIndex(nextIndex);
@@ -335,10 +432,10 @@ export function useWizardPreview() {
           hero: (tok?.layout?.section_variants as any)?.hero,
         };
       }
-      const base = poolBaseRef.current;
+      const poolBase = poolBaseRef.current;
       const targetDefault = nextIndex === 0 ? undefined : TEMPLATE_DEFAULT_DESIGN_TOKENS[nextTemplateId];
-      const nextHeroStyle = nextIndex === 0 ? base.hero_style : targetDefault?.layout?.hero_style;
-      const nextHeroVariant = nextIndex === 0 ? base.hero : targetDefault?.layout?.hero_style;
+      const nextHeroStyle = nextIndex === 0 ? poolBase.hero_style : targetDefault?.layout?.hero_style;
+      const nextHeroVariant = nextIndex === 0 ? poolBase.hero : targetDefault?.layout?.hero_style;
       const nextLayout = tok?.layout ? {
         ...tok.layout,
         ...(nextHeroStyle ? { hero_style: nextHeroStyle } : {}),
@@ -347,8 +444,8 @@ export function useWizardPreview() {
         } : {}),
       } : tok?.layout;
       // Indeks 0 = kembali persis ke token asli; selain itu default template di atas token asli.
-      const palette = nextIndex === 0 ? base.palette : targetDefault?.palette ? { ...base.palette, ...targetDefault.palette } : tok?.palette;
-      const themeMode = nextIndex === 0 ? base.theme_mode : targetDefault?.theme_mode ?? tok?.theme_mode;
+      const palette = nextIndex === 0 ? poolBase.palette : targetDefault?.palette ? { ...poolBase.palette, ...targetDefault.palette } : tok?.palette;
+      const themeMode = nextIndex === 0 ? poolBase.theme_mode : targetDefault?.theme_mode ?? tok?.theme_mode;
 
       return {
         ...prev,
@@ -365,6 +462,11 @@ export function useWizardPreview() {
       setIsSwitchingTemplate(false);
     }, 450);
   }, [templatePool, templatePoolIndex, layoutAlternatives, layoutIndex, previewData?.template_id]);
+
+  const handleSwitchTemplate = useCallback(() => {
+    if (layoutOptionCount <= 1) return;
+    selectLayoutOption((layoutOptionIndex + 1) % layoutOptionCount);
+  }, [layoutOptionCount, layoutOptionIndex, selectLayoutOption]);
 
   // Inline edit write path: tulis nilai ke previewData.content[section].
   // Mendukung dotted path + index array (mis. "items.0.quote") dan replace
@@ -401,6 +503,7 @@ export function useWizardPreview() {
     setLayoutAlternativesState([]);
     setLayoutIndex(0);
     layoutBaseRef.current = null;
+    baseHeroImageRef.current = null;
     setRegenCount(0);
     setHasUnsavedEdits(false);
     setPreviewHistory([]);
@@ -440,8 +543,10 @@ export function useWizardPreview() {
     templatePoolIndex,
     setTemplatePoolIndex,
     setLayoutAlternatives,
+    layoutOptions,
     layoutOptionCount,
     layoutOptionIndex,
+    selectLayoutOption,
     regenCount,
     setRegenCount,
     hasUnsavedEdits,

@@ -3768,6 +3768,11 @@ export interface Translations {
       btnExitFullPagePreview: string;
       recommendationHintTitle: string;
       recommendationHintDesc: string;
+      recommendationDropdownTitle: string;
+      recommendationPrimaryBadge: string;
+      recommendationActiveBadge: string;
+      recommendationSectionsAdjusted: string;
+      recommendationHeroOnly: string;
       inferenceHint: string;
       notThisType: string;
       changeSubType: string;
@@ -8244,6 +8249,11 @@ export const translations: Record<Locale, Translations> = {
         btnExitFullPagePreview: "Tutup Preview Penuh",
         recommendationHintTitle: "Ada {count} rekomendasi desain!",
         recommendationHintDesc: "Klik untuk lihat pilihan tampilan lain.",
+        recommendationDropdownTitle: "Pilih Rekomendasi Desain",
+        recommendationPrimaryBadge: "Utama",
+        recommendationActiveBadge: "Aktif",
+        recommendationSectionsAdjusted: "+{count} bagian disesuaikan",
+        recommendationHeroOnly: "Tata letak hero & struktur",
         inferenceHint: "Klik untuk lanjut, atau pilih kategori lain",
         notThisType: "Bukan ini? Pilih kategori lain",
         changeSubType: "Pilih jenis lain",
@@ -12880,6 +12890,11 @@ export const translations: Record<Locale, Translations> = {
         btnExitFullPagePreview: "Exit Full Page Preview",
         recommendationHintTitle: "{count} design recommendations available!",
         recommendationHintDesc: "Click to explore alternative layouts.",
+        recommendationDropdownTitle: "Choose Design Recommendation",
+        recommendationPrimaryBadge: "Primary",
+        recommendationActiveBadge: "Active",
+        recommendationSectionsAdjusted: "+{count} sections tailored",
+        recommendationHeroOnly: "Hero layout & structure",
         inferenceHint: "Tap to continue, or choose a different category",
         notThisType: "Not this? Choose another category",
         changeSubType: "Choose another type",

@@ -136,6 +136,7 @@ import { MobileActionBar } from "./mobile-action-bar";
 import { BusinessDetailsSheet } from "./business-details-sheet";
 import { LoadingModal } from "./loading-modal";
 import { WizardErrorModal } from "./error-modal";
+import { RecommendationDropdown } from "./recommendation-dropdown";
 import { WizardSuccessToast } from "./success-toast";
 import { useI18n } from "@/lib/i18n/context";
 import { MoodCard, MoodBubbleIcon, preloadMoodSvgs } from "./mood-card";
@@ -2839,51 +2840,19 @@ export function SiteWizard({
           </div>
 
           {preview.layoutOptionCount > 1 && preview.previewState === "result" && (
-            <div className="relative shrink-0">
-              {showRekomendasiHint && (
-                  <div className="absolute top-full left-0 mt-2 z-50 pointer-events-auto animate-in fade-in slide-in-from-top-2 duration-300 w-[240px]">
-                    <div className="relative bg-[#1a1d24] border border-white/10 text-slate-200 rounded-2xl p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md">
-                      <button
-                        type="button"
-                        onClick={() => setShowRekomendasiHint(false)}
-                        className="absolute top-2.5 right-2.5 text-slate-500 hover:text-white transition-colors p-0.5 rounded cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                      <div className="flex items-start gap-2.5">
-                        <div className="w-6 h-6 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 mt-0.5">
-                          <RefreshCw className="w-3.5 h-3.5 text-slate-200" />
-                        </div>
-                        <div className="space-y-1 pr-3">
-                          <p className="text-xs font-bold text-slate-100 leading-tight">
-                            {t("dashboard.wizard.recommendationHintTitle", "Ada {count} rekomendasi desain!", { count: String(preview.layoutOptionCount) })}
-                          </p>
-                          <p className="text-[11px] text-slate-400 leading-snug">
-                            {t("dashboard.wizard.recommendationHintDesc", "Klik untuk lihat pilihan tampilan lain.")}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="absolute -top-1.5 left-[28px] w-3 h-3 bg-[#1a1d24] border-l border-t border-white/10 transform rotate-45" />
-                    </div>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowRekomendasiHint(false);
-                    preview.handleSwitchTemplate();
-                  }}
-                  className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-200 border border-white/10 bg-white/[0.06] transition-all hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95 cursor-pointer"
-                >
-                  <RefreshCw size={11} />
-                  <span className="hidden sm:inline">{t("dashboard.wizard.btnTryOtherRecommendation", "Coba rekomendasi lain ({current}/{total})", {
-                    current: String(preview.layoutOptionIndex + 1),
-                    total: String(preview.layoutOptionCount),
-                  })}</span>
-                  <span className="sm:hidden">{preview.layoutOptionIndex + 1}/{preview.layoutOptionCount}</span>
-                </button>
-              </div>
-            )}
+            <RecommendationDropdown
+              options={preview.layoutOptions}
+              activeIndex={preview.layoutOptionIndex}
+              designToken={preview.previewData?.design_token}
+              onSelect={(idx) => {
+                setShowRekomendasiHint(false);
+                preview.selectLayoutOption(idx);
+              }}
+              onOpenChange={(open) => {
+                if (open) setShowRekomendasiHint(false);
+              }}
+            />
+          )}
 
           <div className="flex-1 min-w-0">
             {preview.previewState === "loading" && (
