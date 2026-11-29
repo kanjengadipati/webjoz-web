@@ -3161,7 +3161,7 @@ export default function SiteEditorPage() {
 
           {device === "desktop" && (
             <div className="hidden md:block">
-              {renderPreviewColorModeButton("absolute left-5 bottom-5 z-40")}
+              {renderPreviewColorModeButton("absolute left-5 bottom-[var(--floating-bottom-desktop,5rem)] z-40")}
             </div>
           )}
 
