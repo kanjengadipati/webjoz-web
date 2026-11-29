@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronDown, Sparkles, X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
+import { SparkleGenAI } from "webjoz-ui";
 import { useI18n } from "@/lib/i18n/context";
 import { getHeroMeta } from "@/components/sections/hero/meta";
 import type { DesignToken } from "@/components/templates/types";
@@ -272,15 +273,18 @@ export function RecommendationDropdown({
 
   const total = options.length;
 
+  const stripEmojis = (str: string) =>
+    str.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/\s{2,}/g, " ").trim();
+
   const getOptionLabel = (opt: LayoutOptionItem) => {
     if (opt.templateId !== "TEMPLATE_DYNAMIC" && TEMPLATE_NAMES[opt.templateId]) {
-      return TEMPLATE_NAMES[opt.templateId];
+      return stripEmojis(TEMPLATE_NAMES[opt.templateId]);
     }
     const meta = getHeroMeta(opt.heroStyle);
     if (meta?.labelKey) {
-      return t(`dashboard.sitesEditor.${meta.labelKey}`, meta.label);
+      return stripEmojis(t(`dashboard.sitesEditor.${meta.labelKey}`, meta.label));
     }
-    return opt.heroStyle;
+    return stripEmojis(opt.heroStyle);
   };
 
   const getOptionDesc = (opt: LayoutOptionItem) => {
@@ -305,7 +309,7 @@ export function RecommendationDropdown({
             : "text-slate-200 border-white/10 bg-white/[0.06] hover:bg-white/10 hover:border-white/20 hover:text-white"
         }`}
       >
-        <Sparkles size={11} />
+        <SparkleGenAI className="w-3 h-3 text-slate-200 shrink-0" />
         <span className="hidden sm:inline">
           {t("dashboard.wizard.btnTryOtherRecommendation", "Coba rekomendasi lain ({current}/{total})", {
             current: String(activeIndex + 1),
@@ -338,8 +342,8 @@ export function RecommendationDropdown({
             {/* Header */}
             <div className="flex items-start justify-between px-4 pt-4 pb-3 border-b border-white/[0.08]">
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-white/[0.08] border border-white/10 flex items-center justify-center shrink-0">
-                  <Sparkles size={14} className="text-indigo-300" />
+                <div className="w-7 h-7 rounded-lg bg-white/[0.08] border border-white/15 flex items-center justify-center shrink-0">
+                  <SparkleGenAI className="w-4 h-4 text-white" />
                 </div>
                 <div>
                   <p className="text-[13px] font-bold text-slate-100 leading-tight">
@@ -379,7 +383,7 @@ export function RecommendationDropdown({
                     }}
                     className={`w-full flex items-center gap-3 p-2 rounded-xl text-left transition-all cursor-pointer border ${
                       isActive
-                        ? "bg-white/[0.08] border-white/20"
+                        ? "bg-white/[0.1] border-white/30"
                         : "bg-transparent border-transparent hover:bg-white/[0.05] hover:border-white/10"
                     }`}
                   >
@@ -398,10 +402,10 @@ export function RecommendationDropdown({
                         <span
                           className={`text-[12px] font-semibold truncate ${isActive ? "text-white" : "text-slate-200"}`}
                         >
-                          {opt.index + 1}. Hero: {label}
+                          {opt.index + 1}. {label}
                         </span>
                         {opt.isBase && (
-                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/25 shrink-0">
+                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/12 text-slate-200 border border-white/20 shrink-0">
                             {t("dashboard.wizard.recommendationPrimaryBadge", "PRIMARY")}
                           </span>
                         )}
@@ -418,13 +422,13 @@ export function RecommendationDropdown({
 
                     {/* Radio indicator */}
                     <div
-                      className={`shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
+                      className={`shrink-0 w-4 h-4 rounded-full border-[1.5px] flex items-center justify-center transition-colors ${
                         isActive
-                          ? "border-indigo-400 bg-indigo-500"
-                          : "border-white/20 bg-transparent"
+                          ? "border-white bg-white"
+                          : "border-white/25 bg-transparent"
                       }`}
                     >
-                      {isActive && <div className="w-2 h-2 rounded-full bg-white" />}
+                      {isActive && <div className="w-1.5 h-1.5 rounded-full bg-[#161920]" />}
                     </div>
                   </button>
                 );
