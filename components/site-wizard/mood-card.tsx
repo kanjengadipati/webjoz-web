@@ -67,7 +67,7 @@ export function MoodCard({ value, label, isSelected, isLocked, onClick, readOnly
               alt={label}
               width={56}
               height={56}
-              className="w-full h-full object-cover grayscale"
+              className="w-full h-full object-cover"
               priority
               unoptimized
             />
@@ -185,7 +185,7 @@ export function MoodPill({ value, label, isActive, onClick, badge }: MoodPillPro
             alt={label}
             width={20}
             height={20}
-            className="w-full h-full object-cover grayscale"
+            className="w-full h-full object-cover"
             priority
             unoptimized
           />
@@ -252,7 +252,7 @@ export function MoodBubbleIcon({ value, label }: MoodBubbleIconProps) {
         alt={label}
         width={20}
         height={20}
-        className="w-full h-full object-cover grayscale"
+        className="w-full h-full object-cover"
         priority
         unoptimized
       />
