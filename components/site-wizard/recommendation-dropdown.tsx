@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, RefreshCw, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { getHeroMeta } from "@/components/sections/hero/meta";
@@ -241,10 +241,10 @@ export function RecommendationDropdown({
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const toggleOpen = (next: boolean) => {
+  const toggleOpen = useCallback((next: boolean) => {
     setOpen(next);
     onOpenChange?.(next);
-  };
+  }, [onOpenChange]);
 
   useEffect(() => {
     if (!open) return;
@@ -257,12 +257,13 @@ export function RecommendationDropdown({
       }
     };
     window.addEventListener("keydown", handleKey);
-    document.addEventListener("mousedown", handleClickOutside);
+    // use capture:true so clicks on portals/fixed elements still bubble
+    document.addEventListener("mousedown", handleClickOutside, true);
     return () => {
       window.removeEventListener("keydown", handleKey);
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside, true);
     };
-  }, [open]);
+  }, [open, toggleOpen]);
 
   const total = options.length;
   const getOptionLabel = (opt: LayoutOptionItem) => {
