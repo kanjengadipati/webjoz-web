@@ -58,58 +58,67 @@ export default function BenefitsTrustBar({
       <div className="max-w-7xl mx-auto">
         {/* Optional Section Header: only rendered if title exists or in editor mode */}
         {(b?.title || isEditorMode) && (
-          <div className="text-center mb-6 max-w-2xl mx-auto">
+          <div className="flex flex-col items-center text-center mb-6 max-w-2xl mx-auto">
             {(b?.eyebrow || isEditorMode) && (
-              <span
-                className="block text-[11px] font-extrabold uppercase tracking-wider mb-1"
-                style={{ color: "var(--dt-primary)" }}
-              >
-                <InlineText
-                  section="benefits"
-                  fieldKey="eyebrow"
-                  value={b?.eyebrow ?? ""}
-                  onUpdateField={onUpdateField}
-                  isEditorMode={isEditorMode}
-                  isSelected={isSelected}
-                  as="span"
-                  placeholder="..."
-                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                  onEditingStateChange={onEditingStateChange}
-                />
-              </span>
+              <div className="mb-1">
+                <span
+                  className="block text-[11px] font-extrabold uppercase tracking-wider"
+                  style={{ color: "var(--dt-primary)" }}
+                >
+                  <InlineText
+                    section="benefits"
+                    fieldKey="eyebrow"
+                    value={b?.eyebrow ?? ""}
+                    onUpdateField={onUpdateField}
+                    isEditorMode={isEditorMode}
+                    isSelected={isSelected}
+                    as="span"
+                    placeholder="..."
+                    collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                    onEditingStateChange={onEditingStateChange}
+                  />
+                </span>
+              </div>
             )}
-            <InlineText
-              section="benefits"
-              fieldKey="title"
-              value={b?.title ?? L.trustBarDefaultTitle}
-              onUpdateField={onUpdateField}
-              isEditorMode={isEditorMode}
-              isSelected={isSelected}
-              as="h2"
-              placeholder={L.trustBarTitlePlaceholder}
-              className="font-bold text-base md:text-lg tracking-tight m-0"
-              style={{
-                fontFamily: "var(--dt-heading-font)",
-                color: "var(--dt-text)",
-              }}
-              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-              onEditingStateChange={onEditingStateChange}
-            />
-            {(b?.subtitle || isEditorMode) && (
+            <div className="w-full">
               <InlineText
                 section="benefits"
-                fieldKey="subtitle"
-                value={b.subtitle}
+                fieldKey="title"
+                value={b?.title ?? L.trustBarDefaultTitle}
                 onUpdateField={onUpdateField}
                 isEditorMode={isEditorMode}
                 isSelected={isSelected}
-                as="p"
-                placeholder={L.trustBarSubtitlePlaceholder}
-                className="text-xs mt-1 max-w-md mx-auto"
-                style={{ color: "var(--dt-text-muted)" }}
+                as="h2"
+                multiline
+                placeholder={L.trustBarTitlePlaceholder}
+                className="font-bold text-base md:text-lg tracking-tight m-0"
+                style={{
+                  display: "block",
+                  fontFamily: "var(--dt-heading-font)",
+                  color: "var(--dt-text)",
+                }}
                 collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                 onEditingStateChange={onEditingStateChange}
               />
+            </div>
+            {(b?.subtitle || isEditorMode) && (
+              <div className="w-full mt-1.5">
+                <InlineText
+                  section="benefits"
+                  fieldKey="subtitle"
+                  value={b?.subtitle ?? ""}
+                  onUpdateField={onUpdateField}
+                  isEditorMode={isEditorMode}
+                  isSelected={isSelected}
+                  as="p"
+                  multiline
+                  placeholder={L.trustBarSubtitlePlaceholder}
+                  className="text-xs max-w-md mx-auto"
+                  style={{ display: "block", color: "var(--dt-text-muted)" }}
+                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                  onEditingStateChange={onEditingStateChange}
+                />
+              </div>
             )}
           </div>
         )}
