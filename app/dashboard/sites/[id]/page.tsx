@@ -15,7 +15,7 @@ import {
   Eye, EyeOff, Pencil, Send, Rocket, Copy, Sun, Moon, SlidersHorizontal, ExternalLink, Plus
 } from "lucide-react";
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
-import { Button, Card, Dialog, CustomSelect } from "webjoz-ui";
+import { Button, Card, Dialog, CustomSelect, Switch } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { getTemplate, TEMPLATE_REGISTRY } from "@/lib/template-registry";
 import { getTemplateDefaultDesignToken } from "@/lib/template-defaults";
@@ -2067,31 +2067,14 @@ export default function SiteEditorPage() {
                         {locale === "en" ? "Show toggle on public site" : "Tampilkan tombol switch di website"}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateDesignTokenField(
-                          "layout",
-                          "show_color_mode_toggle",
-                          designToken?.layout?.show_color_mode_toggle === false ? true : false
-                        )
+                    <Switch
+                      size="sm"
+                      checked={designToken?.layout?.show_color_mode_toggle !== false}
+                      onCheckedChange={(checked) =>
+                        updateDesignTokenField("layout", "show_color_mode_toggle", checked)
                       }
-                      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                        designToken?.layout?.show_color_mode_toggle !== false
-                          ? "bg-primary"
-                          : "bg-muted-foreground/40"
-                      }`}
-                      role="switch"
-                      aria-checked={designToken?.layout?.show_color_mode_toggle !== false}
-                    >
-                      <span
-                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                          designToken?.layout?.show_color_mode_toggle !== false
-                            ? "translate-x-4"
-                            : "translate-x-0.5"
-                        }`}
-                      />
-                    </button>
+                      aria-label={locale === "en" ? "Dark/Light Button" : "Tombol Gelap / Terang"}
+                    />
                   </div>
 
                   {/* Palet Warna */}
