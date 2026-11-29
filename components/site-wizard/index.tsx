@@ -2919,9 +2919,6 @@ export function SiteWizard({
                 onClick={() => {
                   const nextThemeMode = previewIsDark ? "light" : "dark";
                   themeDraft.applyNow({ theme_mode: nextThemeMode });
-                  const nextToken = { ...(activeToken || {}), theme_mode: nextThemeMode };
-                  preview.setStreamedDesignToken(nextToken);
-                  preview.streamedTokenRef.current = nextToken;
                 }}
                 title={toggleLabel}
                 aria-label={toggleLabel}
