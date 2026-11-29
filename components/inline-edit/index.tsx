@@ -296,10 +296,10 @@ export function InlineText({
       e.stopPropagation();
       return;
     }
-    // When not focused: do NOT activate text pointer on tap
-    // Text editing must ONLY activate when user clicks the pencil icon
+    // When not focused: prevent link navigation (e.g. inside <a>), but let
+    // click bubble to parent <button> (e.g. category tabs, FAQ accordions).
+    // Text editing only activates when clicking the pencil icon.
     e.preventDefault();
-    e.stopPropagation();
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
@@ -381,9 +381,10 @@ export function InlineText({
       className={`${
         isFocused
           ? "ring-1 ring-sky-400/80 rounded-[2px] cursor-text select-text"
-          : "outline-none cursor-default select-none"
+          : "outline-none select-none"
       } ${isShowingPlaceholder ? "opacity-50 italic" : ""} ${className}`}
       style={{
+        cursor: isFocused ? "text" : "inherit",
         ...style,
         touchAction: "manipulation",
         WebkitUserSelect: isFocused ? "text" : "none",

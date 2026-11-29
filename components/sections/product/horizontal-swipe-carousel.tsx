@@ -139,7 +139,7 @@ export default function ProductHorizontalSwipeCarousel({
                     scrollContainerRef.current.scrollLeft = 0;
                   }
                 }}
-                className="py-4 px-6 text-sm font-medium uppercase tracking-wider relative whitespace-nowrap transition-colors duration-200"
+                className="py-4 px-6 text-sm font-medium uppercase tracking-wider relative whitespace-nowrap transition-colors duration-200 cursor-pointer"
                 style={{ color: isActive ? brandText : "var(--dt-text-muted)", fontFamily: headingFont }}
               >
                 <InlineText pencilAs="span"
