@@ -109,23 +109,34 @@ function HeroRealThumb({
     );
   }
 
-  // centered: photo top, text below centered
+  // centered / minimal: subtle full-bleed background photo (opacity ~0.16) + centered text & CTA bar
   if (layout === "centered") {
     return (
       <div
-        className="w-[88px] h-[72px] shrink-0 overflow-hidden flex flex-col border border-white/10"
+        className="w-[88px] h-[72px] shrink-0 overflow-hidden relative flex flex-col items-center justify-center p-1.5 border border-white/10 text-center"
         style={{ background: tk.bg, borderRadius: tk.radius }}
       >
-        <div className="relative flex-1 overflow-hidden">
-          {hasImg ? (
-            <Image src={heroImageUrl!} alt="" fill sizes="88px" className="object-cover" unoptimized />
-          ) : (
-            <div className="w-full h-full" style={{ background: `color-mix(in srgb, ${tk.primary} 25%, ${tk.bg})` }} />
-          )}
-        </div>
-        <div className="p-1 flex flex-col items-center">
-          {nameEl}
-          {accentBar}
+        {hasImg && (
+          <Image
+            src={heroImageUrl!}
+            alt=""
+            fill
+            sizes="88px"
+            className="object-cover opacity-[0.16] pointer-events-none"
+            unoptimized
+          />
+        )}
+        <div className="relative z-10 flex flex-col items-center">
+          <span
+            className="text-[7px] font-bold leading-tight block line-clamp-2 text-center"
+            style={{ color: tk.text, lineHeight: 1.2 }}
+          >
+            {name}
+          </span>
+          <div
+            className="h-[3px] w-6 rounded-full mt-1"
+            style={{ background: tk.primary }}
+          />
         </div>
       </div>
     );
