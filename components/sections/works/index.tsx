@@ -4,6 +4,7 @@ import React, { useCallback } from "react";
 import dynamic from "next/dynamic";
 import type { WorksItem, WorksLayout } from "@/components/templates/types";
 import { WorksSectionHeader, WorksAddTile, getRadius } from "./shared";
+import { ExampleBadgeWrap } from "../example-badge";
 import type { WorksVariantProps } from "./shared";
 
 const WorksGrid = dynamic(() => import("./grid"));
@@ -93,6 +94,9 @@ export default function WorksSection({
   if ((!works.items || works.items.length === 0) && !isEditorMode) {
     return null;
   }
+  // Kerangka portofolio (placeholder sistem) tidak pernah tampil di publik.
+  const isExample = works._is_example === true;
+  if (isExample && !isEditorMode) return null;
 
   const isEmpty = !works.items || works.items.length === 0;
 
@@ -112,6 +116,7 @@ export default function WorksSection({
   };
 
   return (
+    <ExampleBadgeWrap show={isExample} language={language}>
     <section
       id="works"
       className="py-16 md:py-24 px-4 md:px-8"
@@ -162,5 +167,6 @@ export default function WorksSection({
         )}
       </div>
     </section>
+    </ExampleBadgeWrap>
   );
 }

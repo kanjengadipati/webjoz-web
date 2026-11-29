@@ -44,7 +44,8 @@ export default function HeroWorkPreviewStrip({
       }))
     : [];
 
-  const showStrip = (rawStats !== null && rawStats.length > 0) || (Array.isArray(h.stats) && h.stats.length > 0) || isEditorMode;
+  const showStrip = (rawStats !== null && rawStats.length > 0) || (Array.isArray(h.stats) && h.stats.length > 0);
+  // Tanpa data strip disembunyikan, juga di editor: label tanpa isi hanya membingungkan.
 
   return (
     <section

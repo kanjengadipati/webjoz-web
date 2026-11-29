@@ -509,6 +509,7 @@ export interface TemplateProps {
       subtitle?: string;
       layout?: WorksLayout;
       items: WorksItem[];
+      _is_example?: boolean;
     };
     stats?: {
       title?: string;
@@ -522,6 +523,7 @@ export interface TemplateProps {
       eyebrow?: string;
       subtitle?: string;
       groups: SkillGroup[];
+      _is_example?: boolean;
     };
     partners?: {
       title?: string;

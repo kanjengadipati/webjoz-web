@@ -66,7 +66,7 @@ export interface HeroStaticStrings {
 const ID: HeroStaticStrings = {
   availableForWork: "Penerimaan Mahasiswa Baru",
   trackRecord: "Profil kami",
-  featuredWork: "Karya Unggulan",
+  featuredWork: "Sekilas",
   getDirections: "Rute ke lokasi",
   ourLocation: "Lokasi kami",
   newBadge: "BARU",
@@ -102,7 +102,7 @@ const ID: HeroStaticStrings = {
 const EN: HeroStaticStrings = {
   availableForWork: "Now Enrolling",
   trackRecord: "Our milestones",
-  featuredWork: "Featured Work",
+  featuredWork: "At a Glance",
   getDirections: "Get directions",
   ourLocation: "Our location",
   newBadge: "NEW",

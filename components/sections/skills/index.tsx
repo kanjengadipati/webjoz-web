@@ -6,6 +6,7 @@ import type { SkillsVariantProps } from "./shared";
 
 import { resolveVariant } from "../variant-meta";
 import { SKILLS_VARIANTS } from "./variants";
+import { ExampleBadgeWrap } from "../example-badge";
 
 export default function SkillsSection(props: {
   skills?: TemplateProps["content"]["skills"];
@@ -20,5 +21,11 @@ export default function SkillsSection(props: {
   if (!props.skills?.groups?.length && !props.isEditorMode) return null;
   const variant = props.design_token?.layout?.section_variants?.skills ?? "chips";
   const Renderer = resolveVariant<SkillsVariantProps>(SKILLS_VARIANTS, variant, "chips");
-  return <Renderer {...props} skills={props.skills ?? { groups: [] }} />;
+  const isExample = props.skills?._is_example === true;
+  if (isExample && !props.isEditorMode) return null; // placeholder sistem tidak tayang publik
+  return (
+    <ExampleBadgeWrap show={isExample} language={props.language}>
+      <Renderer {...props} skills={props.skills ?? { groups: [] }} />
+    </ExampleBadgeWrap>
+  );
 }

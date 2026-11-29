@@ -15,6 +15,7 @@ export interface WorksVariantProps {
     subtitle?: string;
     layout?: string;
     items: WorksItem[];
+    _is_example?: boolean;
   };
   design_token?: DesignToken | null;
   sectionStyle?: React.CSSProperties;

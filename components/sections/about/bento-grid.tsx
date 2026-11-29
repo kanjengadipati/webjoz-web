@@ -16,8 +16,13 @@ export default function AboutBentoGrid({
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
   const alignStyle = a.textAlign ? { textAlign: a.textAlign as React.CSSProperties["textAlign"] } : {};
 
-  const stat1 = a.highlight_stat_1 || { value: "100+", label: "Klien Puas" };
-  const stat2 = a.highlight_stat_2 || { value: "10+", label: "Tahun Pengalaman" };
+  // Angka hanya tampil bila pemilik mengisinya. Tidak ada fallback "100+ Klien" /
+  // "10+ Tahun": angka karangan tidak boleh tayang di situs publik.
+  const hasStat1 = Boolean(a.highlight_stat_1?.value || a.highlight_stat_1?.label);
+  const hasStat2 = Boolean(a.highlight_stat_2?.value || a.highlight_stat_2?.label);
+  const emptyStat = { value: "—", label: "" };
+  const stat1 = hasStat1 ? a.highlight_stat_1! : emptyStat;
+  const stat2 = hasStat2 ? a.highlight_stat_2! : emptyStat;
 
   return (
     <section
@@ -299,6 +304,7 @@ export default function AboutBentoGrid({
           </div>
 
           {/* Card 3: Highlight Stat 1 (Bottom Left) */}
+          {(hasStat1 || isEditorMode) && (
           <div
             className="p-6 flex flex-col justify-between"
             style={{
@@ -362,8 +368,10 @@ export default function AboutBentoGrid({
               </p>
             </div>
           </div>
+          )}
 
           {/* Card 4: Highlight Stat 2 (Bottom Right) */}
+          {(hasStat2 || isEditorMode) && (
           <div
             className="p-6 flex flex-col justify-between"
             style={{
@@ -426,6 +434,7 @@ export default function AboutBentoGrid({
               </p>
             </div>
           </div>
+          )}
         </div>
       </div>
       </div>
