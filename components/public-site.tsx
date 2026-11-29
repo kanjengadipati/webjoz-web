@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "@/lib/config";
 import type { PublicSiteInitial } from "@/lib/public-site-data";
 import { Loader2, AlertCircle, ExternalLink } from "lucide-react";
-import { MoonIcon, SunIcon } from "webjoz-ui";
+import { ColorModeFloatingToggle } from "@/components/color-mode-floating-toggle";
 import { getTemplate } from "@/lib/template-registry";
 import { isColorDark } from "@/components/templates/helpers";
 import SiteSuspended from "@/components/site-suspended";
@@ -553,27 +553,16 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     />
   );
 
-  const toggleLabel =
-    resolvedThemeMode === "dark"
-      ? isEN ? "Switch to light mode" : "Ganti ke mode terang"
-      : isEN ? "Switch to dark mode" : "Ganti ke mode gelap";
-
   const showColorModeToggle = rawDesignToken?.layout?.show_color_mode_toggle !== false;
 
   const themeToggleButton = showColorModeToggle ? (
-    <button
-      type="button"
-      onClick={toggleThemeMode}
-      aria-label={toggleLabel}
-      title={toggleLabel}
-      className={`fixed left-5 sm:left-6 bottom-5 sm:bottom-6 z-40 flex items-center justify-center w-10 h-10 rounded-full border backdrop-blur-md shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
-        resolvedThemeMode === "dark"
-          ? "bg-zinc-900/85 text-zinc-100 border-white/15 hover:bg-zinc-800"
-          : "bg-white/90 text-zinc-900 border-zinc-900/15 hover:bg-white"
-      }`}
-    >
-      {resolvedThemeMode === "dark" ? <SunIcon size="sm" /> : <MoonIcon size="sm" />}
-    </button>
+    <ColorModeFloatingToggle
+      variant={rawDesignToken?.layout?.color_mode_toggle_variant}
+      isDark={resolvedThemeMode === "dark"}
+      onToggle={toggleThemeMode}
+      isEN={isEN}
+      className="fixed left-5 sm:left-6 bottom-5 sm:bottom-6 z-40"
+    />
   ) : null;
 
   const showDomainBanner = siteId && siteInfo?.status === "published";

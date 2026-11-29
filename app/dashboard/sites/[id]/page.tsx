@@ -15,7 +15,12 @@ import {
   Eye, EyeOff, Pencil, Send, Rocket, Copy, Sun, Moon, SlidersHorizontal, ExternalLink, Plus
 } from "lucide-react";
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
-import { Button, Card, Dialog, CustomSelect, Switch, MoonIcon, SunIcon } from "webjoz-ui";
+import { Button, Card, Dialog, CustomSelect, Switch } from "webjoz-ui";
+import {
+  ColorModeFloatingToggle,
+  COLOR_MODE_TOGGLE_VARIANTS,
+  normalizeColorModeToggleVariant,
+} from "@/components/color-mode-floating-toggle";
 import { useToast } from "@/components/toast-provider";
 import { getTemplate, TEMPLATE_REGISTRY } from "@/lib/template-registry";
 import { getTemplateDefaultDesignToken } from "@/lib/template-defaults";
@@ -67,15 +72,15 @@ import { VariantEligibilityProvider } from "@/hooks/use-variant-eligibility";
 import { countDistinctHeroImages } from "@/components/sections/hero/images";
 
 const FEATURE_MARKER_OPTIONS = (t: (k: string) => string) => [
-  { value: "auto", label: `⚡ ${t("dashboard.sitesEditor.featureMarkerAuto")}` },
-  { value: "check", label: `✓ ${t("dashboard.sitesEditor.featureMarkerCheck")}` },
-  { value: "dot", label: `• ${t("dashboard.sitesEditor.featureMarkerDot")}` },
+  { value: "auto",    label: `⚡ ${t("dashboard.sitesEditor.featureMarkerAuto")}` },
+  { value: "check",   label: `✓ ${t("dashboard.sitesEditor.featureMarkerCheck")}` },
+  { value: "dot",     label: `• ${t("dashboard.sitesEditor.featureMarkerDot")}` },
   { value: "sparkle", label: `✦ ${t("dashboard.sitesEditor.featureMarkerSparkle")}` },
-  { value: "plus", label: `+ ${t("dashboard.sitesEditor.featureMarkerPlus")}` },
-  { value: "shield", label: `🛡 ${t("dashboard.sitesEditor.featureMarkerShield")}` },
+  { value: "plus",    label: `+ ${t("dashboard.sitesEditor.featureMarkerPlus")}` },
+  { value: "shield",  label: `🛡 ${t("dashboard.sitesEditor.featureMarkerShield")}` },
   { value: "diamond", label: `◆ ${t("dashboard.sitesEditor.featureMarkerDiamond")}` },
-  { value: "arrow", label: `› ${t("dashboard.sitesEditor.featureMarkerArrow")}` },
-  { value: "leaf", label: `🍃 ${t("dashboard.sitesEditor.featureMarkerLeaf")}` },
+  { value: "arrow",   label: `› ${t("dashboard.sitesEditor.featureMarkerArrow")}` },
+  { value: "leaf",    label: `🍃 ${t("dashboard.sitesEditor.featureMarkerLeaf")}` },
 ];
 
 import TypographyPairingPicker from "./components/TypographyPairingPicker";
@@ -351,7 +356,7 @@ export default function SiteEditorPage() {
           return lum < 0.3;
         })();
         const isDarkMood = ["dark-premium", "bold-dark", "futuristic"].includes(mood) ||
-          mood.includes("dark") || mood.includes("premium") || mood.includes("futuristic");
+                           mood.includes("dark") || mood.includes("premium") || mood.includes("futuristic");
         if (isDark || isDarkMood) return "dark";
         if (mood.includes("natural") || mood.includes("warm") || mood.includes("earthy") || mood.includes("fresh")) return "light";
         return "default";
@@ -1669,9 +1674,10 @@ export default function SiteEditorPage() {
   const TemplateComponent = currentTemplate.component;
   const renderPreviewColorModeButton = (posClass: string) =>
     designToken?.layout?.show_color_mode_toggle !== false ? (
-      <button
-        type="button"
-        onClick={() => {
+      <ColorModeFloatingToggle
+        variant={designToken?.layout?.color_mode_toggle_variant}
+        isDark={effectiveThemeIsDark}
+        onToggle={() => {
           pushGlobalUndo({ force: true });
           pushDesignUndo();
           setDesignToken((prev: any) => ({
@@ -1679,15 +1685,9 @@ export default function SiteEditorPage() {
             theme_mode: effectiveThemeIsDark ? "light" : "dark",
           }));
         }}
-        aria-label={effectiveThemeIsDark ? t("dashboard.sitesEditor.switchLight") : t("dashboard.sitesEditor.switchDark")}
-        title={effectiveThemeIsDark ? t("dashboard.sitesEditor.switchLight") : t("dashboard.sitesEditor.switchDark")}
-        className={`${posClass} z-40 items-center justify-center w-10 h-10 rounded-full border backdrop-blur-md shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${effectiveThemeIsDark
-            ? "bg-zinc-900/85 text-zinc-100 border-white/15 hover:bg-zinc-800"
-            : "bg-white/90 text-zinc-900 border-zinc-900/15 hover:bg-white"
-          }`}
-      >
-        {effectiveThemeIsDark ? <SunIcon size="sm" /> : <MoonIcon size="sm" />}
-      </button>
+        isEN={siteDetails?.language === "en"}
+        className={posClass}
+      />
     ) : null;
   const dynamicTemplate = TEMPLATE_REGISTRY.find(t => t.id === "TEMPLATE_DYNAMIC");
 
@@ -1732,861 +1732,896 @@ export default function SiteEditorPage() {
         >
           {/* Main 380px Collapsible Drawer Body */}
           <div
-            className={`h-full flex-shrink-0 flex flex-col overflow-hidden bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-[width] duration-300 ease-in-out ${desktopSidebarOpen ? "w-[380px]" : "w-0 border-r-0"
-              }`}
+            className={`h-full flex-shrink-0 flex flex-col overflow-hidden bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-[width] duration-300 ease-in-out ${
+              desktopSidebarOpen ? "w-[380px]" : "w-0 border-r-0"
+            }`}
             style={{ borderColor: "var(--sidebar-border)" }}
           >
             <div className="w-[380px] h-full flex-shrink-0 flex flex-col overflow-hidden">
               {/* Site identity */}
               <div className="flex h-14 flex-shrink-0 items-center gap-2.5 border-b border-border px-3">
-                <button
-                  onClick={() => router.push("/dashboard/sites")}
-                  className="flex items-center justify-center rounded-lg p-2 text-sidebar-muted-foreground transition-colors hover:bg-sidebar-muted hover:text-sidebar-foreground active:scale-95"
-                  aria-label={t("dashboard.sitesEditor.backToSites")}
-                >
-                  <ChevronLeft className="h-5 w-5 flex-shrink-0" />
-                </button>
-                <div className="h-5 w-px bg-sidebar-muted flex-shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <h1 className="truncate text-[13px] font-bold tracking-tight text-sidebar-foreground">{siteDetails.name}</h1>
+              <button
+                onClick={() => router.push("/dashboard/sites")}
+                className="flex items-center justify-center rounded-lg p-2 text-sidebar-muted-foreground transition-colors hover:bg-sidebar-muted hover:text-sidebar-foreground active:scale-95"
+                aria-label={t("dashboard.sitesEditor.backToSites")}
+              >
+                <ChevronLeft className="h-5 w-5 flex-shrink-0" />
+              </button>
+              <div className="h-5 w-px bg-sidebar-muted flex-shrink-0" />
+              <div className="min-w-0 flex-1">
+                <h1 className="truncate text-[13px] font-bold tracking-tight text-sidebar-foreground">{siteDetails.name}</h1>
+              </div>
+              {/* Close Drawer Button inside header */}
+              <button
+                type="button"
+                onClick={() => setDesktopSidebarOpen(false)}
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-sidebar-muted-foreground hover:bg-sidebar-muted hover:text-sidebar-foreground transition-colors cursor-pointer"
+                title={t("dashboard.sitesEditor.closeEditorPanel")}
+                aria-label={t("dashboard.sitesEditor.closeEditorPanel")}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+            </div>
+
+          {/* Tab Switcher: Konten vs Desain */}
+          <div className="flex border-b border-border p-1 bg-muted/30 flex-shrink-0">
+            <button
+              onClick={() => setEditorTab("content")}
+              className={`flex-1 py-1.5 text-center text-xs font-semibold rounded-md transition-all ${editorTab === "content"
+                ? "bg-primary text-primary-foreground shadow-sm font-bold"
+                : "text-sidebar-muted-foreground hover:text-sidebar-foreground"
+                }`}
+            >
+              {t("dashboard.sitesEditor.contentTab")}
+            </button>
+            <button
+              onClick={() => setEditorTab("design")}
+              className={`flex-1 py-1.5 text-center text-xs font-semibold rounded-md transition-all ${editorTab === "design"
+                ? "bg-primary text-primary-foreground shadow-sm font-bold"
+                : "text-sidebar-muted-foreground hover:text-sidebar-foreground"
+                }`}
+            >
+              {t("dashboard.sitesEditor.designTab")}
+            </button>
+          </div>
+
+          {/* Visual style selector */}
+          {editorTab === "design" && (
+            <div ref={templatePickerRef} className="flex-shrink-0 border-b border-border p-2.5">
+              <SiteStyleSelector
+                siteDetails={siteDetails}
+                designToken={designToken}
+                latestAiDesignToken={latestAiDesignToken}
+                customTemplates={customTemplates}
+                isSuperadmin={isSuperadmin}
+                customTemplatesTotal={customTemplatesTotal}
+                loadingTemplates={loadingTemplates}
+                templateSaving={templateSaving}
+                pendingDiff={pendingDiff}
+                designOnlyUndo={designOnlyUndo}
+                handleDesignUndo={handleDesignUndo}
+                handleTemplateChange={handleTemplateChange}
+                fetchCustomTemplates={fetchCustomTemplates}
+                aiLoading={aiLoading}
+                requirePremium={requirePremium}
+                aiDesignInstructions={aiDesignInstructions}
+                setAiDesignInstructions={setAiDesignInstructions}
+                handleAiRegenerateDesign={handleAiRegenerateDesign}
+                templatePickerOpen={templatePickerOpen}
+                setTemplatePickerOpen={setTemplatePickerOpen}
+                aiDesignPromptOpen={aiDesignPromptOpen}
+                setAiDesignPromptOpen={setAiDesignPromptOpen}
+                isDesignTokenEqual={isDesignTokenEqual}
+                locale={locale}
+              />
+            </div>
+          )}
+
+          {/* Section nav — persistent compact list */}
+          {editorTab === "content" && (
+            <div className="flex-shrink-0 border-b border-border hidden md:block bg-sidebar-muted/60">
+              <div
+                onClick={() => setSectionNavCollapsed((v) => !v)}
+                className="group px-2.5 py-1.5 flex items-center justify-between cursor-pointer hover:bg-sidebar-muted transition-colors select-none"
+                title={sectionNavCollapsed ? t("dashboard.sitesEditor.showPageSections") : t("dashboard.sitesEditor.expandEditArea")}
+              >
+                <div className="flex items-center gap-1.5">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-sidebar-muted-foreground group-hover:text-sidebar-foreground">{t("dashboard.sitesEditor.pageSections")}</p>
+                  <span className="text-[8px] font-semibold text-sidebar-muted-foreground px-1 py-0.2 rounded bg-sidebar-muted">
+                    {SECTIONS.length}
+                  </span>
                 </div>
-                {/* Close Drawer Button inside header */}
-                <button
-                  type="button"
-                  onClick={() => setDesktopSidebarOpen(false)}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-sidebar-muted-foreground hover:bg-sidebar-muted hover:text-sidebar-foreground transition-colors cursor-pointer"
-                  title={t("dashboard.sitesEditor.closeEditorPanel")}
-                  aria-label={t("dashboard.sitesEditor.closeEditorPanel")}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-1 text-sidebar-muted-foreground hover:text-sidebar-foreground">
+                  <span className="text-[8px] font-medium tracking-wide">
+                    {sectionNavCollapsed ? t("dashboard.sitesEditor.show") : t("dashboard.sitesEditor.hide")}
+                  </span>
+                  <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${sectionNavCollapsed ? "" : "rotate-180"}`} />
+                </div>
               </div>
+              <div className="relative">
+                {/* Top overflow shadow */}
+                <div
+                  className={`pointer-events-none absolute top-0 left-0 right-0 h-3 bg-gradient-to-b from-sidebar to-transparent z-10 transition-opacity duration-200 ${
+                    navScrollUp ? "opacity-100" : "opacity-0"
+                  }`}
+                />
 
-              {/* Tab Switcher: Konten vs Desain */}
-              <div className="flex border-b border-border p-1 bg-muted/30 flex-shrink-0">
-                <button
-                  onClick={() => setEditorTab("content")}
-                  className={`flex-1 py-1.5 text-center text-xs font-semibold rounded-md transition-all ${editorTab === "content"
-                    ? "bg-primary text-primary-foreground shadow-sm font-bold"
-                    : "text-sidebar-muted-foreground hover:text-sidebar-foreground"
+                {/* Right edge scroll overflow indicators */}
+                <div className="absolute right-1 top-1 bottom-1 flex flex-col justify-between items-center z-20 pointer-events-none py-0.5">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      sectionNavRef.current?.scrollBy({ top: -35, behavior: "smooth" });
+                    }}
+                    title={t("dashboard.sitesEditor.scrollUp")}
+                    className={`w-3.5 h-3.5 rounded-full bg-sidebar-muted border border-primary/40 flex items-center justify-center text-primary shadow-xs transition-all duration-200 ${
+                      navScrollUp ? "opacity-100 scale-100 pointer-events-auto hover:bg-primary hover:text-primary-foreground cursor-pointer" : "opacity-0 scale-75 pointer-events-none"
                     }`}
-                >
-                  {t("dashboard.sitesEditor.contentTab")}
-                </button>
-                <button
-                  onClick={() => setEditorTab("design")}
-                  className={`flex-1 py-1.5 text-center text-xs font-semibold rounded-md transition-all ${editorTab === "design"
-                    ? "bg-primary text-primary-foreground shadow-sm font-bold"
-                    : "text-sidebar-muted-foreground hover:text-sidebar-foreground"
+                  >
+                    <ChevronUp className="w-2.5 h-2.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      sectionNavRef.current?.scrollBy({ top: 35, behavior: "smooth" });
+                    }}
+                    title={t("dashboard.sitesEditor.scrollDown")}
+                    className={`w-3.5 h-3.5 rounded-full bg-sidebar-muted border border-primary/40 flex items-center justify-center text-primary shadow-xs transition-all duration-200 ${
+                      navScrollDown ? "opacity-100 scale-100 pointer-events-auto hover:bg-primary hover:text-primary-foreground cursor-pointer" : "opacity-0 scale-75 pointer-events-none"
                     }`}
+                  >
+                    <ChevronDown className="w-2.5 h-2.5" />
+                  </button>
+                </div>
+
+                {/* Scroll container (fits ~3 items, maxHeight: 78px) */}
+                <div
+                  ref={sectionNavRef}
+                  onScroll={checkNavScroll}
+                  className="flex flex-col overflow-y-auto transition-all duration-300 ease-in-out pr-4.5 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-sidebar-foreground/[0.03] [&::-webkit-scrollbar-thumb]:bg-sidebar-foreground/40 hover:[&::-webkit-scrollbar-thumb]:bg-primary/80 [&::-webkit-scrollbar-thumb]:rounded-full"
+                  style={{ maxHeight: sectionNavCollapsed ? 0 : 78, overflow: sectionNavCollapsed ? "hidden" : "auto" }}
                 >
-                  {t("dashboard.sitesEditor.designTab")}
-                </button>
+                {SECTIONS.map(({ key, label, icon: Icon, num }) => (
+                  <div
+                    key={key}
+                    draggable={BODY_SECTION_KEYS.includes(key) && !pendingDiff}
+                    onDragStart={(event) => {
+                      if (!BODY_SECTION_KEYS.includes(key) || pendingDiff) return;
+                      setDraggingSection(key);
+                      event.dataTransfer.effectAllowed = "move";
+                      event.dataTransfer.setData("text/plain", key);
+                    }}
+                    onDragOver={(event) => {
+                      if (!draggingSection || !BODY_SECTION_KEYS.includes(key) || pendingDiff) return;
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = "move";
+                      if (key !== draggingSection) setDragOverSection(key);
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      const source = event.dataTransfer.getData("text/plain") || draggingSection;
+                      if (source) handleReorderSection(source, key);
+                      setDraggingSection(null);
+                      setDragOverSection(null);
+                    }}
+                    onDragEnd={() => { setDraggingSection(null); setDragOverSection(null); }}
+                    onClick={() => { if (!pendingDiff && !draggingSection) selectSection(key, true); }}
+                    className={`group flex items-center gap-1.5 px-2.5 py-1 cursor-pointer transition-colors ${activeTab === key
+                      ? "bg-primary/15 text-primary"
+                      : dragOverSection === key
+                        ? "bg-primary/20 ring-1 ring-primary/40"
+                        : draggingSection === key
+                          ? "opacity-40"
+                          : hiddenSections.includes(key)
+                            ? "opacity-40 hover:opacity-60"
+                            : "hover:bg-sidebar-muted"
+                      }`}
+                  >
+                    <GripVertical className={`h-2.5 w-2.5 shrink-0 ${BODY_SECTION_KEYS.includes(key) ? "text-sidebar-muted-foreground group-hover:text-sidebar-foreground" : "text-sidebar-foreground"}`} />
+                    <Icon className={`w-3 h-3 shrink-0 ${activeTab === key ? "text-primary" : "text-sidebar-muted-foreground group-hover:text-sidebar-foreground"}`} />
+                    {(() => {
+                      const sectionStatus: SectionStatus = BODY_SECTION_KEYS.includes(key) ? getSectionStatus(key, designToken, content) : "visible";
+                      const isNotInPlan = sectionStatus === "not-in-plan";
+                      const isHiddenEmpty = sectionStatus === "hidden-empty";
+                      const isHidden = hiddenSections.includes(key);
+                      const STATUS_BADGE: Partial<Record<SectionStatus, { key: string; fallback: string; cls: string }>> = {
+                        "hidden-empty": { key: "dashboard.sitesEditor.statusEmpty", fallback: "Kosong", cls: "bg-amber-500/15 text-amber-500" },
+                        "not-in-plan":  { key: "dashboard.sitesEditor.statusNotInPlan", fallback: "Tidak dipilih AI", cls: "bg-sky-500/15 text-sky-400" },
+                      };
+                      const badge = STATUS_BADGE[sectionStatus];
+                      return (
+                        <>
+                          <span className={`flex-1 text-[11px] truncate ${
+                            activeTab === key ? "text-sidebar-foreground font-medium"
+                            : isHidden ? "line-through text-sidebar-subtle-foreground"
+                            : isNotInPlan ? "italic text-sidebar-subtle-foreground"
+                            : "text-sidebar-muted-foreground group-hover:text-sidebar-foreground"
+                          }`}>
+                            {label}
+                          </span>
+                          {badge && (
+                            <span className={`shrink-0 rounded px-1 py-0.5 text-[8px] font-bold uppercase tracking-wide leading-none ${badge.cls}`}>
+                              {t(badge.key as any) || badge.fallback}
+                            </span>
+                          )}
+                          {key === "seo" && !(activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise") && (
+                            <span className="text-[7px] px-1 py-0.5 bg-primary/30 text-primary rounded font-extrabold uppercase tracking-wider leading-none ml-1">
+                              Pro
+                            </span>
+                          )}
+                          {!["header", "footer", "seo"].includes(key) && (
+                            isNotInPlan ? (
+                              <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); addSectionToPlan(key); }}
+                                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); addSectionToPlan(key); } }}
+                                title={t("dashboard.sitesEditor.addToPage")}
+                                className="p-0.5 rounded transition-colors cursor-pointer shrink-0 text-sky-400 hover:text-sky-300"
+                              >
+                                <Plus className="w-2.5 h-2.5" />
+                              </button>
+                            ) : (
+                              <div
+                                role="button" tabIndex={0}
+                                onClick={(e) => { e.stopPropagation(); toggleSectionVisibility(key); }}
+                                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); toggleSectionVisibility(key); } }}
+                                title={isHidden ? t("dashboard.sitesEditor.show") : t("dashboard.sitesEditor.hide")}
+                                className="p-0.5 rounded transition-colors cursor-pointer shrink-0"
+                              >
+                                {isHidden
+                                  ? <EyeOff className="w-2.5 h-2.5 text-sidebar-muted-foreground" />
+                                  : <Eye className="w-2.5 h-2.5 text-sidebar-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                                }
+                              </div>
+                            )
+                          )}
+                        </>
+                      );
+                    })()}
+                    <div className="flex items-center gap-1 shrink-0">
+                      {["header", "footer", "seo"].includes(key) ? null : (() => {
+                        const score = getSectionScore(content, key);
+                        if (score >= 100) return null;
+                        const color = score >= 85
+                          ? "bg-emerald-600 dark:bg-emerald-500"
+                          : score >= 65
+                            ? "bg-amber-700 dark:bg-amber-500"
+                            : "bg-red-600 dark:bg-red-500";
+                        return <div className={`w-1.5 h-1.5 rounded-full ${color}`} title={t("dashboard.sitesEditor.qualityScore", undefined, { score: String(score) })} />;
+                      })()}
+                      <span className={`text-[8px] px-1 py-0.2 rounded-full font-medium ${activeTab === key ? "bg-primary/30 text-primary" : "bg-sidebar-muted text-sidebar-muted-foreground group-hover:text-sidebar-foreground"
+                        }`}>{num}</span>
+                    </div>
+                  </div>
+                ))}
+                </div>
+
+                {/* Bottom overflow shadow */}
+                <div
+                  className={`pointer-events-none absolute bottom-0 left-0 right-0 h-3 bg-gradient-to-t from-sidebar to-transparent z-10 transition-opacity duration-200 ${
+                    navScrollDown ? "opacity-100" : "opacity-0"
+                  }`}
+                />
               </div>
+            </div>
+          )}
 
-              {/* Visual style selector */}
-              {editorTab === "design" && (
-                <div ref={templatePickerRef} className="flex-shrink-0 border-b border-border p-2.5">
-                  <SiteStyleSelector
-                    siteDetails={siteDetails}
+          {/* ── Field Panel (scrollable) ── */}
+          <div
+            className="flex-1 border-t border-border flex flex-col overflow-hidden [&_input]:!border-border [&_textarea]:!border-border [&_select]:!border-border [&_input]:!bg-sidebar-input [&_textarea]:!bg-sidebar-input [&_select]:!bg-sidebar-input [&_input]:!text-sidebar-foreground [&_textarea]:!text-sidebar-foreground [&_select]:!text-sidebar-foreground [&_input::placeholder]:!text-sidebar-subtle-foreground [&_textarea::placeholder]:!text-sidebar-subtle-foreground"
+            style={{ minHeight: 0 }}
+          >
+            {editorTab === "design" ? (
+              <>
+                <div className="px-3.5 py-2 border-b border-border flex-shrink-0">
+                  <p className="text-[10px] uppercase tracking-widest font-semibold text-sidebar-muted-foreground">
+                    {t("dashboard.sitesEditor.visualCustomization")}
+                  </p>
+                </div>
+                <div ref={designContentRef} className="flex-1 overflow-y-auto px-3.5 py-3 space-y-4 relative bg-sidebar text-sidebar-foreground">
+                  {/* Brand Style: Quick consistent font & accent color picker */}
+                  <BrandStylePicker
                     designToken={designToken}
-                    latestAiDesignToken={latestAiDesignToken}
-                    customTemplates={customTemplates}
-                    isSuperadmin={isSuperadmin}
-                    customTemplatesTotal={customTemplatesTotal}
-                    loadingTemplates={loadingTemplates}
-                    templateSaving={templateSaving}
-                    pendingDiff={pendingDiff}
-                    designOnlyUndo={designOnlyUndo}
-                    handleDesignUndo={handleDesignUndo}
-                    handleTemplateChange={handleTemplateChange}
-                    fetchCustomTemplates={fetchCustomTemplates}
-                    aiLoading={aiLoading}
-                    requirePremium={requirePremium}
-                    aiDesignInstructions={aiDesignInstructions}
-                    setAiDesignInstructions={setAiDesignInstructions}
-                    handleAiRegenerateDesign={handleAiRegenerateDesign}
-                    templatePickerOpen={templatePickerOpen}
-                    setTemplatePickerOpen={setTemplatePickerOpen}
-                    aiDesignPromptOpen={aiDesignPromptOpen}
-                    setAiDesignPromptOpen={setAiDesignPromptOpen}
-                    isDesignTokenEqual={isDesignTokenEqual}
+                    onUpdateField={updateDesignTokenField}
                     locale={locale}
                   />
-                </div>
-              )}
 
-              {/* Section nav — persistent compact list */}
-              {editorTab === "content" && (
-                <div className="flex-shrink-0 border-b border-border hidden md:block bg-sidebar-muted/60">
-                  <div
-                    onClick={() => setSectionNavCollapsed((v) => !v)}
-                    className="group px-2.5 py-1.5 flex items-center justify-between cursor-pointer hover:bg-sidebar-muted transition-colors select-none"
-                    title={sectionNavCollapsed ? t("dashboard.sitesEditor.showPageSections") : t("dashboard.sitesEditor.expandEditArea")}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-sidebar-muted-foreground group-hover:text-sidebar-foreground">{t("dashboard.sitesEditor.pageSections")}</p>
-                      <span className="text-[8px] font-semibold text-sidebar-muted-foreground px-1 py-0.2 rounded bg-sidebar-muted">
-                        {SECTIONS.length}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1 text-sidebar-muted-foreground hover:text-sidebar-foreground">
-                      <span className="text-[8px] font-medium tracking-wide">
-                        {sectionNavCollapsed ? t("dashboard.sitesEditor.show") : t("dashboard.sitesEditor.hide")}
-                      </span>
-                      <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${sectionNavCollapsed ? "" : "rotate-180"}`} />
-                    </div>
-                  </div>
-                  <div className="relative">
-                    {/* Top overflow shadow */}
-                    <div
-                      className={`pointer-events-none absolute top-0 left-0 right-0 h-3 bg-gradient-to-b from-sidebar to-transparent z-10 transition-opacity duration-200 ${navScrollUp ? "opacity-100" : "opacity-0"
-                        }`}
-                    />
-
-                    {/* Right edge scroll overflow indicators */}
-                    <div className="absolute right-1 top-1 bottom-1 flex flex-col justify-between items-center z-20 pointer-events-none py-0.5">
+                  {/* Theme Mode Toggle (Segmented: Terang / Gelap) */}
+                  <div className="flex items-center justify-between p-2 rounded-xl border border-border bg-sidebar-muted/30">
+                    <span className="text-[11px] font-semibold text-sidebar-foreground">
+                      {t("dashboard.sitesEditor.themeMode")}
+                    </span>
+                    <div className="inline-flex p-0.5 rounded-lg border border-border bg-sidebar-muted/60">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          sectionNavRef.current?.scrollBy({ top: -35, behavior: "smooth" });
+                        onClick={() => {
+                          if (!effectiveThemeIsDark) return;
+                          pushGlobalUndo({ force: true });
+                          pushDesignUndo();
+                          setDesignToken((prev: any) => ({
+                            ...(prev || {}),
+                            theme_mode: "light",
+                          }));
                         }}
-                        title={t("dashboard.sitesEditor.scrollUp")}
-                        className={`w-3.5 h-3.5 rounded-full bg-sidebar-muted border border-primary/40 flex items-center justify-center text-primary shadow-xs transition-all duration-200 ${navScrollUp ? "opacity-100 scale-100 pointer-events-auto hover:bg-primary hover:text-primary-foreground cursor-pointer" : "opacity-0 scale-75 pointer-events-none"
-                          }`}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold transition cursor-pointer ${
+                          !effectiveThemeIsDark
+                            ? "bg-sidebar text-foreground shadow-2xs border border-border/60"
+                            : "text-sidebar-muted-foreground hover:text-sidebar-foreground"
+                        }`}
+                        title={t("dashboard.sitesEditor.switchLight")}
                       >
-                        <ChevronUp className="w-2.5 h-2.5" />
+                        <Sun className={`w-3 h-3 ${!effectiveThemeIsDark ? "text-amber-500" : ""}`} />
+                        <span>{t("dashboard.sitesEditor.light")}</span>
                       </button>
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          sectionNavRef.current?.scrollBy({ top: 35, behavior: "smooth" });
+                        onClick={() => {
+                          if (effectiveThemeIsDark) return;
+                          pushGlobalUndo({ force: true });
+                          pushDesignUndo();
+                          setDesignToken((prev: any) => ({
+                            ...(prev || {}),
+                            theme_mode: "dark",
+                          }));
                         }}
-                        title={t("dashboard.sitesEditor.scrollDown")}
-                        className={`w-3.5 h-3.5 rounded-full bg-sidebar-muted border border-primary/40 flex items-center justify-center text-primary shadow-xs transition-all duration-200 ${navScrollDown ? "opacity-100 scale-100 pointer-events-auto hover:bg-primary hover:text-primary-foreground cursor-pointer" : "opacity-0 scale-75 pointer-events-none"
-                          }`}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold transition cursor-pointer ${
+                          effectiveThemeIsDark
+                            ? "bg-sidebar text-foreground shadow-2xs border border-border/60"
+                            : "text-sidebar-muted-foreground hover:text-sidebar-foreground"
+                        }`}
+                        title={t("dashboard.sitesEditor.switchDark")}
                       >
-                        <ChevronDown className="w-2.5 h-2.5" />
+                        <Moon className={`w-3 h-3 ${effectiveThemeIsDark ? "text-primary" : ""}`} />
+                        <span>{t("dashboard.sitesEditor.dark")}</span>
                       </button>
                     </div>
-
-                    {/* Scroll container (fits ~3 items, maxHeight: 78px) */}
-                    <div
-                      ref={sectionNavRef}
-                      onScroll={checkNavScroll}
-                      className="flex flex-col overflow-y-auto transition-all duration-300 ease-in-out pr-4.5 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-sidebar-foreground/[0.03] [&::-webkit-scrollbar-thumb]:bg-sidebar-foreground/40 hover:[&::-webkit-scrollbar-thumb]:bg-primary/80 [&::-webkit-scrollbar-thumb]:rounded-full"
-                      style={{ maxHeight: sectionNavCollapsed ? 0 : 78, overflow: sectionNavCollapsed ? "hidden" : "auto" }}
-                    >
-                      {SECTIONS.map(({ key, label, icon: Icon, num }) => (
-                        <div
-                          key={key}
-                          draggable={BODY_SECTION_KEYS.includes(key) && !pendingDiff}
-                          onDragStart={(event) => {
-                            if (!BODY_SECTION_KEYS.includes(key) || pendingDiff) return;
-                            setDraggingSection(key);
-                            event.dataTransfer.effectAllowed = "move";
-                            event.dataTransfer.setData("text/plain", key);
-                          }}
-                          onDragOver={(event) => {
-                            if (!draggingSection || !BODY_SECTION_KEYS.includes(key) || pendingDiff) return;
-                            event.preventDefault();
-                            event.dataTransfer.dropEffect = "move";
-                            if (key !== draggingSection) setDragOverSection(key);
-                          }}
-                          onDrop={(event) => {
-                            event.preventDefault();
-                            const source = event.dataTransfer.getData("text/plain") || draggingSection;
-                            if (source) handleReorderSection(source, key);
-                            setDraggingSection(null);
-                            setDragOverSection(null);
-                          }}
-                          onDragEnd={() => { setDraggingSection(null); setDragOverSection(null); }}
-                          onClick={() => { if (!pendingDiff && !draggingSection) selectSection(key, true); }}
-                          className={`group flex items-center gap-1.5 px-2.5 py-1 cursor-pointer transition-colors ${activeTab === key
-                            ? "bg-primary/15 text-primary"
-                            : dragOverSection === key
-                              ? "bg-primary/20 ring-1 ring-primary/40"
-                              : draggingSection === key
-                                ? "opacity-40"
-                                : hiddenSections.includes(key)
-                                  ? "opacity-40 hover:opacity-60"
-                                  : "hover:bg-sidebar-muted"
-                            }`}
-                        >
-                          <GripVertical className={`h-2.5 w-2.5 shrink-0 ${BODY_SECTION_KEYS.includes(key) ? "text-sidebar-muted-foreground group-hover:text-sidebar-foreground" : "text-sidebar-foreground"}`} />
-                          <Icon className={`w-3 h-3 shrink-0 ${activeTab === key ? "text-primary" : "text-sidebar-muted-foreground group-hover:text-sidebar-foreground"}`} />
-                          {(() => {
-                            const sectionStatus: SectionStatus = BODY_SECTION_KEYS.includes(key) ? getSectionStatus(key, designToken, content) : "visible";
-                            const isNotInPlan = sectionStatus === "not-in-plan";
-                            const isHiddenEmpty = sectionStatus === "hidden-empty";
-                            const isHidden = hiddenSections.includes(key);
-                            const STATUS_BADGE: Partial<Record<SectionStatus, { key: string; fallback: string; cls: string }>> = {
-                              "hidden-empty": { key: "dashboard.sitesEditor.statusEmpty", fallback: "Kosong", cls: "bg-amber-500/15 text-amber-500" },
-                              "not-in-plan": { key: "dashboard.sitesEditor.statusNotInPlan", fallback: "Tidak dipilih AI", cls: "bg-sky-500/15 text-sky-400" },
-                            };
-                            const badge = STATUS_BADGE[sectionStatus];
-                            return (
-                              <>
-                                <span className={`flex-1 text-[11px] truncate ${activeTab === key ? "text-sidebar-foreground font-medium"
-                                    : isHidden ? "line-through text-sidebar-subtle-foreground"
-                                      : isNotInPlan ? "italic text-sidebar-subtle-foreground"
-                                        : "text-sidebar-muted-foreground group-hover:text-sidebar-foreground"
-                                  }`}>
-                                  {label}
-                                </span>
-                                {badge && (
-                                  <span className={`shrink-0 rounded px-1 py-0.5 text-[8px] font-bold uppercase tracking-wide leading-none ${badge.cls}`}>
-                                    {t(badge.key as any) || badge.fallback}
-                                  </span>
-                                )}
-                                {key === "seo" && !(activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise") && (
-                                  <span className="text-[7px] px-1 py-0.5 bg-primary/30 text-primary rounded font-extrabold uppercase tracking-wider leading-none ml-1">
-                                    Pro
-                                  </span>
-                                )}
-                                {!["header", "footer", "seo"].includes(key) && (
-                                  isNotInPlan ? (
-                                    <button
-                                      type="button"
-                                      onClick={(e) => { e.stopPropagation(); addSectionToPlan(key); }}
-                                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); addSectionToPlan(key); } }}
-                                      title={t("dashboard.sitesEditor.addToPage")}
-                                      className="p-0.5 rounded transition-colors cursor-pointer shrink-0 text-sky-400 hover:text-sky-300"
-                                    >
-                                      <Plus className="w-2.5 h-2.5" />
-                                    </button>
-                                  ) : (
-                                    <div
-                                      role="button" tabIndex={0}
-                                      onClick={(e) => { e.stopPropagation(); toggleSectionVisibility(key); }}
-                                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); toggleSectionVisibility(key); } }}
-                                      title={isHidden ? t("dashboard.sitesEditor.show") : t("dashboard.sitesEditor.hide")}
-                                      className="p-0.5 rounded transition-colors cursor-pointer shrink-0"
-                                    >
-                                      {isHidden
-                                        ? <EyeOff className="w-2.5 h-2.5 text-sidebar-muted-foreground" />
-                                        : <Eye className="w-2.5 h-2.5 text-sidebar-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                                      }
-                                    </div>
-                                  )
-                                )}
-                              </>
-                            );
-                          })()}
-                          <div className="flex items-center gap-1 shrink-0">
-                            {["header", "footer", "seo"].includes(key) ? null : (() => {
-                              const score = getSectionScore(content, key);
-                              if (score >= 100) return null;
-                              const color = score >= 85
-                                ? "bg-emerald-600 dark:bg-emerald-500"
-                                : score >= 65
-                                  ? "bg-amber-700 dark:bg-amber-500"
-                                  : "bg-red-600 dark:bg-red-500";
-                              return <div className={`w-1.5 h-1.5 rounded-full ${color}`} title={t("dashboard.sitesEditor.qualityScore", undefined, { score: String(score) })} />;
-                            })()}
-                            <span className={`text-[8px] px-1 py-0.2 rounded-full font-medium ${activeTab === key ? "bg-primary/30 text-primary" : "bg-sidebar-muted text-sidebar-muted-foreground group-hover:text-sidebar-foreground"
-                              }`}>{num}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Bottom overflow shadow */}
-                    <div
-                      className={`pointer-events-none absolute bottom-0 left-0 right-0 h-3 bg-gradient-to-t from-sidebar to-transparent z-10 transition-opacity duration-200 ${navScrollDown ? "opacity-100" : "opacity-0"
-                        }`}
-                    />
                   </div>
-                </div>
-              )}
 
-              {/* ── Field Panel (scrollable) ── */}
-              <div
-                className="flex-1 border-t border-border flex flex-col overflow-hidden [&_input]:!border-border [&_textarea]:!border-border [&_select]:!border-border [&_input]:!bg-sidebar-input [&_textarea]:!bg-sidebar-input [&_select]:!bg-sidebar-input [&_input]:!text-sidebar-foreground [&_textarea]:!text-sidebar-foreground [&_select]:!text-sidebar-foreground [&_input::placeholder]:!text-sidebar-subtle-foreground [&_textarea::placeholder]:!text-sidebar-subtle-foreground"
-                style={{ minHeight: 0 }}
-              >
-                {editorTab === "design" ? (
-                  <>
-                    <div className="px-3.5 py-2 border-b border-border flex-shrink-0">
-                      <p className="text-[10px] uppercase tracking-widest font-semibold text-sidebar-muted-foreground">
-                        {t("dashboard.sitesEditor.visualCustomization")}
-                      </p>
-                    </div>
-                    <div ref={designContentRef} className="flex-1 overflow-y-auto px-3.5 py-3 space-y-4 relative bg-sidebar text-sidebar-foreground">
-                      {/* Brand Style: Quick consistent font & accent color picker */}
-                      <BrandStylePicker
-                        designToken={designToken}
-                        onUpdateField={updateDesignTokenField}
-                        locale={locale}
-                      />
-
-                      {/* Theme Mode Toggle (Segmented: Terang / Gelap) */}
-                      <div className="flex items-center justify-between p-2 rounded-xl border border-border bg-sidebar-muted/30">
-                        <span className="text-[11px] font-semibold text-sidebar-foreground">
-                          {t("dashboard.sitesEditor.themeMode")}
+                  {/* Color Mode Toggle Visibility & Variant */}
+                  <div className="p-2 rounded-xl border border-border bg-sidebar-muted/30 space-y-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <span className="text-[11px] font-semibold text-sidebar-foreground leading-snug">
+                          {locale === "en" ? "Dark/Light Button" : "Tombol Gelap / Terang"}
                         </span>
-                        <div className="inline-flex p-0.5 rounded-lg border border-border bg-sidebar-muted/60">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!effectiveThemeIsDark) return;
-                              pushGlobalUndo({ force: true });
-                              pushDesignUndo();
-                              setDesignToken((prev: any) => ({
-                                ...(prev || {}),
-                                theme_mode: "light",
-                              }));
-                            }}
-                            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold transition cursor-pointer ${!effectiveThemeIsDark
-                                ? "bg-sidebar text-foreground shadow-2xs border border-border/60"
-                                : "text-sidebar-muted-foreground hover:text-sidebar-foreground"
-                              }`}
-                            title={t("dashboard.sitesEditor.switchLight")}
-                          >
-                            <Sun className={`w-3 h-3 ${!effectiveThemeIsDark ? "text-amber-500" : ""}`} />
-                            <span>{t("dashboard.sitesEditor.light")}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (effectiveThemeIsDark) return;
-                              pushGlobalUndo({ force: true });
-                              pushDesignUndo();
-                              setDesignToken((prev: any) => ({
-                                ...(prev || {}),
-                                theme_mode: "dark",
-                              }));
-                            }}
-                            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold transition cursor-pointer ${effectiveThemeIsDark
-                                ? "bg-sidebar text-foreground shadow-2xs border border-border/60"
-                                : "text-sidebar-muted-foreground hover:text-sidebar-foreground"
-                              }`}
-                            title={t("dashboard.sitesEditor.switchDark")}
-                          >
-                            <Moon className={`w-3 h-3 ${effectiveThemeIsDark ? "text-primary" : ""}`} />
-                            <span>{t("dashboard.sitesEditor.dark")}</span>
-                          </button>
-                        </div>
+                        <span className="text-[10px] text-muted-foreground leading-snug">
+                          {locale === "en" ? "Show toggle on public site" : "Tampilkan tombol switch di website"}
+                        </span>
                       </div>
-
-                      {/* Color Mode Toggle Visibility */}
-                      <div className="flex items-center justify-between gap-3 p-2 rounded-xl border border-border bg-sidebar-muted/30">
-                        <div className="flex flex-col gap-0.5 min-w-0">
-                          <span className="text-[11px] font-semibold text-sidebar-foreground leading-snug">
-                            {locale === "en" ? "Dark/Light Button" : "Tombol Gelap / Terang"}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground leading-snug">
-                            {locale === "en" ? "Show toggle on public site" : "Tampilkan tombol switch di website"}
-                          </span>
-                        </div>
-                        <Switch
-                          size="sm"
-                          checked={designToken?.layout?.show_color_mode_toggle !== false}
-                          onCheckedChange={(checked) =>
-                            updateDesignTokenField("layout", "show_color_mode_toggle", checked)
-                          }
-                          aria-label={locale === "en" ? "Dark/Light Button" : "Tombol Gelap / Terang"}
-                        />
-                      </div>
-
-                      {/* Palet Warna */}
-                      <div className="space-y-3">
-                        <BrandLogoColorPicker
-                          designToken={designToken}
-                          currentLogoUrl={content?.header?.logo_url}
-                          onApplyPalette={applyBrandLogoPalette}
-                        />
-
-                        <ColorPatternPicker
-                          designToken={designToken}
-                          aiDesignToken={latestAiDesignToken}
-                          designTokenScore={designTokenScore}
-                          onApply={applyColorPattern}
-                          onRestoreAi={() => {
-                            if (!latestAiDesignToken?.palette) return;
-                            pushGlobalUndo({ force: true });
-                            pushDesignUndo();
-                            setDesignToken((prev: any) => {
-                              const next = { ...(prev || {}) };
-                              next.palette = { ...(next.palette || {}), ...latestAiDesignToken.palette };
-                              if (latestAiDesignToken.theme_mode) {
-                                next.theme_mode = latestAiDesignToken.theme_mode;
-                              }
-                              return next;
-                            });
-                          }}
-                        />
-
-                        <div className="border-t border-border my-2" />
-
-                        {/* Compact 5-Color Picker */}
-                        <CompactColorPicker
-                          palette={designToken?.palette}
-                          onChange={handleColorChange}
-                        />
-                      </div>
-
-                      <div className="border-t border-border my-2" />
-
-                      {/* Tipografi */}
-                      <TypographyPairingPicker
-                        designToken={designToken}
-                        aiDesignToken={latestAiDesignToken}
-                        designTokenScore={designTokenScore}
-                        onApply={(pairing) => {
-                          applyTypographyBatch({
-                            heading_font: pairing.heading_font,
-                            body_font: pairing.body_font,
-                            heading_weight: pairing.heading_weight,
-                            heading_size_hero: pairing.heading_size_hero,
-                            heading_style: pairing.heading_style ?? "normal",
-                            heading_transform: pairing.heading_transform ?? "none",
-                            heading_tracking: pairing.heading_tracking ?? "normal",
-                          });
-                        }}
-                        onRestoreAi={() => {
-                          if (!latestAiDesignToken?.typography) return;
-                          pushGlobalUndo({ force: true });
-                          pushDesignUndo();
-                          setDesignToken((prev: any) => {
-                            const next = { ...(prev || {}) };
-                            next.typography = { ...(next.typography || {}), ...latestAiDesignToken.typography };
-                            return next;
-                          });
-                        }}
-                        onFieldChange={(section, field, value) => updateDesignTokenField(section as any, field, value)}
+                      <Switch
+                        size="sm"
+                        checked={designToken?.layout?.show_color_mode_toggle !== false}
+                        onCheckedChange={(checked) =>
+                          updateDesignTokenField("layout", "show_color_mode_toggle", checked)
+                        }
+                        aria-label={locale === "en" ? "Dark/Light Button" : "Tombol Gelap / Terang"}
                       />
-
-                      <div className="border-t border-border my-2" />
-
-                      {/* Paket Tampilan */}
-                      <IndustryPresetPicker
-                        designToken={designToken}
-                        aiDesignToken={latestAiDesignToken}
-                        designTokenScore={designTokenScore}
-                        onApply={applyIndustryPreset}
-                        onRestoreAi={() => {
-                          if (!latestAiDesignToken?.palette || !latestAiDesignToken?.typography) return;
-                          pushGlobalUndo({ force: true });
-                          pushDesignUndo();
-                          setDesignToken((prev: any) => {
-                            const next = { ...(prev || {}) };
-                            next.palette = { ...(next.palette || {}), ...latestAiDesignToken.palette };
-                            if (latestAiDesignToken.theme_mode) {
-                              next.theme_mode = latestAiDesignToken.theme_mode;
-                            }
-                            next.typography = { ...(next.typography || {}), ...latestAiDesignToken.typography };
-                            return next;
-                          });
-                        }}
-                      />
-
-                      <div className="border-t border-border my-2" />
-
-                      {/* Tata Letak & Gaya */}
-                      <div className="space-y-3">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-sidebar-subtle-foreground">{t("dashboard.sitesEditor.layoutStyle")}</p>
-
-                        <div className="space-y-1">
-                          <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">{t("dashboard.sitesEditor.cornerRadius")}</label>
-                          <CustomSelect
-                            value={designToken?.layout?.corner_radius || "soft"}
-                            onChange={(val) => updateDesignTokenField("layout", "corner_radius", val)}
-                            size="sm"
-                            triggerClassName="bg-sidebar-input text-sidebar-foreground border-border text-[12px] h-9"
-                            options={[
-                              { value: "sharp", label: t("dashboard.sitesEditor.cornerSharp") },
-                              { value: "soft", label: t("dashboard.sitesEditor.cornerSoft") },
-                              { value: "rounded", label: t("dashboard.sitesEditor.cornerRounded") },
-                            ]}
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">{t("dashboard.sitesEditor.sectionSpacing")}</label>
-                          <CustomSelect
-                            value={designToken?.layout?.section_spacing || "normal"}
-                            onChange={(val) => updateDesignTokenField("layout", "section_spacing", val)}
-                            size="sm"
-                            triggerClassName="bg-sidebar-input text-sidebar-foreground border-border text-[12px] h-9"
-                            options={[
-                              { value: "compact", label: t("dashboard.sitesEditor.spacingCompact") },
-                              { value: "normal", label: t("dashboard.sitesEditor.normal") },
-                              { value: "relaxed", label: t("dashboard.sitesEditor.spacingRelaxed") },
-                            ]}
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">{t("dashboard.sitesEditor.featureMarker")}</label>
-                            <span className="text-[10px] text-sidebar-subtle-foreground font-mono">
-                              {!designToken?.layout?.feature_marker || designToken?.layout?.feature_marker === "auto"
-                                ? `(${getFeatureMarker(designToken)})`
-                                : ""}
-                            </span>
-                          </div>
-                          <CustomSelect
-                            value={designToken?.layout?.feature_marker || "auto"}
-                            onChange={(val) => updateDesignTokenField("layout", "feature_marker", val === "auto" ? "" : val)}
-                            size="sm"
-                            triggerClassName="bg-sidebar-input text-sidebar-foreground border-border text-[12px] h-9"
-                            options={FEATURE_MARKER_OPTIONS(t)}
-                          />
-                          <div className="flex items-center gap-1 flex-wrap pt-0.5">
-                            {(["check", "dot", "sparkle", "plus", "shield", "diamond", "arrow", "leaf"] as const).map((mKey) => {
-                              const isExplicit = designToken?.layout?.feature_marker === mKey;
-                              const isAutoCurrent = (!designToken?.layout?.feature_marker || designToken?.layout?.feature_marker === "auto") && getFeatureMarker(designToken) === mKey;
-                              return (
-                                <button
-                                  key={mKey}
-                                  type="button"
-                                  onClick={() => updateDesignTokenField("layout", "feature_marker", isExplicit ? "" : mKey)}
-                                  className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer ${isExplicit
-                                      ? "bg-primary text-primary-foreground shadow-xs ring-1 ring-primary"
-                                      : isAutoCurrent
-                                        ? "bg-primary/10 text-primary border border-primary/40"
-                                        : "bg-sidebar-input text-sidebar-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-muted/60 border border-border"
-                                    }`}
-                                  title={isExplicit ? `${mKey} (${t("dashboard.sitesEditor.colorMoodLocked")})` : isAutoCurrent ? `${mKey} (${t("dashboard.sitesEditor.colorMoodActive")})` : mKey}
-                                >
-                                  <FeatureMarkerIcon style={mKey} className="w-3.5 h-3.5" />
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Page Layout & Section Variants Hub */}
-                        {isDynamic && (
-                          <div className="pt-2 border-t border-border">
-                            <PageLayoutHub
-                              content={content}
-                              designToken={designToken}
-                              updateSectionVariant={updateSectionVariant}
-                              getEnabledVariants={getEnabledVariants}
-                              onSelectSection={(sec) => {
-                                setActiveTab(sec);
-                                setEditorTab("content");
-                              }}
-                              t={t}
-                            />
-                          </div>
-                        )}
-
-
-                      </div>
                     </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="px-3 py-1.5 border-b border-border flex-shrink-0 flex items-center justify-between gap-2 bg-sidebar-muted/60">
-                      <p className="text-[10px] uppercase tracking-widest font-semibold text-sidebar-muted-foreground truncate">
-                        {t("dashboard.sitesEditor.editLabel", undefined, { label: SECTIONS.find(s => s.key === activeTab)?.label ?? activeTab })}
-                      </p>
-                      <div className="flex items-center gap-1 shrink-0">
-                        {activeTab !== "seo" && activeTab !== "header" && activeTab !== "footer" && (() => {
-                          const activeStatus = getSectionStatus(activeTab, designToken, content);
-                          const isHiddenActive = hiddenSections.includes(activeTab);
-                          if (activeStatus === "not-in-plan") {
-                            return (
-                              <button
-                                type="button"
-                                onClick={() => addSectionToPlan(activeTab)}
-                                title={t("dashboard.sitesEditor.addToPage")}
-                                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold transition-all hover:bg-sidebar-muted cursor-pointer"
-                                style={{ color: "#38bdf8" }}
-                              >
-                                <Plus className="w-3 h-3" />
-                                {t("dashboard.sitesEditor.addToPage")}
-                              </button>
-                            );
-                          }
+                    {designToken?.layout?.show_color_mode_toggle !== false && (
+                      <div className="grid grid-cols-4 gap-1 pt-1 border-t border-border/60">
+                        {COLOR_MODE_TOGGLE_VARIANTS.map((v) => {
+                          const active =
+                            normalizeColorModeToggleVariant(designToken?.layout?.color_mode_toggle_variant) === v.id;
                           return (
                             <button
+                              key={v.id}
                               type="button"
-                              onClick={() => toggleSectionVisibility(activeTab)}
-                              title={isHiddenActive ? t("dashboard.sitesEditor.showSection") : t("dashboard.sitesEditor.hideSection")}
-                              className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold transition-all hover:bg-sidebar-muted cursor-pointer"
-                              style={{ color: isHiddenActive ? "#f87171" : "#94a3b8" }}
-                            >
-                              {isHiddenActive
-                                ? <><EyeOff className="w-3 h-3" /> {activeStatus === "hidden-empty" ? t("dashboard.sitesEditor.statusEmpty") : t("dashboard.sitesEditor.hidden")}</>
-                                : <><Eye className="w-3 h-3" /> {t("dashboard.sitesEditor.hide")}</>
+                              onClick={() =>
+                                updateDesignTokenField("layout", "color_mode_toggle_variant", v.id)
                               }
+                              className={`px-1.5 py-1 rounded-md text-[10px] font-medium transition text-center cursor-pointer border ${
+                                active
+                                  ? "bg-sidebar text-foreground border-border shadow-2xs font-semibold"
+                                  : "border-transparent text-sidebar-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-muted/50"
+                              }`}
+                            >
+                              {locale === "en" ? v.labelEn : v.labelId}
                             </button>
                           );
-                        })()}
-                        <button
-                          type="button"
-                          onClick={() => setSectionNavCollapsed(v => !v)}
-                          title={sectionNavCollapsed ? t("dashboard.sitesEditor.showPageSections") : t("dashboard.sitesEditor.expandEditArea")}
-                          className="flex items-center justify-center w-5 h-5 rounded transition-all hover:bg-sidebar-muted text-sidebar-subtle-foreground hover:text-sidebar-muted-foreground cursor-pointer"
-                        >
-                          {sectionNavCollapsed
-                            ? <ChevronDown className="w-3 h-3" />
-                            : <ChevronUp className="w-3 h-3" />
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Palet Warna */}
+                  <div className="space-y-3">
+                    <BrandLogoColorPicker
+                      designToken={designToken}
+                      currentLogoUrl={content?.header?.logo_url}
+                      onApplyPalette={applyBrandLogoPalette}
+                    />
+
+                    <ColorPatternPicker
+                      designToken={designToken}
+                      aiDesignToken={latestAiDesignToken}
+                      designTokenScore={designTokenScore}
+                      onApply={applyColorPattern}
+                      onRestoreAi={() => {
+                        if (!latestAiDesignToken?.palette) return;
+                        pushGlobalUndo({ force: true });
+                        pushDesignUndo();
+                        setDesignToken((prev: any) => {
+                          const next = { ...(prev || {}) };
+                          next.palette = { ...(next.palette || {}), ...latestAiDesignToken.palette };
+                          if (latestAiDesignToken.theme_mode) {
+                            next.theme_mode = latestAiDesignToken.theme_mode;
                           }
-                        </button>
+                          return next;
+                        });
+                      }}
+                    />
+
+                    <div className="border-t border-border my-2" />
+
+                    {/* Compact 5-Color Picker */}
+                    <CompactColorPicker
+                      palette={designToken?.palette}
+                      onChange={handleColorChange}
+                    />
+                  </div>
+
+                  <div className="border-t border-border my-2" />
+
+                  {/* Tipografi */}
+                  <TypographyPairingPicker
+                    designToken={designToken}
+                    aiDesignToken={latestAiDesignToken}
+                    designTokenScore={designTokenScore}
+                    onApply={(pairing) => {
+                      applyTypographyBatch({
+                        heading_font: pairing.heading_font,
+                        body_font: pairing.body_font,
+                        heading_weight: pairing.heading_weight,
+                        heading_size_hero: pairing.heading_size_hero,
+                        heading_style: pairing.heading_style ?? "normal",
+                        heading_transform: pairing.heading_transform ?? "none",
+                        heading_tracking: pairing.heading_tracking ?? "normal",
+                      });
+                    }}
+                    onRestoreAi={() => {
+                      if (!latestAiDesignToken?.typography) return;
+                      pushGlobalUndo({ force: true });
+                      pushDesignUndo();
+                      setDesignToken((prev: any) => {
+                        const next = { ...(prev || {}) };
+                        next.typography = { ...(next.typography || {}), ...latestAiDesignToken.typography };
+                        return next;
+                      });
+                    }}
+                    onFieldChange={(section, field, value) => updateDesignTokenField(section as any, field, value)}
+                  />
+
+                  <div className="border-t border-border my-2" />
+
+                  {/* Paket Tampilan */}
+                  <IndustryPresetPicker
+                    designToken={designToken}
+                    aiDesignToken={latestAiDesignToken}
+                    designTokenScore={designTokenScore}
+                    onApply={applyIndustryPreset}
+                    onRestoreAi={() => {
+                      if (!latestAiDesignToken?.palette || !latestAiDesignToken?.typography) return;
+                      pushGlobalUndo({ force: true });
+                      pushDesignUndo();
+                      setDesignToken((prev: any) => {
+                        const next = { ...(prev || {}) };
+                        next.palette = { ...(next.palette || {}), ...latestAiDesignToken.palette };
+                        if (latestAiDesignToken.theme_mode) {
+                          next.theme_mode = latestAiDesignToken.theme_mode;
+                        }
+                        next.typography = { ...(next.typography || {}), ...latestAiDesignToken.typography };
+                        return next;
+                      });
+                    }}
+                  />
+
+                  <div className="border-t border-border my-2" />
+
+                  {/* Tata Letak & Gaya */}
+                  <div className="space-y-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-sidebar-subtle-foreground">{t("dashboard.sitesEditor.layoutStyle")}</p>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">{t("dashboard.sitesEditor.cornerRadius")}</label>
+                      <CustomSelect
+                        value={designToken?.layout?.corner_radius || "soft"}
+                        onChange={(val) => updateDesignTokenField("layout", "corner_radius", val)}
+                        size="sm"
+                        triggerClassName="bg-sidebar-input text-sidebar-foreground border-border text-[12px] h-9"
+                        options={[
+                          { value: "sharp", label: t("dashboard.sitesEditor.cornerSharp") },
+                          { value: "soft", label: t("dashboard.sitesEditor.cornerSoft") },
+                          { value: "rounded", label: t("dashboard.sitesEditor.cornerRounded") },
+                        ]}
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">{t("dashboard.sitesEditor.sectionSpacing")}</label>
+                      <CustomSelect
+                        value={designToken?.layout?.section_spacing || "normal"}
+                        onChange={(val) => updateDesignTokenField("layout", "section_spacing", val)}
+                        size="sm"
+                        triggerClassName="bg-sidebar-input text-sidebar-foreground border-border text-[12px] h-9"
+                        options={[
+                          { value: "compact", label: t("dashboard.sitesEditor.spacingCompact") },
+                          { value: "normal", label: t("dashboard.sitesEditor.normal") },
+                          { value: "relaxed", label: t("dashboard.sitesEditor.spacingRelaxed") },
+                        ]}
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">{t("dashboard.sitesEditor.featureMarker")}</label>
+                        <span className="text-[10px] text-sidebar-subtle-foreground font-mono">
+                          {!designToken?.layout?.feature_marker || designToken?.layout?.feature_marker === "auto"
+                            ? `(${getFeatureMarker(designToken)})`
+                            : ""}
+                        </span>
+                      </div>
+                      <CustomSelect
+                        value={designToken?.layout?.feature_marker || "auto"}
+                        onChange={(val) => updateDesignTokenField("layout", "feature_marker", val === "auto" ? "" : val)}
+                        size="sm"
+                        triggerClassName="bg-sidebar-input text-sidebar-foreground border-border text-[12px] h-9"
+                        options={FEATURE_MARKER_OPTIONS(t)}
+                      />
+                      <div className="flex items-center gap-1 flex-wrap pt-0.5">
+                        {(["check", "dot", "sparkle", "plus", "shield", "diamond", "arrow", "leaf"] as const).map((mKey) => {
+                          const isExplicit = designToken?.layout?.feature_marker === mKey;
+                          const isAutoCurrent = (!designToken?.layout?.feature_marker || designToken?.layout?.feature_marker === "auto") && getFeatureMarker(designToken) === mKey;
+                          return (
+                            <button
+                              key={mKey}
+                              type="button"
+                              onClick={() => updateDesignTokenField("layout", "feature_marker", isExplicit ? "" : mKey)}
+                              className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                                isExplicit
+                                  ? "bg-primary text-primary-foreground shadow-xs ring-1 ring-primary"
+                                  : isAutoCurrent
+                                  ? "bg-primary/10 text-primary border border-primary/40"
+                                  : "bg-sidebar-input text-sidebar-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-muted/60 border border-border"
+                              }`}
+                              title={isExplicit ? `${mKey} (${t("dashboard.sitesEditor.colorMoodLocked")})` : isAutoCurrent ? `${mKey} (${t("dashboard.sitesEditor.colorMoodActive")})` : mKey}
+                            >
+                              <FeatureMarkerIcon style={mKey} className="w-3.5 h-3.5" />
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
-                    <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 relative">
-                      {pendingDiff ? (
-                        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-sidebar/95 p-6 text-center">
-                          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                            <SparkleGenAI className="h-9 w-9 animate-pulse" />
-                          </div>
-                          <h4 className="text-[14px] font-bold text-sidebar-foreground">{t("dashboard.sitesEditor.aiReviewActive")}</h4>
-                          <p className="mt-1 text-[11px] leading-relaxed text-sidebar-muted-foreground max-w-[200px]">
-                            {t("dashboard.sitesEditor.aiReviewDesc1")}{" "}
-                            <span className="font-bold text-primary">
-                              {getSectionLabel(pendingDiff.section, locale)}
-                            </span>{" "}
-                            {t("dashboard.sitesEditor.aiReviewDesc2")}
-                          </p>
-                          <div className="mt-4 flex gap-2 w-full max-w-[200px]">
-                            <button
-                              type="button"
-                              onClick={applyRegeneratedSection}
-                              className="flex-1 rounded-md bg-emerald-600 py-1.5 text-[11px] font-bold text-sidebar-foreground hover:bg-emerald-500 transition active:scale-95 cursor-pointer"
-                            >
-                              {t("dashboard.sitesEditor.use")}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={restorePendingDiff}
-                              className="flex-1 rounded-md border border-border py-1.5 text-[11px] font-bold text-sidebar-muted-foreground hover:bg-sidebar-muted transition active:scale-95 cursor-pointer"
-                            >
-                              {t("dashboard.sitesEditor.revert")}
-                            </button>
-                          </div>
-                        </div>
-                      ) : null}
-                      {quality.issues.length > 0 && (
-                        <div className="rounded-lg border-amber-500/30 bg-amber-500/10 dark:border-amber-400/25 dark:bg-amber-400/10 px-3 py-2.5 text-[11px] leading-relaxed text-amber-100 space-y-2">
-                          <div className="flex items-center justify-between gap-2 border-b border-amber-500/20 dark:border-amber-400/15 pb-1.5">
-                            <span className="font-bold">⚠️ {t("dashboard.sitesEditor.qualityWarning", undefined, { count: String(quality.issues.length) })}</span>
-                            <span className="rounded-full bg-amber-500/15 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200 px-2 py-0.5 font-semibold">{quality.score}%</span>
-                          </div>
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {quality.issues.map((issue) => (
-                              <button
-                                key={issue.path}
-                                type="button"
-                                onClick={() => {
-                                  const section = issue.path.split(".")[0];
-                                  selectSection(section);
-                                  setTimeout(() => {
-                                    const el = document.getElementById(`field-${issue.path}`);
-                                    if (el) {
-                                      el.focus();
-                                      el.scrollIntoView({ behavior: "smooth", block: "center" });
-                                    }
-                                  }, 100);
-                                }}
-                                className="inline-flex items-center gap-1 rounded bg-amber-500/15 text-amber-800 hover:bg-amber-500/25 dark:bg-amber-400/15 dark:text-amber-200 dark:hover:bg-amber-400/25 px-2 py-0.5 text-[10px] font-medium active:scale-95 transition cursor-pointer"
-                              >
-                                <span>{issue.label}</span>
-                                <span className="text-[9px] opacity-60">→</span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
 
-                      {/* Variasi tampilan per section — diletakkan di paling atas form */}
-                      <SectionVariantPicker
-                        sectionKey={activeTab}
-                        designToken={designToken}
-                        updateSectionVariant={updateSectionVariant}
-                        getEnabledVariants={getEnabledVariants}
-                        t={t}
-                      />
-
-                      <SectionForms
-                        activeTab={activeTab}
-                        content={content}
-                        updateField={updateField}
-                        needsAttention={needsAttention}
-                        fieldClass={fieldClass}
-                        token={token}
-                        activeTenantId={activeTenantId}
-                        siteId={siteId}
-                        isPremium={isPremium}
-                        onUpgradeRequired={() => setUpgradePromptOpen(true)}
-                        designToken={designToken}
-                        updateDesignTokenLayout={(key, value) => updateDesignTokenField("layout", key, value)}
-                        onAiSuccess={refreshTenantUsage}
-                        subdomain={siteDetails?.subdomain}
-                        language={siteDetails?.language}
-                        fieldUndoStacks={fieldUndoStacks}
-                        undoField={undoField}
-                      />
-
-                    </div>
-
-                    {/* ── Usage Meter (Default Collapsed / Strip) ── */}
-                    {tenantUsage && (
-                      <div className="border-t border-border flex-shrink-0 bg-sidebar/50">
-                        <button
-                          type="button"
-                          onClick={() => setUsageMeterCollapsed((prev) => !prev)}
-                          className="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left hover:bg-sidebar-muted transition-colors cursor-pointer select-none group"
-                          title={usageMeterCollapsed ? t("dashboard.sitesEditor.openAiUsageDetails") : t("dashboard.sitesEditor.closeAiUsageDetails")}
-                        >
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <SparkleGenAI className="h-3 w-3 text-primary shrink-0" />
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover:text-sidebar-muted-foreground transition-colors">
-                              {t("dashboard.sitesEditor.aiUsage")}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            {usageMeterCollapsed && (
-                              <span className="text-[10px] text-sidebar-muted-foreground font-medium tabular-nums">
-                                {tenantUsage.usage.generate_count ?? 0}/{tenantUsage.max_ai_generates <= 0 ? "∞" : tenantUsage.max_ai_generates}
-                              </span>
-                            )}
-                            {usageMeterCollapsed ? (
-                              <ChevronUp className="h-3.5 w-3.5 text-muted-foreground group-hover:text-sidebar-foreground transition-colors" />
-                            ) : (
-                              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground group-hover:text-sidebar-foreground transition-colors" />
-                            )}
-                          </div>
-                        </button>
-
-                        {!usageMeterCollapsed && (
-                          <div className="px-3.5 pb-3 pt-1 space-y-2 animate-in fade-in duration-200">
-                            <div>
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="text-sidebar-muted-foreground">{t("dashboard.sitesEditor.generate")}</span>
-                                <span className="font-semibold text-sidebar-foreground">
-                                  {(tenantUsage.usage.generate_count ?? 0)} / {tenantUsage.max_ai_generates <= 0 ? "∞" : tenantUsage.max_ai_generates}
-                                </span>
-                              </div>
-                              <div className="h-1.5 rounded-full bg-sidebar-muted mt-1 overflow-hidden">
-                                <div
-                                  className="h-full rounded-full bg-primary transition-all duration-500"
-                                  style={{
-                                    width: tenantUsage.max_ai_generates <= 0
-                                      ? 100
-                                      : Math.min(((tenantUsage.usage.generate_count ?? 0) / tenantUsage.max_ai_generates) * 100, 100),
-                                  }}
-                                />
-                              </div>
-                            </div>
-                            <div>
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="text-sidebar-muted-foreground">{t("dashboard.sitesEditor.sectionRegen")}</span>
-                                <span className="font-semibold text-sidebar-foreground">
-                                  {(tenantUsage.usage.section_regen_count ?? 0)} / {(tenantUsage.max_section_regens ?? 0) <= 0 ? "∞" : tenantUsage.max_section_regens}
-                                </span>
-                              </div>
-                              <div className="h-1.5 rounded-full bg-sidebar-muted mt-1 overflow-hidden">
-                                <div
-                                  className="h-full rounded-full bg-primary transition-all duration-500"
-                                  style={{
-                                    width: `${(tenantUsage.max_section_regens ?? 0) <= 0
-                                      ? 100
-                                      : Math.min(((tenantUsage.usage.section_regen_count ?? 0) / tenantUsage.max_section_regens) * 100, 100)}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                            <div>
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="text-sidebar-muted-foreground">{t("dashboard.sitesEditor.designRegen")}</span>
-                                <span className="font-semibold text-sidebar-foreground">
-                                  {(tenantUsage.usage.design_regen_count ?? 0)} / {(tenantUsage.max_design_regens ?? 0) <= 0 ? "∞" : tenantUsage.max_design_regens}
-                                </span>
-                              </div>
-                              <div className="h-1.5 rounded-full bg-sidebar-muted mt-1 overflow-hidden">
-                                <div
-                                  className="h-full rounded-full bg-primary transition-all duration-500"
-                                  style={{
-                                    width: `${tenantUsage.max_design_regens <= 0
-                                      ? 100
-                                      : Math.min(((tenantUsage.usage.design_regen_count ?? 0) / tenantUsage.max_design_regens) * 100, 100)}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        )}
+                    {/* Page Layout & Section Variants Hub */}
+                    {isDynamic && (
+                      <div className="pt-2 border-t border-border">
+                        <PageLayoutHub
+                          content={content}
+                          designToken={designToken}
+                          updateSectionVariant={updateSectionVariant}
+                          getEnabledVariants={getEnabledVariants}
+                          onSelectSection={(sec) => {
+                            setActiveTab(sec);
+                            setEditorTab("content");
+                          }}
+                          t={t}
+                        />
                       </div>
                     )}
 
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
 
-          {/* 36px Vertical Handle Strip (facing canvas) — counterpart of mobile bottom sheet header bar */}
-          <div
-            onClick={() => setDesktopSidebarOpen(!desktopSidebarOpen)}
-            className="w-9 h-full flex flex-col items-center justify-between py-2.5 bg-sidebar border-r border-border/80 shadow-[4px_0_16px_rgba(0,0,0,0.3)] cursor-pointer select-none transition-colors hover:bg-sidebar-muted flex-shrink-0"
-            title={desktopSidebarOpen ? t("dashboard.sitesEditor.closeEditorPanel") : t("dashboard.sitesEditor.openEditorPanel")}
-          >
-            {/* Quality score badge (Top) */}
-            {quality.issues.length > 0 ? (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setQualityModalOpen(true);
-                }}
-                className="flex flex-col items-center justify-center p-1 rounded-xl text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 dark:border-amber-400/25 transition-all hover:bg-amber-500/20 active:scale-95 cursor-pointer"
-                title={t("dashboard.sitesEditor.viewCompleteness")}
-              >
-                <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                <span className="text-[9px] font-bold mt-0.5">{quality.score}%</span>
-              </button>
+                  </div>
+                </div>
+              </>
             ) : (
-              <div className="flex flex-col items-center justify-center p-1 text-sidebar-muted-foreground">
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-              </div>
+              <>
+                <div className="px-3 py-1.5 border-b border-border flex-shrink-0 flex items-center justify-between gap-2 bg-sidebar-muted/60">
+                  <p className="text-[10px] uppercase tracking-widest font-semibold text-sidebar-muted-foreground truncate">
+                    {t("dashboard.sitesEditor.editLabel", undefined, { label: SECTIONS.find(s => s.key === activeTab)?.label ?? activeTab })}
+                  </p>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {activeTab !== "seo" && activeTab !== "header" && activeTab !== "footer" && (() => {
+                      const activeStatus = getSectionStatus(activeTab, designToken, content);
+                      const isHiddenActive = hiddenSections.includes(activeTab);
+                      if (activeStatus === "not-in-plan") {
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => addSectionToPlan(activeTab)}
+                            title={t("dashboard.sitesEditor.addToPage")}
+                            className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold transition-all hover:bg-sidebar-muted cursor-pointer"
+                            style={{ color: "#38bdf8" }}
+                          >
+                            <Plus className="w-3 h-3" />
+                            {t("dashboard.sitesEditor.addToPage")}
+                          </button>
+                        );
+                      }
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => toggleSectionVisibility(activeTab)}
+                          title={isHiddenActive ? t("dashboard.sitesEditor.showSection") : t("dashboard.sitesEditor.hideSection")}
+                          className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold transition-all hover:bg-sidebar-muted cursor-pointer"
+                          style={{ color: isHiddenActive ? "#f87171" : "#94a3b8" }}
+                        >
+                          {isHiddenActive
+                            ? <><EyeOff className="w-3 h-3" /> {activeStatus === "hidden-empty" ? t("dashboard.sitesEditor.statusEmpty") : t("dashboard.sitesEditor.hidden")}</>
+                            : <><Eye className="w-3 h-3" /> {t("dashboard.sitesEditor.hide")}</>
+                          }
+                        </button>
+                      );
+                    })()}
+                    <button
+                      type="button"
+                      onClick={() => setSectionNavCollapsed(v => !v)}
+                      title={sectionNavCollapsed ? t("dashboard.sitesEditor.showPageSections") : t("dashboard.sitesEditor.expandEditArea")}
+                      className="flex items-center justify-center w-5 h-5 rounded transition-all hover:bg-sidebar-muted text-sidebar-subtle-foreground hover:text-sidebar-muted-foreground cursor-pointer"
+                    >
+                      {sectionNavCollapsed
+                        ? <ChevronDown className="w-3 h-3" />
+                        : <ChevronUp className="w-3 h-3" />
+                      }
+                    </button>
+                  </div>
+                </div>
+                <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 relative">
+                  {pendingDiff ? (
+                    <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-sidebar/95 p-6 text-center">
+                      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <SparkleGenAI className="h-9 w-9 animate-pulse" />
+                      </div>
+                      <h4 className="text-[14px] font-bold text-sidebar-foreground">{t("dashboard.sitesEditor.aiReviewActive")}</h4>
+                      <p className="mt-1 text-[11px] leading-relaxed text-sidebar-muted-foreground max-w-[200px]">
+                        {t("dashboard.sitesEditor.aiReviewDesc1")}{" "}
+                        <span className="font-bold text-primary">
+                          {getSectionLabel(pendingDiff.section, locale)}
+                        </span>{" "}
+                        {t("dashboard.sitesEditor.aiReviewDesc2")}
+                      </p>
+                      <div className="mt-4 flex gap-2 w-full max-w-[200px]">
+                        <button
+                          type="button"
+                          onClick={applyRegeneratedSection}
+                          className="flex-1 rounded-md bg-emerald-600 py-1.5 text-[11px] font-bold text-sidebar-foreground hover:bg-emerald-500 transition active:scale-95 cursor-pointer"
+                        >
+                          {t("dashboard.sitesEditor.use")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={restorePendingDiff}
+                          className="flex-1 rounded-md border border-border py-1.5 text-[11px] font-bold text-sidebar-muted-foreground hover:bg-sidebar-muted transition active:scale-95 cursor-pointer"
+                        >
+                          {t("dashboard.sitesEditor.revert")}
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                  {quality.issues.length > 0 && (
+                    <div className="rounded-lg border-amber-500/30 bg-amber-500/10 dark:border-amber-400/25 dark:bg-amber-400/10 px-3 py-2.5 text-[11px] leading-relaxed text-amber-100 space-y-2">
+                      <div className="flex items-center justify-between gap-2 border-b border-amber-500/20 dark:border-amber-400/15 pb-1.5">
+                        <span className="font-bold">⚠️ {t("dashboard.sitesEditor.qualityWarning", undefined, { count: String(quality.issues.length) })}</span>
+                        <span className="rounded-full bg-amber-500/15 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200 px-2 py-0.5 font-semibold">{quality.score}%</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {quality.issues.map((issue) => (
+                          <button
+                            key={issue.path}
+                            type="button"
+                            onClick={() => {
+                              const section = issue.path.split(".")[0];
+                              selectSection(section);
+                              setTimeout(() => {
+                                const el = document.getElementById(`field-${issue.path}`);
+                                if (el) {
+                                  el.focus();
+                                  el.scrollIntoView({ behavior: "smooth", block: "center" });
+                                }
+                              }, 100);
+                            }}
+                            className="inline-flex items-center gap-1 rounded bg-amber-500/15 text-amber-800 hover:bg-amber-500/25 dark:bg-amber-400/15 dark:text-amber-200 dark:hover:bg-amber-400/25 px-2 py-0.5 text-[10px] font-medium active:scale-95 transition cursor-pointer"
+                          >
+                            <span>{issue.label}</span>
+                            <span className="text-[9px] opacity-60">→</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Variasi tampilan per section — diletakkan di paling atas form */}
+                  <SectionVariantPicker
+                    sectionKey={activeTab}
+                    designToken={designToken}
+                    updateSectionVariant={updateSectionVariant}
+                    getEnabledVariants={getEnabledVariants}
+                    t={t}
+                  />
+
+                  <SectionForms
+                    activeTab={activeTab}
+                    content={content}
+                    updateField={updateField}
+                    needsAttention={needsAttention}
+                    fieldClass={fieldClass}
+                    token={token}
+                    activeTenantId={activeTenantId}
+                    siteId={siteId}
+                    isPremium={isPremium}
+                    onUpgradeRequired={() => setUpgradePromptOpen(true)}
+                    designToken={designToken}
+                    updateDesignTokenLayout={(key, value) => updateDesignTokenField("layout", key, value)}
+                    onAiSuccess={refreshTenantUsage}
+                    subdomain={siteDetails?.subdomain}
+                    language={siteDetails?.language}
+                    fieldUndoStacks={fieldUndoStacks}
+                    undoField={undoField}
+                  />
+
+                </div>
+
+                {/* ── Usage Meter (Default Collapsed / Strip) ── */}
+                {tenantUsage && (
+                  <div className="border-t border-border flex-shrink-0 bg-sidebar/50">
+                    <button
+                      type="button"
+                      onClick={() => setUsageMeterCollapsed((prev) => !prev)}
+                      className="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left hover:bg-sidebar-muted transition-colors cursor-pointer select-none group"
+                      title={usageMeterCollapsed ? t("dashboard.sitesEditor.openAiUsageDetails") : t("dashboard.sitesEditor.closeAiUsageDetails")}
+                    >
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <SparkleGenAI className="h-3 w-3 text-primary shrink-0" />
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover:text-sidebar-muted-foreground transition-colors">
+                          {t("dashboard.sitesEditor.aiUsage")}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {usageMeterCollapsed && (
+                          <span className="text-[10px] text-sidebar-muted-foreground font-medium tabular-nums">
+                            {tenantUsage.usage.generate_count ?? 0}/{tenantUsage.max_ai_generates <= 0 ? "∞" : tenantUsage.max_ai_generates}
+                          </span>
+                        )}
+                        {usageMeterCollapsed ? (
+                          <ChevronUp className="h-3.5 w-3.5 text-muted-foreground group-hover:text-sidebar-foreground transition-colors" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground group-hover:text-sidebar-foreground transition-colors" />
+                        )}
+                      </div>
+                    </button>
+
+                    {!usageMeterCollapsed && (
+                      <div className="px-3.5 pb-3 pt-1 space-y-2 animate-in fade-in duration-200">
+                        <div>
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-sidebar-muted-foreground">{t("dashboard.sitesEditor.generate")}</span>
+                            <span className="font-semibold text-sidebar-foreground">
+                              {(tenantUsage.usage.generate_count ?? 0)} / {tenantUsage.max_ai_generates <= 0 ? "∞" : tenantUsage.max_ai_generates}
+                            </span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-sidebar-muted mt-1 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-primary transition-all duration-500"
+                              style={{
+                                width: tenantUsage.max_ai_generates <= 0
+                                  ? 100
+                                  : Math.min(((tenantUsage.usage.generate_count ?? 0) / tenantUsage.max_ai_generates) * 100, 100),
+                              }}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-sidebar-muted-foreground">{t("dashboard.sitesEditor.sectionRegen")}</span>
+                            <span className="font-semibold text-sidebar-foreground">
+                              {(tenantUsage.usage.section_regen_count ?? 0)} / {(tenantUsage.max_section_regens ?? 0) <= 0 ? "∞" : tenantUsage.max_section_regens}
+                            </span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-sidebar-muted mt-1 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-primary transition-all duration-500"
+                              style={{
+                                width: `${(tenantUsage.max_section_regens ?? 0) <= 0
+                                  ? 100
+                                  : Math.min(((tenantUsage.usage.section_regen_count ?? 0) / tenantUsage.max_section_regens) * 100, 100)}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-sidebar-muted-foreground">{t("dashboard.sitesEditor.designRegen")}</span>
+                            <span className="font-semibold text-sidebar-foreground">
+                              {(tenantUsage.usage.design_regen_count ?? 0)} / {(tenantUsage.max_design_regens ?? 0) <= 0 ? "∞" : tenantUsage.max_design_regens}
+                            </span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-sidebar-muted mt-1 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-primary transition-all duration-500"
+                              style={{
+                                width: `${tenantUsage.max_design_regens <= 0
+                                  ? 100
+                                  : Math.min(((tenantUsage.usage.design_regen_count ?? 0) / tenantUsage.max_design_regens) * 100, 100)}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+              </>
             )}
+          </div>
+        </div>
+      </div>
 
-            {/* Drag handle pill & toggle Chevron (Center) */}
-            <div className="flex flex-col items-center justify-center py-2 flex-1 group w-full">
-              {/* Vertical Drag handle pill bar */}
-              <div className="w-1 h-10 rounded-full bg-sidebar-foreground/55 group-hover:bg-sidebar-foreground/85 transition-colors my-2" />
-
-              {/* Expand / Collapse toggle chevron */}
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg text-sidebar-muted-foreground group-hover:bg-sidebar-muted group-hover:text-sidebar-foreground transition-all">
-                <ChevronRight className={`h-4 w-4 transition-transform duration-300 ${desktopSidebarOpen ? "rotate-180" : ""}`} />
-              </div>
-
-              {/* Vertical label when collapsed */}
-              {!desktopSidebarOpen && (
-                <span
-                  className="text-[9px] font-extrabold uppercase tracking-widest text-sidebar-subtle-foreground group-hover:text-sidebar-foreground transition-colors select-none mt-4"
-                  style={{ writingMode: "vertical-rl", textOrientation: "mixed" }}
-                >
-                  {t("dashboard.sitesEditor.panelEditor")}
-                </span>
-              )}
-            </div>
-
-            {/* Active Section Indicator (Bottom) */}
-            <div
-              className="flex flex-col items-center justify-center p-1"
-              title={t("dashboard.sitesEditor.activeSectionTitle", undefined, {
-                label: pageOrderSections.find((s) => s.key === activeTab)?.label || activeTab,
-              })}
+        {/* 36px Vertical Handle Strip (facing canvas) — counterpart of mobile bottom sheet header bar */}
+        <div
+          onClick={() => setDesktopSidebarOpen(!desktopSidebarOpen)}
+          className="w-9 h-full flex flex-col items-center justify-between py-2.5 bg-sidebar border-r border-border/80 shadow-[4px_0_16px_rgba(0,0,0,0.3)] cursor-pointer select-none transition-colors hover:bg-sidebar-muted flex-shrink-0"
+          title={desktopSidebarOpen ? t("dashboard.sitesEditor.closeEditorPanel") : t("dashboard.sitesEditor.openEditorPanel")}
+        >
+          {/* Quality score badge (Top) */}
+          {quality.issues.length > 0 ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setQualityModalOpen(true);
+              }}
+              className="flex flex-col items-center justify-center p-1 rounded-xl text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 dark:border-amber-400/25 transition-all hover:bg-amber-500/20 active:scale-95 cursor-pointer"
+              title={t("dashboard.sitesEditor.viewCompleteness")}
             >
-              <span
-                className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 shadow-xs"
-                style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
-              >
-                {pageOrderSections.findIndex(s => s.key === activeTab) + 1 || 1}
-              </span>
+              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+              <span className="text-[9px] font-bold mt-0.5">{quality.score}%</span>
+            </button>
+          ) : (
+            <div className="flex flex-col items-center justify-center p-1 text-sidebar-muted-foreground">
+              <SlidersHorizontal className="w-3.5 h-3.5" />
             </div>
+          )}
+
+          {/* Drag handle pill & toggle Chevron (Center) */}
+          <div className="flex flex-col items-center justify-center py-2 flex-1 group w-full">
+            {/* Vertical Drag handle pill bar */}
+            <div className="w-1 h-10 rounded-full bg-sidebar-foreground/55 group-hover:bg-sidebar-foreground/85 transition-colors my-2" />
+
+            {/* Expand / Collapse toggle chevron */}
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg text-sidebar-muted-foreground group-hover:bg-sidebar-muted group-hover:text-sidebar-foreground transition-all">
+              <ChevronRight className={`h-4 w-4 transition-transform duration-300 ${desktopSidebarOpen ? "rotate-180" : ""}`} />
+            </div>
+
+            {/* Vertical label when collapsed */}
+            {!desktopSidebarOpen && (
+              <span
+                className="text-[9px] font-extrabold uppercase tracking-widest text-sidebar-subtle-foreground group-hover:text-sidebar-foreground transition-colors select-none mt-4"
+                style={{ writingMode: "vertical-rl", textOrientation: "mixed" }}
+              >
+                {t("dashboard.sitesEditor.panelEditor")}
+              </span>
+            )}
           </div>
 
+          {/* Active Section Indicator (Bottom) */}
+          <div
+            className="flex flex-col items-center justify-center p-1"
+            title={t("dashboard.sitesEditor.activeSectionTitle", undefined, {
+                    label: pageOrderSections.find((s) => s.key === activeTab)?.label || activeTab,
+                  })}
+          >
+            <span
+              className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 shadow-xs"
+              style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
+            >
+              {pageOrderSections.findIndex(s => s.key === activeTab) + 1 || 1}
+            </span>
+          </div>
         </div>
+
+      </div>
 
         {/* ════ RIGHT CANVAS ════ */}
         <div
@@ -2617,10 +2652,10 @@ export default function SiteEditorPage() {
                   title={autosaveStatus === "saving" ? t("dashboard.sitesEditor.saving") : autosaveStatus === "saved" ? t("dashboard.sitesEditor.saved") : t("dashboard.sitesEditor.autosaveFailed")}
                   aria-label={autosaveStatus === "saving" ? t("dashboard.sitesEditor.saving") : autosaveStatus === "saved" ? t("dashboard.sitesEditor.saved") : t("dashboard.sitesEditor.autosaveFailed")}
                   className={`flex h-6 w-6 items-center justify-center rounded-full border ${autosaveStatus === "saving"
-                    ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:border-amber-400/25 dark:text-amber-300"
-                    : autosaveStatus === "saved"
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                      : "border-red-500/30 bg-red-500/10 text-red-800 dark:border-red-400/25 dark:text-red-300"
+                      ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:border-amber-400/25 dark:text-amber-300"
+                      : autosaveStatus === "saved"
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        : "border-red-500/30 bg-red-500/10 text-red-800 dark:border-red-400/25 dark:text-red-300"
                     }`}
                   data-edu="autosave"
                 >
@@ -2641,10 +2676,10 @@ export default function SiteEditorPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setConfirmPublishOpen(true);
-                      setModerationViolations(null);
-                      setAppealed(false);
-                    }}
+                  setConfirmPublishOpen(true);
+                  setModerationViolations(null);
+                  setAppealed(false);
+                }}
                     disabled={publishing || isSuspended}
                     className="flex h-7 items-center gap-1 rounded-lg px-2.5 text-[11px] font-semibold text-primary-foreground transition-all hover:brightness-110 disabled:opacity-60"
                     style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
@@ -2657,10 +2692,10 @@ export default function SiteEditorPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setPublishModalOpen(true);
-                    setModerationViolations(null);
-                    setAppealed(false);
-                  }}
+                  setPublishModalOpen(true);
+                  setModerationViolations(null);
+                  setAppealed(false);
+                }}
                   data-edu="publish-btn"
                   disabled={isSuspended}
                   className="flex h-7 items-center gap-1 rounded-lg px-3 text-[11px] font-semibold text-primary-foreground"
@@ -3017,114 +3052,118 @@ export default function SiteEditorPage() {
             )}
 
             <VariantEligibilityProvider value={variantEligibilityCtx}>
-              <SectionShortcutContext.Provider value={editContactShortcut}>
-                <SectionVisibilityProvider
-                  enabled={!pendingDiff}
-                  hideable={BODY_SECTION_KEYS}
-                  hidden={hiddenSections}
-                  onToggle={handleToggleFromPreview}
-                  statusOf={(k) => getSectionStatus(k, designToken, content)}
-                >
-                  <SectionReorderProvider
-                    enabled={!pendingDiff}
-                    order={previewBodyOrder}
-                    getLabel={(k) => getSectionLabel(k, locale)}
-                    onMove={handleReorderSection}
-                  >
-                    {(() => {
-                      const canvasSite = (
-                        <>
-                          <TemplateComponent
-                            content={content}
-                            design_token={designToken ?? null}
-                            viewMode="editor"
-                            isEditorMode={true}
-                            editorSiteId={siteId}
-                            activeSection={activeTab}
-                            onSelectSection={handlePreviewSelectSection}
-                            onRegenSection={handleRegenWithPremiumCheck}
-                            onUpdateField={updateField}
-                            onUpdateSectionVariant={updateSectionVariant}
-                            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                            onEditingStateChange={(editing) => { isInlineEditingRef.current = editing; }}
-                            onSubmitLead={async () => { }}
-                            tenantDomain={siteDetails?.subdomain ? tenantHost(siteDetails.subdomain) : ""}
-                            isPremium={activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise"}
-                            language={siteDetails?.language}
-                          />
-                          <SeoPreviewSection
-                            seo={content?.seo}
-                            activeSection={activeTab}
-                            onSelectSection={handlePreviewSelectSection}
-                            tenantDomain={siteDetails?.subdomain ? tenantHost(siteDetails.subdomain) : ""}
-                          />
-                        </>
-                      );
+            <SectionShortcutContext.Provider value={editContactShortcut}>
+              <SectionVisibilityProvider
+                enabled={!pendingDiff}
+                hideable={BODY_SECTION_KEYS}
+                hidden={hiddenSections}
+                onToggle={handleToggleFromPreview}
+                statusOf={(k) => getSectionStatus(k, designToken, content)}
+              >
+              <SectionReorderProvider
+                enabled={!pendingDiff}
+                order={previewBodyOrder}
+                getLabel={(k) => getSectionLabel(k, locale)}
+                onMove={handleReorderSection}
+              >
+                {(() => {
+                  const canvasSite = (
+                    <>
+                      <TemplateComponent
+                        content={content}
+                        design_token={designToken ?? null}
+                        viewMode="editor"
+                        isEditorMode={true}
+                        editorSiteId={siteId}
+                        activeSection={activeTab}
+                        onSelectSection={handlePreviewSelectSection}
+                        onRegenSection={handleRegenWithPremiumCheck}
+                        onUpdateField={updateField}
+                        onUpdateSectionVariant={updateSectionVariant}
+                        collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                        onEditingStateChange={(editing) => { isInlineEditingRef.current = editing; }}
+                        onSubmitLead={async () => { }}
+                        tenantDomain={siteDetails?.subdomain ? tenantHost(siteDetails.subdomain) : ""}
+                        isPremium={activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise"}
+                        language={siteDetails?.language}
+                      />
+                      <SeoPreviewSection
+                        seo={content?.seo}
+                        activeSection={activeTab}
+                        onSelectSection={handlePreviewSelectSection}
+                        tenantDomain={siteDetails?.subdomain ? tenantHost(siteDetails.subdomain) : ""}
+                      />
+                    </>
+                  );
 
-                      if (device === "mobile") {
-                        return (
-                          <div className="relative mx-auto my-6 h-[760px] w-[375px] flex-shrink-0 rounded-[40px] border-[12px] border-slate-900 bg-slate-950 shadow-2xl ring-4 ring-slate-800 transition-all duration-300">
-                            <div className="absolute left-1/2 top-3 z-50 h-4 w-28 -translate-x-1/2 rounded-full bg-slate-900" />
-                            <div
-                              className="h-full w-full overflow-hidden rounded-[28px] bg-white relative z-10"
-                              style={{ transform: "translate3d(0, 0, 0)", isolation: "isolate" }}
-                            >
-                              <div
-                                style={{
-                                  width: "181.81%",
-                                  height: "181.81%",
-                                  transform: "scale(0.55)",
-                                  transformOrigin: "top left"
-                                }}
-                                className="overflow-y-auto h-full"
-                              >
-                                {canvasSite}
-                              </div>
-                              {renderPreviewColorModeButton("flex absolute left-3 bottom-3 scale-[0.75] origin-bottom-left")}
-                            </div>
-                            <div className="absolute bottom-2 left-1/2 z-50 h-1 w-24 -translate-x-1/2 rounded-full bg-slate-700" />
+                  if (device === "mobile") {
+                    return (
+                      <div className="relative mx-auto my-6 h-[760px] w-[375px] flex-shrink-0 rounded-[40px] border-[12px] border-slate-900 bg-slate-950 shadow-2xl ring-4 ring-slate-800 transition-all duration-300">
+                        <div className="absolute left-1/2 top-3 z-50 h-4 w-28 -translate-x-1/2 rounded-full bg-slate-900" />
+                        <div
+                          className="h-full w-full overflow-hidden rounded-[28px] bg-white relative z-10"
+                          style={{ transform: "translate3d(0, 0, 0)", isolation: "isolate" }}
+                        >
+                          <div
+                            style={{
+                              width: "181.81%",
+                              height: "181.81%",
+                              transform: "scale(0.55)",
+                              transformOrigin: "top left"
+                            }}
+                            className="overflow-y-auto h-full"
+                          >
+                            {canvasSite}
                           </div>
-                        );
-                      }
-
-                      if (device === "tablet") {
-                        return (
-                          <div className="relative mx-auto my-6 h-[900px] w-[768px] flex-shrink-0 rounded-[24px] border-[10px] border-slate-900 bg-slate-950 shadow-2xl ring-4 ring-slate-800 transition-all duration-300">
-                            <div className="absolute left-1/2 top-2 z-50 h-3 w-16 -translate-x-1/2 rounded-full bg-slate-900" />
-                            <div
-                              className="h-full w-full overflow-hidden rounded-[14px] bg-white relative z-10"
-                              style={{ transform: "translate3d(0, 0, 0)", isolation: "isolate" }}
-                            >
-                              <div
-                                style={{
-                                  width: "150%",
-                                  height: "150%",
-                                  transform: "scale(0.667)",
-                                  transformOrigin: "top left"
-                                }}
-                                className="overflow-y-auto h-full"
-                              >
-                                {canvasSite}
-                              </div>
-                              {renderPreviewColorModeButton("flex absolute left-4 bottom-4 scale-[0.85] origin-bottom-left")}
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <div className="w-full overflow-hidden">
-                          {canvasSite}
+                          {renderPreviewColorModeButton("absolute left-3 bottom-3 z-40 scale-[0.75] origin-bottom-left")}
                         </div>
-                      );
-                    })()}
-                  </SectionReorderProvider>
-                </SectionVisibilityProvider>
-              </SectionShortcutContext.Provider>
+                        <div className="absolute bottom-2 left-1/2 z-50 h-1 w-24 -translate-x-1/2 rounded-full bg-slate-700" />
+                      </div>
+                    );
+                  }
+
+                  if (device === "tablet") {
+                    return (
+                      <div className="relative mx-auto my-6 h-[900px] w-[768px] flex-shrink-0 rounded-[24px] border-[10px] border-slate-900 bg-slate-950 shadow-2xl ring-4 ring-slate-800 transition-all duration-300">
+                        <div className="absolute left-1/2 top-2 z-50 h-3 w-16 -translate-x-1/2 rounded-full bg-slate-900" />
+                        <div
+                          className="h-full w-full overflow-hidden rounded-[14px] bg-white relative z-10"
+                          style={{ transform: "translate3d(0, 0, 0)", isolation: "isolate" }}
+                        >
+                          <div
+                            style={{
+                              width: "150%",
+                              height: "150%",
+                              transform: "scale(0.667)",
+                              transformOrigin: "top left"
+                            }}
+                            className="overflow-y-auto h-full"
+                          >
+                            {canvasSite}
+                          </div>
+                          {renderPreviewColorModeButton("absolute left-4 bottom-4 z-40 scale-[0.85] origin-bottom-left")}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="w-full overflow-hidden">
+                      {canvasSite}
+                    </div>
+                  );
+                })()}
+            </SectionReorderProvider>
+            </SectionVisibilityProvider>
+            </SectionShortcutContext.Provider>
             </VariantEligibilityProvider>
           </div>
 
-          {device === "desktop" && renderPreviewColorModeButton("hidden md:flex absolute left-5 bottom-5")}
+          {device === "desktop" && (
+            <div className="hidden md:block">
+              {renderPreviewColorModeButton("absolute left-5 bottom-5 z-40")}
+            </div>
+          )}
 
           {/* Mobile bottom sheet */}
           <div
@@ -3633,10 +3672,10 @@ export default function SiteEditorPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setConfirmPublishOpen(true);
-                    setModerationViolations(null);
-                    setAppealed(false);
-                  }}
+                  setConfirmPublishOpen(true);
+                  setModerationViolations(null);
+                  setAppealed(false);
+                }}
                   disabled={publishing || isSuspended}
                   className="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
                 >
@@ -3649,10 +3688,10 @@ export default function SiteEditorPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setPublishModalOpen(true);
-                    setModerationViolations(null);
-                    setAppealed(false);
-                  }}
+                  setPublishModalOpen(true);
+                  setModerationViolations(null);
+                  setAppealed(false);
+                }}
                   disabled={isSuspended}
                   className="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
                 >

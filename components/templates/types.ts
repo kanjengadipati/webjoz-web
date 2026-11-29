@@ -266,6 +266,8 @@ export interface DesignToken {
     hero_style?: HeroStyle;
     section_spacing?: "compact" | "normal" | "relaxed";
     corner_radius?: "sharp" | "soft" | "rounded";
+    show_color_mode_toggle?: boolean;
+    color_mode_toggle_variant?: "circle" | "pill" | "capsule-glass" | "square-soft";
     /** Sections whose variant the user picked by hand; kept on design regenerate. */
     section_variants_manual?: Record<string, boolean>;
     section_variants?: {
