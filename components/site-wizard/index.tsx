@@ -2903,7 +2903,10 @@ export function SiteWizard({
 
           {/* Preview Dark / Light Mode Toggle */}
           {preview.previewState === "result" && (() => {
-            const activeToken = preview.previewData?.design_token ?? preview.streamedDesignToken;
+            const activeToken =
+              themeDraft.previewToken ??
+              preview.previewData?.design_token ??
+              preview.streamedDesignToken;
             const previewIsDark =
               activeToken?.theme_mode === "dark" ||
               (activeToken?.theme_mode !== "light" && isColorDark(activeToken?.palette?.background));
@@ -2915,13 +2918,10 @@ export function SiteWizard({
                 type="button"
                 onClick={() => {
                   const nextThemeMode = previewIsDark ? "light" : "dark";
-                  preview.setPreviewData((prev) => {
-                    if (!prev) return prev;
-                    const nextToken = { ...(prev.design_token || {}), theme_mode: nextThemeMode };
-                    preview.setStreamedDesignToken(nextToken);
-                    preview.streamedTokenRef.current = nextToken;
-                    return { ...prev, design_token: nextToken };
-                  });
+                  themeDraft.applyNow({ theme_mode: nextThemeMode });
+                  const nextToken = { ...(activeToken || {}), theme_mode: nextThemeMode };
+                  preview.setStreamedDesignToken(nextToken);
+                  preview.streamedTokenRef.current = nextToken;
                 }}
                 title={toggleLabel}
                 aria-label={toggleLabel}
