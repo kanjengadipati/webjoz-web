@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, RefreshCw, X } from "lucide-react";
+import Image from "next/image";
+import { ChevronDown, Sparkles, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { getHeroMeta } from "@/components/sections/hero/meta";
 import type { DesignToken } from "@/components/templates/types";
@@ -12,14 +13,17 @@ interface RecommendationDropdownProps {
   options: LayoutOptionItem[];
   activeIndex: number;
   designToken?: DesignToken | null;
+  /** Hero image URL from previewData.content.hero.image_url */
+  heroImageUrl?: string | null;
+  /** Business name shown in thumbnail */
+  siteName?: string | null;
   onSelect: (index: number) => void;
   onOpenChange?: (open: boolean) => void;
 }
 
-function resolveWireframeTokens(
-  designToken?: DesignToken | null,
-  opt?: LayoutOptionItem,
-) {
+// ─── Token helpers ───────────────────────────────────────────────────────────
+
+function resolveTokens(designToken?: DesignToken | null, opt?: LayoutOptionItem) {
   const isDark = (opt?.themeModeOverride ?? designToken?.theme_mode) === "dark";
   const basePalette = opt?.paletteOverride
     ? opt.paletteOverride
@@ -28,212 +32,211 @@ function resolveWireframeTokens(
       : designToken?.palette;
 
   const bg = basePalette?.background || (isDark ? "#0f172a" : "#f8fafc");
-  const surface = basePalette?.surface || (isDark ? "#1e293b" : "#e2e8f0");
   const primary = basePalette?.primary || "#6366f1";
-  const accent = basePalette?.accent || primary;
   const text = basePalette?.text || (isDark ? "#f8fafc" : "#0f172a");
-
   const radiusMode = designToken?.layout?.corner_radius || "soft";
-  const radius =
-    radiusMode === "sharp" ? "0px" : radiusMode === "rounded" ? "8px" : "4px";
-  const ctaRadius =
-    radiusMode === "sharp" ? "0px" : radiusMode === "rounded" ? "9999px" : "4px";
+  const radius = radiusMode === "sharp" ? "0px" : radiusMode === "rounded" ? "10px" : "5px";
 
-  const headingFont = designToken?.typography?.heading_font || "inherit";
-  const headingWeight = designToken?.typography?.heading_weight || "700";
-
-  return { bg, surface, primary, accent, text, radius, ctaRadius, headingFont, headingWeight };
+  return { bg, primary, text, radius, isDark };
 }
 
-function HeroWireframeThumb({
+// ─── Mini thumbnail ───────────────────────────────────────────────────────────
+
+/**
+ * Renders a mini ~88×72px card that mimics the hero layout using the REAL hero
+ * image + site name, palette-tinted per option.
+ */
+function HeroRealThumb({
   heroStyle,
+  siteName,
+  heroImageUrl,
   designToken,
   opt,
 }: {
   heroStyle: string;
+  siteName?: string | null;
+  heroImageUrl?: string | null;
   designToken?: DesignToken | null;
   opt?: LayoutOptionItem;
 }) {
-  const tk = resolveWireframeTokens(designToken, opt);
+  const tk = resolveTokens(designToken, opt);
   const meta = getHeroMeta(heroStyle);
   const layout = meta?.wireframeLayout || "split";
+  const name = siteName || "Site";
+  const hasImg = !!heroImageUrl;
 
-  const mutedLine = `color-mix(in srgb, ${tk.text} 32%, transparent)`;
-  const subtleBlock = `color-mix(in srgb, ${tk.primary} 20%, ${tk.surface})`;
+  const nameEl = (
+    <span
+      className="text-[7px] font-bold leading-tight block line-clamp-2"
+      style={{ color: tk.text, lineHeight: 1.2 }}
+    >
+      {name}
+    </span>
+  );
+  const accentBar = (
+    <div
+      className="h-[2px] w-5 rounded-full mt-0.5"
+      style={{ background: tk.primary }}
+    />
+  );
 
+  // ── Layouts ────────────────────────────────────────────────────────────────
+
+  // profile-cutout: text left, circle avatar right
   if (heroStyle === "profile-cutout") {
     return (
       <div
-        className="w-[74px] h-[48px] shrink-0 overflow-hidden p-1.5 flex items-end justify-between gap-1 border border-white/15"
+        className="w-[88px] h-[72px] shrink-0 overflow-hidden flex items-end justify-between gap-1 p-1.5 border border-white/10"
         style={{ background: tk.bg, borderRadius: tk.radius }}
       >
-        <div className="flex-1 flex flex-col justify-center gap-0.5 h-full">
-          <span
-            className="text-[9px] leading-none block truncate"
-            style={{ color: tk.text, fontFamily: tk.headingFont, fontWeight: tk.headingWeight as any }}
-          >
-            Aa
-          </span>
-          <div className="w-full h-2.5 px-1 flex items-center" style={{ background: tk.primary, borderRadius: tk.radius }}>
-            <div className="w-3/4 h-[2px] rounded-full bg-white/85" />
-          </div>
-          <div className="w-2/3 h-1.5" style={{ background: tk.text, borderRadius: tk.ctaRadius }} />
+        <div className="flex-1 flex flex-col justify-end gap-0.5">
+          {nameEl}
+          {accentBar}
         </div>
+        {/* avatar circle */}
         <div
-          className="w-5 h-9 rounded-t-full flex flex-col items-center pt-1 shrink-0"
-          style={{ background: subtleBlock, border: `1px solid ${tk.primary}55` }}
+          className="relative w-9 h-9 rounded-full overflow-hidden shrink-0 mb-0.5 border-2"
+          style={{ borderColor: tk.primary }}
         >
-          <div className="w-2 h-2 rounded-full" style={{ background: tk.primary }} />
-          <div className="w-3.5 h-4 rounded-t-md mt-0.5 opacity-70" style={{ background: tk.primary }} />
+          {hasImg ? (
+            <Image src={heroImageUrl!} alt="" fill sizes="36px" className="object-cover" unoptimized />
+          ) : (
+            <div className="w-full h-full" style={{ background: `color-mix(in srgb, ${tk.primary} 40%, ${tk.bg})` }} />
+          )}
         </div>
       </div>
     );
   }
 
+  // centered: photo top, text below centered
   if (layout === "centered") {
     return (
       <div
-        className="w-[74px] h-[48px] shrink-0 overflow-hidden p-1.5 flex flex-col items-center justify-center gap-1 border border-white/15"
+        className="w-[88px] h-[72px] shrink-0 overflow-hidden flex flex-col border border-white/10"
         style={{ background: tk.bg, borderRadius: tk.radius }}
       >
-        <span
-          className="text-[10px] leading-none"
-          style={{ color: tk.text, fontFamily: tk.headingFont, fontWeight: tk.headingWeight as any }}
-        >
-          Aa
-        </span>
-        <div className="w-10 h-[2px] rounded-full" style={{ background: mutedLine }} />
-        <div className="w-7 h-2" style={{ background: tk.primary, borderRadius: tk.ctaRadius }} />
+        <div className="relative flex-1 overflow-hidden">
+          {hasImg ? (
+            <Image src={heroImageUrl!} alt="" fill sizes="88px" className="object-cover" unoptimized />
+          ) : (
+            <div className="w-full h-full" style={{ background: `color-mix(in srgb, ${tk.primary} 25%, ${tk.bg})` }} />
+          )}
+        </div>
+        <div className="p-1 flex flex-col items-center">
+          {nameEl}
+          {accentBar}
+        </div>
       </div>
     );
   }
 
+  // full-bleed: image fills entirely, text overlay at bottom
   if (layout === "full-bleed") {
     return (
       <div
-        className="w-[74px] h-[48px] shrink-0 overflow-hidden p-1.5 flex flex-col justify-end gap-0.5 relative border border-white/15"
-        style={{
-          background: `linear-gradient(135deg, color-mix(in srgb, ${tk.primary} 48%, ${tk.bg}), color-mix(in srgb, ${tk.accent} 32%, ${tk.surface}))`,
-          borderRadius: tk.radius,
-        }}
+        className="w-[88px] h-[72px] shrink-0 overflow-hidden relative flex items-end border border-white/10"
+        style={{ borderRadius: tk.radius }}
       >
-        <span
-          className="text-[9px] leading-none"
-          style={{ color: tk.text, fontFamily: tk.headingFont, fontWeight: tk.headingWeight as any }}
-        >
-          Aa
-        </span>
-        <div className="w-9 h-[2px] rounded-full" style={{ background: mutedLine }} />
-        <div className="w-6 h-1.5" style={{ background: tk.primary, borderRadius: tk.ctaRadius }} />
+        {hasImg ? (
+          <Image src={heroImageUrl!} alt="" fill sizes="88px" className="object-cover" unoptimized />
+        ) : (
+          <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${tk.primary}80, ${tk.bg})` }} />
+        )}
+        {/* gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+        <div className="relative p-1.5">
+          <span
+            className="text-[7px] font-bold leading-tight block line-clamp-2 text-white"
+            style={{ lineHeight: 1.2 }}
+          >
+            {name}
+          </span>
+          {accentBar}
+        </div>
       </div>
     );
   }
 
-  if (layout === "bento") {
+  // bento / mosaic: 2-col grid
+  if (layout === "bento" || layout === "mosaic") {
     return (
       <div
-        className="w-[74px] h-[48px] shrink-0 overflow-hidden p-1.5 grid grid-cols-3 gap-1 border border-white/15"
+        className="w-[88px] h-[72px] shrink-0 overflow-hidden grid grid-cols-2 gap-0.5 p-0.5 border border-white/10"
         style={{ background: tk.bg, borderRadius: tk.radius }}
       >
-        <div className="col-span-2 flex flex-col justify-between p-1" style={{ background: tk.surface, borderRadius: tk.radius }}>
-          <span
-            className="text-[8px] leading-none"
-            style={{ color: tk.text, fontFamily: tk.headingFont, fontWeight: tk.headingWeight as any }}
-          >
-            Aa
-          </span>
-          <div className="w-5 h-1.5" style={{ background: tk.primary, borderRadius: tk.ctaRadius }} />
+        <div className="flex flex-col justify-end p-1 gap-0.5" style={{ background: `color-mix(in srgb, ${tk.primary} 10%, ${tk.bg})`, borderRadius: tk.radius }}>
+          {nameEl}
+          {accentBar}
         </div>
-        <div className="col-span-1 flex flex-col gap-1">
-          <div className="flex-1" style={{ background: subtleBlock, borderRadius: tk.radius }} />
-          <div className="flex-1" style={{ background: tk.primary, opacity: 0.75, borderRadius: tk.radius }} />
+        <div className="relative overflow-hidden" style={{ borderRadius: tk.radius }}>
+          {hasImg ? (
+            <Image src={heroImageUrl!} alt="" fill sizes="44px" className="object-cover" unoptimized />
+          ) : (
+            <div className="w-full h-full" style={{ background: `color-mix(in srgb, ${tk.primary} 30%, ${tk.bg})` }} />
+          )}
         </div>
       </div>
     );
   }
 
-  if (layout === "mosaic") {
-    return (
-      <div
-        className="w-[74px] h-[48px] shrink-0 overflow-hidden p-1.5 flex items-center gap-1 border border-white/15"
-        style={{ background: tk.bg, borderRadius: tk.radius }}
-      >
-        <div className="flex-1 flex flex-col gap-1">
-          <span
-            className="text-[9px] leading-none"
-            style={{ color: tk.text, fontFamily: tk.headingFont, fontWeight: tk.headingWeight as any }}
-          >
-            Aa
-          </span>
-          <div className="w-full h-[2px] rounded-full" style={{ background: mutedLine }} />
-          <div className="w-5 h-1.5" style={{ background: tk.primary, borderRadius: tk.ctaRadius }} />
-        </div>
-        <div className="w-7 h-full grid grid-cols-2 gap-0.5">
-          <div className="col-span-1 row-span-2" style={{ background: subtleBlock, borderRadius: tk.radius }} />
-          <div style={{ background: tk.primary, opacity: 0.65, borderRadius: tk.radius }} />
-          <div style={{ background: tk.surface, borderRadius: tk.radius }} />
-        </div>
-      </div>
-    );
-  }
-
+  // layers: stacked card effect
   if (layout === "layers") {
     return (
       <div
-        className="w-[74px] h-[48px] shrink-0 overflow-hidden p-1.5 flex items-center gap-1.5 border border-white/15"
+        className="w-[88px] h-[72px] shrink-0 overflow-hidden relative border border-white/10"
         style={{ background: tk.bg, borderRadius: tk.radius }}
       >
-        <div className="flex-1 flex flex-col gap-1">
-          <span
-            className="text-[9px] leading-none"
-            style={{ color: tk.text, fontFamily: tk.headingFont, fontWeight: tk.headingWeight as any }}
-          >
-            Aa
-          </span>
-          <div className="w-6 h-1.5" style={{ background: tk.primary, borderRadius: tk.ctaRadius }} />
-        </div>
-        <div className="relative w-7 h-8 shrink-0">
-          <div
-            className="absolute inset-0 translate-x-1 -translate-y-0.5"
-            style={{ background: tk.surface, borderRadius: tk.radius, border: `1px solid ${tk.primary}40` }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{ background: subtleBlock, borderRadius: tk.radius, border: `1px solid ${tk.primary}70` }}
-          />
+        {/* back card */}
+        <div
+          className="absolute inset-2 translate-x-1 translate-y-1 overflow-hidden"
+          style={{ background: `color-mix(in srgb, ${tk.primary} 20%, ${tk.bg})`, borderRadius: tk.radius }}
+        />
+        {/* front card */}
+        <div
+          className="absolute inset-2 overflow-hidden flex flex-col"
+          style={{ background: tk.bg, borderRadius: tk.radius, border: `1px solid ${tk.primary}50` }}
+        >
+          <div className="relative flex-1 overflow-hidden">
+            {hasImg && <Image src={heroImageUrl!} alt="" fill sizes="72px" className="object-cover" unoptimized />}
+          </div>
+          <div className="p-0.5">
+            {nameEl}
+            {accentBar}
+          </div>
         </div>
       </div>
     );
   }
 
-  // Default: split / editorial / carousel
+  // Default / split / editorial / carousel: left text, right photo
   return (
     <div
-      className="w-[74px] h-[48px] shrink-0 overflow-hidden p-1.5 flex items-center gap-1.5 border border-white/15"
+      className="w-[88px] h-[72px] shrink-0 overflow-hidden flex border border-white/10"
       style={{ background: tk.bg, borderRadius: tk.radius }}
     >
-      <div className="flex-1 flex flex-col gap-1">
-        <span
-          className="text-[9px] leading-none"
-          style={{ color: tk.text, fontFamily: tk.headingFont, fontWeight: tk.headingWeight as any }}
-        >
-          Aa
-        </span>
-        <div className="w-full h-[2px] rounded-full" style={{ background: mutedLine }} />
-        <div className="w-6 h-1.5" style={{ background: tk.primary, borderRadius: tk.ctaRadius }} />
+      <div className="flex-1 flex flex-col justify-end p-1.5 gap-0.5">
+        {nameEl}
+        {accentBar}
       </div>
-      <div
-        className="w-7 h-8 shrink-0"
-        style={{ background: subtleBlock, borderRadius: tk.radius, border: `1px solid ${tk.primary}45` }}
-      />
+      <div className="relative w-9 overflow-hidden shrink-0" style={{ borderRadius: `0 ${tk.radius} ${tk.radius} 0` }}>
+        {hasImg ? (
+          <Image src={heroImageUrl!} alt="" fill sizes="36px" className="object-cover" unoptimized />
+        ) : (
+          <div className="w-full h-full" style={{ background: `color-mix(in srgb, ${tk.primary} 30%, ${tk.bg})` }} />
+        )}
+      </div>
     </div>
   );
 }
+
+// ─── Main dropdown ────────────────────────────────────────────────────────────
 
 export function RecommendationDropdown({
   options,
   activeIndex,
   designToken,
+  heroImageUrl,
+  siteName,
   onSelect,
   onOpenChange,
 }: RecommendationDropdownProps) {
@@ -241,10 +244,13 @@ export function RecommendationDropdown({
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const toggleOpen = useCallback((next: boolean) => {
-    setOpen(next);
-    onOpenChange?.(next);
-  }, [onOpenChange]);
+  const toggleOpen = useCallback(
+    (next: boolean) => {
+      setOpen(next);
+      onOpenChange?.(next);
+    },
+    [onOpenChange],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -257,7 +263,6 @@ export function RecommendationDropdown({
       }
     };
     window.addEventListener("keydown", handleKey);
-    // use capture:true so clicks on portals/fixed elements still bubble
     document.addEventListener("mousedown", handleClickOutside, true);
     return () => {
       window.removeEventListener("keydown", handleKey);
@@ -266,6 +271,7 @@ export function RecommendationDropdown({
   }, [open, toggleOpen]);
 
   const total = options.length;
+
   const getOptionLabel = (opt: LayoutOptionItem) => {
     if (opt.templateId !== "TEMPLATE_DYNAMIC" && TEMPLATE_NAMES[opt.templateId]) {
       return TEMPLATE_NAMES[opt.templateId];
@@ -277,16 +283,29 @@ export function RecommendationDropdown({
     return opt.heroStyle;
   };
 
+  const getOptionDesc = (opt: LayoutOptionItem) => {
+    const meta = getHeroMeta(opt.heroStyle);
+    if (meta?.descriptionKey) {
+      return t(`dashboard.sitesEditor.${meta.descriptionKey}`, meta.description);
+    }
+    return meta?.description || meta?.label || "";
+  };
+
   return (
     <div ref={containerRef} className="relative shrink-0">
+      {/* ── Trigger button ── */}
       <button
         type="button"
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => toggleOpen(!open)}
-        className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-200 border border-white/10 bg-white/[0.06] transition-all hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95 cursor-pointer"
+        className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition-all active:scale-95 cursor-pointer ${
+          open
+            ? "bg-white/15 border-white/30 text-white"
+            : "text-slate-200 border-white/10 bg-white/[0.06] hover:bg-white/10 hover:border-white/20 hover:text-white"
+        }`}
       >
-        <RefreshCw size={11} />
+        <Sparkles size={11} />
         <span className="hidden sm:inline">
           {t("dashboard.wizard.btnTryOtherRecommendation", "Coba rekomendasi lain ({current}/{total})", {
             current: String(activeIndex + 1),
@@ -296,7 +315,10 @@ export function RecommendationDropdown({
         <span className="sm:hidden">
           {activeIndex + 1}/{total}
         </span>
-        <ChevronDown size={11} className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          size={11}
+          className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
       {open && (
@@ -306,35 +328,44 @@ export function RecommendationDropdown({
             className="fixed inset-0 z-[79] bg-black/60 backdrop-blur-[2px] sm:hidden"
             onClick={() => toggleOpen(false)}
           />
+
+          {/* Panel */}
           <div
             role="listbox"
-            aria-label={t("dashboard.wizard.recommendationDropdownTitle", "Pilih Rekomendasi Desain")}
-            className="fixed inset-x-3 bottom-3 z-[80] sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:left-0 sm:mt-2 sm:w-[340px] rounded-2xl bg-[#161920] border border-white/12 shadow-[0_16px_48px_rgba(0,0,0,0.65)] overflow-hidden animate-in fade-in slide-in-from-bottom-2 sm:slide-in-from-top-2 duration-200"
+            aria-label={t("dashboard.wizard.recommendationDropdownTitle", "Design Recommendation")}
+            className="fixed inset-x-3 bottom-3 z-[80] sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:left-0 sm:mt-2 sm:w-[380px] rounded-2xl bg-[#161920] border border-white/[0.12] shadow-[0_20px_60px_rgba(0,0,0,0.75)] overflow-hidden animate-in fade-in slide-in-from-bottom-2 sm:slide-in-from-top-2 duration-200"
           >
-            <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-white/10">
-              <span className="text-xs font-bold text-slate-100">
-                {t("dashboard.wizard.recommendationDropdownTitle", "Pilih Rekomendasi Desain")}
-              </span>
+            {/* Header */}
+            <div className="flex items-start justify-between px-4 pt-4 pb-3 border-b border-white/[0.08]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-white/[0.08] border border-white/10 flex items-center justify-center shrink-0">
+                  <Sparkles size={14} className="text-indigo-300" />
+                </div>
+                <div>
+                  <p className="text-[13px] font-bold text-slate-100 leading-tight">
+                    {t("dashboard.wizard.recommendationDropdownTitle", "Design Recommendation")}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    {t("dashboard.wizard.recommendationDropdownSubtitle", "Pilih layout yang sesuai kebutuhanmu")}
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => toggleOpen(false)}
-                className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0 mt-0.5"
                 aria-label="Close"
               >
                 <X size={14} />
               </button>
             </div>
 
-            <div className="max-h-[65vh] sm:max-h-[380px] overflow-y-auto p-2 space-y-1.5">
+            {/* Options list */}
+            <div className="max-h-[60vh] sm:max-h-[400px] overflow-y-auto p-2 space-y-1">
               {options.map((opt) => {
                 const isActive = opt.index === activeIndex;
                 const label = getOptionLabel(opt);
-                const subtitle =
-                  opt.changedSectionsCount > 0
-                    ? t("dashboard.wizard.recommendationSectionsAdjusted", "+{count} bagian disesuaikan", {
-                        count: String(opt.changedSectionsCount),
-                      })
-                    : t("dashboard.wizard.recommendationHeroOnly", "Tata letak hero & struktur");
+                const desc = getOptionDesc(opt);
 
                 return (
                   <button
@@ -346,42 +377,71 @@ export function RecommendationDropdown({
                       onSelect(opt.index);
                       toggleOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all cursor-pointer border ${
+                    className={`w-full flex items-center gap-3 p-2 rounded-xl text-left transition-all cursor-pointer border ${
                       isActive
-                        ? "bg-white/12 border-white/25 text-white"
-                        : "bg-white/[0.03] border-transparent hover:bg-white/[0.08] hover:border-white/10 text-slate-200"
+                        ? "bg-white/[0.08] border-white/20"
+                        : "bg-transparent border-transparent hover:bg-white/[0.05] hover:border-white/10"
                     }`}
                   >
-                    <HeroWireframeThumb
+                    {/* Thumbnail */}
+                    <HeroRealThumb
                       heroStyle={opt.heroStyle}
+                      siteName={siteName}
+                      heroImageUrl={heroImageUrl}
                       designToken={designToken}
                       opt={opt}
                     />
+
+                    {/* Label + desc */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-semibold truncate">
-                          {opt.index + 1}. {label}
+                        <span
+                          className={`text-[12px] font-semibold truncate ${isActive ? "text-white" : "text-slate-200"}`}
+                        >
+                          {opt.index + 1}. Hero: {label}
                         </span>
                         {opt.isBase && (
-                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/25">
-                            {t("dashboard.wizard.recommendationPrimaryBadge", "Utama")}
+                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/25 shrink-0">
+                            {t("dashboard.wizard.recommendationPrimaryBadge", "PRIMARY")}
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                        {subtitle}
+                      <p className="text-[11px] text-slate-400 truncate mt-0.5 leading-snug">
+                        {desc ||
+                          (opt.changedSectionsCount > 0
+                            ? t("dashboard.wizard.recommendationSectionsAdjusted", "+{count} bagian disesuaikan", {
+                                count: String(opt.changedSectionsCount),
+                              })
+                            : t("dashboard.wizard.recommendationHeroOnly", "Tata letak hero & struktur"))}
                       </p>
                     </div>
-                    <div className="shrink-0 w-5 flex justify-end">
-                      {isActive && (
-                        <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center">
-                          <Check size={11} />
-                        </span>
-                      )}
+
+                    {/* Radio indicator */}
+                    <div
+                      className={`shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
+                        isActive
+                          ? "border-indigo-400 bg-indigo-500"
+                          : "border-white/20 bg-transparent"
+                      }`}
+                    >
+                      {isActive && <div className="w-2 h-2 rounded-full bg-white" />}
                     </div>
                   </button>
                 );
               })}
+            </div>
+
+            {/* Footer */}
+            <div className="px-4 py-2.5 border-t border-white/[0.08] flex items-center gap-2">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="text-slate-500 shrink-0">
+                <rect x="1" y="1" width="5" height="4" rx="1" fill="currentColor" opacity="0.5" />
+                <rect x="8" y="1" width="5" height="4" rx="1" fill="currentColor" opacity="0.5" />
+                <rect x="1" y="7" width="5" height="6" rx="1" fill="currentColor" opacity="0.3" />
+                <rect x="8" y="7" width="5" height="6" rx="1" fill="currentColor" opacity="0.3" />
+              </svg>
+              <span className="text-[11px] text-slate-500">
+                {t("dashboard.wizard.recommendationViewAll", "Lihat semua rekomendasi")}
+              </span>
             </div>
           </div>
         </>

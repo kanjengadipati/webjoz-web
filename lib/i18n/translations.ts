@@ -3769,10 +3769,12 @@ export interface Translations {
       recommendationHintTitle: string;
       recommendationHintDesc: string;
       recommendationDropdownTitle: string;
+      recommendationDropdownSubtitle: string;
       recommendationPrimaryBadge: string;
       recommendationActiveBadge: string;
       recommendationSectionsAdjusted: string;
       recommendationHeroOnly: string;
+      recommendationViewAll: string;
       inferenceHint: string;
       notThisType: string;
       changeSubType: string;
@@ -8249,11 +8251,13 @@ export const translations: Record<Locale, Translations> = {
         btnExitFullPagePreview: "Tutup Preview Penuh",
         recommendationHintTitle: "Ada {count} rekomendasi desain!",
         recommendationHintDesc: "Klik untuk lihat pilihan tampilan lain.",
-        recommendationDropdownTitle: "Pilih Rekomendasi Desain",
+        recommendationDropdownTitle: "Rekomendasi Desain",
+        recommendationDropdownSubtitle: "Pilih tata letak yang paling sesuai",
         recommendationPrimaryBadge: "Utama",
         recommendationActiveBadge: "Aktif",
         recommendationSectionsAdjusted: "+{count} bagian disesuaikan",
         recommendationHeroOnly: "Tata letak hero & struktur",
+        recommendationViewAll: "Menampilkan semua rekomendasi",
         inferenceHint: "Klik untuk lanjut, atau pilih kategori lain",
         notThisType: "Bukan ini? Pilih kategori lain",
         changeSubType: "Pilih jenis lain",
@@ -12890,11 +12894,13 @@ export const translations: Record<Locale, Translations> = {
         btnExitFullPagePreview: "Exit Full Page Preview",
         recommendationHintTitle: "{count} design recommendations available!",
         recommendationHintDesc: "Click to explore alternative layouts.",
-        recommendationDropdownTitle: "Choose Design Recommendation",
+        recommendationDropdownTitle: "Design Recommendation",
+        recommendationDropdownSubtitle: "Choose a layout that fits your needs",
         recommendationPrimaryBadge: "Primary",
         recommendationActiveBadge: "Active",
         recommendationSectionsAdjusted: "+{count} sections tailored",
         recommendationHeroOnly: "Hero layout & structure",
+        recommendationViewAll: "Showing all recommendations",
         inferenceHint: "Tap to continue, or choose a different category",
         notThisType: "Not this? Choose another category",
         changeSubType: "Choose another type",

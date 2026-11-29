@@ -2844,6 +2844,12 @@ export function SiteWizard({
               options={preview.layoutOptions}
               activeIndex={preview.layoutOptionIndex}
               designToken={preview.previewData?.design_token}
+              heroImageUrl={
+                preview.previewData?.content?.hero?.image_url ||
+                preview.previewData?.content?.hero?.images?.[0]?.url ||
+                (preview.streamedSections?.hero as Record<string, any> | undefined)?.image_url
+              }
+              siteName={chat.businessName || preview.previewData?.content?.hero?.title}
               onSelect={(idx) => {
                 setShowRekomendasiHint(false);
                 preview.selectLayoutOption(idx);
