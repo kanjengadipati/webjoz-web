@@ -243,6 +243,9 @@ function HeroRealThumb({
 
 // ─── Main dropdown ────────────────────────────────────────────────────────────
 
+const stripEmojis = (str: string) =>
+  str.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/\s{2,}/g, " ").trim();
+
 export function RecommendationDropdown({
   options,
   activeIndex,
@@ -284,9 +287,6 @@ export function RecommendationDropdown({
 
   const total = options.length;
 
-  const stripEmojis = (str: string) =>
-    str.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/\s{2,}/g, " ").trim();
-
   const getOptionLabel = (opt: LayoutOptionItem) => {
     if (opt.templateId !== "TEMPLATE_DYNAMIC" && TEMPLATE_NAMES[opt.templateId]) {
       return stripEmojis(TEMPLATE_NAMES[opt.templateId]);
@@ -305,6 +305,18 @@ export function RecommendationDropdown({
     }
     return meta?.description || meta?.label || "";
   };
+
+  // Opsi yang hanya beda di varian section punya hero (dan label) yang sama dengan opsi lain.
+  // Beri sufiks "Varian n" agar daftar tidak tampak kembar.
+  const optionLabels = (() => {
+    const base = options.map(getOptionLabel);
+    const seen: Record<string, number> = {};
+    return base.map((label) => {
+      seen[label] = (seen[label] ?? 0) + 1;
+      if (seen[label] === 1) return label;
+      return `${label} · ${t("dashboard.wizard.recommendationVariantSuffix", "Varian {n}", { n: String(seen[label]) })}`;
+    });
+  })();
 
   return (
     <div ref={containerRef} className="relative shrink-0">
@@ -369,7 +381,7 @@ export function RecommendationDropdown({
                 type="button"
                 onClick={() => toggleOpen(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0 mt-0.5"
-                aria-label="Close"
+                aria-label={t("common.close", "Tutup")}
               >
                 <X size={14} />
               </button>
@@ -377,9 +389,9 @@ export function RecommendationDropdown({
 
             {/* Options list */}
             <div className="max-h-[60vh] sm:max-h-[400px] overflow-y-auto p-2 space-y-1">
-              {options.map((opt) => {
+              {options.map((opt, optPos) => {
                 const isActive = opt.index === activeIndex;
-                const label = getOptionLabel(opt);
+                const label = optionLabels[optPos];
                 const desc = getOptionDesc(opt);
 
                 return (
@@ -422,13 +434,15 @@ export function RecommendationDropdown({
                         )}
                       </div>
                       <p className="text-[11px] text-slate-400 truncate mt-0.5 leading-snug">
-                        {desc ||
-                          (opt.changedSectionsCount > 0
-                            ? t("dashboard.wizard.recommendationSectionsAdjusted", "+{count} bagian disesuaikan", {
-                                count: String(opt.changedSectionsCount),
-                              })
-                            : t("dashboard.wizard.recommendationHeroOnly", "Tata letak hero & struktur"))}
+                        {desc || t("dashboard.wizard.recommendationHeroOnly", "Tata letak hero & struktur")}
                       </p>
+                      {!opt.isBase && opt.changedSectionsCount > 0 && (
+                        <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
+                          {t("dashboard.wizard.recommendationSectionsAdjusted", "+{count} bagian disesuaikan", {
+                            count: String(opt.changedSectionsCount),
+                          })}
+                        </p>
+                      )}
                     </div>
 
                     {/* Radio indicator */}

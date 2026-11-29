@@ -65,8 +65,22 @@ export function useWizardPreview() {
   const prevStepRef = useRef(0);
   const pendingResultRef = useRef(false);
   const stepStartTimesRef = useRef<number[]>([0, 0, 0, 0, 0, 0, 0]);
+  const switchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewScrollRef = useRef<HTMLDivElement>(null);
   const previewIframeRef = useRef<HTMLIFrameElement>(null);
+
+  // Matikan indikator "sedang ganti layout" setelah transisi; klik beruntun me-reset timer
+  // sehingga indikator tidak padam lebih awal.
+  const finishSwitchSoon = useCallback(() => {
+    if (switchTimerRef.current) clearTimeout(switchTimerRef.current);
+    switchTimerRef.current = setTimeout(() => {
+      switchTimerRef.current = null;
+      setIsSwitchingTemplate(false);
+    }, 450);
+  }, [setIsSwitchingTemplate]);
+  useEffect(() => () => {
+    if (switchTimerRef.current) clearTimeout(switchTimerRef.current);
+  }, []);
 
   useEffect(() => { historyIndexRef.current = historyIndex; }, [historyIndex]);
   useEffect(() => { loadingStepRef.current = loadingStep; }, [loadingStep]);
@@ -338,17 +352,32 @@ export function useWizardPreview() {
       const heroStyle = idx === 0
         ? (baseTok?.hero || baseTok?.hero_style || previewData?.design_token?.layout?.hero_style || "split")
         : (tplDefault?.layout?.hero_style || "split");
+      // Samakan dengan yang dirender preview (selectLayoutOption): palet template ditimpa di atas
+      // palet asli, bukan menggantikannya. Tanpa merge, thumbnail bisa beda warna dari hasil klik.
+      const basePalette = baseTok?.palette ?? previewData?.design_token?.palette;
+      const baseThemeMode = baseTok?.theme_mode ?? previewData?.design_token?.theme_mode;
       return {
         index: idx,
         heroStyle,
         templateId: tplId,
         isBase: idx === 0,
         changedSectionsCount: 0,
-        paletteOverride: idx === 0 ? baseTok?.palette : tplDefault?.palette,
-        themeModeOverride: idx === 0 ? baseTok?.theme_mode : tplDefault?.theme_mode,
+        paletteOverride: idx === 0
+          ? basePalette
+          : tplDefault?.palette
+            ? { ...basePalette, ...tplDefault.palette }
+            : basePalette,
+        themeModeOverride: idx === 0 ? baseThemeMode : tplDefault?.theme_mode ?? baseThemeMode,
       };
     });
-  }, [usingLayoutAlternatives, layoutAlternatives, templatePool, previewData?.design_token?.layout?.hero_style]);
+  }, [
+    usingLayoutAlternatives,
+    layoutAlternatives,
+    templatePool,
+    previewData?.design_token?.layout?.hero_style,
+    previewData?.design_token?.palette,
+    previewData?.design_token?.theme_mode,
+  ]);
 
   const selectLayoutOption = useCallback((targetIndex: number) => {
     const base = layoutBaseRef.current;
@@ -409,7 +438,7 @@ export function useWizardPreview() {
           },
         };
       });
-      setTimeout(() => setIsSwitchingTemplate(false), 450);
+      finishSwitchSoon();
       return;
     }
     if (templatePool.length <= 1) return;
@@ -458,10 +487,8 @@ export function useWizardPreview() {
         } : tok,
       };
     });
-    setTimeout(() => {
-      setIsSwitchingTemplate(false);
-    }, 450);
-  }, [templatePool, templatePoolIndex, layoutAlternatives, layoutIndex, previewData?.template_id]);
+    finishSwitchSoon();
+  }, [templatePool, templatePoolIndex, layoutAlternatives, layoutIndex, previewData?.template_id, finishSwitchSoon]);
 
   const handleSwitchTemplate = useCallback(() => {
     if (layoutOptionCount <= 1) return;
@@ -512,6 +539,10 @@ export function useWizardPreview() {
     setStreamDone(false);
     setSmoothProgress(0);
     setIsSwitchingTemplate(false);
+    if (switchTimerRef.current) {
+      clearTimeout(switchTimerRef.current);
+      switchTimerRef.current = null;
+    }
     streamedSectionsRef.current = {};
     streamedTokenRef.current = null;
     historyIndexRef.current = -1;

@@ -3776,6 +3776,7 @@ export interface Translations {
       recommendationSectionsAdjusted: string;
       recommendationHeroOnly: string;
       recommendationViewAll: string;
+      recommendationVariantSuffix: string;
       inferenceHint: string;
       notThisType: string;
       changeSubType: string;
@@ -8260,6 +8261,7 @@ export const translations: Record<Locale, Translations> = {
         recommendationSectionsAdjusted: "+{count} bagian disesuaikan",
         recommendationHeroOnly: "Tata letak hero & struktur",
         recommendationViewAll: "Menampilkan semua rekomendasi",
+        recommendationVariantSuffix: "Varian {n}",
         inferenceHint: "Klik untuk lanjut, atau pilih kategori lain",
         notThisType: "Bukan ini? Pilih kategori lain",
         changeSubType: "Pilih jenis lain",
@@ -12904,6 +12906,7 @@ export const translations: Record<Locale, Translations> = {
         recommendationSectionsAdjusted: "+{count} sections tailored",
         recommendationHeroOnly: "Hero layout & structure",
         recommendationViewAll: "Showing all recommendations",
+        recommendationVariantSuffix: "Variant {n}",
         inferenceHint: "Tap to continue, or choose a different category",
         notThisType: "Not this? Choose another category",
         changeSubType: "Choose another type",
