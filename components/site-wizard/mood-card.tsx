@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { preload } from "react-dom";
+import { SparkleGenAI } from "webjoz-ui";
 import { cn } from "@/lib/utils";
 
 // ===========================================================================
@@ -66,7 +67,7 @@ export function MoodCard({ value, label, isSelected, isLocked, onClick, readOnly
               alt={label}
               width={56}
               height={56}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover grayscale"
               priority
               unoptimized
             />
@@ -100,8 +101,8 @@ export function MoodCard({ value, label, isSelected, isLocked, onClick, readOnly
           {label}
         </span>
         {badge && !readOnly && (
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-400/15 px-1.5 py-px text-[10px] font-semibold leading-tight text-amber-300">
-            <span aria-hidden="true">✨</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-medium leading-tight text-zinc-200 ring-1 ring-white/15">
+            <SparkleGenAI className="w-2.5 h-2.5 shrink-0 text-zinc-200" aria-hidden="true" />
             {badge}
           </span>
         )}
@@ -184,7 +185,7 @@ export function MoodPill({ value, label, isActive, onClick, badge }: MoodPillPro
             alt={label}
             width={20}
             height={20}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover grayscale"
             priority
             unoptimized
           />
@@ -205,8 +206,8 @@ export function MoodPill({ value, label, isActive, onClick, badge }: MoodPillPro
       </span>
 
       {badge && !isActive && (
-        <span className="absolute -top-1.5 right-1 inline-flex items-center gap-0.5 rounded-full bg-amber-400/20 px-1 py-px text-[8px] font-semibold leading-none text-amber-300 ring-1 ring-amber-400/30">
-          <span aria-hidden="true">✨</span>
+        <span className="absolute -top-1.5 right-1 inline-flex items-center gap-0.5 rounded-full bg-foreground/10 px-1 py-px text-[8px] font-medium leading-none text-foreground/85 ring-1 ring-foreground/15 backdrop-blur-xs">
+          <SparkleGenAI className="w-2 h-2 shrink-0" aria-hidden="true" />
           {badge}
         </span>
       )}
@@ -251,7 +252,7 @@ export function MoodBubbleIcon({ value, label }: MoodBubbleIconProps) {
         alt={label}
         width={20}
         height={20}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-cover grayscale"
         priority
         unoptimized
       />
