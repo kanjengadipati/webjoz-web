@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "@/lib/config";
 import type { PublicSiteInitial } from "@/lib/public-site-data";
 import { Loader2, AlertCircle, ExternalLink } from "lucide-react";
+import { MoonIcon, SunIcon } from "webjoz-ui";
 import { getTemplate } from "@/lib/template-registry";
+import { isColorDark } from "@/components/templates/helpers";
 import SiteSuspended from "@/components/site-suspended";
 import SiteLocked from "@/components/site-locked";
 
@@ -242,6 +244,42 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
   const [leadSubmitting, setLeadSubmitting] = useState(false);
   const [leadSuccess, setLeadSuccess] = useState(false);
   const [leadError, setLeadError] = useState<string | null>(null);
+
+  // Visitor dark/light mode override (disimpan per-site di localStorage)
+  const [localThemeMode, setLocalThemeMode] = useState<"light" | "dark" | null>(null);
+  const themeStorageKey = `webjoz_site_theme_${siteData?.site?.id ?? subdomain ?? host ?? siteId ?? "default"}`;
+
+  useEffect(() => {
+    if (!siteData) return;
+    try {
+      const saved = localStorage.getItem(themeStorageKey);
+      if (saved === "light" || saved === "dark") {
+        setLocalThemeMode(saved);
+      }
+    } catch {}
+  }, [siteData, themeStorageKey]);
+
+  const rawDesignToken = siteData?.design_token ?? null;
+  const resolvedThemeMode: "light" | "dark" = useMemo(() => {
+    if (localThemeMode === "light" || localThemeMode === "dark") return localThemeMode;
+    const explicit = rawDesignToken?.theme_mode;
+    if (explicit === "light" || explicit === "dark") return explicit;
+    return isColorDark(rawDesignToken?.palette?.background ?? "#F8F9FF") ? "dark" : "light";
+  }, [localThemeMode, rawDesignToken]);
+
+  const effectiveDesignToken = useMemo(() => {
+    if (!rawDesignToken) return localThemeMode ? { theme_mode: localThemeMode } : null;
+    if (!localThemeMode) return rawDesignToken;
+    return { ...rawDesignToken, theme_mode: localThemeMode };
+  }, [rawDesignToken, localThemeMode]);
+
+  const toggleThemeMode = () => {
+    const next: "light" | "dark" = resolvedThemeMode === "dark" ? "light" : "dark";
+    setLocalThemeMode(next);
+    try {
+      localStorage.setItem(themeStorageKey, next);
+    } catch {}
+  };
 
   const resolveHost = () => {
     if (host) return host;
@@ -495,10 +533,46 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     );
   }
 
-  const { content, template_id, design_token, is_premium } = siteData;
+  const { content, template_id, is_premium } = siteData;
   const siteInfo = siteData.site;
+  const isEN = siteInfo?.language === "en";
 
   const TemplateComponent = getTemplate(template_id)?.component ?? getTemplate("TEMPLATE_DYNAMIC")!.component;
+
+  const renderedTemplate = (
+    <TemplateComponent
+      viewMode="public"
+      content={content}
+      design_token={effectiveDesignToken}
+      onSubmitLead={handleSubmitLead}
+      leadSubmitting={leadSubmitting}
+      leadSuccess={leadSuccess}
+      leadError={leadError}
+      isPremium={is_premium === true}
+      language={isEN ? "en" : "id"}
+    />
+  );
+
+  const toggleLabel =
+    resolvedThemeMode === "dark"
+      ? isEN ? "Switch to light mode" : "Ganti ke mode terang"
+      : isEN ? "Switch to dark mode" : "Ganti ke mode gelap";
+
+  const themeToggleButton = (
+    <button
+      type="button"
+      onClick={toggleThemeMode}
+      aria-label={toggleLabel}
+      title={toggleLabel}
+      className={`fixed left-5 sm:left-6 bottom-5 sm:bottom-6 z-40 flex items-center justify-center w-10 h-10 rounded-full border backdrop-blur-md shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
+        resolvedThemeMode === "dark"
+          ? "bg-zinc-900/85 text-zinc-100 border-white/15 hover:bg-zinc-800"
+          : "bg-white/90 text-zinc-900 border-zinc-900/15 hover:bg-white"
+      }`}
+    >
+      {resolvedThemeMode === "dark" ? <SunIcon size="sm" /> : <MoonIcon size="sm" />}
+    </button>
+  );
 
   const showDomainBanner = siteId && siteInfo?.status === "published";
   const domainUrl = siteInfo?.subdomain
@@ -524,33 +598,17 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
           </span>
         </div>
         <div id="preview-scroll-container" className="flex-1 min-h-0 overflow-y-auto">
-          <TemplateComponent
-            viewMode="public"
-            content={content}
-            design_token={design_token ?? null}
-            onSubmitLead={handleSubmitLead}
-            leadSubmitting={leadSubmitting}
-            leadSuccess={leadSuccess}
-            leadError={leadError}
-            isPremium={is_premium === true}
-            language={siteInfo?.language === "en" ? "en" : "id"}
-          />
+          {renderedTemplate}
         </div>
+        {themeToggleButton}
       </div>
     );
   }
 
   return (
-    <TemplateComponent
-      viewMode="public"
-      content={content}
-      design_token={design_token ?? null}
-      onSubmitLead={handleSubmitLead}
-      leadSubmitting={leadSubmitting}
-      leadSuccess={leadSuccess}
-      leadError={leadError}
-      isPremium={is_premium === true}
-      language={siteInfo?.language === "en" ? "en" : "id"}
-    />
+    <>
+      {renderedTemplate}
+      {themeToggleButton}
+    </>
   );
 }
