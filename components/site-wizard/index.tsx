@@ -4,7 +4,8 @@
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { Badge, CustomSelect, Dialog, Button } from "webjoz-ui";
+import { Badge, CustomSelect, Dialog, Button, MoonIcon, SunIcon } from "webjoz-ui";
+import { isColorDark } from "@/components/templates/helpers";
 import { useRouter } from "next/navigation";
 import { request } from "@/lib/api/client";
 import {
@@ -2899,6 +2900,38 @@ export function SiteWizard({
               <span className="hidden sm:block ml-auto text-[10px] font-semibold text-slate-200 bg-white/5 border border-white/10 px-1.5 py-0.5 rounded-full w-fit">Live Preview</span>
             )}
           </div>
+
+          {/* Preview Dark / Light Mode Toggle */}
+          {preview.previewState === "result" && (() => {
+            const activeToken = preview.previewData?.design_token ?? preview.streamedDesignToken;
+            const previewIsDark =
+              activeToken?.theme_mode === "dark" ||
+              (activeToken?.theme_mode !== "light" && isColorDark(activeToken?.palette?.background));
+            const toggleLabel = previewIsDark
+              ? (isIndonesian ? "Mode Terang" : "Light Mode")
+              : (isIndonesian ? "Mode Gelap" : "Dark Mode");
+            return (
+              <button
+                type="button"
+                onClick={() => {
+                  const nextThemeMode = previewIsDark ? "light" : "dark";
+                  preview.setPreviewData((prev) => {
+                    if (!prev) return prev;
+                    const nextToken = { ...(prev.design_token || {}), theme_mode: nextThemeMode };
+                    preview.setStreamedDesignToken(nextToken);
+                    preview.streamedTokenRef.current = nextToken;
+                    return { ...prev, design_token: nextToken };
+                  });
+                }}
+                title={toggleLabel}
+                aria-label={toggleLabel}
+                className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-200 border border-white/10 bg-white/[0.06] transition-all hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95 cursor-pointer"
+              >
+                {previewIsDark ? <SunIcon size="sm" /> : <MoonIcon size="sm" />}
+                <span className="hidden sm:inline">{previewIsDark ? (isIndonesian ? "Terang" : "Light") : (isIndonesian ? "Gelap" : "Dark")}</span>
+              </button>
+            );
+          })()}
 
           {/* Full Page Preview Button */}
           {preview.previewState === "result" && (
