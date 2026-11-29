@@ -87,6 +87,7 @@ import {
   Minimize2,
 } from "lucide-react";
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { AudioWaveform } from "./audio-waveform";
 import { MicOnboardingHint } from "./mic-onboarding-hint";
 import { AudioProcessingCard } from "./audio-processing-card";
@@ -2893,6 +2894,9 @@ export function SiteWizard({
               <span className="hidden sm:block ml-auto text-[10px] font-semibold text-slate-200 bg-white/5 border border-white/10 px-1.5 py-0.5 rounded-full w-fit">Live Preview</span>
             )}
           </div>
+
+          {/* Dark / Light mode toggle */}
+          <ThemeToggle className="border-white/10 bg-white/[0.06] text-slate-300 hover:text-white hover:bg-white/10" />
 
           {/* Full Page Preview Button */}
           {preview.previewState === "result" && (
