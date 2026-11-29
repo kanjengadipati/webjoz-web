@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useTheme } from "@/hooks/use-theme";
-import { MoonIcon, SunIcon } from "webjoz-ui";
+import { Moon, Sun } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 
 /**
@@ -38,6 +38,9 @@ export function ThemeToggle({ className = "", showAccent = false }: { className?
       ? t("dashboard.switchLight", "Ganti ke Mode Terang")
       : t("dashboard.switchDark", "Ganti ke Mode Gelap");
 
+  const ThemeIcon = theme === "dark" ? Sun : Moon;
+  const themeIconClass = theme === "dark" ? "text-white" : "text-black";
+
   return (
     <div className="inline-flex items-center gap-1">
       {showAccent && (
@@ -65,7 +68,7 @@ export function ThemeToggle({ className = "", showAccent = false }: { className?
         aria-label={themeLabel}
         title={themeLabel}
       >
-        {theme === "dark" ? <SunIcon size="sm" /> : <MoonIcon size="sm" />}
+        <ThemeIcon className={`size-4 ${themeIconClass}`} />
       </button>
     </div>
   );
