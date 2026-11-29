@@ -165,6 +165,7 @@ export function useTaxonomyFlat(lang: "id" | "en" = "id", region?: string) {
 
 import { fetchTaxonomyV2, TaxonomyV2Response, TaxonomyV2Industry } from "@/lib/api/taxonomy";
 import { setArchetypeMeta } from "@/components/site-wizard/archetype-meta";
+import { setMoodRecommendations } from "@/components/site-wizard/mood-recommendations";
 
 /**
  * useTaxonomyV2 fetches the v2 catalog grouped by Bidang (sector).
@@ -186,6 +187,7 @@ export function useTaxonomyV2(lang: "id" | "en" = "id", region?: string) {
       // the metadata another instance already loaded. On failure we keep
       // whatever is current (bundled fallback or an earlier successful load).
       setArchetypeMeta(resp?.archetypes);
+      setMoodRecommendations(resp);
       setData(resp);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load v2 taxonomy");

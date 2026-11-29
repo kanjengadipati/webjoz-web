@@ -57,6 +57,8 @@ export interface TaxonomyV2Industry {
   emoji?: string;
   rank: number;
   regions: string[];
+  /** Mood slugs to badge as "Disarankan", best first (max 3). */
+  recommended_moods?: string[];
   /** Only present when ?include=aliases */
   aliases_id?: string[];
   aliases_en?: string[];
@@ -84,6 +86,8 @@ export interface TaxonomyV2Archetype {
   context_type?: string;
   /** "individual" | "organization" | "" — omitted by older API builds. */
   entity?: string;
+  /** Fallback recommended moods when no industry is chosen yet. */
+  recommended_moods?: string[];
 }
 
 /** Full v2 taxonomy response from GET /ai/public/taxonomy/v2 */

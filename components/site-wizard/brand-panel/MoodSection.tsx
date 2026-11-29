@@ -4,6 +4,7 @@ import React from "react";
 import { useI18n } from "@/lib/i18n/context";
 import { MOOD_OPTIONS } from "../constants";
 import { MoodPill } from "../mood-card";
+import { sortMoodsByRecommendation } from "../mood-recommendations";
 
 const MOOD_KEY_MAP: Record<string, string> = {
   "clean-modern": "modernClean",
@@ -18,17 +19,20 @@ const MOOD_KEY_MAP: Record<string, string> = {
 interface MoodSectionProps {
   mood: string;
   onSelectMood: (mood: string) => void;
+  /** Mood slugs yang diberi badge "Disarankan", urut terbaik dulu */
+  recommendedMoods?: string[];
 }
 
-export function MoodSection({ mood, onSelectMood }: MoodSectionProps) {
+export function MoodSection({ mood, onSelectMood, recommendedMoods = [] }: MoodSectionProps) {
   const { t, isIndonesian } = useI18n();
 
-  // Aktif mood paling depan
+  // Aktif mood paling depan, lalu yang disarankan, lalu sisanya (semua tetap bisa dipilih)
   const sortedMoods = React.useMemo(() => {
     const active = MOOD_OPTIONS.filter((m) => m.value === mood);
     const rest   = MOOD_OPTIONS.filter((m) => m.value !== mood);
-    return [...active, ...rest];
-  }, [mood]);
+    return [...active, ...sortMoodsByRecommendation(rest, recommendedMoods)];
+  }, [mood, recommendedMoods]);
+  const recommendedLabel = t("dashboard.wizard.moodRecommended", "Disarankan");
 
   return (
     <div className="py-2 space-y-1.5">
@@ -56,6 +60,7 @@ export function MoodSection({ mood, onSelectMood }: MoodSectionProps) {
                 value={mo.value}
                 label={label}
                 isActive={mo.value === mood}
+                badge={recommendedMoods.includes(mo.value) ? recommendedLabel : undefined}
                 onClick={() => { if (mo.value !== mood) onSelectMood(mo.value); }}
               />
             );

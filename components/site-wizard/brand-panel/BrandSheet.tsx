@@ -29,6 +29,8 @@ interface ThemeSheetProps {
   onLogoApplied?: (url: string, paletteMap: Record<string, string>, themeMode: "light" | "dark") => void;
   onBrandColorApplied?: (paletteMap: Record<string, string>, themeMode: "light" | "dark") => void;
   onSelectMood?: (mood: string) => void;
+  /** Mood slugs yang diberi badge "Disarankan" di MoodSection */
+  recommendedMoods?: string[];
 }
 
 export type BrandSheetProps = ThemeSheetProps;
@@ -44,6 +46,7 @@ export function BrandSheet({
   onLogoApplied,
   onBrandColorApplied,
   onSelectMood,
+  recommendedMoods,
 }: BrandSheetProps) {
   const { t, isIndonesian } = useI18n();
   const [tab, setTab] = useState<SheetTab>("warna");
@@ -109,7 +112,7 @@ export function BrandSheet({
         {/* Mood — always at top, above tabs */}
         {subView === "none" && (
           <div className="shrink-0">
-            <MoodSection mood={mood} onSelectMood={handleSelectMood} />
+            <MoodSection mood={mood} onSelectMood={handleSelectMood} recommendedMoods={recommendedMoods} />
           </div>
         )}
 

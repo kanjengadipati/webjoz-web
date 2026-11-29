@@ -43,9 +43,11 @@ interface MoodCardProps {
   onClick: () => void;
   /** Mode read-only: tampilan card yang sama tapi tidak bisa diklik */
   readOnly?: boolean;
+  /** Teks badge rekomendasi (mis. "Disarankan"); kosong = tanpa badge */
+  badge?: string;
 }
 
-export function MoodCard({ value, label, isSelected, isLocked, onClick, readOnly = false }: MoodCardProps) {
+export function MoodCard({ value, label, isSelected, isLocked, onClick, readOnly = false, badge }: MoodCardProps) {
   const svgSrc = MOOD_SVG[value];
 
   const inner = (
@@ -93,8 +95,16 @@ export function MoodCard({ value, label, isSelected, isLocked, onClick, readOnly
       </div>
 
       {/* Label */}
-      <span className="text-[13px] sm:text-sm font-semibold text-white leading-snug flex-1 min-w-0 pr-2">
-        {label}
+      <span className="flex-1 min-w-0 pr-2 flex flex-col items-start gap-0.5">
+        <span className="text-[13px] sm:text-sm font-semibold text-white leading-snug">
+          {label}
+        </span>
+        {badge && !readOnly && (
+          <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-400/15 px-1.5 py-px text-[10px] font-semibold leading-tight text-amber-300">
+            <span aria-hidden="true">✨</span>
+            {badge}
+          </span>
+        )}
       </span>
     </>
   );
@@ -142,9 +152,11 @@ interface MoodPillProps {
   label: string;
   isActive: boolean;
   onClick: () => void;
+  /** Teks badge rekomendasi (mis. "Disarankan"); kosong = tanpa badge */
+  badge?: string;
 }
 
-export function MoodPill({ value, label, isActive, onClick }: MoodPillProps) {
+export function MoodPill({ value, label, isActive, onClick, badge }: MoodPillProps) {
   const svgSrc = MOOD_SVG[value];
 
   return (
@@ -191,6 +203,13 @@ export function MoodPill({ value, label, isActive, onClick }: MoodPillProps) {
       >
         {label}
       </span>
+
+      {badge && !isActive && (
+        <span className="absolute -top-1.5 right-1 inline-flex items-center gap-0.5 rounded-full bg-amber-400/20 px-1 py-px text-[8px] font-semibold leading-none text-amber-300 ring-1 ring-amber-400/30">
+          <span aria-hidden="true">✨</span>
+          {badge}
+        </span>
+      )}
 
       {/* Dot aktif */}
       {isActive && (

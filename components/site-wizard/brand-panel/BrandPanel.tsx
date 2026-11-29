@@ -27,6 +27,8 @@ interface ThemePanelProps {
   onLogoApplied?: (url: string, paletteMap: Record<string, string>, themeMode: "light" | "dark") => void;
   onBrandColorApplied?: (paletteMap: Record<string, string>, themeMode: "light" | "dark") => void;
   onSelectMood?: (mood: string) => void;
+  /** Mood slugs yang diberi badge "Disarankan" di MoodSection */
+  recommendedMoods?: string[];
 }
 
 type SubView = "none" | "brand-color" | "custom-font";
@@ -44,6 +46,7 @@ export function BrandPanel({
   onLogoApplied,
   onBrandColorApplied,
   onSelectMood,
+  recommendedMoods,
 }: BrandPanelProps) {
   const { t, isIndonesian } = useI18n();
   const [subView, setSubView] = useState<SubView>("none");
@@ -212,7 +215,7 @@ export function BrandPanel({
           <>
             {/* Mood section — needs its own scroll container unclipped by parent */}
             <div className="border-b border-border">
-              <MoodSection mood={mood} onSelectMood={handleSelectMood} />
+              <MoodSection mood={mood} onSelectMood={handleSelectMood} recommendedMoods={recommendedMoods} />
             </div>
 
             {/* Palette section */}

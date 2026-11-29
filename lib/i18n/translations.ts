@@ -3590,6 +3590,7 @@ export interface Translations {
       analyzingDescription: string;
       descriptionRefinedIntro: string;
       selectMoodPrompt: string;
+      moodRecommended: string;
       selectLanguagePrompt: string;
       preparingWebsite: string;
       preparingTheme: string;
@@ -8057,6 +8058,7 @@ export const translations: Record<Locale, Translations> = {
         analyzingDescription: "Menganalisis profil Anda...",
         descriptionRefinedIntro: "Siap! Deskripsi Anda:",
         selectMoodPrompt: "Website Anda nanti mau tampil seperti apa?",
+        moodRecommended: "Disarankan",
         selectLanguagePrompt: "Dalam bahasa apa website ini akan dibuat?",
         preparingWebsite: "Baik, AI sedang menyiapkan website Anda...",
         preparingTheme: "Meracik tema & karakter visual...",
@@ -12700,6 +12702,7 @@ export const translations: Record<Locale, Translations> = {
         analyzingDescription: "Analyzing your profile...",
         descriptionRefinedIntro: "Got it! Here's your summary:",
         selectMoodPrompt: "How do you want your website to look?",
+        moodRecommended: "Recommended",
         selectLanguagePrompt: "What language should this website be in?",
         preparingWebsite: "Great! AI is preparing your website...",
         preparingTheme: "Crafting visual theme & identity...",

@@ -200,6 +200,7 @@ import {
 } from "@/lib/wizard-font-storage";
 import { FEATURE_FLAGS } from "@/lib/feature-flags";
 import { BrandPanel, BrandSheet } from "./brand-panel";
+import { getRecommendedMoods, sortMoodsByRecommendation } from "./mood-recommendations";
 import { getPresets } from "@/lib/theme-presets";
 
 // Skor kualitas minimal (dari SSE done event) sebelum hasil AI ditampilkan.
@@ -329,6 +330,9 @@ export function SiteWizard({
   const { businessTypes: dynamicBusinessTypes, subTypes: dynamicSubTypes } = useTaxonomy(wizardLang);
   // v2 taxonomy — industries grouped by Bidang, used for sub-type chips
   const { data: taxonomyV2, getIndustryLabel } = useTaxonomyV2(wizardLang);
+  // Mood yang diberi badge "Disarankan" untuk kategori terpilih (advisory; semua mood tetap bisa dipilih).
+  // Dihitung ulang tiap render: data taxonomy v2 yang baru dimuat memicu render lewat hook di atas.
+  const recommendedMoods = getRecommendedMoods(chat.industryId, chat.archetype);
 
   const [customSubTypeOpen, setCustomSubTypeOpen] = React.useState(false);
   const [customSubTextInput, setCustomSubTextInput] = React.useState("");
@@ -1592,6 +1596,7 @@ export function SiteWizard({
             onLogoApplied={handleLogoApplied}
             onBrandColorApplied={handleBrandColorApplied}
             onSelectMood={handleThemeMoodSelect}
+            recommendedMoods={recommendedMoods}
           />
         ) : (
           <>
@@ -2179,7 +2184,7 @@ export function SiteWizard({
               return (
                 <div key={m.id} className="animate-in fade-in slide-in-from-bottom-2 duration-400 space-y-2">
                   <div className="grid grid-cols-2 gap-2">
-                    {MOOD_OPTIONS.map((mo) => {
+                    {sortMoodsByRecommendation(MOOD_OPTIONS, recommendedMoods).map((mo) => {
                       const moodKey = moodKeyMapChips[mo.value];
                       const label = moodKey ? t(`dashboard.wizard.moods.${moodKey}`, mo.label) : mo.label;
                       return (
@@ -2189,6 +2194,7 @@ export function SiteWizard({
                           label={label}
                           isSelected={chat.mood === mo.value}
                           isLocked={isLocked}
+                          badge={recommendedMoods.includes(mo.value) ? t("dashboard.wizard.moodRecommended", "Disarankan") : undefined}
                           onClick={() => !isLocked && handleSelectMood(mo.value)}
                         />
                       );
@@ -3106,6 +3112,7 @@ export function SiteWizard({
           onLogoApplied={handleLogoApplied}
           onBrandColorApplied={handleBrandColorApplied}
           onSelectMood={handleThemeMoodSelect}
+          recommendedMoods={recommendedMoods}
         />
       )}
 
