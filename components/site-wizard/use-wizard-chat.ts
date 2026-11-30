@@ -872,10 +872,20 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setPortfolioGoal(goal);
     portfolioGoalRef.current = goal;
     setInputValue("");
-    setMessages((prev) => [
-      ...prev,
-      { id: `user-portfolio-goal-${Date.now()}`, sender: "user", text: portfolioGoalLabel(goal) },
-    ]);
+    setMessages((prev) => {
+      const nextMsg = {
+        id: "user-portfolio-goal",
+        sender: "user" as const,
+        text: portfolioGoalLabel(goal),
+      };
+      const existingIdx = prev.findIndex((m) => m.id.startsWith("user-portfolio-goal"));
+      if (existingIdx !== -1) {
+        const updated = [...prev];
+        updated[existingIdx] = nextMsg;
+        return updated;
+      }
+      return [...prev, nextMsg];
+    });
     // Detail owner bersifat opsional; sheet bisa dilewati.
     setPortfolioDetailsOpen(true);
   };
@@ -884,14 +894,19 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     // Default hire tetap dipakai bila user tidak memilih chip.
     const goal = portfolioGoalRef.current || "hire";
     setPortfolioGoal(goal);
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `user-portfolio-goal-${Date.now()}`,
-        sender: "user",
-        text: t("dashboard.wizard.portfolioGoalSkip", "Lewati"),
-      },
-    ]);
+    setMessages((prev) => {
+      if (prev.some((m) => m.id.startsWith("user-portfolio-goal"))) {
+        return prev;
+      }
+      return [
+        ...prev,
+        {
+          id: "user-portfolio-goal",
+          sender: "user",
+          text: t("dashboard.wizard.portfolioGoalSkip", "Lewati"),
+        },
+      ];
+    });
     continueToBrandLogo();
   };
 
