@@ -472,13 +472,13 @@ export function GalleryAddTile({
             onPointerDown={stop}
             onTouchStart={stop}
             title={isEN ? "Random photo (Unsplash)" : "Foto acak (Unsplash)"}
-            className="flex items-center justify-center w-7 h-6 rounded-full text-amber-500 dark:text-amber-400 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
+            className="flex items-center justify-center w-7 h-6 rounded-full text-amber-500 sdark:text-amber-400 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
             style={{
               background: "color-mix(in srgb, var(--dt-text, currentColor) 10%, rgba(100, 116, 139, 0.08))",
               border: "1px solid color-mix(in srgb, var(--dt-text, currentColor) 18%, transparent)",
             }}
           >
-            <SparkleIcon className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
+            <SparkleIcon className="w-3.5 h-3.5 text-amber-500 sdark:text-amber-400" />
           </button>
         </div>
       )}

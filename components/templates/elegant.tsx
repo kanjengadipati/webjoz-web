@@ -7,7 +7,7 @@ import {
   CartProvider, CartFab, WAFloatingButton, BackToTop,
   ctaHref, InlineText,
 } from "./shared";
-import { buildCssVars, loadGoogleFont, headingVars, filterEmptySections, getSectionVariant, computePrimaryFg, withoutHidden } from "./helpers";
+import { buildCssVars, resolveSiteTheme, loadGoogleFont, headingVars, filterEmptySections, getSectionVariant, computePrimaryFg, withoutHidden } from "./helpers";
 import HeaderSection from "../sections/header";
 import FooterSection from "../sections/footer";
 import GallerySection from "../sections/gallery";
@@ -224,7 +224,7 @@ export const TemplateElegant: React.FC<TemplateProps> = ({
 
   return (
     <CartProvider waPhone={contact?.phone ?? ""} brandName={header?.brand_name} previewMode={isEditorMode} onSubmitLead={onSubmitLead} primaryColor={dt?.palette?.primary ?? "#4F46E5"} primaryFg={computePrimaryFg(dt?.palette?.primary ?? "#4F46E5")} language={language} payments={content.payments}>
-    <div style={{
+    <div data-site-theme={resolveSiteTheme(dt)} style={{
       ...cssVars,
       "--dt-bg": darkBg,
       "--dt-surface": darkSurface,

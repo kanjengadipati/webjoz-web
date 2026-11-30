@@ -76,6 +76,19 @@ function resolveSafeMutedColor(text: string, bg: string, surface: string, prefer
   return text;
 }
 
+// ensureMinContrast: geser warna brand ke arah `target` (putih/hitam) sampai
+// kontras terhadap latar >= min. Dipakai HANYA untuk state turunan (inversi
+// terang↔gelap) yang tidak pernah divalidasi backend. Warna non-hex dibiarkan.
+function ensureMinContrast(color: string, bgHex: string, min: number, target: "#ffffff" | "#000000"): string {
+  if (!hexToRgbTuple(color) || !hexToRgbTuple(bgHex)) return color;
+  if (contrastRatio(color, bgHex) >= min) return color;
+  for (let keep = 0.9; keep >= 0; keep -= 0.1) {
+    const candidate = mixHex(color, target, keep);
+    if (contrastRatio(candidate, bgHex) >= min) return candidate;
+  }
+  return target;
+}
+
 export function isColorDark(color: string): boolean {
   const c = resolveCssColor(color);
 
@@ -148,6 +161,19 @@ const heroSizeMap: Record<string, string> = {
   "9xl": "7rem",
 };
 
+/**
+ * Tema EFEKTIF situs hasil generate ("light" | "dark"), identik dengan yang
+ * dirender buildCssVars: theme_mode eksplisit menang; kalau kosong, ikut
+ * luminance palette.background. Dipakai untuk atribut `data-site-theme` di
+ * root template (varian Tailwind `sdark:`), tombol toggle, wireframe, dsb.
+ * JANGAN pakai class `.dark` platform untuk menentukan tema situs.
+ */
+export function resolveSiteTheme(dt: DesignToken | null | undefined): "light" | "dark" {
+  const mode = dt?.theme_mode;
+  if (mode === "dark" || mode === "light") return mode;
+  return isColorDark(dt?.palette?.background ?? "#F8F9FF") ? "dark" : "light";
+}
+
 export function resolveHeroFontSize(size?: string | null): string {
   if (!size) return "3.75rem";
   const trimmed = size.trim().toLowerCase();
@@ -182,12 +208,29 @@ export function buildCssVars(dt: DesignToken | null | undefined): Record<string,
   const isRawBgDark = isColorDark(rawBg);
   const themeMode = dt?.theme_mode; // undefined = auto-detect, 'light'/'dark' = forced
 
+  // Surface bawaan palette (dipakai jalur auto-detect DAN jalur "sudah gelap"
+  // saat theme_mode=dark) supaya toggle terang→gelap kembali persis ke tampilan awal.
+  const paletteSurface = (bgColor: string): string => {
+    const bgIsDark = isColorDark(bgColor);
+    const raw = p?.surface ?? (bgIsDark ? "#1F2937" : "#FFFFFF");
+    if (raw.toLowerCase() === bgColor.toLowerCase()) {
+      return bgIsDark
+        ? "color-mix(in srgb, var(--dt-bg) 92%, white)"
+        : "color-mix(in srgb, var(--dt-bg) 96%, black)";
+    }
+    return raw;
+  };
+
   // Normalise: light mode → light bg/dark text, dark mode → dark bg/light text
   let bg: string;
   let text: string;
   let surfaceVal: string;
   let primaryColor: string;
   let accentColor: string;
+  // Warna brand turunan (hasil inversi) tidak pernah divalidasi backend:
+  //  - "lighten": dark mode dari palet terang / dark_palette (perilaku lama)
+  //  - "darken" : light mode dari palet yang aslinya gelap (inversi)
+  let adapt: "lighten" | "darken" | null = null;
 
   if (themeMode === 'dark') {
     // Prefer a dedicated dark_palette when the AI provided one.
@@ -199,13 +242,23 @@ export function buildCssVars(dt: DesignToken | null | undefined): Record<string,
       surfaceVal = dp.surface ?? "color-mix(in srgb, var(--dt-bg) 92%, white)";
       primaryColor = dp.primary ?? p?.primary ?? "#4F46E5";
       accentColor  = dp.accent  ?? p?.accent  ?? "#7C3AED";
+      adapt = "lighten";
+    } else if (isRawBgDark) {
+      // Palet sudah gelap: render seperti auto-detect (surface palet, tanpa
+      // lighten) agar light → dark kembali ke tampilan awal situs.
+      bg = rawBg;
+      text = rawText;
+      surfaceVal = paletteSurface(bg);
+      primaryColor = p?.primary ?? "#4F46E5";
+      accentColor  = p?.accent  ?? "#7C3AED";
     } else {
       // Fall back to swapping light palette colors.
-      bg = isRawBgDark ? rawBg : rawText;
-      text = isRawBgDark ? rawText : rawBg;
+      bg = rawText;
+      text = rawBg;
       surfaceVal = "color-mix(in srgb, var(--dt-bg) 92%, white)";
       primaryColor = p?.primary ?? "#4F46E5";
       accentColor  = p?.accent  ?? "#7C3AED";
+      adapt = "lighten";
     }
   } else if (themeMode === 'light') {
     bg = isRawBgDark ? rawText : rawBg;
@@ -213,17 +266,12 @@ export function buildCssVars(dt: DesignToken | null | undefined): Record<string,
     surfaceVal = "color-mix(in srgb, var(--dt-bg) 96%, black)";
     primaryColor = p?.primary ?? "#4F46E5";
     accentColor  = p?.accent  ?? "#7C3AED";
+    if (isRawBgDark) adapt = "darken";
   } else {
     // Auto-detect — original behaviour
     bg = rawBg;
     text = rawText;
-    const autoIsDarkBg = isColorDark(bg);
-    surfaceVal = p?.surface ?? (autoIsDarkBg ? "#1F2937" : "#FFFFFF");
-    if (surfaceVal.toLowerCase() === bg.toLowerCase()) {
-      surfaceVal = autoIsDarkBg
-        ? "color-mix(in srgb, var(--dt-bg) 92%, white)"
-        : "color-mix(in srgb, var(--dt-bg) 96%, black)";
-    }
+    surfaceVal = paletteSurface(bg);
     primaryColor = p?.primary ?? "#4F46E5";
     accentColor  = p?.accent  ?? "#7C3AED";
   }
@@ -236,20 +284,28 @@ export function buildCssVars(dt: DesignToken | null | undefined): Record<string,
   const isPrimaryDark = isColorDark(primaryColor);
   const isAccentDark = isColorDark(accentColor);
 
-  // In dark mode, lighten primary/accent if they're too dark for dark bg
-  const lightenIfDark = (hex: string, isDark: boolean) =>
-    themeMode === 'dark' && isDark
-      ? `color-mix(in srgb, ${hex} 70%, white)`
-      : hex;
+  // Dark mode: terangkan primary/accent yang terlalu gelap untuk latar gelap.
+  // Light-from-dark: gelapkan primary/accent yang terlalu terang untuk latar terang.
+  // Keduanya lalu dijaga ≥3:1 (WCAG non-text) terhadap latar efektif.
+  const adaptBrand = (hex: string, wasDark: boolean): string => {
+    if (adapt === "lighten") {
+      const lifted = wasDark ? mixHex(hex, "#ffffff", 0.7) : hex;
+      return ensureMinContrast(lifted, bg, 3, "#ffffff");
+    }
+    if (adapt === "darken") return ensureMinContrast(hex, bg, 3, "#000000");
+    return hex;
+  };
 
-  const effPrimary = lightenIfDark(primaryColor, isPrimaryDark);
-  const effAccent = lightenIfDark(accentColor, isAccentDark);
+  const effPrimary = adaptBrand(primaryColor, isPrimaryDark);
+  const effAccent = adaptBrand(accentColor, isAccentDark);
 
-  // When dark-mode lightening is applied, the effective primary becomes a
-  // light color — so foreground must switch to dark text, not white.
-  const effPrimaryIsLight = themeMode === 'dark' && isPrimaryDark;
-  const primaryFg = effPrimaryIsLight ? "#1e293b" : (isPrimaryDark ? "#ffffff" : "#1e293b");
-  const ctaText = effPrimaryIsLight ? "#1e293b" : (isPrimaryDark ? "#ffffff" : "#1e293b");
+  // Kalau warna primary berubah karena adaptasi, foreground dipilih dari
+  // kontras sebenarnya terhadap warna efektif (bukan tebakan dari warna asli).
+  const primaryAdapted = effPrimary.toLowerCase() !== primaryColor.toLowerCase();
+  const fgOn = (hex: string) =>
+    contrastRatio("#ffffff", hex) >= contrastRatio("#1e293b", hex) ? "#ffffff" : "#1e293b";
+  const primaryFg = primaryAdapted ? fgOn(effPrimary) : (isPrimaryDark ? "#ffffff" : "#1e293b");
+  const ctaText = primaryFg;
   const ctaBtnBg = "#ffffff";
   const ctaBtnText = isPrimaryDark ? primaryColor : "#1e293b";
 

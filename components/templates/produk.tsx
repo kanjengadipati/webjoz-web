@@ -7,7 +7,7 @@ import {
   DynamicIcon, CartProvider, CartFab, WAFloatingButton, BackToTop,
   ctaHref, InlineText, InlineImage,
 } from "./shared";
-import { buildCssVars, loadGoogleFont, headingVars, filterEmptySections, getSectionVariant, computePrimaryFg, withoutHidden } from "./helpers";
+import { buildCssVars, resolveSiteTheme, loadGoogleFont, headingVars, filterEmptySections, getSectionVariant, computePrimaryFg, withoutHidden } from "./helpers";
 import HeaderSection from "../sections/header";
 import FooterSection from "../sections/footer";
 import GallerySection from "../sections/gallery";
@@ -317,7 +317,7 @@ export const TemplateProduk: React.FC<TemplateProps> = ({
 
   return (
     <CartProvider waPhone={waPhone} brandName={header?.brand_name} previewMode={isEditorMode} onSubmitLead={onSubmitLead} primaryColor={dt?.palette?.primary ?? "#0e7490"} primaryFg={computePrimaryFg(dt?.palette?.primary ?? "#0e7490")} language={language} payments={content.payments}>
-    <div className="bg-slate-950 text-slate-100 overflow-x-hidden min-h-screen" style={{ ...cssVars, fontFamily: "var(--dt-body-font)", containerType: "inline-size" }}>
+    <div className="bg-slate-950 text-slate-100 overflow-x-hidden min-h-screen" data-site-theme={resolveSiteTheme(dt)} style={{ ...cssVars, fontFamily: "var(--dt-body-font)", containerType: "inline-size" }}>
       {(() => {
         const renderedSectionOrder = filterEmptySections(sectionOrder, content, editorChrome ?? isEditorMode)
           .filter((key) => isEditorMode || !(dt?.layout?.hidden_sections ?? []).includes(key))

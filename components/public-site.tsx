@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "@/lib/config";
 import type { PublicSiteInitial } from "@/lib/public-site-data";
 import { Loader2, AlertCircle, ExternalLink } from "lucide-react";
 import { ColorModeFloatingToggle } from "@/components/color-mode-floating-toggle";
 import { getTemplate } from "@/lib/template-registry";
-import { isColorDark } from "@/components/templates/helpers";
+import { resolveSiteTheme } from "@/components/templates/helpers";
 import SiteSuspended from "@/components/site-suspended";
 import SiteLocked from "@/components/site-locked";
 
@@ -217,6 +217,8 @@ async function applySiteEnhancements(data: any) {
   }
 }
 
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export default function PublicSite({ subdomain, host, siteId, previewToken, initial }: PublicSiteProps) {
   // When the server already fetched the payload there is nothing to wait for:
   // render the real page on the first paint instead of a loading screen.
@@ -249,7 +251,11 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
   const [localThemeMode, setLocalThemeMode] = useState<"light" | "dark" | null>(null);
   const themeStorageKey = `webjoz_site_theme_${siteData?.site?.id ?? subdomain ?? host ?? siteId ?? "default"}`;
 
-  useEffect(() => {
+  // Layout effect (bukan useEffect) supaya preferensi pengunjung diterapkan
+  // SEBELUM paint pada render klien. Untuk HTML hasil SSR, kedip dicegah oleh
+  // skrip inline `themeFlashGuard` di bawah, yang menyembunyikan root situs
+  // sampai preferensi ini diterapkan.
+  useIsomorphicLayoutEffect(() => {
     if (!siteData) return;
     try {
       const saved = localStorage.getItem(themeStorageKey);
@@ -257,15 +263,15 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
         setLocalThemeMode(saved);
       }
     } catch {}
+    document.documentElement.removeAttribute("data-wj-theme-pending");
   }, [siteData, themeStorageKey]);
 
   const rawDesignToken = siteData?.design_token ?? null;
+  const defaultThemeMode: "light" | "dark" = resolveSiteTheme(rawDesignToken);
   const resolvedThemeMode: "light" | "dark" = useMemo(() => {
     if (localThemeMode === "light" || localThemeMode === "dark") return localThemeMode;
-    const explicit = rawDesignToken?.theme_mode;
-    if (explicit === "light" || explicit === "dark") return explicit;
-    return isColorDark(rawDesignToken?.palette?.background ?? "#F8F9FF") ? "dark" : "light";
-  }, [localThemeMode, rawDesignToken]);
+    return defaultThemeMode;
+  }, [localThemeMode, defaultThemeMode]);
 
   const effectiveDesignToken = useMemo(() => {
     if (!rawDesignToken) return localThemeMode ? { theme_mode: localThemeMode } : null;
@@ -565,6 +571,26 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     />
   ) : null;
 
+  // Cegah kedip tema untuk pengunjung yang pernah memilih tema berbeda dari
+  // default situs: HTML SSR selalu memakai tema default, jadi bila preferensi
+  // tersimpan berbeda, root situs disembunyikan sampai hydration menerapkannya
+  // (safety timeout 3 dtk bila JS gagal dimuat).
+  const themeFlashGuard =
+    siteData && !localThemeMode ? (
+      <>
+        <style
+          dangerouslySetInnerHTML={{
+            __html: "html[data-wj-theme-pending] [data-site-theme]{visibility:hidden}",
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=localStorage.getItem(${JSON.stringify(themeStorageKey)});if((s==="light"||s==="dark")&&s!==${JSON.stringify(defaultThemeMode)}){var d=document.documentElement;d.setAttribute("data-wj-theme-pending","1");setTimeout(function(){d.removeAttribute("data-wj-theme-pending")},3000)}}catch(e){}})();`,
+          }}
+        />
+      </>
+    ) : null;
+
   const showDomainBanner = siteId && siteInfo?.status === "published";
   const domainUrl = siteInfo?.subdomain
     ? `https://${siteInfo.subdomain}.${process.env.NEXT_PUBLIC_BASE_DOMAIN ?? "webjoz.com"}`
@@ -573,6 +599,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
   if (showDomainBanner && domainUrl) {
     return (
       <div className="flex flex-col h-screen overflow-hidden">
+        {themeFlashGuard}
         <div className="flex-shrink-0 w-full bg-zinc-950 border-b border-zinc-800/80 px-4 py-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm text-zinc-400">
           <span className="hidden sm:inline text-emerald-500">●</span>
           <span>
@@ -598,6 +625,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
 
   return (
     <>
+      {themeFlashGuard}
       {renderedTemplate}
       {themeToggleButton}
     </>

@@ -17,7 +17,7 @@ import TestimonialsSectionInner from "../sections/testimonials";
 import FaqSectionInner from "../sections/faq";
 import ContactSectionInner from "../sections/contact";
 import MenuSectionInner from "../sections/menu";
-import { buildCssVars, loadGoogleFont, headingVars, filterEmptySections, getSectionVariant, withoutHidden } from "./helpers";
+import { buildCssVars, resolveSiteTheme, loadGoogleFont, headingVars, filterEmptySections, getSectionVariant, withoutHidden } from "./helpers";
 import PhotoCredit from "../sections/PhotoCredit";
 import type { TemplateProps } from "./types";
 
@@ -298,7 +298,7 @@ export const TemplateKuliner: React.FC<TemplateProps> = ({
     <CartProvider waPhone={waPhone} brandName={header?.brand_name} previewMode={isEditorMode} onSubmitLead={onSubmitLead} primaryColor={dt?.palette?.primary ?? "#4F46E5"} language={language} payments={content.payments}>
     <div
       className="selection:bg-[var(--dt-primary-soft-strong)] selection:text-[var(--dt-text)] overflow-x-hidden min-h-screen"
-      style={{ ...cssVars, background: "var(--dt-bg)", color: "var(--dt-text)", fontFamily: "var(--dt-body-font)", containerType: "inline-size" }}
+      data-site-theme={resolveSiteTheme(dt)} style={{ ...cssVars, background: "var(--dt-bg)", color: "var(--dt-text)", fontFamily: "var(--dt-body-font)", containerType: "inline-size" }}
     >
       {(() => {
         const renderedSectionOrder = filterEmptySections(sectionOrder, content, editorChrome ?? isEditorMode)

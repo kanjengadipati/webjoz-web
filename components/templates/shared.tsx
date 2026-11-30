@@ -718,7 +718,7 @@ const NavMenu: React.FC<NavMenuProps> = ({
             })}
             {ctaButton && (
               <div
-                className="px-5 pt-3 pb-2 border-t border-black/5 dark:border-white/10 mt-1"
+                className="px-5 pt-3 pb-2 border-t border-black/5 sdark:border-white/10 mt-1"
                 onClick={() => setOpen(false)}
               >
                 {ctaButton}
@@ -845,7 +845,7 @@ const WAFloatingButton: React.FC<{
         <div
           aria-label={isEN ? "Chat via WhatsApp (phone number not set)" : "Chat via WhatsApp (nomor belum diisi)"}
           title={isEN ? "Add a WhatsApp number in the editor to activate this button" : "Isi nomor WhatsApp di editor untuk mengaktifkan tombol ini"}
-          className="fixed right-0 z-40 flex items-center pl-2.5 pr-2 py-2 rounded-l-full bg-white/20 dark:bg-white/10 backdrop-blur-md border-l border-t border-b border-white/30 dark:border-white/20 cursor-not-allowed select-none opacity-40 shadow-sm"
+          className="fixed right-0 z-40 flex items-center pl-2.5 pr-2 py-2 rounded-l-full bg-white/20 sdark:bg-white/10 backdrop-blur-md border-l border-t border-b border-white/30 sdark:border-white/20 cursor-not-allowed select-none opacity-40 shadow-sm"
           style={{ bottom: "var(--floating-bottom-desktop, var(--floating-bottom-mobile, 6rem))" }}
         >
           <div className="w-10 h-10 rounded-full bg-[#25D366] flex items-center justify-center text-white shrink-0 shadow-sm">
@@ -900,7 +900,7 @@ const WAFloatingButton: React.FC<{
           aria-label={isEN ? "Chat with us on WhatsApp" : "Chat dengan kami via WhatsApp"}
           className={`group flex items-center transition-all duration-300 ease-out cursor-pointer ${isMobileExpanded
             ? "bg-white text-slate-900 shadow-[0_10px_35px_-5px_rgba(0,0,0,0.25)] border border-slate-200/80 rounded-full mr-3 sm:mr-4 pl-2.5 pr-5 py-2.5 gap-3"
-            : "bg-white/30 dark:bg-white/20 backdrop-blur-md border-l border-t border-b border-white/40 dark:border-white/20 shadow-[0_4px_20px_rgba(0,0,0,0.15)] rounded-l-full rounded-r-none pl-2.5 pr-2 py-2 md:hover:bg-white md:hover:backdrop-blur-none md:hover:border-slate-200/80 md:hover:shadow-[0_10px_35px_-5px_rgba(0,0,0,0.25)] md:hover:rounded-full md:hover:mr-4 md:hover:pl-2.5 md:hover:pr-5 md:hover:py-2.5 md:hover:gap-3"
+            : "bg-white/30 sdark:bg-white/20 backdrop-blur-md border-l border-t border-b border-white/40 sdark:border-white/20 shadow-[0_4px_20px_rgba(0,0,0,0.15)] rounded-l-full rounded-r-none pl-2.5 pr-2 py-2 md:hover:bg-white md:hover:backdrop-blur-none md:hover:border-slate-200/80 md:hover:shadow-[0_10px_35px_-5px_rgba(0,0,0,0.25)] md:hover:rounded-full md:hover:mr-4 md:hover:pl-2.5 md:hover:pr-5 md:hover:py-2.5 md:hover:gap-3"
             }`}
         >
           {/* WhatsApp green circle */}
@@ -2092,7 +2092,7 @@ function MenuCatalogCard({
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }}
-          className="ml-1 text-[11px] font-semibold underline text-slate-500 hover:text-slate-850 dark:text-slate-400 dark:hover:text-slate-200 transition-colors inline-block focus:outline-none cursor-pointer"
+          className="ml-1 text-[11px] font-semibold underline text-slate-500 hover:text-slate-850 sdark:text-slate-400 sdark:hover:text-slate-200 transition-colors inline-block focus:outline-none cursor-pointer"
         >
           {isExpanded ? "Sembunyikan" : "Selengkapnya"}
         </button>

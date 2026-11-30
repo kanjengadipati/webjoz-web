@@ -266,7 +266,7 @@ export default function SidebarScrollspyPhoto({ menu, onUpdateField, isEditorMod
                             type="button"
                             onClick={(e) => { e.stopPropagation(); setQuickView({ catIdx: index, itemIdx: itemIndex }); }}
                             onPointerDown={(e) => e.stopPropagation()}
-                            className="absolute bottom-3 right-3 z-10 bg-white/90 dark:bg-black/80 backdrop-blur-xs text-dt-text text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-xs font-dt-heading opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
+                            className="absolute bottom-3 right-3 z-10 bg-white/90 sdark:bg-black/80 backdrop-blur-xs text-dt-text text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-xs font-dt-heading opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
                           >
                             {isEN ? "Detail" : "Lihat"}
                           </button>

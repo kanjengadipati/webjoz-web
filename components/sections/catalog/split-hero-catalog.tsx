@@ -74,7 +74,7 @@ export default function CatalogSplitHeroCatalog({ catalog, onUpdateField, isEdit
 
           {/* Large Sticky Brand Image */}
           <div
-            className="relative w-full aspect-[4/3] lg:aspect-[3/4] overflow-hidden bg-neutral-100 dark:bg-neutral-900 border"
+            className="relative w-full aspect-[4/3] lg:aspect-[3/4] overflow-hidden bg-neutral-100 sdark:bg-neutral-900 border"
             style={{
               borderRadius: "var(--dt-radius)",
               borderColor: "var(--dt-border)"
@@ -160,7 +160,7 @@ export default function CatalogSplitHeroCatalog({ catalog, onUpdateField, isEdit
                   >
                     {/* Image Column */}
                     <div
-                      className="md:col-span-5 relative aspect-[4/3] w-full overflow-hidden bg-neutral-100 dark:bg-neutral-900"
+                      className="md:col-span-5 relative aspect-[4/3] w-full overflow-hidden bg-neutral-100 sdark:bg-neutral-900"
                       style={{ borderRadius: "var(--dt-radius)" }}
                     >
                       <InlineImage

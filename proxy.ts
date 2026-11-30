@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { isReservedSubdomain } from '@/lib/subdomain'
+import { isSiteRoutePath } from '@/lib/site-routes'
 
 const DASHBOARD_HOST = 'app.webjoz.com'
 const BASE_DOMAIN = 'webjoz.com'
 const MARKETING_HOSTS = new Set([BASE_DOMAIN, `www.${BASE_DOMAIN}`, `stg.${BASE_DOMAIN}`])
+
 
 export function proxy(request: NextRequest) {
   const host = request.headers.get('host') || ''
@@ -14,6 +16,10 @@ export function proxy(request: NextRequest) {
   // have no direct pathname access.
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set('x-webjoz-path', request.nextUrl.pathname)
+  // RootLayout memakai header ini untuk TIDAK memasang tema platform (.dark) di situs hasil generate.
+  if (isSiteRoutePath(request.nextUrl.pathname)) {
+    requestHeaders.set('x-webjoz-site', '1')
+  }
   const next = () => NextResponse.next({ request: { headers: requestHeaders } })
 
   // Explicit locale segment pins the locale so SSR + client render in that language
@@ -62,14 +68,18 @@ export function proxy(request: NextRequest) {
     if (isReservedSubdomain(subdomain)) {
       return next()
     }
+    requestHeaders.set('x-webjoz-site', '1')
     return NextResponse.rewrite(
-      new URL(`/site/${subdomain}${request.nextUrl.pathname}`, request.url)
+      new URL(`/site/${subdomain}${request.nextUrl.pathname}`, request.url),
+      { request: { headers: requestHeaders } }
     )
   }
 
   // Custom domain routing: rewrite to internal /site-by-domain/[host] path
+  requestHeaders.set('x-webjoz-site', '1')
   return NextResponse.rewrite(
-    new URL(`/site-by-domain/${host}${request.nextUrl.pathname}`, request.url)
+    new URL(`/site-by-domain/${host}${request.nextUrl.pathname}`, request.url),
+    { request: { headers: requestHeaders } }
   )
 }
 

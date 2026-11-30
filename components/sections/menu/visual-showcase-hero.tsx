@@ -120,7 +120,7 @@ export default function VisualShowcaseHero({ menu, onUpdateField, isEditorMode, 
                       {(badge || isEditorMode) && (
                         <div
                           id={`hero-badge-${catIndex}-${itemIndex}`}
-                          className="absolute top-4 left-4 bg-white/90 dark:bg-black/80 backdrop-blur-xs text-dt-text text-[10px] font-semibold tracking-widest uppercase px-3 py-1.5 border border-dt-border rounded-none shadow-xs font-dt-heading"
+                          className="absolute top-4 left-4 bg-white/90 sdark:bg-black/80 backdrop-blur-xs text-dt-text text-[10px] font-semibold tracking-widest uppercase px-3 py-1.5 border border-dt-border rounded-none shadow-xs font-dt-heading"
                         >
                           <InlineText
                           section="menu"
@@ -148,7 +148,7 @@ export default function VisualShowcaseHero({ menu, onUpdateField, isEditorMode, 
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setQuickView({ catIdx: catIndex, itemIdx: itemIndex }); }}
                         onPointerDown={(e) => e.stopPropagation()}
-                        className={`absolute bottom-4 ${isEditorMode && onDeleteItem ? "right-14" : "right-4"} z-10 bg-white/90 dark:bg-black/80 backdrop-blur-xs text-dt-text text-[10px] font-semibold tracking-widest uppercase px-3 py-1.5 border border-dt-border rounded-none shadow-xs font-dt-heading opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-pointer`}
+                        className={`absolute bottom-4 ${isEditorMode && onDeleteItem ? "right-14" : "right-4"} z-10 bg-white/90 sdark:bg-black/80 backdrop-blur-xs text-dt-text text-[10px] font-semibold tracking-widest uppercase px-3 py-1.5 border border-dt-border rounded-none shadow-xs font-dt-heading opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-pointer`}
                       >
                         {isEN ? "View detail" : "Lihat Detail"}
                       </button>

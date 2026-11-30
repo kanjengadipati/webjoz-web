@@ -1,7 +1,8 @@
 "use client";
 
 import { ReactNode, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { isSiteRoutePath } from "@/lib/site-routes";
 import { useAccentPreference, useThemePreference, persistAuthSession, resolveEffectiveTheme } from "@/lib/auth-store";
 import { ToastProvider } from "@/components/toast-provider";
 import { NotificationProvider } from "webjoz-ui";
@@ -92,11 +93,19 @@ function GoogleOAuthHandler() {
 }
 
 export function Providers({ children, defaultLocale = "id", forcedLocale }: { children: ReactNode; defaultLocale?: Locale; forcedLocale?: Locale }) {
+  const pathname = usePathname();
   const theme = useThemePreference();
   const accent = useAccentPreference();
 
   useEffect(() => {
     function applyTheme() {
+      // Rute situs hasil generate (data-site-route dari RootLayout) punya tema
+      // sendiri — jangan pasang tema platform di sana.
+      if (document.documentElement.dataset.siteRoute === "1" || isSiteRoutePath(pathname)) {
+        document.documentElement.classList.remove("dark");
+        delete document.documentElement.dataset.theme;
+        return;
+      }
       const effective = resolveEffectiveTheme(theme);
       document.documentElement.classList.toggle("dark", effective === "dark");
       document.documentElement.dataset.theme = effective;
@@ -109,7 +118,7 @@ export function Providers({ children, defaultLocale = "id", forcedLocale }: { ch
     // Re-evaluate every 10 minutes so "auto" mode transitions correctly at 06:00 / 18:00
     const interval = theme === "auto" ? setInterval(applyTheme, 10 * 60 * 1000) : undefined;
     return () => clearInterval(interval);
-  }, [theme]);
+  }, [theme, pathname]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("theme-blue", accent !== "monochrome");

@@ -23,7 +23,7 @@ import { SparkleIcon } from "@/components/sparkle-icon";
 import { toJpeg } from "html-to-image";
 import { request } from "@/lib/api/client";
 import { CartProvider } from "@/components/cart";
-import { buildCssVars, loadGoogleFont } from "@/components/templates/helpers";
+import { buildCssVars, loadGoogleFont, resolveSiteTheme } from "@/components/templates/helpers";
 import type { DesignToken } from "@/components/templates/types";
 import {
   SECTION_VARIANT_OPTIONS,
@@ -699,6 +699,7 @@ export default function SectionShowcasePage() {
         return (
           <div
             className="fixed inset-0 z-[200] bg-background flex flex-col"
+            data-site-theme={resolveSiteTheme(currentToken)}
             style={fsCssVars as React.CSSProperties}
           >
             {/* Top Bar — solid bg without backdrop-blur to prevent GPU compositing thrashing */}

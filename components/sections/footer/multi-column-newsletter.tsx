@@ -183,7 +183,7 @@ export default function MultiColumnNewsletter({
             />
 
             {submitted ? (
-              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 sdark:text-emerald-400 text-xs font-medium">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{isEn ? "Thank you for subscribing!" : "Terima kasih telah berlangganan!"}</span>
               </div>

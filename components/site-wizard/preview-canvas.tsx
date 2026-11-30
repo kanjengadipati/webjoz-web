@@ -4,6 +4,7 @@ import React from "react";
 import { PreviewData } from "./types";
 import { getTemplateComponent, getTemplatePool, resolveBusinessName } from "./helpers";
 import { buildFullContent } from "@/lib/build-full-content";
+import { resolveSiteTheme } from "@/components/templates/helpers";
 import { DevicePreviewFrame } from "./device-frame";
 import { PreviewErrorBoundary } from "./preview-error-boundary";
 import { Wireframe } from "./wireframe";
@@ -85,6 +86,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
   const liveTemplateId = isStreamingLive
     ? (streamedTemplateId || (streamedDesignToken as any)?.template_id || fallbackTemplateId)
     : (previewData?.template_id || fallbackTemplateId);
+  const siteTheme = resolveSiteTheme(liveToken as any);
   const TemplateComponent = liveTemplateId ? getTemplateComponent(liveTemplateId) : null;
   const displayData: PreviewData & { logo_url?: string | null } = {
     content: liveContent,
@@ -138,7 +140,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
         {fullPage ? (
           /* Full-page mode: render content directly, no device frame */
           <div ref={previewScrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-background" key={`fullpage-${regenCount}-${historyIndex}`}>
-            <DevicePreviewFrame device="desktop" iframeRef={previewIframeRef} typography={liveToken?.typography}>
+            <DevicePreviewFrame device="desktop" iframeRef={previewIframeRef} typography={liveToken?.typography} siteTheme={siteTheme}>
               {templatePreview}
             </DevicePreviewFrame>
           </div>
@@ -146,7 +148,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
           device.isMobile ? (
             /* Di perangkat mobile fisik: tampilkan preview full-frame tanpa border tiruan agar responsif terhadap keyboard */
             <div className="flex-1 min-h-0 w-full h-full overflow-hidden bg-background" key={`mobile-${regenCount}-${historyIndex}`}>
-              <DevicePreviewFrame device="mobile" iframeRef={previewIframeRef} typography={liveToken?.typography}>
+              <DevicePreviewFrame device="mobile" iframeRef={previewIframeRef} typography={liveToken?.typography} siteTheme={siteTheme}>
                 {templatePreview}
               </DevicePreviewFrame>
             </div>
@@ -156,7 +158,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
               <div className="relative mx-auto my-auto h-[840px] w-[412px] max-w-full flex-shrink-0 rounded-[44px] border-[10px] border-slate-900 bg-slate-950 shadow-2xl ring-4 ring-slate-800">
                 <div className="absolute left-1/2 top-3 z-50 h-4 w-28 -translate-x-1/2 rounded-full bg-slate-900" />
                 <div className="relative z-10 h-full w-full overflow-hidden rounded-[34px] bg-white">
-                  <DevicePreviewFrame device="mobile" iframeRef={previewIframeRef} typography={liveToken?.typography}>
+                  <DevicePreviewFrame device="mobile" iframeRef={previewIframeRef} typography={liveToken?.typography} siteTheme={siteTheme}>
                     {templatePreview}
                   </DevicePreviewFrame>
                 </div>
@@ -167,7 +169,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
         ) : device.previewDevice === "tablet" ? (
           device.isMobile ? (
             <div className="flex-1 min-h-0 w-full h-full overflow-hidden bg-background" key={`tablet-${regenCount}-${historyIndex}`}>
-              <DevicePreviewFrame device="tablet" iframeRef={previewIframeRef} typography={liveToken?.typography}>
+              <DevicePreviewFrame device="tablet" iframeRef={previewIframeRef} typography={liveToken?.typography} siteTheme={siteTheme}>
                 {templatePreview}
               </DevicePreviewFrame>
             </div>
@@ -175,7 +177,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
             <div className="flex-1 min-h-0 overflow-auto bg-background p-4 flex items-center justify-center" key={`tablet-${regenCount}-${historyIndex}`}>
               <div className="relative mx-auto my-auto h-[880px] w-[640px] max-w-full flex-shrink-0 rounded-[24px] border-8 border-slate-900 bg-slate-950 shadow-2xl ring-4 ring-slate-800">
                 <div className="relative z-10 h-full w-full overflow-hidden rounded-[16px] bg-white">
-                  <DevicePreviewFrame device="tablet" iframeRef={previewIframeRef} typography={liveToken?.typography}>
+                  <DevicePreviewFrame device="tablet" iframeRef={previewIframeRef} typography={liveToken?.typography} siteTheme={siteTheme}>
                     {templatePreview}
                   </DevicePreviewFrame>
                 </div>
@@ -184,7 +186,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
           )
         ) : (
           <div ref={previewScrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-background pb-8" key={`desktop-${regenCount}-${historyIndex}`}>
-            <DevicePreviewFrame device="desktop" iframeRef={previewIframeRef} typography={liveToken?.typography}>
+            <DevicePreviewFrame device="desktop" iframeRef={previewIframeRef} typography={liveToken?.typography} siteTheme={siteTheme}>
               {templatePreview}
             </DevicePreviewFrame>
           </div>

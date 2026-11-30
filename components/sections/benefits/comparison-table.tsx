@@ -297,7 +297,7 @@ export default function BenefitsComparisonTable({
                           onClick={isEditorMode ? () => onUpdateField?.("benefits", `comparison.rows.${idx}.value_a`, "✓") : undefined}
                           style={{ cursor: isEditorMode ? "pointer" : "default", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                           title={isEditorMode ? L.toggleValueTitle : undefined}
-                          className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto"
+                          className="w-7 h-7 rounded-full bg-slate-100 sdark:bg-slate-800 mx-auto"
                         >
                           <X style={{ width: 16, height: 16, color: "var(--dt-text-muted)", strokeWidth: 2.5 }} />
                         </span>
@@ -325,7 +325,7 @@ export default function BenefitsComparisonTable({
                           onClick={isEditorMode ? () => onUpdateField?.("benefits", `comparison.rows.${idx}.value_b`, "✗") : undefined}
                           style={{ cursor: isEditorMode ? "pointer" : "default", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                           title={isEditorMode ? L.toggleValueTitle : undefined}
-                          className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto"
+                          className="w-7 h-7 rounded-full bg-slate-100 sdark:bg-slate-800 mx-auto"
                         >
                           <Check style={{ width: 16, height: 16, color: "var(--dt-text-muted)", strokeWidth: 2 }} />
                         </span>
@@ -334,7 +334,7 @@ export default function BenefitsComparisonTable({
                           onClick={isEditorMode ? () => onUpdateField?.("benefits", `comparison.rows.${idx}.value_b`, "✓") : undefined}
                           style={{ cursor: isEditorMode ? "pointer" : "default", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                           title={isEditorMode ? L.toggleValueTitle : undefined}
-                          className="w-7 h-7 rounded-full bg-rose-50 dark:bg-rose-950/40 mx-auto"
+                          className="w-7 h-7 rounded-full bg-rose-50 sdark:bg-rose-950/40 mx-auto"
                         >
                           <X style={{ width: 16, height: 16, color: "#f43f5e", strokeWidth: 2.5 }} />
                         </span>

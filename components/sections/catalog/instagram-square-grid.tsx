@@ -162,7 +162,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setQuickView({ catIdx, itemIdx: index }); }}
                         onPointerDown={(e) => e.stopPropagation()}
-                        className="p-1 rounded-full text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
+                        className="p-1 rounded-full text-neutral-400 hover:text-neutral-900 sdark:hover:text-white transition-colors cursor-pointer"
                         title={isEN ? "Detail" : "Lihat Detail"}
                       >
                         <Eye className="w-3.5 h-3.5" />
@@ -170,7 +170,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                     </div>
 
                     {/* Image Area - 1:1 Square Crop */}
-                    <div className="relative w-full aspect-square overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/50 dark:border-neutral-800/50">
+                    <div className="relative w-full aspect-square overflow-hidden rounded-xl bg-neutral-100 sdark:bg-neutral-900 border border-neutral-200/50 sdark:border-neutral-800/50">
                       <InlineImage
                         section="catalog"
                         fieldKey={"categories." + catIdx + ".items." + index + ".image_url"}
@@ -203,7 +203,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                         <span className="flex items-center hover:text-red-500 transition-colors">
                           <Heart className="w-4 h-4 fill-current/10" />
                         </span>
-                        <span className="flex items-center hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors">
+                        <span className="flex items-center hover:text-neutral-700 sdark:hover:text-neutral-200 transition-colors">
                           <Bookmark className="w-4 h-4" />
                         </span>
                       </div>

@@ -491,3 +491,87 @@ export function extractCustomFont(typography?: Record<string, any> | null): Them
   if (!hasAny) return null;
   return { typography: result } as ThemeOverrides;
 }
+
+// ─── Editor: palette edits yang sadar dark_palette ───────────────────────────
+//
+// buildCssVars memakai `dark_palette` (bukan `palette`) bila theme_mode === "dark"
+// dan dark_palette lengkap. Editor dulu hanya menulis ke `palette`, sehingga
+// edit warna tidak terlihat di mode gelap. Helper di bawah menjaga keduanya
+// konsisten. Pure function, tidak memutasi argumen.
+
+type PaletteMap = Record<string, string>;
+
+function isDarkHex(hex?: string): boolean {
+  const rgb = hex ? parseHex(hex) : null;
+  if (!rgb) return false;
+  return relativeLuminance(rgb.r, rgb.g, rgb.b) < 0.25;
+}
+
+/** dark_palette yang benar-benar dipakai renderer saat ini (null = tidak aktif). */
+export function activeDarkPalette(token: any): PaletteMap | null {
+  const dp = token?.dark_palette;
+  if (token?.theme_mode === "dark" && dp?.background && dp?.text) return dp as PaletteMap;
+  return null;
+}
+
+/** Palet yang sedang tampil di layar: dark_palette (bila aktif) menimpa palette. */
+export function getEffectivePalette(token: any): PaletteMap {
+  return { ...(token?.palette || {}), ...(activeDarkPalette(token) || {}) };
+}
+
+/**
+ * Edit satu/beberapa warna dari color picker editor.
+ * - Mode gelap + dark_palette aktif: background/surface/text hanya ke dark_palette
+ *   (palet terang tidak ikut rusak); primary/accent (identitas brand) ke keduanya.
+ * - Selain itu: hanya ke palette (perilaku lama).
+ */
+export function applyPaletteEdit(token: any, changes: PaletteMap): any {
+  const next: any = { ...(token || {}) };
+  const dp = activeDarkPalette(next);
+  if (!dp) {
+    next.palette = { ...(next.palette || {}), ...changes };
+    return next;
+  }
+  const lightPart: PaletteMap = {};
+  const darkPart: PaletteMap = {};
+  for (const [k, v] of Object.entries(changes)) {
+    if (k === "primary" || k === "accent") {
+      lightPart[k] = v;
+      darkPart[k] = v;
+    } else {
+      darkPart[k] = v;
+    }
+  }
+  if (Object.keys(lightPart).length) next.palette = { ...(next.palette || {}), ...lightPart };
+  const nextDark: PaletteMap = { ...dp, ...darkPart };
+  if (darkPart.background !== undefined && darkPart.surface === undefined) {
+    nextDark.surface = deriveSurface(darkPart.background, nextDark.text);
+  }
+  next.dark_palette = nextDark;
+  return next;
+}
+
+/**
+ * Ganti SELURUH palet (color pattern, preset industri, warna dari logo).
+ * dark_palette lama dibuat untuk palet lama, jadi tidak boleh bertahan:
+ * - hasil akhir gelap → dark_palette dibangun dari palet baru;
+ * - selain itu → dark_palette dibuang (toggle gelap memakai inversi palet baru).
+ */
+export function applyFullPalette(token: any, palette: PaletteMap, mode?: "light" | "dark"): any {
+  const next: any = { ...(token || {}) };
+  next.palette = { ...(next.palette || {}), ...palette };
+  if (mode) next.theme_mode = mode;
+  const p = next.palette as PaletteMap;
+  if (next.theme_mode === "dark" && isDarkHex(p.background) && p.text && p.primary && p.accent) {
+    next.dark_palette = {
+      primary: p.primary,
+      accent: p.accent,
+      background: p.background,
+      surface: p.surface || deriveSurface(p.background, p.text),
+      text: p.text,
+    };
+  } else {
+    delete next.dark_palette;
+  }
+  return next;
+}

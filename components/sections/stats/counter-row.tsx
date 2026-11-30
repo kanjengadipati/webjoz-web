@@ -140,10 +140,10 @@ export default function StatsCounterRow({
             stats.items.length === 1
               ? "grid-cols-1 max-w-sm mx-auto"
               : stats.items.length === 2
-              ? "grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-black/10 dark:divide-white/10"
+              ? "grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-black/10 sdark:divide-white/10"
               : stats.items.length === 3
-              ? "grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/10 dark:divide-white/10"
-              : "grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-black/10 dark:divide-white/10"
+              ? "grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/10 sdark:divide-white/10"
+              : "grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-black/10 sdark:divide-white/10"
           }`}
           style={{
             background: "var(--dt-surface)",

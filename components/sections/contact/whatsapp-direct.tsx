@@ -220,7 +220,7 @@ export default function WhatsAppDirect({
                     color: "color-mix(in srgb, #b45309 85%, var(--dt-text))",
                   }}
                 >
-                  <Phone className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <Phone className="w-4 h-4 shrink-0 text-amber-600 sdark:text-amber-400" />
                   <span>
                     {isEN
                       ? "Add phone number in Site Editor to activate WhatsApp button"

@@ -13,10 +13,13 @@ export function DevicePreviewFrame({
   children,
   iframeRef: externalRef,
   typography,
+  siteTheme = "light",
 }: {
   device: PreviewDevice;
   children: React.ReactNode;
   iframeRef?: React.RefObject<HTMLIFrameElement | null>;
+  /** Tema EFEKTIF situs yang di-preview (resolveSiteTheme), bukan tema dashboard. */
+  siteTheme?: "light" | "dark";
   typography?: {
     heading_font?: string;
     body_font?: string;
@@ -122,10 +125,12 @@ export function DevicePreviewFrame({
     // Override dark-mode CSS variables so the template palette renders correctly.
     // The wizard page uses `.dark` on <html> which injects dark --background, --foreground etc.
     // We reset these to light-mode values here so template colors aren't polluted.
+    // `color-scheme` sengaja TIDAK dipaksa di sini: root template memakai
+    // [data-site-theme] (globals.css) dan <html> iframe mengikuti tema situs
+    // lewat efek `siteTheme` di bawah, supaya scrollbar/kontrol native ikut gelap.
     const lightOverride = doc.createElement("style");
     lightOverride.textContent = `
       html, body, :root {
-        color-scheme: light !important;
         --background: oklch(0.976 0.007 255) !important;
         --foreground: oklch(0.18 0.025 255) !important;
         --card: oklch(0.995 0.002 255 / 0.92) !important;
@@ -220,6 +225,14 @@ export function DevicePreviewFrame({
     typography?.body_font_url,
   ]);
 
+  // Tema situs → <html> iframe (scrollbar, kontrol native, area overscroll).
+  useEffect(() => {
+    const root = iframeRef.current?.contentDocument?.documentElement;
+    if (!root) return;
+    root.style.colorScheme = siteTheme;
+    root.style.backgroundColor = siteTheme === "dark" ? "#0d0f14" : "#ffffff";
+  }, [siteTheme, mountNode]);
+
   useEffect(() => {
     const doc = iframeRef.current?.contentDocument;
     if (!doc || !mountNode) return;
@@ -259,7 +272,7 @@ export function DevicePreviewFrame({
       title={device === "desktop" ? "Preview desktop" : device === "tablet" ? "Preview tablet" : "Preview mobile"}
       onLoad={syncFrameDocument}
       srcDoc="<!doctype html><html><head></head><body style='background:#0d0f14'></body></html>"
-      className="block h-full w-full border-0 bg-white"
+      className={`block h-full w-full border-0 ${siteTheme === "dark" ? "bg-[#0d0f14]" : "bg-white"}`}
     >
       {mountNode ? createPortal(children, mountNode) : null}
     </iframe>

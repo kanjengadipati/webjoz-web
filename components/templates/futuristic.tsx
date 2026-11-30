@@ -7,7 +7,7 @@ import {
   CartProvider, CartFab, WAFloatingButton, BackToTop,
   ctaHref, InlineText,
 } from "./shared";
-import { buildCssVars, loadGoogleFont, headingVars, filterEmptySections, getSectionVariant, computePrimaryFg, withoutHidden } from "./helpers";
+import { buildCssVars, resolveSiteTheme, loadGoogleFont, headingVars, filterEmptySections, getSectionVariant, computePrimaryFg, withoutHidden } from "./helpers";
 import GallerySection from "../sections/gallery";
 import WorksSection from "../sections/works";
 import HeaderSection from "../sections/header";
@@ -220,7 +220,7 @@ export const TemplateFuturistic: React.FC<TemplateProps> = ({
 
   return (
     <CartProvider waPhone={contact?.phone ?? ""} brandName={header?.brand_name} previewMode={isEditorMode} onSubmitLead={onSubmitLead} primaryColor={dt?.palette?.primary ?? "#4F46E5"} primaryFg={computePrimaryFg(dt?.palette?.primary ?? "#4F46E5")} language={language} payments={content.payments}>
-    <div style={{
+    <div data-site-theme={resolveSiteTheme(dt)} style={{
       ...cssVars,
       "--dt-bg": bg,
       "--dt-surface": surface,

@@ -71,7 +71,7 @@ export default function ProductCompact({
                   >
                     {/* Compact Thumbnail (if image exists or in editor mode) */}
                     {(item.image_url || isEditorMode) && (
-                      <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-lg overflow-hidden relative bg-neutral-100 dark:bg-neutral-800">
+                      <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-lg overflow-hidden relative bg-neutral-100 sdark:bg-neutral-800">
                         <InlineImage
                           section={section}
                           fieldKey={"categories." + catIdx + ".items." + itemIdx + ".image_url"}

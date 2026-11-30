@@ -163,7 +163,7 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                   >
                     {/* Image Area with Hover Pill */}
                     <div
-                      className={`relative w-full ${aspectClass} overflow-hidden bg-neutral-100 dark:bg-neutral-900 mb-4 transition-all duration-500`}
+                      className={`relative w-full ${aspectClass} overflow-hidden bg-neutral-100 sdark:bg-neutral-900 mb-4 transition-all duration-500`}
                       style={{ borderRadius: "var(--dt-radius)" }}
                     >
                       <InlineImage

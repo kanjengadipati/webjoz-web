@@ -13,7 +13,7 @@ import {
   AlertTriangle,
   ExternalLink,
 } from "lucide-react";
-import { buildCssVars } from "@/components/templates/helpers";
+import { buildCssVars, resolveSiteTheme } from "@/components/templates/helpers";
 import type { DesignToken } from "@/components/templates/types";
 import type { VariantCritiqueResult } from "@/lib/design-assets-config";
 import { SectionRenderer } from "./SectionRenderer";
@@ -222,6 +222,7 @@ export function VariantPreviewCard({
         <div
           ref={previewCardRef}
           className={`${viewportClass} transition-all duration-300 overflow-hidden bg-background border border-border/40 shadow-xs rounded-lg`}
+          data-site-theme={resolveSiteTheme(sectionDesignToken)}
           style={cssVars as React.CSSProperties}
         >
           <SectionRenderer

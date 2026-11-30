@@ -408,7 +408,7 @@ export default function HeroFloatingLayers({
                         />
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 sdark:text-emerald-400 text-xs font-bold">
                       <TrendingUp className="size-3.5" />
                       <InlineText
                         section="hero"

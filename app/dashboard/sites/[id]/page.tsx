@@ -46,7 +46,8 @@ import {
   getSectionScore
 } from "./editor-utils";
 import TemplateThumbnail from "./TemplateThumbnail";
-import { loadGoogleFont, isColorDark } from "@/components/templates/helpers";
+import { loadGoogleFont, resolveSiteTheme } from "@/components/templates/helpers";
+import { applyFullPalette, applyPaletteEdit, getEffectivePalette } from "@/lib/theme-overrides";
 import SectionForms from "./SectionForms";
 import FontPicker from "./components/FontPicker";
 import PublishModal from "./modals/PublishModal";
@@ -159,6 +160,10 @@ export default function SiteEditorPage() {
   const [draggingSection, setDraggingSection] = useState<string | null>(null);
   const [dragOverSection, setDragOverSection] = useState<string | null>(null);
   const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
+  // Override tema HANYA untuk preview (tombol gelap/terang di kanvas & header). Tidak
+  // masuk design token, undo stack, maupun yang disimpan/dipublish. Default tema situs
+  // diubah lewat kontrol "Gelap/Terang" di panel Tampilan.
+  const [previewThemeOverride, setPreviewThemeOverride] = useState<"light" | "dark" | null>(null);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [sheetCollapsed, setSheetCollapsed] = useState(true);
   const [qualityModalOpen, setQualityModalOpen] = useState(false);
@@ -1346,10 +1351,15 @@ export default function SiteEditorPage() {
         setSiteDetails({ ...siteDetails, template_id: "TEMPLATE_DYNAMIC" });
       }
 
-      next[group] = {
-        ...(next[group] || {}),
-        [key]: value
-      };
+      if (group === "palette") {
+        // Sadar dark_palette: edit di mode gelap harus tampil di preview/publish.
+        next = applyPaletteEdit(next, { [key]: value });
+      } else {
+        next[group] = {
+          ...(next[group] || {}),
+          [key]: value
+        };
+      }
 
       if (group === "layout" && key === "hero_style") {
         next.layout.section_variants = {
@@ -1402,6 +1412,10 @@ export default function SiteEditorPage() {
       }
 
       for (const u of updates) {
+        if (u.group === "palette") {
+          next = applyPaletteEdit(next, { [u.key]: u.value });
+          continue;
+        }
         next[u.group] = {
           ...(next[u.group] || {}),
           [u.key]: u.value
@@ -1476,14 +1490,7 @@ export default function SiteEditorPage() {
   const applyColorPattern = (pattern: ColorPattern) => {
     pushGlobalUndo({ force: true });
     pushDesignUndo({ force: true });
-    setDesignToken((prev: any) => {
-      const next = { ...(prev || {}) };
-      next.palette = { ...(next.palette || {}), ...pattern.palette };
-      if (pattern.theme_mode) {
-        next.theme_mode = pattern.theme_mode;
-      }
-      return next;
-    });
+    setDesignToken((prev: any) => applyFullPalette(prev, pattern.palette as Record<string, string>, pattern.theme_mode));
   };
 
   const applyBrandLogoPalette = (
@@ -1493,14 +1500,7 @@ export default function SiteEditorPage() {
   ) => {
     pushGlobalUndo({ force: true });
     pushDesignUndo({ force: true });
-    setDesignToken((prev: any) => {
-      const next = { ...(prev || {}) };
-      next.palette = { ...(next.palette || {}), ...palette };
-      if (themeMode) {
-        next.theme_mode = themeMode;
-      }
-      return next;
-    });
+    setDesignToken((prev: any) => applyFullPalette(prev, palette, themeMode));
     if (newLogoUrl) {
       updateField("header", "logo_url", newLogoUrl);
       updateField("seo", "favicon_url", newLogoUrl);
@@ -1514,11 +1514,7 @@ export default function SiteEditorPage() {
     pushGlobalUndo({ force: true });
     pushDesignUndo({ force: true });
     setDesignToken((prev: any) => {
-      const next = { ...(prev || {}) };
-      next.palette = { ...(next.palette || {}), ...pattern.palette };
-      if (pattern.theme_mode) {
-        next.theme_mode = pattern.theme_mode;
-      }
+      const next = applyFullPalette(prev, pattern.palette as Record<string, string>, pattern.theme_mode);
       next.typography = {
         ...(next.typography || {}),
         heading_font: pairing.heading_font,
@@ -1616,9 +1612,24 @@ export default function SiteEditorPage() {
   // Derived: resolve the effective dark/light state of the site design token.
   // When theme_mode is set explicitly, use it. When undefined (AI didn't set it),
   // infer from the background color so the toggle button reflects reality.
-  const effectiveThemeIsDark =
-    designToken?.theme_mode === 'dark' ||
-    (designToken?.theme_mode === undefined && isColorDark(designToken?.palette?.background ?? '#ffffff'));
+  // Default tema situs (yang disimpan & dipublish) vs tema yang sedang di-preview.
+  const effectiveThemeIsDark = resolveSiteTheme(designToken) === "dark";
+  const previewThemeIsDark = previewThemeOverride
+    ? previewThemeOverride === "dark"
+    : effectiveThemeIsDark;
+  const previewDesignToken =
+    previewThemeOverride && designToken
+      ? { ...designToken, theme_mode: previewThemeOverride }
+      : designToken;
+  const togglePreviewTheme = () => {
+    const next: "light" | "dark" = previewThemeIsDark ? "light" : "dark";
+    // Kembali ke tema default = hapus override.
+    setPreviewThemeOverride(next === (effectiveThemeIsDark ? "dark" : "light") ? null : next);
+  };
+  // Default berubah (sidebar, undo, color pattern, dsb.) → override preview tidak relevan lagi.
+  useEffect(() => {
+    setPreviewThemeOverride(null);
+  }, [designToken?.theme_mode]);
 
   if (loading) {
     return (
@@ -1676,15 +1687,8 @@ export default function SiteEditorPage() {
     designToken?.layout?.show_color_mode_toggle !== false ? (
       <ColorModeFloatingToggle
         variant={designToken?.layout?.color_mode_toggle_variant}
-        isDark={effectiveThemeIsDark}
-        onToggle={() => {
-          pushGlobalUndo({ force: true });
-          pushDesignUndo();
-          setDesignToken((prev: any) => ({
-            ...(prev || {}),
-            theme_mode: effectiveThemeIsDark ? "light" : "dark",
-          }));
-        }}
+        isDark={previewThemeIsDark}
+        onToggle={togglePreviewTheme}
         isEN={siteDetails?.language === "en"}
         className={posClass}
       />
@@ -2037,7 +2041,7 @@ export default function SiteEditorPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          if (!effectiveThemeIsDark) return;
+                          if (!effectiveThemeIsDark) { setPreviewThemeOverride(null); return; }
                           pushGlobalUndo({ force: true });
                           pushDesignUndo();
                           setDesignToken((prev: any) => ({
@@ -2058,7 +2062,7 @@ export default function SiteEditorPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          if (effectiveThemeIsDark) return;
+                          if (effectiveThemeIsDark) { setPreviewThemeOverride(null); return; }
                           pushGlobalUndo({ force: true });
                           pushDesignUndo();
                           setDesignToken((prev: any) => ({
@@ -2148,6 +2152,12 @@ export default function SiteEditorPage() {
                           if (latestAiDesignToken.theme_mode) {
                             next.theme_mode = latestAiDesignToken.theme_mode;
                           }
+                          // Kembalikan juga varian gelap bawaan AI (atau buang yang basi).
+                          if (latestAiDesignToken.dark_palette) {
+                            next.dark_palette = { ...latestAiDesignToken.dark_palette };
+                          } else {
+                            delete next.dark_palette;
+                          }
                           return next;
                         });
                       }}
@@ -2157,7 +2167,7 @@ export default function SiteEditorPage() {
 
                     {/* Compact 5-Color Picker */}
                     <CompactColorPicker
-                      palette={designToken?.palette}
+                      palette={getEffectivePalette(designToken)}
                       onChange={handleColorChange}
                     />
                   </div>
@@ -2791,25 +2801,18 @@ export default function SiteEditorPage() {
               {/* Theme toggle */}
               <div className="relative group">
                 <button
-                  onClick={() => {
-                    pushGlobalUndo({ force: true });
-                    pushDesignUndo();
-                    setDesignToken((prev: any) => ({
-                      ...(prev || {}),
-                      theme_mode: effectiveThemeIsDark ? 'light' : 'dark',
-                    }));
-                  }}
-                  className={`flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-[11px] font-medium transition-all ${effectiveThemeIsDark
-                    ? 'border-border/60 bg-muted/40 text-foreground'
+                  onClick={togglePreviewTheme}
+                  className={`relative flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-[11px] font-medium transition-all ${previewThemeOverride
+                    ? 'border-amber-500/60 bg-amber-500/10 text-foreground'
                     : 'border-border/60 bg-muted/40 text-foreground'
                     }`}
                   aria-label={t("dashboard.sitesEditor.toggleDarkAria")}
                 >
-                  {effectiveThemeIsDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                  <span>{effectiveThemeIsDark ? t("dashboard.sitesEditor.light") : t("dashboard.sitesEditor.dark")}</span>
+                  {previewThemeIsDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                  <span>{previewThemeIsDark ? t("dashboard.sitesEditor.light") : t("dashboard.sitesEditor.dark")}</span>
                 </button>
                 <span className="pointer-events-none absolute -bottom-7 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded bg-foreground/90 px-2 py-0.5 text-[10px] text-background opacity-0 transition-opacity group-hover:opacity-100">
-                  {designToken?.theme_mode === 'dark' ? t("dashboard.sitesEditor.switchLight") : t("dashboard.sitesEditor.switchDark")}
+                  {previewThemeIsDark ? t("dashboard.sitesEditor.switchLight") : t("dashboard.sitesEditor.switchDark")}
                 </span>
               </div>
 
@@ -3071,7 +3074,7 @@ export default function SiteEditorPage() {
                     <>
                       <TemplateComponent
                         content={content}
-                        design_token={designToken ?? null}
+                        design_token={previewDesignToken ?? null}
                         viewMode="editor"
                         isEditorMode={true}
                         editorSiteId={siteId}
@@ -3518,7 +3521,7 @@ export default function SiteEditorPage() {
 
                   {/* Compact Color Picker */}
                   <CompactColorPicker
-                    palette={designToken?.palette}
+                    palette={getEffectivePalette(designToken)}
                     onChange={handleColorChange}
                   />
 

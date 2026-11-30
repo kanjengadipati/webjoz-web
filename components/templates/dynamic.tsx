@@ -8,7 +8,7 @@ import {
 } from "./shared";
 import { BlogPostsSection } from "./blog-section";
 
-import { buildCssVars, loadGoogleFont, filterEmptySections, getSectionVariant, withoutHidden } from "./helpers";
+import { buildCssVars, resolveSiteTheme, loadGoogleFont, filterEmptySections, getSectionVariant, withoutHidden } from "./helpers";
 import type { TemplateProps, DesignToken, ContentSection } from "./types";
 import { SiteLoadingScreen, resolvePreloaderConfig } from "webjoz-ui";
 
@@ -474,7 +474,7 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
 
   return (
     <FeatureMarkerProvider marker={getFeatureMarker(dt)}>
-      <div style={rootStyle}>
+      <div data-site-theme={resolveSiteTheme(dt)} style={rootStyle}>
         {preloaderVisual && <SiteLoadingScreen visual={preloaderVisual} />}
         {(() => {
           const renderedSections = resolvedSections

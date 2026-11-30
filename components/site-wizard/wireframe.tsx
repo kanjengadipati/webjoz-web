@@ -3,7 +3,7 @@
 import React from "react";
 import { WIREFRAME_STEPS } from "./constants";
 import type { ChatStage } from "./types";
-import { buildCssVars, loadGoogleFont } from "../templates/helpers";
+import { buildCssVars, loadGoogleFont, resolveSiteTheme } from "../templates/helpers";
 import { useI18n, resolvePath } from "@/lib/i18n/context";
 import { translations } from "@/lib/i18n/translations";
 import { generateDescriptionFromBusinessName } from "./helpers";
@@ -40,26 +40,12 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
     }
   }, [designToken]);
 
-  // Detect dark vs light mode from background luminance first (more reliable than theme_mode alone)
-  const isDark = React.useMemo(() => {
-    if (!designToken) return true; // default wireframe is dark
-    const bg = designToken?.palette?.background;
-    if (typeof bg === "string") {
-      const hex = bg.replace("#", "").trim();
-      if (hex.length === 6) {
-        const r = parseInt(hex.slice(0, 2), 16);
-        const g = parseInt(hex.slice(2, 4), 16);
-        const b = parseInt(hex.slice(4, 6), 16);
-        if (!isNaN(r) && !isNaN(g) && !isNaN(b)) {
-          const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-          return luminance < 0.5;
-        }
-      }
-    }
-    if (designToken.theme_mode === "dark") return true;
-    if (designToken.theme_mode === "light") return false;
-    return true;
-  }, [designToken]);
+  // Tema skeleton HARUS sama dengan yang dirender buildCssVars (--dt-bg), termasuk
+  // dark_palette & theme_mode eksplisit. Tanpa token = wireframe default (gelap).
+  const isDark = React.useMemo(
+    () => (designToken ? resolveSiteTheme(designToken as any) === "dark" : true),
+    [designToken]
+  );
 
   // Skeleton opacities: clear contrast on both dark and light backgrounds
   const textMix = isDark

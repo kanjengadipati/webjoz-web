@@ -5,7 +5,7 @@ import React, { useState, useRef, useMemo, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Badge, CustomSelect, Dialog, Button, MoonIcon, SunIcon } from "webjoz-ui";
-import { isColorDark } from "@/components/templates/helpers";
+import { resolveSiteTheme } from "@/components/templates/helpers";
 import { useRouter } from "next/navigation";
 import { request } from "@/lib/api/client";
 import {
@@ -2877,9 +2877,7 @@ export function SiteWizard({
               themeDraft.previewToken ??
               preview.previewData?.design_token ??
               preview.streamedDesignToken;
-            const previewIsDark =
-              activeToken?.theme_mode === "dark" ||
-              (activeToken?.theme_mode !== "light" && isColorDark(activeToken?.palette?.background));
+            const previewIsDark = resolveSiteTheme(activeToken as any) === "dark";
             const toggleLabel = previewIsDark
               ? (isIndonesian ? "Mode Terang" : "Light Mode")
               : (isIndonesian ? "Mode Gelap" : "Dark Mode");

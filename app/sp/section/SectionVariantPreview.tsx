@@ -51,7 +51,7 @@ export default function SectionVariantPreviewClient({
   const cssVars = useMemo(() => buildCssVars(designToken), [designToken]);
 
   return (
-    <main style={cssVars as React.CSSProperties} className="min-h-screen bg-[var(--dt-bg)] text-[var(--dt-text)]">
+    <main data-site-theme="light" style={cssVars as React.CSSProperties} className="min-h-screen bg-[var(--dt-bg)] text-[var(--dt-text)]">
       <div
         style={{
           backgroundColor: "var(--dt-bg, #ffffff)",

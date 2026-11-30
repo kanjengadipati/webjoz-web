@@ -222,7 +222,7 @@ export default function HeroProfileCutout({
                 label={h.cta_secondary_text}
                 fieldKey="cta_secondary_text"
                 icon={null}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-medium border hover:bg-black/5 dark:hover:bg-white/5 active:scale-95 transition-all"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-medium border hover:bg-black/5 sdark:hover:bg-white/5 active:scale-95 transition-all"
                 style={{
                   borderColor: "var(--dt-border, currentColor)",
                   color: "var(--dt-text)",

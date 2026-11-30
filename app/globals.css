@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "webjoz-ui/styles";
 @custom-variant dark (&:where(.dark, .dark *));
+/* Varian untuk SITUS HASIL GENERATE (section/template konten). Mengikuti tema
+   situs (atribut data-site-theme di root template, dari resolveSiteTheme),
+   BUKAN class .dark milik platform/dashboard. Jangan pakai `dark:` di konten situs. */
+@custom-variant sdark (&:where([data-site-theme="dark"], [data-site-theme="dark"] *));
 
 /* webjoz-ui ships raw .tsx source — Tailwind's automatic detection skips
    node_modules (gitignored), so its unique utility classes would never be
@@ -667,3 +671,7 @@ body::after {
   0%, 100% { transform: translateY(0px); }
   50%       { transform: translateY(-6px); }
 }
+
+/* Kontrol native (input, select, scrollbar) di situs hasil generate mengikuti tema situs. */
+[data-site-theme="dark"] { color-scheme: dark; }
+[data-site-theme="light"] { color-scheme: light; }

@@ -122,7 +122,7 @@ export default function CatalogNeoBrutalistMatrix({ catalog, onUpdateField, isEd
                   }}
                 >
                   {/* Image Container */}
-                  <div className="relative aspect-square overflow-hidden border-b-[3px] border-solid rounded-none bg-neutral-100 dark:bg-neutral-900" style={{ borderColor: "var(--dt-text, #18181b)" }}>
+                  <div className="relative aspect-square overflow-hidden border-b-[3px] border-solid rounded-none bg-neutral-100 sdark:bg-neutral-900" style={{ borderColor: "var(--dt-text, #18181b)" }}>
                     <InlineImage
                       section="catalog"
                       fieldKey={"categories." + catIdx + ".items." + index + ".image_url"}
@@ -345,7 +345,7 @@ export default function CatalogNeoBrutalistMatrix({ catalog, onUpdateField, isEd
                 <InlineAddTile
                   label={isEN ? "Add Item" : "Tambah Item"}
                   variant="card"
-                  className="rounded-none border-4 border-black dark:border-white"
+                  className="rounded-none border-4 border-black sdark:border-white"
                   onClick={() => onAddItem(catIdx)}
                 />
               )}
