@@ -1,0 +1,345 @@
+"use client";
+import React from "react";
+import {
+  Mail,
+  Phone,
+  Globe,
+  FileText,
+  ExternalLink,
+  Send,
+  Code2,
+  Briefcase,
+  Link as LinkIcon,
+} from "lucide-react";
+import type { ContactVariantProps } from "./types";
+import { InlineText } from "../../templates/shared";
+
+// ── Platform icon map (lucide only — no brand icons) ─────────────────────────
+type IconComp = React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+
+const PLATFORM_ICONS: Record<string, IconComp> = {
+  github:    Code2,
+  gitlab:    Code2,
+  linkedin:  Briefcase,
+  twitter:   Send,
+  x:         Send,
+  instagram: Globe,
+  youtube:   Globe,
+  tiktok:    Globe,
+  website:   Globe,
+  portfolio: Globe,
+  telegram:  Send,
+};
+
+function platformIcon(platform: string): IconComp {
+  return PLATFORM_ICONS[platform.toLowerCase().trim()] ?? LinkIcon;
+}
+
+function platformLabel(platform: string): string {
+  const map: Record<string, string> = {
+    github:    "GitHub",
+    gitlab:    "GitLab",
+    linkedin:  "LinkedIn",
+    twitter:   "X / Twitter",
+    x:         "X / Twitter",
+    instagram: "Instagram",
+    youtube:   "YouTube",
+    tiktok:    "TikTok",
+    website:   "Website",
+    portfolio: "Portfolio",
+    telegram:  "Telegram",
+  };
+  return map[platform.toLowerCase().trim()] ?? platform;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+export default function ProfessionalLinks({
+  contact: c,
+  footer,
+  onUpdateField,
+  isEditorMode,
+  isSelected,
+  collapseSheetForInlineEdit,
+  onEditingStateChange,
+  language = "id",
+}: ContactVariantProps) {
+  const isEN = language === "en";
+
+  const primary     = "var(--dt-primary)";
+  const bg          = "var(--dt-bg)";
+  const surface     = "var(--dt-surface)";
+  const text        = "var(--dt-text)";
+  const muted       = "var(--dt-text-muted)";
+  const radius      = "var(--dt-radius, 0.5rem)";
+  const radiusLg    = "var(--dt-radius-lg, 1rem)";
+
+  const socialLinks  = footer?.social_links ?? [];
+  const cvUrl        = (c as any).cv_url as string | undefined;
+  const cvLabel      = (c as any).cv_label as string | undefined;
+
+  const defaultEyebrow = isEN ? "Let's Work Together" : "Mari Berkolaborasi";
+  const defaultTitle   = isEN ? "Get in Touch" : "Hubungi Saya";
+  const defaultSubtitle = isEN
+    ? "I'm open to freelance projects, full-time roles, and collaborations. Pick the best way to reach me."
+    : "Saya terbuka untuk proyek freelance, posisi full-time, maupun kolaborasi. Pilih cara terbaik untuk menghubungi saya.";
+
+  // ── CTA tiles ──────────────────────────────────────────────────────────────
+  type Tile = { icon: React.ComponentType<any>; label: string; value: string; href: string; primary?: boolean };
+  const tiles: Tile[] = [];
+
+  if (c.email || isEditorMode)
+    tiles.push({ icon: Mail,  label: "Email",    value: c.email  || "nama@email.com", href: `mailto:${c.email || ""}`, primary: true });
+  if (c.phone || isEditorMode)
+    tiles.push({ icon: Phone, label: isEN ? "Phone / WhatsApp" : "Telepon / WhatsApp", value: c.phone || "+62 ...", href: `https://wa.me/${(c.phone || "").replace(/\D/g, "")}` });
+  if (cvUrl || isEditorMode)
+    tiles.push({ icon: FileText, label: cvLabel || (isEN ? "Download CV" : "Unduh CV"), value: isEN ? "Resume / CV" : "Resume / CV", href: cvUrl || "#" });
+
+  // ── Social link cards ─────────────────────────────────────────────────────
+  const socials = socialLinks.filter((s) => s.url?.trim());
+
+  return (
+    <section
+      id="contact"
+      style={{
+        padding: "var(--dt-spacing, 5rem) 1.5rem",
+        background: bg,
+        borderTop: `1px solid color-mix(in srgb, ${primary} 10%, transparent)`,
+      }}
+    >
+      <div style={{ maxWidth: "52rem", margin: "0 auto" }}>
+
+        {/* ── Header ── */}
+        <div className="flex flex-col items-center text-center mb-10">
+          <div className="mb-3">
+            <InlineText
+              section="contact"
+              fieldKey="eyebrow"
+              value={c.eyebrow || defaultEyebrow}
+              placeholder={defaultEyebrow}
+              onUpdateField={onUpdateField}
+              isEditorMode={isEditorMode}
+              isSelected={isSelected}
+              as="span"
+              style={{
+                display: "inline-block",
+                padding: "0.25rem 0.9rem",
+                fontSize: "0.65rem",
+                fontWeight: 700,
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+                borderRadius: "9999px",
+                background: `color-mix(in srgb, ${primary} 12%, transparent)`,
+                color: primary,
+              }}
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              onEditingStateChange={onEditingStateChange}
+            />
+          </div>
+
+          <div className="w-full">
+            <InlineText
+              section="contact"
+              fieldKey="title"
+              value={c.title || defaultTitle}
+              placeholder={defaultTitle}
+              onUpdateField={onUpdateField}
+              isEditorMode={isEditorMode}
+              isSelected={isSelected}
+              as="h2"
+              multiline
+              style={{
+                display: "block",
+                fontFamily: "var(--dt-heading-font)",
+                fontWeight: "var(--dt-heading-weight)",
+                fontSize: "clamp(1.75rem, 4.5vw, 2.75rem)",
+                color: text,
+                margin: "0 0 0.75rem",
+                lineHeight: 1.2,
+              } as any}
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              onEditingStateChange={onEditingStateChange}
+            />
+          </div>
+
+          <InlineText
+            section="contact"
+            fieldKey="subtitle"
+            value={c.subtitle || defaultSubtitle}
+            placeholder={defaultSubtitle}
+            onUpdateField={onUpdateField}
+            isEditorMode={isEditorMode}
+            isSelected={isSelected}
+            as="p"
+            multiline
+            style={{
+              color: muted,
+              fontSize: "1rem",
+              maxWidth: "36rem",
+              margin: "0 auto",
+              lineHeight: 1.7,
+            } as any}
+            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+            onEditingStateChange={onEditingStateChange}
+          />
+        </div>
+
+        {/* ── CTA Tiles: email / WA / CV ── */}
+        {tiles.length > 0 && (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: `repeat(${Math.min(tiles.length, 3)}, 1fr)`,
+              gap: "1rem",
+              marginBottom: "2.5rem",
+            }}
+          >
+            {tiles.map((tile, i) => {
+              const Icon = tile.icon;
+              return (
+                <a
+                  key={i}
+                  href={tile.href}
+                  target={tile.href.startsWith("mailto") ? undefined : "_blank"}
+                  rel="noopener noreferrer"
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "0.6rem",
+                    padding: "1.5rem 1rem",
+                    borderRadius: radiusLg,
+                    background: tile.primary
+                      ? primary
+                      : surface,
+                    border: tile.primary
+                      ? "none"
+                      : `1px solid color-mix(in srgb, ${primary} 18%, transparent)`,
+                    color: tile.primary ? "var(--dt-primary-foreground, #fff)" : text,
+                    textDecoration: "none",
+                    textAlign: "center",
+                    transition: "transform 0.15s ease, box-shadow 0.15s ease",
+                    cursor: "pointer",
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
+                    (e.currentTarget as HTMLElement).style.boxShadow = `0 8px 24px color-mix(in srgb, ${primary} 20%, transparent)`;
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLElement).style.transform = "";
+                    (e.currentTarget as HTMLElement).style.boxShadow = "";
+                  }}
+                >
+                  <Icon
+                    className="w-6 h-6"
+                    style={{ color: tile.primary ? "inherit" : primary }}
+                  />
+                  <span style={{ fontSize: "0.75rem", fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", opacity: tile.primary ? 0.85 : 1, color: tile.primary ? "inherit" : muted }}>
+                    {tile.label}
+                  </span>
+                  <span style={{ fontSize: "0.875rem", fontWeight: 500, wordBreak: "break-all" }}>
+                    {tile.value}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ── Social / Professional Links ── */}
+        {(socials.length > 0 || isEditorMode) && (
+          <div
+            style={{
+              borderRadius: radiusLg,
+              border: `1px solid color-mix(in srgb, ${primary} 14%, transparent)`,
+              background: surface,
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                padding: "1rem 1.5rem",
+                borderBottom: `1px solid color-mix(in srgb, ${primary} 10%, transparent)`,
+                fontSize: "0.75rem",
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: muted,
+              }}
+            >
+              {isEN ? "Find me online" : "Temukan saya di"}
+            </div>
+
+            <div style={{ padding: "0.5rem 0" }}>
+              {socials.length === 0 && isEditorMode && (
+                <div style={{ padding: "1.5rem", textAlign: "center", color: muted, fontSize: "0.8rem" }}>
+                  {isEN
+                    ? "No social links yet. Add them in Footer → Social Links in the sidebar editor."
+                    : "Belum ada social link. Tambahkan di Footer → Social Links di editor sidebar."}
+                </div>
+              )}
+
+              {socials.map((s, i) => {
+                const Icon = platformIcon(s.platform);
+                const label = platformLabel(s.platform);
+                return (
+                  <a
+                    key={i}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      padding: "0.875rem 1.5rem",
+                      color: text,
+                      textDecoration: "none",
+                      borderBottom: i < socials.length - 1
+                        ? `1px solid color-mix(in srgb, ${primary} 7%, transparent)`
+                        : "none",
+                      transition: "background 0.12s ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.background =
+                        `color-mix(in srgb, ${primary} 6%, transparent)`;
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.background = "";
+                    }}
+                  >
+                    <span style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                      <span
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "2rem",
+                          height: "2rem",
+                          borderRadius: radius,
+                          background: `color-mix(in srgb, ${primary} 10%, transparent)`,
+                        }}
+                      >
+                        <Icon className="w-4 h-4" style={{ color: primary }} />
+                      </span>
+                      <span>
+                        <span style={{ display: "block", fontWeight: 600, fontSize: "0.9rem" }}>
+                          {label}
+                        </span>
+                        <span style={{ display: "block", fontSize: "0.75rem", color: muted, wordBreak: "break-all" }}>
+                          {s.url.replace(/^https?:\/\/(www\.)?/, "")}
+                        </span>
+                      </span>
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5" style={{ color: muted, flexShrink: 0 }} />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+      </div>
+    </section>
+  );
+}

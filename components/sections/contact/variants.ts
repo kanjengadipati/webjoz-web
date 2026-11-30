@@ -39,7 +39,11 @@ export const CONTACT_VARIANTS = {
   },
   "office-showcase": {
     component: dynamic(() => import("./office-showcase")),
-    labelKey: "variantContactOfficeShowcase",   label: "Showcase Kantor",     descriptionKey: "variantContactOfficeShowcaseDesc",   description: "Foto lokasi atau kantor fisik berdampingan dengan info kontak dan arah lokasi.",
+    labelKey: "variantContactOfficeShowcase",      label: "Showcase Kantor",        descriptionKey: "variantContactOfficeShowcaseDesc",      description: "Foto lokasi atau kantor fisik berdampingan dengan info kontak dan arah lokasi.",
+  },
+  "professional-links": {
+    component: dynamic(() => import("./professional-links")),
+    labelKey: "variantContactProfessionalLinks",   label: "Professional Links",     descriptionKey: "variantContactProfessionalLinksDesc",   description: "CTA email/WA/CV + daftar social & professional links. Ideal untuk portofolio individu.",
   },
 } satisfies Record<string, VariantDef<ContactVariantProps>>;
 
