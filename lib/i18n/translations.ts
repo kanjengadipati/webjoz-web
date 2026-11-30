@@ -3824,14 +3824,19 @@ export interface Translations {
       btnEdit: string;
       btnGenerate: string;
       profileLooksGreat: string;
+      portfolioLooksGreat: string;
       capturedInfo: string;
       namePlaceholder: string;
+      portfolioNamePlaceholder: string;
       cardDesc: string;
       locationPlaceholder: string;
+      portfolioLocationPlaceholder: string;
       cardName: string;
+      cardPortfolioName: string;
       cardBidang: string;
       cardSpec: string;
       cardLocation: string;
+      cardPortfolioLocation: string;
       cardMood: string;
       cardLang: string;
       otherIndustry: string;
@@ -8338,14 +8343,19 @@ export const translations: Record<Locale, Translations> = {
         btnEdit: "Ubah",
         btnGenerate: "Buat Website Sekarang",
         profileLooksGreat: "Profil bisnis sudah siap!",
+        portfolioLooksGreat: "Profil portofolio sudah siap!",
         capturedInfo: "Berikut informasi yang kami rangkum:",
         namePlaceholder: "Ketik nama usaha...",
+        portfolioNamePlaceholder: "Ketik nama lengkap atau nama tampilan...",
         cardDesc: "Ringkasan AI",
         locationPlaceholder: "Kota atau wilayah operasional...",
+        portfolioLocationPlaceholder: "Kota / Domisili (mis. Jakarta, Remote)",
         cardName: "Nama usaha",
+        cardPortfolioName: "Nama",
         cardBidang: "Bidang",
         cardSpec: "Spesialisasi",
         cardLocation: "Lokasi",
+        cardPortfolioLocation: "Domisili",
         cardMood: "Mood",
         cardLang: "Bahasa",
         otherIndustry: "Lainnya (ketik spesialisasi)...",
@@ -13011,14 +13021,19 @@ export const translations: Record<Locale, Translations> = {
         btnEdit: "Edit",
         btnGenerate: "Build My Website Now",
         profileLooksGreat: "Your business profile looks great!",
+        portfolioLooksGreat: "Your portfolio profile looks great!",
         capturedInfo: "Here's the information we've captured:",
         namePlaceholder: "Enter business name...",
+        portfolioNamePlaceholder: "Enter full name or display name...",
         cardDesc: "AI Summary",
         locationPlaceholder: "City, Region, or Coverage Area",
+        portfolioLocationPlaceholder: "City / Based in (e.g. Jakarta, Remote)",
         cardName: "Business name",
+        cardPortfolioName: "Name",
         cardBidang: "Field",
         cardSpec: "Specialty",
         cardLocation: "Location",
+        cardPortfolioLocation: "Based in",
         cardMood: "Mood",
         cardLang: "Language",
         otherIndustry: "Other (type specialty)...",

@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Check,
   Store,
+  User,
   Shirt,
   Briefcase,
   Star,
@@ -16,6 +17,7 @@ import {
 import { CustomSelect, SparkleGenAI, Button } from "webjoz-ui";
 import { SUB_TYPE_ICONS } from "./icons-map";
 import { generateDescriptionFromBusinessName } from "./helpers";
+import { isIndividualWizard } from "./portfolio-goal";
 
 const INFERENCE_CHIP_LIMIT = 5;
 
@@ -347,6 +349,15 @@ export function InferenceConfirmCard({
 
   const hasDescription = Boolean(draftDesc || chat.description);
   const isEditingAll = editing === "all";
+  const selectedInd = taxonomyV2 && draftIndustry && draftIndustry !== "__other__"
+    ? taxonomyV2.groups?.flatMap((g: any) => g.industries ?? []).find((i: any) => i.id === draftIndustry)
+    : null;
+  const isPortfolioContext = isIndividualWizard({
+    entity: chat.entity,
+    archetype: selectedInd?.archetype ?? chat.archetype,
+    businessType: chat.businessType,
+  });
+  const NameIcon = isPortfolioContext ? User : Store;
 
   if (!isLocked && !isCategoryResolved) return null;
 
@@ -361,7 +372,7 @@ export function InferenceConfirmCard({
           </div>
           <div>
             <h3 className="text-base font-bold text-white leading-tight">
-              {t("dashboard.wizard.profileLooksGreat")}
+              {t(isPortfolioContext ? "dashboard.wizard.portfolioLooksGreat" : "dashboard.wizard.profileLooksGreat")}
             </h3>
             <p className="text-xs text-slate-400 leading-snug mt-0.5">
               {t("dashboard.wizard.capturedInfo")}
@@ -371,12 +382,12 @@ export function InferenceConfirmCard({
 
         {/* Captured Items List */}
         <div className="space-y-0">
-          {/* 1. Business Name */}
+          {/* 1. Business / Portfolio Name */}
           <div className="flex items-center justify-between gap-3 py-3 px-1">
             <div className="flex items-center gap-3 min-w-0">
-              <Store className="w-5 h-5 text-slate-400 shrink-0" />
+              <NameIcon className="w-5 h-5 text-slate-400 shrink-0" />
               <span className="text-sm text-slate-300">
-                {t("dashboard.wizard.cardName")}
+                {t(isPortfolioContext ? "dashboard.wizard.cardPortfolioName" : "dashboard.wizard.cardName")}
               </span>
             </div>
             {!isEditingAll && (
@@ -403,7 +414,7 @@ export function InferenceConfirmCard({
                   if (draftName.trim()) chat.setBusinessName(draftName.trim());
                   if (editing === "name") setEditing(null);
                 }}
-                placeholder={t("dashboard.wizard.namePlaceholder")}
+                placeholder={t(isPortfolioContext ? "dashboard.wizard.portfolioNamePlaceholder" : "dashboard.wizard.namePlaceholder")}
                 className="w-full px-3 py-1.5 rounded-xl text-xs bg-white/[0.06] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
               />
             </div>
@@ -521,12 +532,12 @@ export function InferenceConfirmCard({
             </div>
           )}
 
-          {/* 4. Location */}
+          {/* 4. Location / Domicile */}
           <div className="flex items-center justify-between gap-3 py-3 px-1">
             <div className="flex items-center gap-3 min-w-0">
               <MapPin className="w-5 h-5 text-slate-400 shrink-0" />
               <span className="text-sm text-slate-300">
-                {t("dashboard.wizard.cardLocation")}
+                {t(isPortfolioContext ? "dashboard.wizard.cardPortfolioLocation" : "dashboard.wizard.cardLocation")}
               </span>
             </div>
             {!isEditingAll && (
@@ -553,7 +564,7 @@ export function InferenceConfirmCard({
                   if (draftArea.trim()) chat.setServiceArea(draftArea.trim());
                   if (editing === "area") setEditing(null);
                 }}
-                placeholder={t("dashboard.wizard.locationPlaceholder")}
+                placeholder={t(isPortfolioContext ? "dashboard.wizard.portfolioLocationPlaceholder" : "dashboard.wizard.locationPlaceholder")}
                 className="w-full px-3 py-1.5 rounded-xl text-xs bg-white/[0.06] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
               />
             </div>
