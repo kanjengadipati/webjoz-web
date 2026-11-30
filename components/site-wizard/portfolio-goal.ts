@@ -1,3 +1,4 @@
+import { isPendingCvUrl } from "@/lib/pending-cv-store";
 import type { PortfolioGoal, PortfolioOwnerDetails } from "./types";
 
 export const PORTFOLIO_GOALS: PortfolioGoal[] = ["hire", "clients", "both"];
@@ -44,9 +45,10 @@ export function isIndividualWizard(args: {
 /** Snake_case payload consumed by the API's GenerateSiteRequest. */
 export function portfolioPayload(details: PortfolioOwnerDetails, goal: PortfolioGoal) {
   const skills = details.ownerSkills.map((s) => s.trim()).filter(Boolean).slice(0, 3);
+  const rawCvUrl = details.cvUrl.trim();
   return {
     portfolio_goal: goal,
-    cv_url: details.cvUrl.trim(),
+    cv_url: isPendingCvUrl(rawCvUrl) ? "" : rawCvUrl,
     cv_label: details.cvLabel.trim(),
     owner_role: details.ownerRole.trim(),
     owner_experience: details.ownerExperience.trim(),

@@ -40,6 +40,34 @@ export async function processBusinessDescription(rawText: string, businessName?:
   });
 }
 
+export type ParseCvResult = {
+  owner_role: string;
+  owner_experience: string;
+  owner_skills: string[];
+  owner_github: string;
+  owner_linkedin: string;
+};
+
+/**
+ * Ekstrak data profil portofolio dari file CV PDF (base64) atau URL PDF publik.
+ */
+export async function parsePortfolioCv(params: {
+  fileBase64?: string;
+  cvUrl?: string;
+  language?: string;
+}): Promise<ParseCvResult> {
+  const lang = (params.language || "id").split(/[-_]/)[0].toLowerCase();
+  const res = await request<ParseCvResult>("/ai/public/parse-cv", {
+    method: "POST",
+    body: JSON.stringify({
+      file_base64: params.fileBase64 || "",
+      cv_url: params.cvUrl || "",
+      language: lang,
+    }),
+  });
+  return res.data;
+}
+
 // Backwards compatibility alias
 export const refineTranscript = (transcript: string, businessName?: string, language?: string) =>
   processBusinessDescription(transcript, businessName, language);
