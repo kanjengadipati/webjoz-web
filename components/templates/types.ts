@@ -263,6 +263,8 @@ export interface DesignToken {
   };
   layout?: {
     entity?: "individual" | "organization";
+    /** Individual portfolio intent chosen in the wizard; drives header/hero CTA. */
+    portfolio_goal?: "hire" | "clients" | "both";
     hero_style?: HeroStyle;
     section_spacing?: "compact" | "normal" | "relaxed";
     corner_radius?: "sharp" | "soft" | "rounded";
@@ -362,6 +364,9 @@ export interface TemplateProps {
       logo_url_light?: string;
       tagline?: string;
       nav_labels?: Record<string, string>;
+      /** CV/resume link lives in the header so it can replace the contact CTA. */
+      cv_url?: string;
+      cv_label?: string;
     };
     hero: {
       headline: string;

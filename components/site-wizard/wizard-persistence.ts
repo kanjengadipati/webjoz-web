@@ -1,4 +1,4 @@
-import type { ChatStage, InferenceResult, Message, PreviewData } from "./types";
+import type { ChatStage, InferenceResult, Message, PortfolioGoal, PortfolioOwnerDetails, PreviewData } from "./types";
 import type { ThemeOverrides } from "@/lib/theme-overrides";
 import { sanitizeContentMedia } from "@/lib/materialize-content-media";
 
@@ -33,6 +33,9 @@ export interface WizardResumeChat {
   brandLogoUrl?: string | null;
   brandLogoPalette?: Record<string, string> | null;
   brandLogoThemeMode?: "light" | "dark" | null;
+  // Individual portfolio goal (wizard-only)
+  portfolioGoal?: PortfolioGoal;
+  portfolioDetails?: PortfolioOwnerDetails;
 }
 
 export interface WizardResumePreview {
@@ -55,7 +58,25 @@ export interface WizardResumeSnapshot {
   theme?: WizardResumeTheme;
 }
 
-const VALID_STAGES: ChatStage[] = ["name", "description", "type", "language", "mood", "brand-logo", "done"];
+const VALID_STAGES: ChatStage[] = ["name", "description", "type", "language", "mood", "portfolio-goal", "brand-logo", "done"];
+
+const VALID_GOALS: PortfolioGoal[] = ["hire", "clients", "both"];
+
+function sanitizePortfolioDetails(value: unknown): PortfolioOwnerDetails | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const raw = value as Record<string, unknown>;
+  const text = (v: unknown) => (typeof v === "string" ? v : "");
+  const skills = Array.isArray(raw.ownerSkills) ? raw.ownerSkills.slice(0, 3) : [];
+  return {
+    cvUrl: text(raw.cvUrl),
+    cvLabel: text(raw.cvLabel),
+    ownerRole: text(raw.ownerRole),
+    ownerExperience: text(raw.ownerExperience),
+    ownerSkills: [text(skills[0]), text(skills[1]), text(skills[2])] as [string, string, string],
+    ownerGithub: text(raw.ownerGithub),
+    ownerLinkedIn: text(raw.ownerLinkedIn),
+  };
+}
 
 function sanitizeMessages(messages: Message[]): Message[] {
   return Array.isArray(messages)
@@ -87,6 +108,10 @@ export function loadWizardSnapshot(): WizardResumeSnapshot | null {
       chat: {
         ...parsed.chat,
         messages: sanitizeMessages(parsed.chat.messages),
+        portfolioGoal: VALID_GOALS.includes(parsed.chat.portfolioGoal as PortfolioGoal)
+          ? (parsed.chat.portfolioGoal as PortfolioGoal)
+          : undefined,
+        portfolioDetails: sanitizePortfolioDetails(parsed.chat.portfolioDetails),
       },
       preview: parsed.preview && parsed.preview.content ? parsed.preview : undefined,
       theme: parsed.theme?.applied ? { applied: parsed.theme.applied } : undefined,

@@ -91,6 +91,62 @@ test.describe("Wizard Chat Stages", () => {
     await expect(micButton).toBeVisible({ timeout: 10000 });
   });
 
+  test("individual portfolio goal stage preselects hire and can continue to logo", async ({ siteWizardPage }) => {
+    const { page } = siteWizardPage;
+    await siteWizardPage.goto();
+    await page.waitForLoadState("networkidle");
+
+    const snapshot = {
+      version: 1,
+      savedAt: Date.now(),
+      chat: {
+        chatStage: "portfolio-goal",
+        messages: [
+          { id: "ai-init", sender: "ai", text: "Halo! Siapa nama bisnis Anda?" },
+          { id: "u1", sender: "user", text: "Rina Putri" },
+          { id: "w-goal", sender: "ai", text: "", widget: "portfolio-goal-chips" },
+        ],
+        businessName: "Rina Putri",
+        businessType: "Portofolio",
+        businessSubType: "Portofolio Pribadi",
+        description: "Saya cari kerja dan juga menerima proyek freelance.",
+        whatsapp: "",
+        serviceArea: "",
+        mood: "clean-modern",
+        siteLanguage: "id",
+        awaitingNameConfirm: false,
+        inferenceResult: null,
+        typeWasInferred: false,
+        entity: "individual",
+        entitySource: "inferred",
+        archetype: "portfolio_individual",
+        portfolioGoal: "hire",
+      },
+      preview: null,
+    };
+    await page.evaluate(
+      ([k, s]: [string, string]) => localStorage.setItem(k, s),
+      ["webjoz_wizard_resume_v1", JSON.stringify(snapshot)] as [string, string]
+    );
+
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await page.waitForFunction(
+      () => document.body.innerText.includes("Lanjutkan") || document.body.innerText.includes("Continue"),
+      { timeout: 15000 }
+    );
+    await page.locator("text=/lanjutkan|continue/i").first().click();
+
+    await expect(page.getByText("Cari pekerjaan", { exact: true }).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText("Disarankan", { exact: true }).first()).toBeVisible({ timeout: 5000 });
+
+    // Choosing a goal opens optional owner details; skipping it reaches logo step.
+    await page.getByText("Keduanya", { exact: true }).first().click();
+    await expect(page.getByText("Detail profil (opsional)").first()).toBeVisible({ timeout: 5000 });
+    await page.getByText("Lewati saja", { exact: true }).first().click();
+    await expect(page.locator("button:has-text('Upload logo')").first()).toBeVisible({ timeout: 10000 });
+  });
+
   test("brand-logo stage displays optional upload widget and submit button", async ({ siteWizardPage }) => {
     const { page } = siteWizardPage;
     await siteWizardPage.goto();

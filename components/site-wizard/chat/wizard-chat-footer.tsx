@@ -46,6 +46,7 @@ export function WizardChatFooter({
               chatStage === "description" ||
               chatStage === "type" ||
               chatStage === "mood" ||
+              chatStage === "portfolio-goal" ||
               chatStage === "brand-logo") &&
             (isAnalyzingDescription
               ? t("dashboard.wizard.statusAnalyzingName", "AI menganalisis nama...")

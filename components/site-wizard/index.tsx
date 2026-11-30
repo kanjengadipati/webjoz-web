@@ -152,6 +152,9 @@ import { WizardResumeBanner } from "./chat/wizard-resume-banner";
 import { WizardChatFooter } from "./chat/wizard-chat-footer";
 import { WizardChatInput } from "./chat/wizard-chat-input";
 import { BrandLogoWidget } from "./chat/brand-logo-widget";
+import { PortfolioGoalWidget } from "./portfolio-goal-widget";
+import { PortfolioDetailsSheet } from "./portfolio-details-sheet";
+import { isIndividualWizard, portfolioPayload, recommendPortfolioGoal } from "./portfolio-goal";
 
 const ExampleShowcaseModal = dynamic(
   () => import("./chat/example-showcase-modal").then((m) => m.ExampleShowcaseModal),
@@ -968,6 +971,14 @@ export function SiteWizard({
         const explicitEntity = chat.entitySourceRef.current === "user" ? ent : undefined;
         return { ...base, entity: explicitEntity || undefined };
       })(),
+      // Portfolio goal & owner facts are wizard-only and individual-only.
+      ...(isIndividualWizard({
+        entity: ent,
+        archetype: chat.archetypeRef.current,
+        businessType: safeBusinessType,
+      })
+        ? portfolioPayload(chat.portfolioDetails, chat.portfolioGoalRef.current || "hire")
+        : {}),
     });
   };
 
@@ -1039,6 +1050,21 @@ export function SiteWizard({
       { id: Date.now().toString(), sender: "user", text: clean },
     ]);
     chat.continueToLanguage();
+  };
+
+  const recommendedPortfolioGoal = useMemo(
+    () =>
+      recommendPortfolioGoal(
+        chat.description || "",
+        (chat.siteLanguageRef.current || chat.siteLanguage || locale) === "en" ? "en" : "id"
+      ),
+    [chat.description, chat.siteLanguage, locale]
+  );
+
+  const portfolioGoalLabels = {
+    hire: t("dashboard.wizard.portfolioGoalHire", "Cari pekerjaan"),
+    clients: t("dashboard.wizard.portfolioGoalClients", "Cari klien / proyek"),
+    both: t("dashboard.wizard.portfolioGoalBoth", "Keduanya"),
   };
 
   const handleSelectMood = (mood: string) => {
@@ -1343,6 +1369,8 @@ export function SiteWizard({
         brandLogoUrl: chat.brandLogoUrl || undefined,
         brandLogoPalette: chat.brandLogoPalette || undefined,
         brandLogoThemeMode: chat.brandLogoThemeMode || undefined,
+        portfolioGoal: chat.portfolioGoal || "hire",
+        portfolioDetails: chat.portfolioDetails,
       },
       preview: preview.previewData
         ? toResumePreview(preview.previewData, baseToken)
@@ -1376,6 +1404,8 @@ export function SiteWizard({
     chat.brandLogoUrl,
     chat.brandLogoPalette,
     chat.brandLogoThemeMode,
+    chat.portfolioGoal,
+    chat.portfolioDetails,
     preview.previewData,
     preview.previewHistory,
     preview.historyIndex,
@@ -1834,7 +1864,7 @@ export function SiteWizard({
             }
 
             if (m.widget === "subtype-chips") {
-              const isLocked = chat.chatStage === "language" || chat.chatStage === "mood" || chat.chatStage === "done";
+              const isLocked = chat.chatStage === "language" || chat.chatStage === "mood" || chat.chatStage === "portfolio-goal" || chat.chatStage === "done";
   const selectedBidang = chat.selectedBidang;
   const setSelectedBidang = chat.setSelectedBidang;
 
@@ -2231,6 +2261,38 @@ export function SiteWizard({
               );
             }
 
+            if (m.widget === "portfolio-goal-chips") {
+              const isLocked = chat.chatStage !== "portfolio-goal";
+              return (
+                <PortfolioGoalWidget
+                  key={m.id}
+                  isLocked={isLocked}
+                  selectedGoal={chat.portfolioGoal}
+                  recommendedGoal={recommendedPortfolioGoal}
+                  labels={portfolioGoalLabels}
+                  badgeText={t("dashboard.wizard.moodRecommended", "Disarankan")}
+                  hint={t("dashboard.wizard.portfolioGoalHint", "Pilihan Anda menentukan tombol utama di header.")}
+                  chosenText={t("dashboard.wizard.portfolioGoalChosen", "Tujuan portofolio: {goal}", {
+                    goal: portfolioGoalLabels[chat.portfolioGoal],
+                  })}
+                  detailsText={t("dashboard.wizard.portfolioDetailsBtn", "Isi detail opsional")}
+                  skipText={t("dashboard.wizard.portfolioGoalSkip", "Lewati")}
+                  continueText={t("dashboard.wizard.portfolioGoalContinue", "Lanjut")}
+                  hasDetails={Boolean(
+                    chat.portfolioDetails.cvUrl ||
+                    chat.portfolioDetails.ownerRole ||
+                    chat.portfolioDetails.ownerExperience ||
+                    chat.portfolioDetails.ownerSkills.some(Boolean) ||
+                    chat.portfolioDetails.ownerGithub ||
+                    chat.portfolioDetails.ownerLinkedIn
+                  )}
+                  onSelect={(goal) => chat.handleSelectPortfolioGoal(goal)}
+                  onOpenDetails={() => chat.setPortfolioDetailsOpen(true)}
+                  onContinue={chat.handleSkipPortfolioGoal}
+                />
+              );
+            }
+
             if (m.widget === "brand-logo") {
               const isLocked = chat.chatStage !== "brand-logo";
               return (
@@ -2268,7 +2330,7 @@ export function SiteWizard({
             }
 
             if (m.widget === "type-chips") {
-              const isLocked = chat.chatStage === "language" || chat.chatStage === "mood" || chat.chatStage === "done";
+              const isLocked = chat.chatStage === "language" || chat.chatStage === "mood" || chat.chatStage === "portfolio-goal" || chat.chatStage === "done";
               // Gunakan ref untuk nilai sinkron
               const tcArchetype = chat.archetypeRef.current || chat.archetype;
               const tcIndustryId = chat.industryIdRef.current || chat.industryId;
@@ -3176,6 +3238,15 @@ export function SiteWizard({
           variant="sheet"
         />
       </div>
+
+      {chat.portfolioDetailsOpen && (
+        <PortfolioDetailsSheet
+          isOpen
+          initialDetails={chat.portfolioDetails}
+          onSave={chat.handleSavePortfolioDetails}
+          onSkip={chat.handleSkipPortfolioDetails}
+        />
+      )}
 
       <WizardUpgradeModal
         open={showUpgradeModal}

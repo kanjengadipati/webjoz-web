@@ -2860,6 +2860,9 @@ export interface Translations {
       headerBrandName: string;
       headerShowNavButton: string;
       headerNavButtonText: string;
+      headerCvUrl: string;
+      headerCvLabel: string;
+      headerCvHint: string;
       headerNavButtonLink: string;
       headerNavButtonLinkAuto: string;
       headerNavButtonLinkHint: string;
@@ -3591,6 +3594,31 @@ export interface Translations {
       descriptionRefinedIntro: string;
       selectMoodPrompt: string;
       moodRecommended: string;
+      portfolioGoalPrompt: string;
+      portfolioGoalHire: string;
+      portfolioGoalClients: string;
+      portfolioGoalBoth: string;
+      portfolioGoalSkip: string;
+      portfolioGoalContinue: string;
+      portfolioGoalHint: string;
+      portfolioGoalChosen: string;
+      portfolioDetailsBtn: string;
+      portfolioDetailsTitle: string;
+      portfolioDetailsHint: string;
+      portfolioDetailsRole: string;
+      portfolioDetailsExperience: string;
+      portfolioDetailsSkills: string;
+      portfolioDetailsSkill1: string;
+      portfolioDetailsSkill2: string;
+      portfolioDetailsSkill3: string;
+      portfolioDetailsCvUrl: string;
+      portfolioDetailsCvLabel: string;
+      portfolioDetailsCvLabelDefault: string;
+      portfolioDetailsGithub: string;
+      portfolioDetailsLinkedIn: string;
+      portfolioDetailsSave: string;
+      portfolioDetailsSkip: string;
+      portfolioDetailsSaved: string;
       selectLanguagePrompt: string;
       preparingWebsite: string;
       preparingTheme: string;
@@ -7149,6 +7177,9 @@ export const translations: Record<Locale, Translations> = {
         headerBrandName: "Nama Brand",
         headerShowNavButton: "Tampilkan Tombol Navigasi",
         headerNavButtonText: "Teks Tombol Nav",
+        headerCvUrl: "Link CV / Resume",
+        headerCvLabel: "Teks Tombol CV",
+        headerCvHint: "Hanya untuk portofolio perorangan. Tombol CV menggantikan tombol kontak bila tujuan cari kerja / keduanya.",
         headerNavButtonLink: "Link ke Section",
         headerNavButtonLinkAuto: "— Otomatis dari teks —",
         headerNavButtonLinkHint:
@@ -8060,6 +8091,31 @@ export const translations: Record<Locale, Translations> = {
         descriptionRefinedIntro: "Siap! Deskripsi Anda:",
         selectMoodPrompt: "Website Anda nanti mau tampil seperti apa?",
         moodRecommended: "Disarankan",
+        portfolioGoalPrompt: "Apa tujuan utama portofolio ini?",
+        portfolioGoalHire: "Cari pekerjaan",
+        portfolioGoalClients: "Cari klien / proyek",
+        portfolioGoalBoth: "Keduanya",
+        portfolioGoalSkip: "Lewati",
+        portfolioGoalContinue: "Lanjut",
+        portfolioGoalHint: "Pilihan Anda menentukan tombol utama di header. Bisa diubah nanti di editor.",
+        portfolioGoalChosen: "Tujuan portofolio: {goal}",
+        portfolioDetailsBtn: "Isi detail opsional",
+        portfolioDetailsTitle: "Detail profil (opsional)",
+        portfolioDetailsHint: "Isi hanya yang ingin Anda tampilkan. AI tidak akan mengarang perusahaan, pencapaian, atau angka.",
+        portfolioDetailsRole: "Peran singkat",
+        portfolioDetailsExperience: "Lama pengalaman",
+        portfolioDetailsSkills: "3 keahlian utama",
+        portfolioDetailsSkill1: "Keahlian 1",
+        portfolioDetailsSkill2: "Keahlian 2",
+        portfolioDetailsSkill3: "Keahlian 3",
+        portfolioDetailsCvUrl: "Link CV / resume",
+        portfolioDetailsCvLabel: "Teks tombol CV",
+        portfolioDetailsCvLabelDefault: "Unduh CV",
+        portfolioDetailsGithub: "GitHub",
+        portfolioDetailsLinkedIn: "LinkedIn",
+        portfolioDetailsSave: "Simpan detail",
+        portfolioDetailsSkip: "Lewati saja",
+        portfolioDetailsSaved: "Detail profil disimpan",
         selectLanguagePrompt: "Dalam bahasa apa website ini akan dibuat?",
         preparingWebsite: "Baik, AI sedang menyiapkan website Anda...",
         preparingTheme: "Meracik tema & karakter visual...",
@@ -11795,6 +11851,9 @@ export const translations: Record<Locale, Translations> = {
         headerBrandName: "Brand Name",
         headerShowNavButton: "Show Navigation Button",
         headerNavButtonText: "Nav Button Text",
+        headerCvUrl: "CV / Resume URL",
+        headerCvLabel: "CV Button Text",
+        headerCvHint: "For individual portfolios only. The CV button replaces the contact button when the goal is hiring / both.",
         headerNavButtonLink: "Link to Section",
         headerNavButtonLinkAuto: "— Auto from button text —",
         headerNavButtonLinkHint:
@@ -12705,6 +12764,31 @@ export const translations: Record<Locale, Translations> = {
         descriptionRefinedIntro: "Got it! Here's your summary:",
         selectMoodPrompt: "How do you want your website to look?",
         moodRecommended: "Recommended",
+        portfolioGoalPrompt: "What is the main goal of this portfolio?",
+        portfolioGoalHire: "Looking for a job",
+        portfolioGoalClients: "Looking for clients / projects",
+        portfolioGoalBoth: "Both",
+        portfolioGoalSkip: "Skip",
+        portfolioGoalContinue: "Continue",
+        portfolioGoalHint: "Your choice sets the main header button. You can change the copy later in the editor.",
+        portfolioGoalChosen: "Portfolio goal: {goal}",
+        portfolioDetailsBtn: "Add optional details",
+        portfolioDetailsTitle: "Profile details (optional)",
+        portfolioDetailsHint: "Only add what you want shown. AI will not invent employers, achievements, or numbers.",
+        portfolioDetailsRole: "Short role",
+        portfolioDetailsExperience: "Years of experience",
+        portfolioDetailsSkills: "3 main skills",
+        portfolioDetailsSkill1: "Skill 1",
+        portfolioDetailsSkill2: "Skill 2",
+        portfolioDetailsSkill3: "Skill 3",
+        portfolioDetailsCvUrl: "CV / resume link",
+        portfolioDetailsCvLabel: "CV button text",
+        portfolioDetailsCvLabelDefault: "Download CV",
+        portfolioDetailsGithub: "GitHub",
+        portfolioDetailsLinkedIn: "LinkedIn",
+        portfolioDetailsSave: "Save details",
+        portfolioDetailsSkip: "Skip for now",
+        portfolioDetailsSaved: "Profile details saved",
         selectLanguagePrompt: "What language should this website be in?",
         preparingWebsite: "Great! AI is preparing your website...",
         preparingTheme: "Crafting visual theme & identity...",

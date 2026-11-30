@@ -4,7 +4,7 @@ import React from "react";
 import { CustomSelect } from "webjoz-ui";
 import { useI18n } from "@/lib/i18n/context";
 import FileUpload from "@/components/file-upload";
-import { SIDEBAR_FIELD_CLASS } from "./shared";
+import { CvUrlField, SIDEBAR_FIELD_CLASS } from "./shared";
 import type { BaseSectionFormProps } from "./types";
 
 export function HeaderSectionForm({
@@ -101,6 +101,35 @@ export function HeaderSectionForm({
           </div>
         </>
       )}
+
+      {!designToken?.layout?.portfolio_goal || designToken.layout.portfolio_goal !== "clients" ? (
+        <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-2.5">
+          <p className="text-[10px] text-sidebar-subtle-foreground leading-snug">
+            {t("dashboard.sitesEditor.headerCvHint")}
+          </p>
+          <CvUrlField
+            id="field-header.cv_url"
+            value={(content.header as any)?.cv_url || ""}
+            onChange={(val) => updateField("header", "cv_url", val)}
+          />
+          <div className="space-y-1">
+            <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
+              {t("dashboard.sitesEditor.headerCvLabel")}
+            </label>
+            <input
+              id="field-header.cv_label"
+              type="text"
+              value={(content.header as any)?.cv_label || ""}
+              onChange={(e) => updateField("header", "cv_label", e.target.value)}
+              placeholder={t("dashboard.wizard.portfolioDetailsCvLabelDefault", "Unduh CV")}
+              className={fieldClass(
+                "header.cv_label",
+                `${SIDEBAR_FIELD_CLASS} text-sidebar-foreground placeholder-sidebar-subtle-foreground`
+              )}
+            />
+          </div>
+        </div>
+      ) : null}
 
       <div className="space-y-1">
         <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">

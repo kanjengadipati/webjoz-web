@@ -81,6 +81,7 @@ export function WizardChatInput({
     chat.chatStage === "type" ||
     chat.chatStage === "language" ||
     chat.chatStage === "mood" ||
+    chat.chatStage === "portfolio-goal" ||
     chat.chatStage === "done"
   ) {
     return null;

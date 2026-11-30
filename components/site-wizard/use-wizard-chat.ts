@@ -6,8 +6,16 @@ import { INITIAL_MESSAGE, NAME_ACK_VARIANTS, NAME_CONFIRM_VARIANTS, DESCRIPTION_
 
 const INITIAL_MESSAGE_WORDS = INITIAL_MESSAGE.split(" ");
 import { capitalizeWords, pickVariant, isLikelyGibberish, extractLocationFromDescription, generateDescriptionFromBusinessName } from "./helpers";
-import type { Message, ChatStage, InferenceResult } from "./types";
+import {
+  DEFAULT_PORTFOLIO_OWNER_DETAILS,
+  type Message,
+  type ChatStage,
+  type InferenceResult,
+  type PortfolioGoal,
+  type PortfolioOwnerDetails,
+} from "./types";
 import type { WizardResumeChat } from "./wizard-persistence";
+import { isIndividualWizard } from "./portfolio-goal";
 
 import { routeInference, classifyInference, type InferenceRoute, type ClassifyV2Fields, type PreInferred } from "./inference-v2";
 import { archetypeForLegacyType } from "./archetype-meta";
@@ -35,6 +43,15 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const initialMessageWords = useMemo(() => initialMessageText.split(" "), [initialMessageText]);
   const nameAckVariants = (t("dashboard.wizard.nameAckVariants") as unknown as string[]) || NAME_ACK_VARIANTS;
   const nameConfirmVariants = (t("dashboard.wizard.nameConfirmVariants") as unknown as string[]) || NAME_CONFIRM_VARIANTS;
+
+  const portfolioGoalLabel = (goal: PortfolioGoal) => {
+    const labels: Record<PortfolioGoal, { key: string; fallback: string }> = {
+      hire: { key: "dashboard.wizard.portfolioGoalHire", fallback: "Cari pekerjaan" },
+      clients: { key: "dashboard.wizard.portfolioGoalClients", fallback: "Cari klien / proyek" },
+      both: { key: "dashboard.wizard.portfolioGoalBoth", fallback: "Keduanya" },
+    };
+    return t(labels[goal].key, labels[goal].fallback);
+  };
 
   const [chatStage, setChatStage] = useState<ChatStage>("name");
   const [messages, setMessages] = useState<Message[]>([
@@ -76,6 +93,15 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const [serviceArea, setServiceArea] = useState("");
   const [mood, setMood] = useState("");
   const [siteLanguage, setSiteLanguage] = useState<"id" | "en" | null>(null);
+
+  // Individual portfolio — wizard-only goal + optional owner facts (default hire).
+  const [portfolioGoal, setPortfolioGoal] = useState<PortfolioGoal>("hire");
+  const portfolioGoalRef = useRef<PortfolioGoal>("hire");
+  const [portfolioDetails, setPortfolioDetails] = useState<PortfolioOwnerDetails>(() => ({
+    ...DEFAULT_PORTFOLIO_OWNER_DETAILS,
+    ownerSkills: [...DEFAULT_PORTFOLIO_OWNER_DETAILS.ownerSkills],
+  }));
+  const [portfolioDetailsOpen, setPortfolioDetailsOpen] = useState(false);
 
   // Brand Logo — wizard step setelah mood
   const [brandLogoUrl, setBrandLogoUrlState] = useState<string | null>(null);
@@ -779,7 +805,32 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       { id: Date.now().toString(), sender: "user", text: displayText, moodValue: selectedMood },
     ]);
 
-    // Transition to brand-logo step instead of immediately generating
+    // Individual portfolio gets a goal step; other sites go straight to logo.
+    if (isIndividualWizard({
+      entity: entityRef.current,
+      archetype: archetypeRef.current,
+      businessType: businessTypeRef.current,
+    })) {
+      setChatStage("portfolio-goal");
+      setTimeout(() => {
+        typeMessage(
+          t("dashboard.wizard.portfolioGoalPrompt", "Apa tujuan utama portofolio ini?"),
+          () => {
+            setMessages((prev) => [
+              ...prev,
+              { id: `widget-portfolio-goal-${Date.now()}`, sender: "ai", text: "", widget: "portfolio-goal-chips" as const },
+            ]);
+          }
+        );
+      }, 400);
+      return;
+    }
+    continueToBrandLogo();
+  };
+
+  /** Lanjut ke upload logo (atau generate bila dipanggil dari resume). */
+  const continueToBrandLogo = () => {
+    setPortfolioDetailsOpen(false);
     setChatStage("brand-logo");
     setTimeout(() => {
       typeMessage(
@@ -792,6 +843,50 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         }
       );
     }, 400);
+  };
+
+  const handleSelectPortfolioGoal = (goal: PortfolioGoal) => {
+    setPortfolioGoal(goal);
+    portfolioGoalRef.current = goal;
+    setInputValue("");
+    setMessages((prev) => [
+      ...prev,
+      { id: `user-portfolio-goal-${Date.now()}`, sender: "user", text: portfolioGoalLabel(goal) },
+    ]);
+    // Detail owner bersifat opsional; sheet bisa dilewati.
+    setPortfolioDetailsOpen(true);
+  };
+
+  const handleSkipPortfolioGoal = () => {
+    // Default hire tetap dipakai bila user tidak memilih chip.
+    const goal = portfolioGoalRef.current || "hire";
+    setPortfolioGoal(goal);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `user-portfolio-goal-${Date.now()}`,
+        sender: "user",
+        text: t("dashboard.wizard.portfolioGoalSkip", "Lewati"),
+      },
+    ]);
+    continueToBrandLogo();
+  };
+
+  const handleSavePortfolioDetails = (details: PortfolioOwnerDetails) => {
+    setPortfolioDetails(details);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `ai-portfolio-details-${Date.now()}`,
+        sender: "ai",
+        text: t("dashboard.wizard.portfolioDetailsSaved", "Detail profil disimpan"),
+      },
+    ]);
+    continueToBrandLogo();
+  };
+
+  const handleSkipPortfolioDetails = () => {
+    continueToBrandLogo();
   };
 
   const handleStartGeneration = (
@@ -809,6 +904,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       logoUrl: brandLogoUrl || undefined,
       brandPalette: brandLogoPalette || undefined,
       brandLogoThemeMode: brandLogoThemeMode || undefined,
+      portfolioGoal: portfolioGoalRef.current,
+      portfolioDetails,
     });
   };
 
@@ -1491,6 +1588,13 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setBrandLogoUrlState(snap.brandLogoUrl ?? null);
     setBrandLogoPaletteState(snap.brandLogoPalette ?? null);
     setBrandLogoThemeMode(snap.brandLogoThemeMode ?? null);
+    setPortfolioGoal(snap.portfolioGoal ?? "hire");
+    portfolioGoalRef.current = snap.portfolioGoal ?? "hire";
+    setPortfolioDetails(snap.portfolioDetails ?? {
+      ...DEFAULT_PORTFOLIO_OWNER_DETAILS,
+      ownerSkills: [...DEFAULT_PORTFOLIO_OWNER_DETAILS.ownerSkills],
+    });
+    setPortfolioDetailsOpen(false);
 
     if (snap.chatStage !== "name") hasAskedNameConfirmRef.current = true;
     businessNameRef.current = snap.businessName ?? "";
@@ -1545,6 +1649,13 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setBrandLogoUrlState(null);
     setBrandLogoPaletteState(null);
     setBrandLogoThemeMode(null);
+    setPortfolioGoal("hire");
+    portfolioGoalRef.current = "hire";
+    setPortfolioDetails({
+      ...DEFAULT_PORTFOLIO_OWNER_DETAILS,
+      ownerSkills: [...DEFAULT_PORTFOLIO_OWNER_DETAILS.ownerSkills],
+    });
+    setPortfolioDetailsOpen(false);
     setEntityState({ value: null, source: null });
     setSiteLanguage(null);
     setIsAiTyping(false);
@@ -1629,6 +1740,15 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     brandLogoThemeMode,
     setBrandLogo,
     clearBrandLogo,
+    portfolioGoal,
+    portfolioGoalRef,
+    portfolioDetails,
+    portfolioDetailsOpen,
+    setPortfolioDetailsOpen,
+    handleSelectPortfolioGoal,
+    handleSkipPortfolioGoal,
+    handleSavePortfolioDetails,
+    handleSkipPortfolioDetails,
     handleStartGeneration,
     isAiTyping,
     isAnalyzingDescription,

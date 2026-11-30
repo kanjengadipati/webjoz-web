@@ -19,7 +19,7 @@ export type Message = {
   id: string;
   sender: "ai" | "user";
   text: string;
-  widget?: "type-chips" | "inference-confirm" | "inference-confirm-card" | "subtype-chips" | "mood-chips" | "language-chips" | "name-confirm" | "brand-logo";
+  widget?: "type-chips" | "inference-confirm" | "inference-confirm-card" | "subtype-chips" | "mood-chips" | "language-chips" | "name-confirm" | "portfolio-goal-chips" | "portfolio-details" | "brand-logo";
   /** Mood value yang dipilih user — dipakai untuk render SVG icon di bubble */
   moodValue?: string;
   isPreparing?: boolean;
@@ -34,7 +34,31 @@ export type PreviewData = {
   template_id?: string;
 };
 
-export type ChatStage = "name" | "description" | "type" | "language" | "mood" | "brand-logo" | "done";
+export type ChatStage = "name" | "description" | "type" | "language" | "mood" | "portfolio-goal" | "brand-logo" | "done";
+
+export type PortfolioGoal = "hire" | "clients" | "both";
+
+/** Wizard-only owner facts. They are explicit user input and survive claim guards. */
+export type PortfolioOwnerDetails = {
+  cvUrl: string;
+  cvLabel: string;
+  ownerRole: string;
+  ownerExperience: string;
+  ownerSkills: [string, string, string];
+  ownerGithub: string;
+  ownerLinkedIn: string;
+};
+
+export const DEFAULT_PORTFOLIO_OWNER_DETAILS: PortfolioOwnerDetails = {
+  cvUrl: "",
+  cvLabel: "",
+  ownerRole: "",
+  ownerExperience: "",
+  ownerSkills: ["", "", ""],
+  ownerGithub: "",
+  ownerLinkedIn: "",
+};
+
 export type InferenceConfidence = "high" | "medium" | "low";
 export type InferenceResult = {
   type?: string;

@@ -1,8 +1,9 @@
 "use client";
 import React from "react";
-import { NavMenu, LogoImage, navCtaHref, InlineText } from "../../templates/shared";
+import { NavMenu, LogoImage, InlineText } from "../../templates/shared";
 import { Globe, MapPin, Mail } from "lucide-react";
 import type { HeaderVariantProps } from "./types";
+import HeaderAction from "./header-action";
 
 /**
  * Split Utility Header
@@ -17,7 +18,6 @@ export default function SplitUtility({
   navLinkClass = "", drawerStyle, extraLinks, language, design_token,
   onUpdateField, isEditorMode, editorChrome, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
 }: HeaderVariantProps) {
-  const defaultCta = language === "en" ? "Get in Touch" : "Hubungi Kami";
   const isDark = design_token?.theme_mode === "dark";
 
   // Derive contact info from header data with sensible fallbacks
@@ -148,25 +148,19 @@ export default function SplitUtility({
         {/* Nav + CTA */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {!header?.nav_cta_hidden && (
-            <a
-              href={navCtaHref(header?.nav_cta_text, header?.nav_cta_href)}
-              aria-label={language === "en" ? `Contact ${header?.brand_name || "this brand"}` : `Hubungi ${header?.brand_name || "brand ini"}`}
+            <HeaderAction
+              header={header}
+              design_token={design_token}
+              language={language}
+              onUpdateField={onUpdateField}
+              isEditorMode={isEditorMode}
+              editorChrome={editorChrome}
+              isSelected={isSelected}
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              onEditingStateChange={onEditingStateChange}
               className="order-1 md:order-2 shrink-0 px-3 py-1.5 sm:px-4 sm:py-2 bg-[var(--dt-primary)] rounded-[var(--dt-radius)] text-xs sm:text-sm font-semibold hover:opacity-85 transition-all shadow-sm inline-flex items-center justify-center max-w-[120px] sm:max-w-none truncate focus:outline-none focus:ring-2 focus:ring-[var(--dt-primary)] focus:ring-offset-2 focus:ring-offset-[var(--dt-bg)]"
               style={{ color: "var(--dt-primary-foreground)" }}
-            >
-              <InlineText
-                section="header"
-                fieldKey="nav_cta_text"
-                value={header?.nav_cta_text || defaultCta}
-                onUpdateField={onUpdateField}
-                isEditorMode={isEditorMode}
-                isSelected={isSelected}
-                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                onEditingStateChange={onEditingStateChange}
-                as="span"
-                className="truncate"
-              />
-            </a>
+            />
           )}
           <NavMenu
             sectionOrder={sectionOrder}
@@ -183,24 +177,20 @@ export default function SplitUtility({
             onEditingStateChange={onEditingStateChange}
             ctaButton={
               !header?.nav_cta_hidden ? (
-                <a
-                  href={navCtaHref(header?.nav_cta_text, header?.nav_cta_href)}
+                <HeaderAction
+                  header={header}
+                  design_token={design_token}
+                  language={language}
+                  onUpdateField={onUpdateField}
+                  isEditorMode={isEditorMode}
+                  editorChrome={editorChrome}
+                  isSelected={isSelected}
+                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                  onEditingStateChange={onEditingStateChange}
                   className="w-full py-2.5 px-4 bg-[var(--dt-primary)] rounded-[var(--dt-radius)] text-sm font-semibold text-center flex items-center justify-center hover:opacity-90 transition-all shadow-sm"
                   style={{ color: "var(--dt-primary-foreground)" }}
-                >
-                  <InlineText
-                    section="header"
-                    fieldKey="nav_cta_text"
-                    value={header?.nav_cta_text || defaultCta}
-                    onUpdateField={onUpdateField}
-                    isEditorMode={isEditorMode}
-                    isSelected={isSelected}
-                    collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                    onEditingStateChange={onEditingStateChange}
-                    as="span"
-                    className="truncate"
-                  />
-                </a>
+                  mobile
+                />
               ) : undefined
             }
           />

@@ -185,6 +185,7 @@ export function InferenceConfirmCard({
   const isLocked =
     chat.chatStage === "language" ||
     chat.chatStage === "mood" ||
+    chat.chatStage === "portfolio-goal" ||
     chat.chatStage === "brand-logo" ||
     chat.chatStage === "done";
   const [draftBidang, setDraftBidang] = useState<string>("");

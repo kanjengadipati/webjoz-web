@@ -4,7 +4,6 @@ import { HeaderSectionForm } from "./forms/HeaderSectionForm";
 import { ContactSectionForm } from "./forms/ContactSectionForm";
 import { SEOSectionForm } from "./forms/SEOSectionForm";
 import { AboutSectionForm } from "./forms/AboutSectionForm";
-import { CvUrlField } from "./forms/shared";
 import { BenefitsSectionForm } from "./forms/BenefitsSectionForm";
 import { FaqSectionForm } from "./forms/FaqSectionForm";
 import { CtaSectionForm } from "./forms/CtaSectionForm";
@@ -1300,28 +1299,6 @@ export default function SectionForms({
           </div>
           )}
 
-          {/* Link CV / Resume (opsional, untuk portofolio) */}
-          <div className="space-y-2 p-2.5 rounded-lg border border-border bg-muted/20">
-            <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground block">
-              📄 Link CV / Resume (Portofolio)
-            </label>
-            <CvUrlField
-              id="field-hero.cv_url"
-              value={content.hero?.cv_url || ""}
-              onChange={(val) => updateField("hero", "cv_url", val)}
-            />
-            <div className="space-y-1">
-              <label className="text-[10px] text-sidebar-muted-foreground block">{locale === "en" ? "Button Text (Default: Download CV)" : "Teks Tombol (Default: Unduh CV)"}</label>
-              <input
-                id="field-hero.cv_label"
-                type="text"
-                value={content.hero?.cv_label || ""}
-                onChange={(e) => updateField("hero", "cv_label", e.target.value)}
-                placeholder={locale === "en" ? "Download CV" : "Unduh CV"}
-                className={`${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground placeholder-sidebar-subtle-foreground`}
-              />
-            </div>
-          </div>
           {/* Badge text (opsional, dipakai oleh beberapa varian) */}
           {heroSupportsBadge(heroStyle) && (
           <div className="space-y-1">

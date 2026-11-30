@@ -13,6 +13,8 @@ export interface HeaderVariantProps {
     nav_cta_hidden?: boolean;
     nav_cta_href?: string;
     nav_labels?: Record<string, string>;
+    cv_url?: string;
+    cv_label?: string;
   };
   design_token?: DesignToken | null;
   sectionOrder: string[];

@@ -7,12 +7,13 @@ interface WizardStepProgressBarProps {
 }
 
 const STEP_MAP: Record<string, number> = {
-  name:         1,
-  description:  2,
-  type:         3,
-  language:     4,
-  mood:         5,
-  "brand-logo": 6,
+  name:             1,
+  description:      2,
+  type:             3,
+  language:         4,
+  mood:             5,
+  "portfolio-goal": 6,
+  "brand-logo":     6,
 };
 
 const TOTAL_STEPS = 6;
