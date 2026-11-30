@@ -15,25 +15,8 @@ import { heroStrings } from "./hero-strings";
  * - Sisi Kanan: Foto figur/potret orang yang bottom-anchored, mendukung cutout PNG
  *   transparan maupun foto biasa dengan bottom fadeout mask.
  */
-export const PROFILE_CUTOUT_IMAGE_POOL = [
-  "https://res.cloudinary.com/dckbihkyp/image/upload/f_auto/q_auto/v1796010601/profile-cutout/lec1zslkmsocmav5xqji.png",
-  "https://res.cloudinary.com/dckbihkyp/image/upload/f_auto/q_auto/v1796010604/profile-cutout/kjj4z21pt1jvzqtrigkl.png",
-  "https://res.cloudinary.com/dckbihkyp/image/upload/f_auto/q_auto/v1796010607/profile-cutout/d9be2u42air9tz2xubmh.png",
-  "https://res.cloudinary.com/dckbihkyp/image/upload/f_auto/q_auto/v1796010610/profile-cutout/f1dgrrmronzozqehtxvw.png",
-] as const;
-
-export const DEFAULT_PROFILE_CUTOUT_IMAGE = PROFILE_CUTOUT_IMAGE_POOL[0];
-
-/** Pilih gambar default secara deterministik dari pool berdasarkan teks judul/nama. */
-export function pickProfileCutoutImage(seed?: string): string {
-  const s = (seed || "").trim();
-  if (!s) return PROFILE_CUTOUT_IMAGE_POOL[0];
-  let hash = 0;
-  for (let i = 0; i < s.length; i++) {
-    hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
-  }
-  return PROFILE_CUTOUT_IMAGE_POOL[hash % PROFILE_CUTOUT_IMAGE_POOL.length];
-}
+export const DEFAULT_PROFILE_CUTOUT_IMAGE =
+  "https://res.cloudinary.com/dckbihkyp/image/upload/f_auto/q_auto/v1796010601/profile-cutout/lec1zslkmsocmav5xqji.png";
 
 export default function HeroProfileCutout({
   hero: h,
@@ -50,7 +33,7 @@ export default function HeroProfileCutout({
 
   // Bio statement text: uses subheadline
   const bioText = h.subheadline || "";
-  const profileImage = h.image_url?.trim() ? h.image_url : pickProfileCutoutImage(h.headline);
+  const profileImage = h.image_url?.trim() ? h.image_url : DEFAULT_PROFILE_CUTOUT_IMAGE;
   const isDefaultImage = !h.image_url?.trim();
 
   return (
