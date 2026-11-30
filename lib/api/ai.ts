@@ -24,6 +24,7 @@ export type ProcessBusinessDescriptionResult = {
   needs_choice?: boolean;
   suggested_industry_id?: string;
   entity?: "individual" | "organization";
+  location?: string;
 };
 
 export async function processBusinessDescription(rawText: string, businessName?: string, language?: string) {

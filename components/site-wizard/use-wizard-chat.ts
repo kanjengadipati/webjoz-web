@@ -1004,7 +1004,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
           if (d.industry_custom) setIndustryCustom(d.industry_custom);
 
           const refinedText = d.refined_text?.trim() || "";
-          const detectedLoc = extractLocationFromDescription(currentBizName);
+          const aiLoc = d.location?.trim() || "";
+          const detectedLoc = aiLoc || extractLocationFromDescription(currentBizName);
           if (detectedLoc && !serviceArea) setServiceArea(detectedLoc);
 
           // Bila ada refined_text dari AI, rekursi ke typed path agar STEP 2-4 berjalan normal.
@@ -1162,6 +1163,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       try {
         const aiRes = await processBusinessDescription(val, businessNameRef.current, locale);
         if (aiRes && aiRes.data) {
+          const aiLoc = aiRes.data.location?.trim();
+          if (aiLoc && !serviceArea) {
+            setServiceArea(aiLoc);
+          }
           if (aiRes.data.refined_text && aiRes.data.refined_text.trim()) {
             const refined = aiRes.data.refined_text.trim();
             const isMeta = /(?:requesting a json|the user is|the business name is|the raw input is|the refined text|refined text should|should describe|should be classified|under the business name|to sell special|to provide special|classified under|in polished|```json)/i.test(refined);
@@ -1174,7 +1179,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
                 prev.map((m) => (m.id === userMsgId ? { ...m, text: refined, isRefined: true } : m))
               );
               // Also attempt to detect location from refined text if not already found
-              if (!serviceArea) {
+              if (!serviceArea && !aiLoc) {
                 const detected = extractLocationFromDescription(refined);
                 if (detected) setServiceArea(detected);
               }
