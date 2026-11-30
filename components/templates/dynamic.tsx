@@ -65,6 +65,13 @@ function normalizeContent(content: TemplateProps["content"], dt: DesignToken | n
 
 // ─── TemplateDynamic ────────────────────────────────────────────────────────
 
+/** Key section yang punya konten nyata; dipakai footer agar tidak menautkan section yang tidak ada. */
+function footerPresentSections(content: object): string[] {
+  return Object.entries(content)
+    .filter(([, v]) => v && typeof v === "object" && !(v as { _is_example?: boolean })._is_example)
+    .map(([k]) => k);
+}
+
 export const TemplateDynamic: React.FC<TemplateProps> = ({
   content, design_token,
   onSubmitLead, leadSubmitting = false, leadSuccess = false, leadError = null,
@@ -509,7 +516,7 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
         })()}
 
         <MemoPreviewSectionWrapper section="footer"  activeSection={activeSection} currentVariant={getVariantFor("footer")} onSelectSection={onSelectSection} onRegenSection={onRegenSection} onUpdateVariant={onUpdateSectionVariant} isEditorMode={editorChrome ?? isEditorMode}>
-          <FooterSection footer={footer ?? {}} design_token={dt} brand_name={header?.brand_name} language={language} hasBlog={!!(content.blog?.posts?.length)} contactAddress={content.contact?.address} contactMapsUrl={content.contact?.maps_url ?? undefined} contactOpeningHours={content.contact?.opening_hours} onUpdateField={onUpdateField} isEditorMode={isEditorMode} editorChrome={editorChrome} isSelected={activeSection === "footer"} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+          <FooterSection footer={footer ?? {}} design_token={dt} brand_name={header?.brand_name} language={language} hasBlog={!!(content.blog?.posts?.length)} presentSections={footerPresentSections(content)} contactAddress={content.contact?.address} contactMapsUrl={content.contact?.maps_url ?? undefined} contactOpeningHours={content.contact?.opening_hours} onUpdateField={onUpdateField} isEditorMode={isEditorMode} editorChrome={editorChrome} isSelected={activeSection === "footer"} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
         </MemoPreviewSectionWrapper>
 
         <CartFab />

@@ -5,6 +5,7 @@ import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
 import { InlineText } from "../../templates/shared";
 import { footerStrings } from "./footer-strings";
+import { footerNavContext } from "./nav-context";
 
 const FOOTER_BG = "var(--dt-surface)";
 const TXT_HIGH = "color-mix(in srgb, var(--dt-text) 95%, transparent)";
@@ -17,6 +18,8 @@ export default function ColumnsWithNav({
   footer,
   brand_name,
   hasBlog,
+  presentSections,
+  design_token,
   language = "id",
   onUpdateField,
   isEditorMode = false, editorChrome,
@@ -25,6 +28,7 @@ export default function ColumnsWithNav({
   onEditingStateChange,
 }: FooterVariantProps) {
   const isEN = language === "en";
+  const nav = footerNavContext({ presentSections, design_token, language });
   const L = footerStrings(language);
   const displayBrand = brand_name || (isEN ? "Our Business" : "Bisnis Kami");
   const displayTagline = footer?.tagline || "";
@@ -86,21 +90,41 @@ export default function ColumnsWithNav({
                   {isEN ? "Home" : "Beranda"}
                 </a>
               </li>
+              {nav.has("about") && (
               <li>
                 <a href="#about" className="transition-colors hover:text-[var(--dt-text)]" style={{ color: TXT_LINK }}>
-                  {isEN ? "About Us" : "Tentang Kami"}
+                  {nav.aboutLabel}
                 </a>
               </li>
+              )}
+              {nav.has("benefits") && (
               <li>
                 <a href="#benefits" className="transition-colors hover:text-[var(--dt-text)]" style={{ color: TXT_LINK }}>
                   {isEN ? "Features" : "Keunggulan"}
                 </a>
               </li>
+              )}
+              {nav.individual && nav.has("works") && (
+                <li>
+                  <a href="#works" className="transition-colors hover:text-[var(--dt-text)]" style={{ color: TXT_LINK }}>
+                    {isEN ? "Portfolio" : "Portofolio"}
+                  </a>
+                </li>
+              )}
+              {nav.individual && nav.has("skills") && (
+                <li>
+                  <a href="#skills" className="transition-colors hover:text-[var(--dt-text)]" style={{ color: TXT_LINK }}>
+                    {isEN ? "Skills" : "Keahlian"}
+                  </a>
+                </li>
+              )}
+              {nav.has("faq") && (
               <li>
                 <a href="#faq" className="transition-colors hover:text-[var(--dt-text)]" style={{ color: TXT_LINK }}>
                   {isEN ? "FAQ" : "Tanya Jawab (FAQ)"}
                 </a>
               </li>
+              )}
               {hasBlog && (
                 <li>
                   <a href="#blog" className="transition-colors hover:text-[var(--dt-text)]" style={{ color: TXT_LINK }}>

@@ -5,6 +5,7 @@ import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
 import { InlineText } from "../../templates/shared";
 import { footerStrings } from "./footer-strings";
+import { footerNavContext } from "./nav-context";
 import { Send, CheckCircle2 } from "lucide-react";
 
 const FOOTER_BG = "var(--dt-surface)";
@@ -24,6 +25,8 @@ export default function MultiColumnNewsletter({
   footer,
   brand_name,
   hasBlog,
+  presentSections,
+  design_token,
   language = "id",
   onUpdateField,
   isEditorMode = false,
@@ -33,6 +36,9 @@ export default function MultiColumnNewsletter({
   onEditingStateChange,
 }: FooterVariantProps) {
   const isEn = language === "en";
+  const nav = footerNavContext({ presentSections, design_token, language });
+  // Portofolio pribadi tidak punya newsletter kecuali pemilik mengisinya sendiri.
+  const showNewsletter = !nav.individual || Boolean(footer?.newsletter_title);
   const L = footerStrings(language);
   const displayBrand = brand_name || (isEn ? "Our Brand" : "Brand Kami");
   const displayTagline = footer?.tagline || (isEn ? "Digital Works & Creative Solutions" : "Karya Digital & Solusi Bisnis Kreatif");
@@ -63,7 +69,7 @@ export default function MultiColumnNewsletter({
     >
       <div className="max-w-6xl mx-auto space-y-10">
         {/* Main 4-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${showNewsletter ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-8 lg:gap-10`}>
           {/* Kolom 1: Brand & Tagline */}
           <div className="space-y-3">
             <p className="text-base font-bold tracking-tight" style={{ color: TXT_HIGH }}>
@@ -110,16 +116,34 @@ export default function MultiColumnNewsletter({
                   {isEn ? "Home" : "Beranda"}
                 </a>
               </li>
+              {nav.has("about") && (
               <li>
                 <a href="#about" className="hover:text-[var(--dt-primary)] transition-colors">
-                  {isEn ? "About Us" : "Tentang Kami"}
+                  {nav.aboutLabel}
                 </a>
               </li>
+              )}
+              {nav.has("benefits") && (
               <li>
                 <a href="#benefits" className="hover:text-[var(--dt-primary)] transition-colors">
                   {isEn ? "Features" : "Keunggulan"}
                 </a>
               </li>
+              )}
+              {nav.individual && nav.has("works") && (
+                <li>
+                  <a href="#works" className="hover:text-[var(--dt-primary)] transition-colors">
+                    {isEn ? "Portfolio" : "Portofolio"}
+                  </a>
+                </li>
+              )}
+              {nav.individual && nav.has("skills") && (
+                <li>
+                  <a href="#skills" className="hover:text-[var(--dt-primary)] transition-colors">
+                    {isEn ? "Skills" : "Keahlian"}
+                  </a>
+                </li>
+              )}
               {hasBlog && (
                 <li>
                   <a href="#blog" className="hover:text-[var(--dt-primary)] transition-colors">
@@ -152,6 +176,7 @@ export default function MultiColumnNewsletter({
           </div>
 
           {/* Kolom 4: Newsletter Form */}
+          {showNewsletter && (
           <div className="space-y-3">
             <InlineText
               section="footer"
@@ -207,6 +232,7 @@ export default function MultiColumnNewsletter({
               </form>
             )}
           </div>
+          )}
         </div>
 
         {/* Bottom Bar: Copyright & Legal */}

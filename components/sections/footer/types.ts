@@ -17,6 +17,8 @@ export interface FooterVariantProps {
   brand_name?: string;
   language?: "id" | "en";
   hasBlog?: boolean;
+  /** Key section yang benar-benar punya konten (mis. "about", "faq"). Undefined = perilaku lama (semua link tampil). */
+  presentSections?: string[];
   contactAddress?: string;
   contactMapsUrl?: string;
   contactOpeningHours?: string;

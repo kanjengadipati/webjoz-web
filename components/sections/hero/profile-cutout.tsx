@@ -31,8 +31,9 @@ export default function HeroProfileCutout({
   const reduce = useReducedMotion();
   const hasSecondary = Boolean(h.cta_secondary_text?.trim() && h.cta_secondary_url?.trim());
 
-  // Bio statement text: uses subheadline
-  const bioText = h.subheadline || "";
+  // Kartu bio memakai field `description` sendiri. Dulu memakai `subheadline` lagi,
+  // sehingga teks yang sama tampil dua kali (baris peran + kartu).
+  const bioText = (typeof h.description === "string" ? h.description : "").trim();
   const profileImage = h.image_url?.trim() ? h.image_url : DEFAULT_PROFILE_CUTOUT_IMAGE;
   const isDefaultImage = !h.image_url?.trim();
 
@@ -169,6 +170,7 @@ export default function HeroProfileCutout({
           )}
 
           {/* Solid Accent Bio Statement Card (High visual anchor matching reference design) */}
+          {(bioText || isEditorMode) && (
           <div
             className="mt-6 sm:mt-8 p-5 sm:p-6 rounded-2xl relative shadow-lg"
             style={{
@@ -181,7 +183,7 @@ export default function HeroProfileCutout({
           >
             <InlineText
               section="hero"
-              fieldKey="subheadline"
+              fieldKey="description"
               value={bioText}
               placeholder="Tuliskan perkenalan singkat, visi, atau pitch diri Anda di sini..."
               as="p"
@@ -194,6 +196,7 @@ export default function HeroProfileCutout({
               className="text-sm sm:text-base leading-relaxed font-normal opacity-95"
             />
           </div>
+          )}
 
           {/* Action CTAs */}
           <div className="mt-7 sm:mt-9 flex flex-wrap items-center gap-3 sm:gap-4">
