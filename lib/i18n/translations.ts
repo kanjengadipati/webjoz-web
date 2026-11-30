@@ -3614,6 +3614,23 @@ export interface Translations {
       portfolioDetailsCvUrl: string;
       portfolioDetailsCvLabel: string;
       portfolioDetailsCvLabelDefault: string;
+      portfolioDetailsCvBannerTitle: string;
+      portfolioDetailsCvBannerDesc: string;
+      portfolioDetailsCvChooseBtn: string;
+      portfolioDetailsCvDragHint: string;
+      portfolioDetailsCvLimitAuth: string;
+      portfolioDetailsCvLimitGuest: string;
+      portfolioDetailsCvParsingBtn: string;
+      portfolioDetailsCvUploadingBtn: string;
+      portfolioDetailsCvUploading: string;
+      portfolioDetailsCvParsing: string;
+      portfolioDetailsCvParsed: string;
+      portfolioDetailsCvParsedLocal: string;
+      portfolioDetailsCvUrlParsed: string;
+      portfolioDetailsCvSyncing: string;
+      portfolioDetailsCvSynced: string;
+      portfolioDetailsCvParseUrl: string;
+      portfolioDetailsCvLocalNotice: string;
       portfolioDetailsGithub: string;
       portfolioDetailsLinkedIn: string;
       portfolioDetailsSave: string;
@@ -8106,7 +8123,7 @@ export const translations: Record<Locale, Translations> = {
         portfolioGoalChosen: "Tujuan portofolio: {goal}",
         portfolioDetailsBtn: "Isi detail opsional",
         portfolioDetailsTitle: "Detail profil (opsional)",
-        portfolioDetailsHint: "Isi hanya yang ingin Anda tampilkan. AI tidak akan mengarang perusahaan, pencapaian, atau angka.",
+        portfolioDetailsHint: "Isi hanya yang ingin Anda tampilkan. Anda dapat mengunggah CV PDF atau mengisi manual.",
         portfolioDetailsRole: "Peran singkat",
         portfolioDetailsExperience: "Lama pengalaman",
         portfolioDetailsSkills: "3 keahlian utama",
@@ -8116,6 +8133,23 @@ export const translations: Record<Locale, Translations> = {
         portfolioDetailsCvUrl: "Link CV / resume",
         portfolioDetailsCvLabel: "Teks tombol CV",
         portfolioDetailsCvLabelDefault: "Unduh CV",
+        portfolioDetailsCvBannerTitle: "Isi otomatis dari CV Anda",
+        portfolioDetailsCvBannerDesc: "Data peran, pengalaman, keahlian, dan tautan profil akan diambil dari file PDF.",
+        portfolioDetailsCvChooseBtn: "Pilih File CV",
+        portfolioDetailsCvDragHint: "atau drag & drop",
+        portfolioDetailsCvLimitAuth: "PDF • Maks. 10 MB",
+        portfolioDetailsCvLimitGuest: "PDF • Maks. 3.5 MB",
+        portfolioDetailsCvParsingBtn: "Membaca CV...",
+        portfolioDetailsCvUploadingBtn: "Mengupload...",
+        portfolioDetailsCvUploading: "Mengupload CV...",
+        portfolioDetailsCvParsing: "Membaca data dari CV PDF...",
+        portfolioDetailsCvParsed: "CV berhasil diupload & data diisi otomatis!",
+        portfolioDetailsCvParsedLocal: "Data CV berhasil diisi! File disimpan sementara sampai Anda login.",
+        portfolioDetailsCvUrlParsed: "Data berhasil diambil dari URL CV!",
+        portfolioDetailsCvSyncing: "Menyimpan CV ke akun...",
+        portfolioDetailsCvSynced: "CV berhasil disimpan ke akun.",
+        portfolioDetailsCvParseUrl: "Ambil data dari URL PDF",
+        portfolioDetailsCvLocalNotice: "Tersimpan lokal ({file}) — akan diupload setelah login.",
         portfolioDetailsGithub: "GitHub",
         portfolioDetailsLinkedIn: "LinkedIn",
         portfolioDetailsSave: "Simpan detail",
@@ -12784,7 +12818,7 @@ export const translations: Record<Locale, Translations> = {
         portfolioGoalChosen: "Portfolio goal: {goal}",
         portfolioDetailsBtn: "Add optional details",
         portfolioDetailsTitle: "Profile details (optional)",
-        portfolioDetailsHint: "Only add what you want shown. AI will not invent employers, achievements, or numbers.",
+        portfolioDetailsHint: "Only add what you want shown. Upload a PDF CV to auto-fill or enter details manually.",
         portfolioDetailsRole: "Short role",
         portfolioDetailsExperience: "Years of experience",
         portfolioDetailsSkills: "3 main skills",
@@ -12794,6 +12828,23 @@ export const translations: Record<Locale, Translations> = {
         portfolioDetailsCvUrl: "CV / resume link",
         portfolioDetailsCvLabel: "CV button text",
         portfolioDetailsCvLabelDefault: "Download CV",
+        portfolioDetailsCvBannerTitle: "Auto-fill from your CV",
+        portfolioDetailsCvBannerDesc: "Role, experience, skills, and profile links will be extracted from your PDF.",
+        portfolioDetailsCvChooseBtn: "Choose CV File",
+        portfolioDetailsCvDragHint: "or drag & drop",
+        portfolioDetailsCvLimitAuth: "PDF • Max 10 MB",
+        portfolioDetailsCvLimitGuest: "PDF • Max 3.5 MB",
+        portfolioDetailsCvParsingBtn: "Reading CV...",
+        portfolioDetailsCvUploadingBtn: "Uploading...",
+        portfolioDetailsCvUploading: "Uploading CV...",
+        portfolioDetailsCvParsing: "Extracting details from PDF CV...",
+        portfolioDetailsCvParsed: "CV uploaded & profile details filled!",
+        portfolioDetailsCvParsedLocal: "Details filled! Your CV is saved locally until you sign in.",
+        portfolioDetailsCvUrlParsed: "Details extracted from CV URL!",
+        portfolioDetailsCvSyncing: "Saving CV to your account...",
+        portfolioDetailsCvSynced: "CV saved to your account.",
+        portfolioDetailsCvParseUrl: "Extract details from PDF URL",
+        portfolioDetailsCvLocalNotice: "Saved locally ({file}) — will upload after sign in.",
         portfolioDetailsGithub: "GitHub",
         portfolioDetailsLinkedIn: "LinkedIn",
         portfolioDetailsSave: "Save details",

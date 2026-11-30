@@ -393,76 +393,67 @@ export function PortfolioDetailsSheet({
           </div>
         </div>
 
-        {/* ── CV URL & Button Text ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-              {t("dashboard.wizard.portfolioDetailsCvUrl", "Link CV / resume")}
-            </label>
-            <div className="flex gap-1.5">
-              <Input
-                value={draft.cvUrl}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  if (!isPendingCvUrl(next)) clearPendingCvFromLocalStorage();
-                  setField("cvUrl", next);
-                }}
-                placeholder="https://.../cv.pdf"
-                className="flex-1 min-w-0"
-              />
-              {canParseUrl && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="shrink-0"
-                  disabled={isBusy}
-                  onClick={handleParseFromUrl}
-                  title={t("dashboard.wizard.portfolioDetailsCvParseUrl", "Ambil data dari URL PDF")}
-                >
-                  {cvState === "parsing" ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-4 w-4" />
-                  )}
-                </Button>
-              )}
-              {cvState === "success" && (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-foreground">
-                  <CheckCircle2 className="h-4 w-4" />
-                </div>
-              )}
-            </div>
-            {pendingFilename && cvState !== "error" && (
-              <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                <HardDrive className="h-3 w-3 shrink-0" />
-                <span>
-                  {t(
-                    "dashboard.wizard.portfolioDetailsCvLocalNotice",
-                    `Tersimpan lokal (${pendingFilename}) — akan diupload setelah login.`
-                  )}
-                </span>
-              </p>
+        {/* ── CV URL (full width; button text edited in site editor) ── */}
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+            {t("dashboard.wizard.portfolioDetailsCvUrl", "Link CV / resume")}
+          </label>
+          <div className="flex gap-1.5">
+            <Input
+              value={draft.cvUrl}
+              onChange={(e) => {
+                const next = e.target.value;
+                if (!isPendingCvUrl(next)) clearPendingCvFromLocalStorage();
+                setField("cvUrl", next);
+              }}
+              placeholder="https://.../cv.pdf"
+              className="flex-1 min-w-0"
+            />
+            {canParseUrl && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="shrink-0"
+                disabled={isBusy}
+                onClick={handleParseFromUrl}
+                title={t("dashboard.wizard.portfolioDetailsCvParseUrl", "Ambil data dari URL PDF")}
+              >
+                {cvState === "parsing" ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="h-4 w-4" />
+                )}
+              </Button>
             )}
-            {cvState === "error" && cvMessage && (
-              <p className="flex items-center gap-1 text-[11px] text-destructive">
-                <AlertCircle className="h-3 w-3 shrink-0" />
-                <span>{cvMessage}</span>
-              </p>
-            )}
-            {cvState === "success" && cvMessage && (
-              <p className="flex items-center gap-1 text-[11px] text-foreground/80">
-                <CheckCircle2 className="h-3 w-3 shrink-0" />
-                <span>{cvMessage}</span>
-              </p>
+            {cvState === "success" && (
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-foreground">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
             )}
           </div>
-
-          {renderField(
-            t("dashboard.wizard.portfolioDetailsCvLabel", "Teks tombol CV"),
-            draft.cvLabel,
-            (v) => setField("cvLabel", v),
-            t("dashboard.wizard.portfolioDetailsCvLabelDefault", "Unduh CV")
+          {pendingFilename && cvState !== "error" && (
+            <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <HardDrive className="h-3 w-3 shrink-0" />
+              <span>
+                {t(
+                  "dashboard.wizard.portfolioDetailsCvLocalNotice",
+                  "Tersimpan lokal ({file}) — akan diupload setelah login."
+                ).replace("{file}", pendingFilename)}
+              </span>
+            </p>
+          )}
+          {cvState === "error" && cvMessage && (
+            <p className="flex items-center gap-1 text-[11px] text-destructive">
+              <AlertCircle className="h-3 w-3 shrink-0" />
+              <span>{cvMessage}</span>
+            </p>
+          )}
+          {cvState === "success" && cvMessage && (
+            <p className="flex items-center gap-1 text-[11px] text-foreground/80">
+              <CheckCircle2 className="h-3 w-3 shrink-0" />
+              <span>{cvMessage}</span>
+            </p>
           )}
         </div>
 
