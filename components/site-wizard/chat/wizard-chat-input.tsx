@@ -53,16 +53,16 @@ export function WizardChatInput({
       ? (rawVariants as string[])
       : locale === "en"
       ? [
-          "e.g. Amber Cafe & Roastery",
-          "e.g. Apex Construction Co",
+          "e.g. Amber Cafe & Roastery (Café)",
+          "e.g. Apex Construction Co (Contractor)",
           "e.g. Alex Morgan (Portfolio)",
-          "e.g. Studio Lumina Design",
+          "e.g. Studio Lumina Design (Design Studio)",
         ]
       : [
-          "Cth: Kopi Kenanga",
-          "Cth: CV Jaya Bangun Persada",
+          "Cth: Kopi Kenanga (Toko Kopi)",
+          "Cth: CV Jaya Bangun Persada (Kontraktor)",
           "Cth: Dimas Pratama (Portofolio)",
-          "Cth: Studio Lensa Kreatif",
+          "Cth: Studio Lensa Kreatif (Fotografer)",
         ];
 
   const descriptionPlaceholderVariants: string[] =

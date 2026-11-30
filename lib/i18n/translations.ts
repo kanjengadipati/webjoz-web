@@ -8089,10 +8089,10 @@ export const translations: Record<Locale, Translations> = {
           "Nama tersebut terdengar seperti percobaan — pastikan ini yang Anda mau. Klik 'Ya' untuk lanjut atau 'Ganti'.",
         ],
         inputPlaceholderNameVariants: [
-          "Cth: Kopi Kenanga",
-          "Cth: CV Jaya Bangun Persada",
+          "Cth: Kopi Kenanga (Toko Kopi)",
+          "Cth: CV Jaya Bangun Persada (Kontraktor)",
           "Cth: Dimas Pratama (Portofolio)",
-          "Cth: Studio Lensa Kreatif",
+          "Cth: Studio Lensa Kreatif (Fotografer)",
         ],
         descriptionPrompt:
           "Ceritakan sekilas tentang bisnis atau profil Anda 1-2 paragraf. (Tekan Enter untuk lewati)",
@@ -12783,10 +12783,10 @@ export const translations: Record<Locale, Translations> = {
           "That name sounds like a placeholder — make sure it's the one you want. Click 'Yes' or 'Change'.",
         ],
         inputPlaceholderNameVariants: [
-          "e.g. Amber Cafe & Roastery",
-          "e.g. Apex Construction Co",
+          "e.g. Amber Cafe & Roastery (Café)",
+          "e.g. Apex Construction Co (Contractor)",
           "e.g. Alex Morgan (Portfolio)",
-          "e.g. Studio Lumina Design",
+          "e.g. Studio Lumina Design (Design Studio)",
         ],
         descriptionPrompt:
           "Tell us briefly about your business or profile in 1-2 paragraphs. (Press Enter to skip)",
