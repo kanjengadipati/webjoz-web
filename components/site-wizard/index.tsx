@@ -1044,12 +1044,12 @@ export function SiteWizard({
         if (chat.setDescriptionSource) chat.setDescriptionSource("ai");
       }
     }
-    // lanjut ke pemilihan bahasa seperti handleSelectSubType
+    // lanjut ke card konfirmasi interaktif seperti handleSelectSubType
     chat.setMessages((prev) => [
       ...prev,
       { id: Date.now().toString(), sender: "user", text: clean },
     ]);
-    chat.continueToLanguage();
+    chat.showInferenceConfirmCard();
   };
 
   const recommendedPortfolioGoal = useMemo(
@@ -1865,7 +1865,13 @@ export function SiteWizard({
             }
 
             if (m.widget === "subtype-chips") {
-              const isLocked = chat.chatStage === "language" || chat.chatStage === "mood" || chat.chatStage === "portfolio-goal" || chat.chatStage === "done";
+              const isLocked =
+                chat.chatStage === "language" ||
+                chat.chatStage === "mood" ||
+                chat.chatStage === "portfolio-goal" ||
+                chat.chatStage === "brand-logo" ||
+                chat.chatStage === "done" ||
+                chat.messages.some((msg) => msg.widget === "inference-confirm-card");
   const selectedBidang = chat.selectedBidang;
   const setSelectedBidang = chat.setSelectedBidang;
 

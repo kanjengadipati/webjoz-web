@@ -713,7 +713,17 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       { id: Date.now().toString(), sender: "user", text: t(`dashboard.wizard.subtypes.${subType}`, subType) },
     ]);
 
-    continueToLanguage();
+    showInferenceConfirmCard();
+  };
+
+  /** Tampilkan card konfirmasi interaktif setelah user memilih kategori. */
+  const showInferenceConfirmCard = () => {
+    setTimeout(() => {
+      setMessages((prev) => [
+        ...prev,
+        { id: `widget-inference-confirm-${Date.now()}`, sender: "ai", text: "", widget: "inference-confirm-card" as const },
+      ]);
+    }, 300);
   };
 
   /** Inject pesan AI + chip bahasa. Dipanggil dari handleSelectSubType dan handleSelectCustomIndustry. */
@@ -1805,6 +1815,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     handleSelectType,
     handleSelectSubType,
     showManualPicker,
+    showInferenceConfirmCard,
     continueToLanguage,
     handleSelectLanguage,
     handleSelectMood,
