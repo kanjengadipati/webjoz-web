@@ -53,16 +53,16 @@ export function WizardChatInput({
       ? (rawVariants as string[])
       : locale === "en"
       ? [
-          "e.g. Amber Cafe & Roastery...",
-          "e.g. Apex Construction Co...",
-          "e.g. Alex Morgan (Portfolio)...",
-          "e.g. Studio Lumina Design...",
+          "e.g. Amber Cafe & Roastery",
+          "e.g. Apex Construction Co",
+          "e.g. Alex Morgan (Portfolio)",
+          "e.g. Studio Lumina Design",
         ]
       : [
-          "Cth: Kopi Kenanga...",
-          "Cth: CV Jaya Bangun Persada...",
-          "Cth: Dimas Pratama (Portofolio)...",
-          "Cth: Studio Lensa Kreatif...",
+          "Cth: Kopi Kenanga",
+          "Cth: CV Jaya Bangun Persada",
+          "Cth: Dimas Pratama (Portofolio)",
+          "Cth: Studio Lensa Kreatif",
         ];
 
   const descriptionPlaceholderVariants: string[] =
@@ -273,9 +273,10 @@ export function WizardChatInput({
             }
             autoFocus={!isBrandLogoStage}
             disabled={isInputDisabled}
-            className={`flex-1 bg-transparent border-none py-1.5 text-base md:text-sm text-slate-200 placeholder-slate-500 focus:outline-none disabled:opacity-50 ${
+            className={`flex-1 bg-transparent border-none py-1.5 text-base md:text-sm text-slate-200 placeholder-slate-500 focus:outline-none disabled:opacity-50 min-w-0 ${
               isBrandLogoStage ? "cursor-not-allowed select-none" : ""
             }`}
+            style={{ textOverflow: "ellipsis" }}
           />
           {chat.chatStage === "description" && (
             <div className="relative shrink-0 flex items-center">
