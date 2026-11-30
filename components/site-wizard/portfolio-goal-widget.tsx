@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Briefcase, Check, Contact, Sparkles } from "lucide-react";
+import { Briefcase, Check, Handshake, Layers } from "lucide-react";
 import { SparkleGenAI } from "webjoz-ui";
 import { cn } from "@/lib/utils";
 import type { PortfolioGoal } from "./types";
@@ -25,8 +25,8 @@ interface PortfolioGoalWidgetProps {
 
 const GOAL_ICONS: Record<PortfolioGoal, React.ComponentType<{ className?: string }>> = {
   hire: Briefcase,
-  clients: Contact,
-  both: Sparkles,
+  clients: Handshake,
+  both: Layers,
 };
 
 /** Widget pilihan tujuan portofolio. Hanya tampil untuk portofolio perorangan. */
