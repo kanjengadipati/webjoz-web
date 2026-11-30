@@ -765,7 +765,24 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       if (refreshed) {
         descriptionRef.current = refreshed;
         setDescription(refreshed);
+        setRefinedText("");
       }
+    } else if (currentDesc.trim()) {
+      // Sesuaikan bahasa tagline/deskripsi (termasuk refinedText di wireframe) ke bahasa situs yang dipilih
+      const targetName = businessNameRef.current || businessName;
+      processBusinessDescription(currentDesc, targetName, lang)
+        .then((aiRes) => {
+          const translated = aiRes?.data?.refined_text?.trim();
+          if (!translated || siteLanguageRef.current !== lang) return;
+          const isMeta = /(?:requesting a json|the user is|the business name is|the raw input is|the refined text|refined text should|should describe|should be classified|under the business name|to sell special|to provide special|classified under|in polished|```json)/i.test(translated);
+          if (isMeta) return;
+          descriptionRef.current = translated;
+          setDescription(translated);
+          setRefinedText(translated);
+        })
+        .catch(() => {
+          // Non-blocking: biarkan deskripsi yang ada bila request gagal
+        });
     }
 
     const displayText = lang === "en" ? "🇬🇧 English" : "🇮🇩 Indonesia";
