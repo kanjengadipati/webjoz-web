@@ -1610,9 +1610,23 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     initialTypingDoneRef.current = true;
     setIsInitialTyping(false);
     setChatStage(snap.chatStage);
+
+    // Sanitasi snap: buang duplikat user-portfolio-goal yang mungkin tersimpan
+    // di snapshot lama akibat bug batching sebelumnya.
+    const sanitizeMessages = (msgs: typeof snap.messages) => {
+      let portfolioGoalSeen = false;
+      return msgs.filter((m) => {
+        if (m.id === "user-portfolio-goal") {
+          if (portfolioGoalSeen) return false;
+          portfolioGoalSeen = true;
+        }
+        return true;
+      });
+    };
+
     setMessages(
       Array.isArray(snap.messages) && snap.messages.length > 0
-        ? snap.messages
+        ? sanitizeMessages(snap.messages)
         : [{ id: "init", sender: "ai", text: initialMessageText }]
     );
     setInitialWordCount(initialMessageWords.length);
