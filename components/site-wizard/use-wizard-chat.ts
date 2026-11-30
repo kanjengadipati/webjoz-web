@@ -97,6 +97,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   // Individual portfolio — wizard-only goal + optional owner facts (default hire).
   const [portfolioGoal, setPortfolioGoal] = useState<PortfolioGoal>("hire");
   const portfolioGoalRef = useRef<PortfolioGoal>("hire");
+  // Tracks whether the portfolio-goal user message has been inserted into the chat.
+  // Using a ref (not state) avoids React batching races when chip is clicked multiple times quickly.
+  const portfolioGoalMsgInsertedRef = useRef(false);
   const [portfolioDetails, setPortfolioDetails] = useState<PortfolioOwnerDetails>(() => ({
     ...DEFAULT_PORTFOLIO_OWNER_DETAILS,
     ownerSkills: [...DEFAULT_PORTFOLIO_OWNER_DETAILS.ownerSkills],
@@ -878,12 +881,17 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         sender: "user" as const,
         text: portfolioGoalLabel(goal),
       };
-      const existingIdx = prev.findIndex((m) => m.id.startsWith("user-portfolio-goal"));
-      if (existingIdx !== -1) {
-        const updated = [...prev];
-        updated[existingIdx] = nextMsg;
-        return updated;
+      if (portfolioGoalMsgInsertedRef.current) {
+        // Message already in list — just replace it in-place (no append).
+        const existingIdx = prev.findIndex((m) => m.id === "user-portfolio-goal");
+        if (existingIdx !== -1) {
+          const updated = [...prev];
+          updated[existingIdx] = nextMsg;
+          return updated;
+        }
       }
+      // First time: append and mark as inserted.
+      portfolioGoalMsgInsertedRef.current = true;
       return [...prev, nextMsg];
     });
     // Detail owner bersifat opsional; sheet bisa dilewati.
@@ -895,9 +903,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     const goal = portfolioGoalRef.current || "hire";
     setPortfolioGoal(goal);
     setMessages((prev) => {
-      if (prev.some((m) => m.id.startsWith("user-portfolio-goal"))) {
-        return prev;
+      if (portfolioGoalMsgInsertedRef.current) {
+        return prev; // message sudah ada, jangan tambah lagi
       }
+      portfolioGoalMsgInsertedRef.current = true;
       return [
         ...prev,
         {
@@ -1643,6 +1652,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setBrandLogoThemeMode(snap.brandLogoThemeMode ?? null);
     setPortfolioGoal(snap.portfolioGoal ?? "hire");
     portfolioGoalRef.current = snap.portfolioGoal ?? "hire";
+    // Jika snap sudah punya message portfolio-goal, tandai ref agar tidak append lagi.
+    portfolioGoalMsgInsertedRef.current = Array.isArray(snap.messages) &&
+      snap.messages.some((m: { id: string }) => m.id === "user-portfolio-goal");
     setPortfolioDetails(snap.portfolioDetails ?? {
       ...DEFAULT_PORTFOLIO_OWNER_DETAILS,
       ownerSkills: [...DEFAULT_PORTFOLIO_OWNER_DETAILS.ownerSkills],
@@ -1704,6 +1716,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setBrandLogoThemeMode(null);
     setPortfolioGoal("hire");
     portfolioGoalRef.current = "hire";
+    portfolioGoalMsgInsertedRef.current = false;
     setPortfolioDetails({
       ...DEFAULT_PORTFOLIO_OWNER_DETAILS,
       ownerSkills: [...DEFAULT_PORTFOLIO_OWNER_DETAILS.ownerSkills],
