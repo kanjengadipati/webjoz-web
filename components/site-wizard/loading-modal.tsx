@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Loader2, Clock, PenLine } from "lucide-react";
 import { SparkleIcon } from "@/components/sparkle-icon";
-import { LOADING_CHECKLIST, LOADING_STEPS_PERCENT } from "./constants";
+import { DEFAULT_LOADING_PLAN, LOADING_STEPS_PERCENT, type LoadingChecklistStep } from "./constants";
 import { getInsight } from "./helpers";
 import { useI18n } from "@/lib/i18n/context";
 
@@ -17,11 +17,12 @@ interface LoadingModalProps {
   center?: boolean;
   stepElapsed?: number[];
   streamDone?: boolean;
+  steps?: LoadingChecklistStep[];
 }
 
 const ESTIMATED_TOTAL_SECS = 22;
 
-export function LoadingModal({ loadingStep, progressPercent, businessType, businessName, charCount, sectionSnippet, center, stepElapsed, streamDone }: LoadingModalProps) {
+export function LoadingModal({ loadingStep, progressPercent, businessType, businessName, charCount, sectionSnippet, center, stepElapsed, streamDone, steps }: LoadingModalProps) {
   const { t, locale } = useI18n();
   const [elapsedSecs, setElapsedSecs] = useState(0);
   const [insight, setInsight] = useState(() => getInsight(businessType, locale));
@@ -126,22 +127,21 @@ export function LoadingModal({ loadingStep, progressPercent, businessType, busin
 
         {/* Checklist — only current + next 2 on mobile */}
         <div className={center ? "flex flex-wrap gap-x-3 gap-y-1 pt-1" : "space-y-1"}>
-          {LOADING_CHECKLIST.map(({ label }, idx) => {
+          {(steps && steps.length > 0 ? steps : DEFAULT_LOADING_PLAN.steps).map(({ id, label }, idx) => {
             const done = streamDone ? true : loadingStep > idx;
             const active = streamDone ? false : loadingStep === idx;
-            const translatedLabel = t(`dashboard.wizard.loadingChecklist${idx}`, label);
             // On mobile, hide completed older than current+1 and pending beyond next 2
             if (center && !active && !done && idx > loadingStep + 1) return null;
             if (center && done && idx < loadingStep - 2) return null;
             return (
-              <div key={idx} className={`flex items-center gap-1.5 transition-all duration-300 ${active || done ? "opacity-100" : center ? "opacity-50" : "opacity-40"}`}>
+              <div key={id} className={`flex items-center gap-1.5 transition-all duration-300 ${active || done ? "opacity-100" : center ? "opacity-50" : "opacity-40"}`}>
                 <div className={`rounded-full border flex items-center justify-center shrink-0 transition-all duration-300 ${done ? "border-primary bg-primary" : active ? "border-primary" : "border-slate-600"} ${center ? "w-3.5 h-3.5" : "w-5 h-5"}`} style={!done ? { background: "rgba(255,255,255,0.04)" } : {}}>
                   {done ? <span className={`text-primary-foreground font-bold ${center ? "text-[7px]" : "text-[10px]"}`}>✓</span>
                   : active ? <Loader2 className={`text-primary animate-spin ${center ? "w-2 h-2" : "w-2.5 h-2.5"}`} />
                   : null}
                 </div>
                 <span className={`font-semibold leading-tight truncate ${done ? "text-slate-300" : active ? "text-primary font-bold" : "text-slate-500"} ${center ? "text-[10px]" : "text-xs"}`}>
-                  {translatedLabel}
+                  {label}
                 </span>
                 {!center && (
                   <span className={`font-mono shrink-0 ml-auto ${active ? "text-primary font-bold" : "text-slate-400"} text-[10px]`}>

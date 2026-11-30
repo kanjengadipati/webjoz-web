@@ -59,6 +59,8 @@ export interface TaxonomyV2Industry {
   regions: string[];
   /** Mood slugs to badge as "Disarankan", best first (max 3). */
   recommended_moods?: string[];
+  /** Industry-specific section list overriding archetype defaults. */
+  sections_override?: string[];
   /** Only present when ?include=aliases */
   aliases_id?: string[];
   aliases_en?: string[];
@@ -88,6 +90,8 @@ export interface TaxonomyV2Archetype {
   entity?: string;
   /** Fallback recommended moods when no industry is chosen yet. */
   recommended_moods?: string[];
+  /** Canonical sections generated for this archetype. */
+  default_sections?: string[];
 }
 
 /** Full v2 taxonomy response from GET /ai/public/taxonomy/v2 */

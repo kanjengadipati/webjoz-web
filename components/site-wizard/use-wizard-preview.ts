@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { previewSetByPath } from "@/lib/preview-set-by-path";
-import { LOADING_STEPS_PERCENT, SECTION_STEP_MAP, TEMPLATE_NAMES } from "./constants";
+import { DEFAULT_LOADING_PLAN, type LoadingChecklistPlan, TEMPLATE_NAMES } from "./constants";
 import { getTemplatePool } from "./helpers";
 import type { PreviewData, PreviewState } from "./types";
 import type { StreamSection, LayoutAlternative } from "@/hooks/use-generate-stream";
@@ -65,6 +65,10 @@ export function useWizardPreview() {
   const prevStepRef = useRef(0);
   const pendingResultRef = useRef(false);
   const stepStartTimesRef = useRef<number[]>([0, 0, 0, 0, 0, 0, 0]);
+  const loadingPlanRef = useRef<LoadingChecklistPlan>(DEFAULT_LOADING_PLAN);
+  const setLoadingPlan = useCallback((plan: LoadingChecklistPlan) => {
+    loadingPlanRef.current = plan;
+  }, []);
   const switchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewScrollRef = useRef<HTMLDivElement>(null);
   const previewIframeRef = useRef<HTMLIFrameElement>(null);
@@ -128,7 +132,8 @@ export function useWizardPreview() {
   useEffect(() => {
     if (previewState === "loading" && loadingStep > prevStepRef.current) {
       prevStepRef.current = loadingStep;
-      const pct = loadingStep === 4 ? 95 : (LOADING_STEPS_PERCENT[loadingStep] ?? 15);
+      const percents = loadingPlanRef.current.stepPercents;
+      const pct = loadingStep === 4 ? 95 : (percents[loadingStep] ?? 15);
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           scrollPreviewPct(pct);
@@ -150,7 +155,7 @@ export function useWizardPreview() {
     if (streamDone && !pendingResultRef.current) {
       pendingResultRef.current = true;
       setSmoothProgress(100);
-      setLoadingStep(6);
+      setLoadingStep(Math.max(0, loadingPlanRef.current.steps.length - 1));
       const timer = setTimeout(() => {
         setPreviewState("result");
       }, 400);
@@ -172,7 +177,7 @@ export function useWizardPreview() {
         streamDoneRef.current = true;
         setStreamDone(true);
         setSmoothProgress(100);
-        setLoadingStep(6);
+        setLoadingStep(Math.max(0, loadingPlanRef.current.steps.length - 1));
         setTimeout(() => setPreviewState("result"), 300);
       }
     }, 25000);
@@ -193,7 +198,7 @@ export function useWizardPreview() {
         const isDone = streamDoneRef.current;
         if (isDone) return 100;
 
-        const target = LOADING_STEPS_PERCENT[loadingStepRef.current] ?? 15;
+        const target = loadingPlanRef.current.stepPercents[loadingStepRef.current] ?? 15;
         if (prev >= target) {
           if (prev < 94) {
             // Pelan-pelan merayap naik saat menunggu AI menyelesaikan copywriting
@@ -215,14 +220,16 @@ export function useWizardPreview() {
   useEffect(() => {
     if (previewState !== "loading") return;
 
+    const totalSteps = Math.max(2, loadingPlanRef.current.steps.length);
+    const maxStep = totalSteps - 1;
     setLoadingStep(0);
-    setStepElapsed([0, 0, 0, 0, 0, 0, 0]);
+    setStepElapsed(Array(totalSteps).fill(0));
     streamDoneRef.current = false;
     setStreamDone(false);
     desiredStepRef.current = 0;
     lastStepTimeRef.current = Date.now();
     pendingResultRef.current = false;
-    stepStartTimesRef.current = [Date.now(), 0, 0, 0, 0, 0, 0];
+    stepStartTimesRef.current = [Date.now(), ...Array(totalSteps - 1).fill(0)];
     const startTime = Date.now();
 
     // Di mode single, langkah checklist otomatis maju tiap ~3 detik agar UX hidup
@@ -244,14 +251,14 @@ export function useWizardPreview() {
         });
       }
 
-      if (currentStep >= 6) return;
+      if (currentStep >= maxStep) return;
 
-      // Target step: jika stream sudah done -> lompat ke 6.
-      // Jika di mode single (tidak ada section bertahap), pacing waktu ~3.2s per step hingga step 5 (max sebelum done).
+      // Target step: jika stream sudah done -> lompat ke maxStep.
+      // Jika di mode single (tidak ada section bertahap), pacing waktu ~3.2s per step hingga maxStep - 1 (max sebelum done).
       const elapsedSinceStart = now - startTime;
-      const simulatedStep = Math.min(5, Math.floor(elapsedSinceStart / 3200));
+      const simulatedStep = Math.min(maxStep - 1, Math.floor(elapsedSinceStart / 3200));
       const targetStep = streamDoneRef.current
-        ? 6
+        ? maxStep
         : Math.max(desiredStepRef.current, simulatedStep);
 
       if (currentStep >= targetStep) return;
@@ -510,7 +517,7 @@ export function useWizardPreview() {
   }, []);
 
   const advanceLoadingStepFromSection = (section: string) => {
-    const mappedStep = SECTION_STEP_MAP[section];
+    const mappedStep = loadingPlanRef.current.sectionStepMap[section];
     if (mappedStep !== undefined) {
       desiredStepRef.current = Math.max(desiredStepRef.current, mappedStep);
     }
@@ -609,6 +616,7 @@ export function useWizardPreview() {
     scrollPreviewToTop,
     handleSwitchTemplate,
     advanceLoadingStepFromSection,
+    setLoadingPlan,
     resetPreview,
   };
 }

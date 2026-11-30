@@ -1,4 +1,6 @@
 import type { BusinessTypeItem, SubTypeItem, MoodItem } from "./types";
+import type { TaxonomyV2Response } from "@/lib/api/taxonomy";
+import { archetypeDefaultSections, archetypeForLegacyType } from "./archetype-meta";
 
 export const PENDING_KEY = "webjoz_pending_wizard_data";
 
@@ -232,6 +234,150 @@ export const SECTION_STEP_MAP: Record<string, number> = {
   works: 5,
   cta: 6, contact: 6, footer: 6, seo: 6,
 };
+
+export interface LoadingChecklistStep {
+  id: string;
+  label: string;
+}
+
+export interface LoadingChecklistPlan {
+  steps: LoadingChecklistStep[];
+  sectionStepMap: Record<string, number>;
+  stepPercents: number[];
+}
+
+export const DEFAULT_LOADING_PLAN: LoadingChecklistPlan = {
+  steps: LOADING_CHECKLIST.map((item, idx) => ({ id: `default_${idx}`, label: item.label })),
+  sectionStepMap: SECTION_STEP_MAP,
+  stepPercents: LOADING_STEPS_PERCENT,
+};
+
+function resolveSectionsForChecklist(
+  archetype?: string | null,
+  industryId?: string | null,
+  businessType?: string | null,
+  taxonomyV2?: TaxonomyV2Response | null,
+): { effectiveArchetype: string; sections: Set<string> } {
+  const effectiveArchetype = archetype || archetypeForLegacyType(businessType) || "";
+  if (industryId && taxonomyV2?.groups) {
+    for (const group of taxonomyV2.groups) {
+      const ind = group.industries.find((i) => i.id === industryId);
+      if (ind?.sections_override && ind.sections_override.length > 0) {
+        return { effectiveArchetype: ind.archetype || effectiveArchetype, sections: new Set(ind.sections_override) };
+      }
+    }
+  }
+  const archSections = archetypeDefaultSections(effectiveArchetype);
+  const resolved = archSections.length > 0
+    ? archSections
+    : ["hero", "about", "benefits", "catalog", "testimonials", "contact"];
+  return { effectiveArchetype, sections: new Set(resolved) };
+}
+
+/**
+ * Build a category-aware loading checklist from the resolved archetype / industry sections.
+ */
+export function buildLoadingChecklist(params: {
+  archetype?: string | null;
+  industryId?: string | null;
+  businessType?: string | null;
+  taxonomyV2?: TaxonomyV2Response | null;
+  isEN?: boolean;
+}): LoadingChecklistPlan {
+  const { archetype, industryId, businessType, taxonomyV2, isEN = false } = params;
+  const { effectiveArchetype, sections } = resolveSectionsForChecklist(
+    archetype,
+    industryId,
+    businessType,
+    taxonomyV2,
+  );
+
+  const steps: LoadingChecklistStep[] = [];
+  const sectionStepMap: Record<string, number> = {};
+
+  const pushStep = (id: string, labelId: string, labelEn: string, keys: string[]) => {
+    const idx = steps.length;
+    steps.push({ id, label: isEN ? labelEn : labelId });
+    for (const k of keys) sectionStepMap[k] = idx;
+  };
+
+  pushStep("hero", "Menulis headline & hero", "Writing headline & hero", ["header", "hero"]);
+
+  if (sections.has("about")) {
+    const isPersonal = effectiveArchetype === "portfolio_individual";
+    pushStep(
+      "about",
+      isPersonal ? "Menyusun profil & cerita" : "Menyusun cerita bisnis",
+      isPersonal ? "Crafting profile & story" : "Crafting your business story",
+      ["about", "partners"],
+    );
+  }
+
+  if (sections.has("benefits") || sections.has("stats")) {
+    const labelPair: [string, string] =
+      effectiveArchetype === "food_venue" || effectiveArchetype === "retail_catalog"
+        ? ["Menulis keunggulan & keunikan", "Highlighting strengths & uniqueness"]
+        : effectiveArchetype === "software_product"
+        ? ["Menulis fitur & keunggulan", "Writing features & benefits"]
+        : effectiveArchetype === "lodging" || effectiveArchetype === "destination"
+        ? ["Menulis fasilitas & keunggulan", "Highlighting facilities & perks"]
+        : ["Menulis keunggulan & layanan", "Writing benefits & services"];
+    pushStep("benefits", labelPair[0], labelPair[1], ["benefits", "stats"]);
+  }
+
+  if (sections.has("menu")) {
+    pushStep("menu", "Menyusun daftar menu", "Building your menu list", ["menu"]);
+  }
+
+  if (sections.has("catalog")) {
+    const catalogPair: [string, string] =
+      effectiveArchetype === "retail_catalog"
+        ? ["Menyusun katalog produk", "Organizing product catalog"]
+        : effectiveArchetype === "lodging"
+        ? ["Menyusun daftar kamar & fasilitas", "Listing rooms & facilities"]
+        : effectiveArchetype === "destination"
+        ? ["Menyusun wahana & paket wisata", "Listing attractions & packages"]
+        : effectiveArchetype === "software_product"
+        ? ["Menyusun fitur & paket produk", "Structuring features & plans"]
+        : ["Menyusun daftar layanan & paket", "Organizing services & packages"];
+    pushStep("catalog", catalogPair[0], catalogPair[1], ["catalog"]);
+  }
+
+  if (sections.has("works")) {
+    pushStep("works", "Kurasi portofolio proyek", "Curating project portfolio", ["works"]);
+  }
+
+  if (sections.has("gallery")) {
+    pushStep("gallery", "Menyiapkan galeri foto", "Preparing photo gallery", ["gallery"]);
+  }
+
+  if (sections.has("pricing")) {
+    pushStep("pricing", "Menyusun paket & harga", "Setting up pricing plans", ["pricing"]);
+  }
+
+  if (sections.has("testimonials") || sections.has("faq")) {
+    const hasTesti = sections.has("testimonials");
+    const hasFaq = sections.has("faq");
+    const testiPair: [string, string] =
+      hasTesti && hasFaq
+        ? ["Menyiapkan testimoni & FAQ", "Preparing testimonials & FAQ"]
+        : hasFaq
+        ? ["Menyiapkan tanya jawab (FAQ)", "Preparing FAQ section"]
+        : effectiveArchetype === "portfolio_individual" || effectiveArchetype === "professional_firm"
+        ? ["Menyiapkan testimoni klien", "Preparing client testimonials"]
+        : ["Menyiapkan testimoni pelanggan", "Preparing customer testimonials"];
+    pushStep("social_proof", testiPair[0], testiPair[1], ["testimonials", "faq"]);
+  }
+
+  pushStep("finalize", "Optimasi SEO & finalisasi", "SEO optimization & finalization", ["cta", "contact", "footer", "seo"]);
+
+  const total = steps.length;
+  const stepPercents = steps.map((_, idx) =>
+    idx === total - 1 ? 92 : Math.round(15 + (idx / Math.max(1, total - 1)) * (92 - 15)),
+  );
+
+  return { steps, sectionStepMap, stepPercents };
+}
 
 export const WIREFRAME_STEPS = ["Tentang", "Keunggulan", "Kontak"] as const;
 

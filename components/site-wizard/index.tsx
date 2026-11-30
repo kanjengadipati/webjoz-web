@@ -136,6 +136,7 @@ import { PreviewCanvas } from "./preview-canvas";
 import { MobileActionBar } from "./mobile-action-bar";
 import { BusinessDetailsSheet } from "./business-details-sheet";
 import { LoadingModal } from "./loading-modal";
+import { buildLoadingChecklist } from "./constants";
 import { WizardErrorModal } from "./error-modal";
 import { RecommendationDropdown } from "./recommendation-dropdown";
 import { WizardSuccessToast } from "./success-toast";
@@ -334,6 +335,21 @@ export function SiteWizard({
   // Mood yang diberi badge "Disarankan" untuk kategori terpilih (advisory; semua mood tetap bisa dipilih).
   // Dihitung ulang tiap render: data taxonomy v2 yang baru dimuat memicu render lewat hook di atas.
   const recommendedMoods = getRecommendedMoods(chat.industryId, chat.archetype);
+
+  const loadingPlan = React.useMemo(
+    () =>
+      buildLoadingChecklist({
+        archetype: chat.archetype,
+        industryId: chat.industryId,
+        businessType: chat.businessType,
+        taxonomyV2,
+        isEN: !isIndonesian,
+      }),
+    [chat.archetype, chat.industryId, chat.businessType, taxonomyV2, isIndonesian],
+  );
+  React.useEffect(() => {
+    preview.setLoadingPlan(loadingPlan);
+  }, [loadingPlan, preview.setLoadingPlan]);
 
   const [customSubTypeOpen, setCustomSubTypeOpen] = React.useState(false);
   const [customSubTextInput, setCustomSubTextInput] = React.useState("");
@@ -2981,13 +2997,13 @@ export function SiteWizard({
 
           {preview.previewState === "loading" && !device.isMobile && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/10">
-              <LoadingModal loadingStep={preview.loadingStep} progressPercent={preview.smoothProgress} businessType={chat.businessType} businessName={chat.businessName} charCount={writtenCharCount} sectionSnippet={sectionSnippet} stepElapsed={preview.stepElapsed} streamDone={preview.streamDone} />
+              <LoadingModal loadingStep={preview.loadingStep} progressPercent={preview.smoothProgress} businessType={chat.businessType} businessName={chat.businessName} charCount={writtenCharCount} sectionSnippet={sectionSnippet} stepElapsed={preview.stepElapsed} streamDone={preview.streamDone} steps={loadingPlan.steps} />
             </div>
           )}
 
           {preview.previewState === "loading" && device.isMobile && (
             <div className="absolute inset-0 z-40 bg-black/10">
-              <LoadingModal loadingStep={preview.loadingStep} progressPercent={preview.smoothProgress} businessType={chat.businessType} businessName={chat.businessName} center stepElapsed={preview.stepElapsed} streamDone={preview.streamDone} />
+              <LoadingModal loadingStep={preview.loadingStep} progressPercent={preview.smoothProgress} businessType={chat.businessType} businessName={chat.businessName} center stepElapsed={preview.stepElapsed} streamDone={preview.streamDone} steps={loadingPlan.steps} />
             </div>
           )}
 

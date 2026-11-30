@@ -18,12 +18,14 @@ export interface ArchetypeMetaInput {
   legacy_type?: string;
   context_type?: string;
   entity?: string;
+  default_sections?: string[];
 }
 
 export interface ArchetypeMeta {
   legacyType: string;
   contextType: string;
   entity: "" | "individual" | "organization";
+  defaultSections: string[];
 }
 
 type EntityValue = "individual" | "organization" | null;
@@ -31,16 +33,16 @@ type EntityValue = "individual" | "organization" | null;
 // Definition order matches taxonomy.Archetypes: it decides the canonical
 // archetype for the many-to-one "Company Profile" legacy label.
 const FALLBACK: Record<string, ArchetypeMeta> = {
-  food_venue:           { legacyType: "Kuliner",             contextType: "Kuliner",             entity: "" },
-  retail_catalog:       { legacyType: "Toko",                contextType: "Toko",                entity: "" },
-  booking_service:      { legacyType: "Layanan & Reservasi", contextType: "Layanan & Reservasi", entity: "" },
-  portfolio_individual: { legacyType: "Portofolio",          contextType: "Portofolio",          entity: "individual" },
-  professional_firm:    { legacyType: "Kreatif & Profesional", contextType: "Kreatif & Profesional", entity: "organization" },
-  corporate_org:        { legacyType: "Company Profile",     contextType: "Company Profile",     entity: "organization" },
-  lodging:              { legacyType: "Company Profile",     contextType: "Lodging",             entity: "" },
-  institution_org:      { legacyType: "Company Profile",     contextType: "Institution",         entity: "organization" },
-  destination:          { legacyType: "Company Profile",     contextType: "Destination",         entity: "" },
-  software_product:     { legacyType: "Company Profile",     contextType: "Software Product",    entity: "" },
+  food_venue:           { legacyType: "Kuliner",             contextType: "Kuliner",             entity: "",             defaultSections: ["hero", "about", "benefits", "menu", "testimonials", "contact"] },
+  retail_catalog:       { legacyType: "Toko",                contextType: "Toko",                entity: "",             defaultSections: ["hero", "about", "benefits", "catalog", "testimonials", "contact"] },
+  booking_service:      { legacyType: "Layanan & Reservasi", contextType: "Layanan & Reservasi", entity: "",             defaultSections: ["hero", "about", "benefits", "catalog", "testimonials", "faq", "contact"] },
+  portfolio_individual: { legacyType: "Portofolio",          contextType: "Portofolio",          entity: "individual",   defaultSections: ["hero", "about", "works", "testimonials", "contact"] },
+  professional_firm:    { legacyType: "Kreatif & Profesional", contextType: "Kreatif & Profesional", entity: "organization", defaultSections: ["hero", "about", "benefits", "stats", "catalog", "works", "partners", "pricing", "testimonials", "faq", "contact"] },
+  corporate_org:        { legacyType: "Company Profile",     contextType: "Company Profile",     entity: "organization", defaultSections: ["hero", "about", "benefits", "catalog", "testimonials", "faq", "cta", "contact"] },
+  lodging:              { legacyType: "Company Profile",     contextType: "Lodging",             entity: "",             defaultSections: ["hero", "about", "benefits", "catalog", "gallery", "testimonials", "faq", "cta", "contact"] },
+  institution_org:      { legacyType: "Company Profile",     contextType: "Institution",         entity: "organization", defaultSections: ["hero", "about", "benefits", "catalog", "testimonials", "faq", "cta", "contact"] },
+  destination:          { legacyType: "Company Profile",     contextType: "Destination",         entity: "",             defaultSections: ["hero", "about", "benefits", "catalog", "gallery", "testimonials", "faq", "cta", "contact"] },
+  software_product:     { legacyType: "Company Profile",     contextType: "Software Product",    entity: "",             defaultSections: ["hero", "about", "benefits", "stats", "catalog", "testimonials", "faq", "cta", "contact"] },
 };
 
 let byID: Record<string, ArchetypeMeta> = FALLBACK;
@@ -96,6 +98,9 @@ export function setArchetypeMeta(list?: ArchetypeMetaInput[] | null): void {
       legacyType: entry.legacy_type || fallback?.legacyType || "",
       contextType: entry.context_type || fallback?.contextType || "",
       entity: (entry.entity as ArchetypeMeta["entity"]) || fallback?.entity || "",
+      defaultSections: Array.isArray(entry.default_sections) && entry.default_sections.length > 0
+        ? entry.default_sections
+        : (fallback?.defaultSections ?? []),
     };
   }
   byID = next;
@@ -104,8 +109,13 @@ export function setArchetypeMeta(list?: ArchetypeMetaInput[] | null): void {
 
 /** Metadata for an archetype ID. Unknown IDs return an empty record. */
 export function archetypeMeta(id?: string | null): ArchetypeMeta {
-  if (!id) return { legacyType: "", contextType: "", entity: "" };
-  return byID[id] ?? { legacyType: "", contextType: "", entity: "" };
+  if (!id) return { legacyType: "", contextType: "", entity: "", defaultSections: [] };
+  return byID[id] ?? { legacyType: "", contextType: "", entity: "", defaultSections: [] };
+}
+
+/** Canonical default sections for an archetype ID. */
+export function archetypeDefaultSections(id?: string | null): string[] {
+  return archetypeMeta(id).defaultSections;
 }
 
 /** archetype → nearest v1 business type (backward compat). */
