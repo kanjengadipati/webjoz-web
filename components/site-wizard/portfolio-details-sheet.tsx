@@ -10,6 +10,7 @@ import {
   AlertCircle,
   Sparkles,
   HardDrive,
+  Info,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { useAuthToken } from "@/lib/auth-store";
@@ -35,10 +36,54 @@ interface PortfolioDetailsSheetProps {
 
 type CvActionState = "idle" | "uploading" | "parsing" | "success" | "error";
 
+/** Monochrome CV document illustration matching the dropzone card. */
+function CvDocumentIllustration() {
+  return (
+    <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-border/60 bg-background/60">
+      <svg
+        viewBox="0 0 64 64"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-14 w-14 text-foreground"
+        aria-hidden="true"
+      >
+        {/* Document body */}
+        <path
+          d="M16 10C16 7.79086 17.7909 6 20 6H38L50 18V50C50 52.2091 48.2091 54 46 54H20C17.7909 54 16 52.2091 16 50V10Z"
+          className="fill-muted stroke-border"
+          strokeWidth="2"
+        />
+        {/* Folded corner */}
+        <path
+          d="M38 6V16C38 17.1046 38.8954 18 40 18H50"
+          className="stroke-border"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        {/* CV label */}
+        <text
+          x="33"
+          y="31"
+          textAnchor="middle"
+          className="fill-foreground text-[12px] font-bold tracking-wider"
+          style={{ fontFamily: "var(--font-sans, sans-serif)" }}
+        >
+          CV
+        </text>
+        {/* Subtle lines */}
+        <line x1="23" y1="38" x2="43" y2="38" className="stroke-muted-foreground/45" strokeWidth="2" strokeLinecap="round" />
+        <line x1="23" y1="44" x2="36" y2="44" className="stroke-muted-foreground/35" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+      <div className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-border bg-foreground text-background shadow-sm">
+        <Upload className="h-3.5 w-3.5" />
+      </div>
+    </div>
+  );
+}
+
 /**
  * Detail profil opsional untuk portofolio perorangan. Semua nilai adalah input
- * eksplisit user atau hasil ekstraksi langsung dari CV PDF — AI tidak boleh
- * mengarang perusahaan, pencapaian, atau angka.
+ * eksplisit user atau hasil ekstraksi langsung dari CV PDF.
  */
 export function PortfolioDetailsSheet({
   isOpen,
@@ -59,6 +104,7 @@ export function PortfolioDetailsSheet({
 
   const [cvState, setCvState] = React.useState<CvActionState>("idle");
   const [cvMessage, setCvMessage] = React.useState<string | null>(null);
+  const [isDragging, setIsDragging] = React.useState(false);
 
   // Jika user baru saja login dan masih ada CV tertunda di localStorage,
   // upload otomatis ke Cloudinary agar URL-nya siap dipakai.
@@ -114,11 +160,7 @@ export function PortfolioDetailsSheet({
     });
   };
 
-  const handleCvFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
+  const processPdfFile = async (file: File) => {
     setCvMessage(null);
     try {
       validatePdfFile(file);
@@ -156,7 +198,7 @@ export function PortfolioDetailsSheet({
       }
 
       setCvState("parsing");
-      setCvMessage(t("dashboard.wizard.portfolioDetailsCvParsing", "Mengekstrak data dari CV PDF..."));
+      setCvMessage(t("dashboard.wizard.portfolioDetailsCvParsing", "Membaca data dari CV PDF..."));
       const parsed = await parsePortfolioCv({ fileBase64: dataUrl, language: locale });
       applyParsedCv(parsed);
       setCvState("success");
@@ -171,17 +213,33 @@ export function PortfolioDetailsSheet({
     }
   };
 
+  const handleCvFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    await processPdfFile(file);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (isBusy) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) await processPdfFile(file);
+  };
+
   const handleParseFromUrl = async () => {
     const url = draft.cvUrl.trim();
     if (!/^https?:\/\//i.test(url)) return;
 
     setCvState("parsing");
-    setCvMessage(t("dashboard.wizard.portfolioDetailsCvParsing", "Mengekstrak data dari CV PDF..."));
+    setCvMessage(t("dashboard.wizard.portfolioDetailsCvParsing", "Membaca data dari CV PDF..."));
     try {
       const parsed = await parsePortfolioCv({ cvUrl: url, language: locale });
       applyParsedCv(parsed);
       setCvState("success");
-      setCvMessage(t("dashboard.wizard.portfolioDetailsCvUrlParsed", "Data berhasil diekstrak dari URL CV!"));
+      setCvMessage(t("dashboard.wizard.portfolioDetailsCvUrlParsed", "Data berhasil diambil dari URL CV!"));
     } catch (err: unknown) {
       setCvState("error");
       setCvMessage(err instanceof Error ? err.message : "Gagal membaca CV dari URL.");
@@ -189,7 +247,6 @@ export function PortfolioDetailsSheet({
   };
 
   const handleSaveClick = async () => {
-    // Jika user sudah login dan masih punya penanda lokal, materialisasi dulu sebelum simpan.
     if (isLoggedIn && isPendingCvUrl(draft.cvUrl)) {
       setCvState("uploading");
       setCvMessage(t("dashboard.wizard.portfolioDetailsCvSyncing", "Menyimpan CV ke akun..."));
@@ -237,7 +294,7 @@ export function PortfolioDetailsSheet({
       className="sm:max-w-xl"
       title={
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-foreground">
             <UserCheck className="h-4 w-4" />
           </div>
           <span>
@@ -260,15 +317,87 @@ export function PortfolioDetailsSheet({
         <p className="text-xs text-muted-foreground leading-relaxed">
           {t(
             "dashboard.wizard.portfolioDetailsHint",
-            "Isi hanya yang ingin Anda tampilkan, atau upload CV PDF untuk mengisi otomatis. AI tidak akan mengarang perusahaan, pencapaian, atau angka."
+            "Isi hanya yang ingin Anda tampilkan. Anda dapat mengunggah CV PDF atau mengisi manual."
           )}
         </p>
 
-        {/* ── CV/Resume (Upload PDF / Parse URL) ── */}
+        {/* ── Monochrome CV Dropzone Banner ── */}
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (!isBusy) setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          className={`rounded-2xl border border-dashed p-4 sm:p-5 transition-colors ${
+            isDragging
+              ? "border-foreground bg-muted/70"
+              : "border-border/80 bg-muted/30 hover:bg-muted/45"
+          }`}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,application/pdf"
+            className="sr-only"
+            onChange={handleCvFileChange}
+          />
+          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
+            <CvDocumentIllustration />
+            <div className="flex-1 text-center sm:text-left space-y-2">
+              <div>
+                <h3 className="text-sm font-semibold text-foreground">
+                  {t("dashboard.wizard.portfolioDetailsCvBannerTitle", "Isi otomatis dari CV Anda")}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {t(
+                    "dashboard.wizard.portfolioDetailsCvBannerDesc",
+                    "Data peran, pengalaman, keahlian, dan tautan profil akan diambil dari file PDF."
+                  )}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-0.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={isBusy}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="gap-1.5"
+                >
+                  {isBusy ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {isBusy
+                      ? cvState === "parsing"
+                        ? t("dashboard.wizard.portfolioDetailsCvParsingBtn", "Membaca CV...")
+                        : t("dashboard.wizard.portfolioDetailsCvUploadingBtn", "Mengupload...")
+                      : t("dashboard.wizard.portfolioDetailsCvChooseBtn", "Pilih File CV")}
+                  </span>
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  {t("dashboard.wizard.portfolioDetailsCvDragHint", "atau drag & drop")}
+                </span>
+              </div>
+              <p className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                <Info className="h-3 w-3 shrink-0" />
+                <span>
+                  {isLoggedIn
+                    ? t("dashboard.wizard.portfolioDetailsCvLimitAuth", "PDF • Maks. 10 MB")
+                    : t("dashboard.wizard.portfolioDetailsCvLimitGuest", "PDF • Maks. 3.5 MB")}
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* ── CV URL & Button Text ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-              {t("dashboard.wizard.portfolioDetailsCvUrl", "CV PDF / Link resume")}
+              {t("dashboard.wizard.portfolioDetailsCvUrl", "Link CV / resume")}
             </label>
             <div className="flex gap-1.5">
               <Input
@@ -281,13 +410,6 @@ export function PortfolioDetailsSheet({
                 placeholder="https://.../cv.pdf"
                 className="flex-1 min-w-0"
               />
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf,application/pdf"
-                className="sr-only"
-                onChange={handleCvFileChange}
-              />
               {canParseUrl && (
                 <Button
                   type="button"
@@ -296,35 +418,23 @@ export function PortfolioDetailsSheet({
                   className="shrink-0"
                   disabled={isBusy}
                   onClick={handleParseFromUrl}
-                  title={t("dashboard.wizard.portfolioDetailsCvParseUrl", "Ekstrak data dari URL PDF")}
+                  title={t("dashboard.wizard.portfolioDetailsCvParseUrl", "Ambil data dari URL PDF")}
                 >
                   {cvState === "parsing" ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Sparkles className="h-4 w-4 text-primary" />
+                    <Sparkles className="h-4 w-4" />
                   )}
                 </Button>
               )}
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="shrink-0"
-                disabled={isBusy}
-                onClick={() => fileInputRef.current?.click()}
-                title={t("dashboard.wizard.portfolioDetailsCvUpload", "Upload CV PDF (otomatis ekstrak data)")}
-              >
-                {isBusy ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : cvState === "success" ? (
-                  <CheckCircle2 className="h-4 w-4 text-green-500" />
-                ) : (
-                  <Upload className="h-4 w-4" />
-                )}
-              </Button>
+              {cvState === "success" && (
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-foreground">
+                  <CheckCircle2 className="h-4 w-4" />
+                </div>
+              )}
             </div>
             {pendingFilename && cvState !== "error" && (
-              <p className="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400">
+              <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
                 <HardDrive className="h-3 w-3 shrink-0" />
                 <span>
                   {t(
@@ -341,13 +451,10 @@ export function PortfolioDetailsSheet({
               </p>
             )}
             {cvState === "success" && cvMessage && (
-              <p className="flex items-center gap-1 text-[11px] text-green-600 dark:text-green-400">
+              <p className="flex items-center gap-1 text-[11px] text-foreground/80">
                 <CheckCircle2 className="h-3 w-3 shrink-0" />
                 <span>{cvMessage}</span>
               </p>
-            )}
-            {isBusy && cvMessage && (
-              <p className="text-[11px] text-muted-foreground">{cvMessage}</p>
             )}
           </div>
 
