@@ -176,29 +176,45 @@ export function useTaxonomyV2(lang: "id" | "en" = "id", region?: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (isCancelled?: () => boolean) => {
     setLoading(true);
     setError(null);
+    const retryDelays = [800, 2000];
     try {
-      const resp = await fetchTaxonomyV2(lang, region);
+      let resp = await fetchTaxonomyV2(lang, region);
+      for (let i = 0; !resp && i < retryDelays.length; i++) {
+        await new Promise((r) => setTimeout(r, retryDelays[i]));
+        if (isCancelled?.()) return;
+        resp = await fetchTaxonomyV2(lang, region);
+      }
+      if (isCancelled?.()) return;
       // Publish archetype metadata to the wizard helpers here (not during
       // render): a render-phase write to module state is an impure side effect
       // and, with several hook instances, a still-loading instance would reset
       // the metadata another instance already loaded. On failure we keep
       // whatever is current (bundled fallback or an earlier successful load).
-      setArchetypeMeta(resp?.archetypes);
-      setMoodRecommendations(resp);
+      if (resp) {
+        setArchetypeMeta(resp.archetypes);
+        setMoodRecommendations(resp);
+      } else {
+        setError("Failed to load v2 taxonomy");
+      }
       setData(resp);
     } catch (err) {
+      if (isCancelled?.()) return;
       setError(err instanceof Error ? err.message : "Failed to load v2 taxonomy");
       setData(null);
     } finally {
-      setLoading(false);
+      if (!isCancelled?.()) setLoading(false);
     }
   }, [lang, region]);
 
   useEffect(() => {
-    load();
+    let cancelled = false;
+    load(() => cancelled);
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   /** Find an industry entry by stable ID. O(n) — use only in non-hot paths. */

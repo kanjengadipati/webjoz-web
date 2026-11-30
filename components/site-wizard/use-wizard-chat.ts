@@ -17,7 +17,7 @@ import {
 import type { WizardResumeChat } from "./wizard-persistence";
 import { isIndividualWizard } from "./portfolio-goal";
 
-import { routeInference, classifyInference, type InferenceRoute, type ClassifyV2Fields, type PreInferred } from "./inference-v2";
+import { routeInference, classifyInference, preInferredFromClassify, type PreInferred } from "./inference-v2";
 import { archetypeForLegacyType } from "./archetype-meta";
 import { useI18n } from "@/lib/i18n/context";
 import { useToast } from "@/components/toast-provider";
@@ -398,7 +398,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     const minDelay = new Promise((resolve) => setTimeout(resolve, 800));
 
     let refinedText = rawTranscript;
-    let inferredResult: ClassifyV2Fields | null = null;
+    let inferredResult: PreInferred | null = null;
     const voiceLang = sttLang === "en-US" ? "en" : "id";
     try {
       const [res] = await Promise.all([
@@ -410,15 +410,11 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
           refinedText = res.data.refined_text;
         }
         const sttValid = validateClassification(res.data.type, res.data.sub_type) ?? validateClassification(res.data.type, "");
-        if (sttValid?.type) {
-          // Direct mapping from STT validation to ClassifyV2Fields
-          inferredResult = {
-            archetype: res.data.archetype,
-            industry_id: res.data.industry_id,
-            industry_custom: res.data.industry_custom,
-            confidence: res.data.confidence,
-            entity: res.data.entity,
-          };
+        if (routeInference(res.data) === "confirm" && (res.data.industry_id || sttValid?.type)) {
+          inferredResult = preInferredFromClassify(
+            { type: sttValid?.type, subType: sttValid?.subType },
+            res.data,
+          );
         }
       }
     } catch (err) {
@@ -1251,11 +1247,26 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
           confidence: preInferred?.confidence === "high" ? "high" : "medium",
         };
       }
-      // Inferensi classify — gunakan routeInference, jangan menyimpan archetype/industry_id otomatis
+      // Inferensi classify — sinkronkan state v2 hanya bila confidence === "high" dan industryId valid
       const aiResult = preInferred
         ? { archetype: preInferred.archetype, industry_id: preInferred.industryId, confidence: preInferred.confidence }
         : null;
       result = classifyInference(result, preInferred, aiResult);
+      if (result.confidence === "high" && result.industryId) {
+        setManualPicker(false);
+        setSuggestedIndustryId("");
+        setIndustryId(result.industryId);
+        industryIdRef.current = result.industryId;
+        if (preInferred?.archetype) {
+          setArchetype(preInferred.archetype);
+          archetypeRef.current = preInferred.archetype;
+          if (preInferred.entity === "individual" || preInferred.entity === "organization") {
+            setEntityState((prev) => prev.source === "user" ? prev : { value: preInferred.entity as "individual" | "organization", source: "inferred" });
+          } else {
+            setEntityState((prev) => nextEntityFromArchetype(prev, preInferred.archetype));
+          }
+        }
+      }
     } else {
       setIsAnalyzingDescription(true);
       // 3A. Primary: Call AI Classifier Server (understands context & semantics)

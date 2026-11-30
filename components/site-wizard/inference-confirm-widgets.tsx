@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Tag,
   ChevronDown,
@@ -161,6 +161,7 @@ export function InferenceConfirmWidget({
 interface InferenceConfirmCardProps {
   chat: any;
   taxonomyV2: any;
+  taxonomyV2Loading?: boolean;
   wizardLang: string;
   uiLang: string;
   onConfirm: (subType: string) => void;
@@ -171,6 +172,7 @@ interface InferenceConfirmCardProps {
 export function InferenceConfirmCard({
   chat,
   taxonomyV2,
+  taxonomyV2Loading = false,
   wizardLang,
   uiLang,
   onConfirm,
@@ -189,6 +191,23 @@ export function InferenceConfirmCard({
     chat.chatStage === "brand-logo" ||
     chat.chatStage === "done";
   const [draftBidang, setDraftBidang] = useState<string>("");
+  const fallbackTriggeredRef = useRef(false);
+
+  const isV2Resolved = Boolean(
+    taxonomyV2 &&
+      chat.industryId &&
+      taxonomyV2.groups?.some((g: any) => g.industries?.some((i: any) => i.id === chat.industryId)),
+  );
+  const isV1Resolved = Boolean(chat.businessType?.trim() && chat.businessSubType?.trim());
+  const isCategoryResolved = isV2Resolved || isV1Resolved;
+
+  // Jangan tampilkan card bila kategori gagal terselesaikan (mis. industryId kosong/tidak valid
+  // atau taxonomyV2 gagal dimuat) — alihkan langsung ke pilihan chip kategori terbuka.
+  useEffect(() => {
+    if (isLocked || taxonomyV2Loading || isCategoryResolved || fallbackTriggeredRef.current) return;
+    fallbackTriggeredRef.current = true;
+    onChangeCategory();
+  }, [isLocked, taxonomyV2Loading, isCategoryResolved, onChangeCategory]);
 
   const isEN = uiLang === "en";
 
@@ -328,6 +347,8 @@ export function InferenceConfirmCard({
 
   const hasDescription = Boolean(draftDesc || chat.description);
   const isEditingAll = editing === "all";
+
+  if (!isLocked && !isCategoryResolved) return null;
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-400 w-full max-w-lg mx-auto">

@@ -334,7 +334,7 @@ export function SiteWizard({
   const pickerEntity = chat.entitySource === "user" ? chat.entity : null;
   const { businessTypes: dynamicBusinessTypes, subTypes: dynamicSubTypes } = useTaxonomy(wizardLang);
   // v2 taxonomy — industries grouped by Bidang, used for sub-type chips
-  const { data: taxonomyV2, getIndustryLabel } = useTaxonomyV2(wizardLang);
+  const { data: taxonomyV2, loading: taxonomyV2Loading, getIndustryLabel } = useTaxonomyV2(wizardLang);
   // Mood yang diberi badge "Disarankan" untuk kategori terpilih (advisory; semua mood tetap bisa dipilih).
   // Dihitung ulang tiap render: data taxonomy v2 yang baru dimuat memicu render lewat hook di atas.
   const recommendedMoods = getRecommendedMoods(chat.industryId, chat.archetype);
@@ -1764,6 +1764,7 @@ export function SiteWizard({
                   key={m.id}
                   chat={chat}
                   taxonomyV2={taxonomyV2}
+                  taxonomyV2Loading={taxonomyV2Loading}
                   wizardLang={wizardLang}
                   uiLang={uiLang}
                   onConfirm={(selectedValue) => {
@@ -1936,6 +1937,14 @@ export function SiteWizard({
                 if (subTypes.length === 0) {
                   subTypes = chat.businessType ? (dynamicSubTypes[chat.businessType] ?? []) : [];
                 }
+                if (subTypes.length === 0 && !chat.businessType && dynamicBusinessTypes.length > 0) {
+                  // Fallback ke daftar kategori v1 bila taxonomyV2 gagal dimuat sepenuhnya
+                  subTypes = dynamicBusinessTypes.map((bt) => ({
+                    value: bt.value,
+                    label: bt.label,
+                    kind: "v1" as const,
+                  }));
+                }
               }
               return (
                 <div key={m.id} className="animate-in fade-in slide-in-from-bottom-2 duration-400">
@@ -2071,7 +2080,11 @@ export function SiteWizard({
                               // v1 chip
                               chat.setIndustryId("");
                               chat.industryIdRef.current = "";
-                              handleSelectSubType(st.value);
+                              if (!chat.businessType && dynamicBusinessTypes.some((bt) => bt.value === st.value)) {
+                                chat.handleSelectType(st.value);
+                              } else {
+                                handleSelectSubType(st.value);
+                              }
                             }
                           }}
                           disabled={isLocked}
