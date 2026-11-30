@@ -68,6 +68,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   };
   const [description, setDescription] = useState("");
   const [descriptionSource, setDescriptionSource] = useState<"user" | "ai" | "none">("none");
+  // refinedText: hanya diisi oleh refined_text dari AI classifier (bukan teks user mentah / fallback generic)
+  const [refinedText, setRefinedText] = useState("");
   const [suggestedIndustryId, setSuggestedIndustryId] = useState("");
   const [manualPicker, setManualPicker] = useState(false);
   const [whatsapp, setWhatsapp] = useState("");
@@ -1173,6 +1175,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
             if (!isMeta) {
               setDescription(refined);
               descriptionRef.current = refined;
+              // Simpan refined_text AI secara terpisah untuk wireframe tagline
+              setRefinedText(refined);
               // descriptionSource tetap "user" — ini hanya poles gaya, bukan teks baru dari AI
               // Directly override the user's message bubble with the refined text (matching voice flow)
               setMessages((prev) =>
@@ -1531,6 +1535,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setIndustryCustom("");
     setDescription("");
     setDescriptionSource("none");
+    setRefinedText("");
     setSuggestedIndustryId("");
     setManualPicker(false);
     setSelectedBidang(null);
@@ -1606,6 +1611,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setDescription,
     descriptionSource,
     setDescriptionSource,
+    refinedText,
     suggestedIndustryId,
     setSuggestedIndustryId,
     manualPicker,

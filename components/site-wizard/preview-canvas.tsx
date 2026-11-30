@@ -62,6 +62,8 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
     chat.businessName,
     previewData?.content
   );
+  // Prioritaskan refined_text AI sebagai tagline wireframe; fallback ke deskripsi user
+  const wireframeDescription = chat.refinedText || chat.description;
 
   if (!hasLiveData && !hasPreviewData) {
     return (
@@ -69,7 +71,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
         businessName={chat.businessName}
         businessType={chat.businessType}
         businessSubType={chat.businessSubType}
-        description={chat.description}
+        description={wireframeDescription}
         chatStage={chat.chatStage}
         designToken={streamedDesignToken ?? null}
         language={siteLang}
@@ -123,7 +125,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
       businessName={chat.businessName}
       businessType={chat.businessType}
       businessSubType={chat.businessSubType}
-      description={chat.description}
+      description={wireframeDescription}
       chatStage={chat.chatStage}
       designToken={streamedDesignToken ?? null}
       language={siteLang}
@@ -198,7 +200,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
             businessName={chat.businessName}
             businessType={chat.businessType}
             businessSubType={chat.businessSubType}
-            description={chat.description}
+            description={wireframeDescription}
             chatStage="done"
             language={siteLang}
             logoUrl={chat.brandLogoUrl}
