@@ -275,45 +275,6 @@ export function WorksTileOverlay({
           </button>
         </div>
       )}
-      {(onRemove || onMove) && total > 1 && (
-        <div className="flex items-center gap-1.5 p-1 bg-black/50 rounded-full backdrop-blur-sm">
-          <button
-            type="button"
-            disabled={idx === 0}
-            onClick={(e) => { stop(e); onMove?.(idx, -1); }}
-            onPointerDown={stop}
-            onTouchStart={stop}
-            title={isEN ? "Move left" : "Geser ke kiri"}
-            aria-label={isEN ? "Move left" : "Geser ke kiri"}
-            className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-colors cursor-pointer disabled:opacity-30"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => { stop(e); onRemove?.(idx); }}
-            onPointerDown={stop}
-            onTouchStart={stop}
-            title={isEN ? "Delete project" : "Hapus proyek"}
-            aria-label={isEN ? "Delete project" : "Hapus proyek"}
-            className="flex items-center justify-center w-6 h-6 rounded-full bg-rose-500/80 text-white hover:bg-rose-500 transition-colors cursor-pointer"
-          >
-            <Trash2 className="w-3 h-3" />
-          </button>
-          <button
-            type="button"
-            disabled={idx === total - 1}
-            onClick={(e) => { stop(e); onMove?.(idx, 1); }}
-            onPointerDown={stop}
-            onTouchStart={stop}
-            title={isEN ? "Move right" : "Geser ke kanan"}
-            aria-label={isEN ? "Move right" : "Geser ke kanan"}
-            className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-colors cursor-pointer disabled:opacity-30"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
     </div>
   );
 }
@@ -644,6 +605,46 @@ export function WorksCard({
       }`}
       style={{ borderRadius: radius }}
     >
+      {isEditorMode && (onRemoveItem || onMoveItem) && total > 1 && (
+        <div
+          className={`absolute top-3 right-3 z-30 flex items-center gap-1 p-1 bg-black/60 rounded-full backdrop-blur-sm border border-white/15 shadow-lg transition-opacity duration-200 ${
+            isSelected ? "opacity-100 pointer-events-auto" : "opacity-0 group-hover:opacity-100 group-hover:pointer-events-auto pointer-events-none"
+          } pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto`}
+          onClick={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            disabled={idx === 0}
+            onClick={(e) => { e.stopPropagation(); onMoveItem?.(idx, -1); }}
+            title={isEN ? "Move left" : "Geser ke kiri"}
+            aria-label={isEN ? "Move left" : "Geser ke kiri"}
+            className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-colors cursor-pointer disabled:opacity-30"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onRemoveItem?.(idx); }}
+            title={isEN ? "Delete project" : "Hapus proyek"}
+            aria-label={isEN ? "Delete project" : "Hapus proyek"}
+            className="flex items-center justify-center w-6 h-6 rounded-full bg-rose-500/90 text-white hover:bg-rose-500 transition-colors cursor-pointer"
+          >
+            <Trash2 className="w-3 h-3" />
+          </button>
+          <button
+            type="button"
+            disabled={idx === total - 1}
+            onClick={(e) => { e.stopPropagation(); onMoveItem?.(idx, 1); }}
+            title={isEN ? "Move right" : "Geser ke kanan"}
+            aria-label={isEN ? "Move right" : "Geser ke kanan"}
+            className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-colors cursor-pointer disabled:opacity-30"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
       <div
         className={`relative overflow-hidden bg-cover bg-center shrink-0 ${featured ? "w-full lg:w-1/2" : "w-full"}`}
         style={{ aspectRatio: aspect || (featured ? "16 / 10" : "4 / 3"), background: "var(--dt-surface, #f1f5f9)" }}
