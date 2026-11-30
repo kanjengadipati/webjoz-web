@@ -8081,7 +8081,7 @@ export const translations: Record<Locale, Translations> = {
       },
       wizard: {
         initialMessage:
-          "Yuk, buat website. Apa nama yang akan jadi judul website ini?",
+          "Mari buat website Anda. Apa nama yang akan jadi judul website ini?",
         nameAckVariants: ["Siap!", "Baik!", "Oke!", "Mantap!", "Keren!"],
         nameConfirmVariants: [
           "Itu nama aslinya, atau masih nama sementara? Pilih 'Ya' untuk lanjut, atau 'Ganti' jika ingin diubah 😊",
