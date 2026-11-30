@@ -2729,19 +2729,13 @@ export function SiteWizard({
                     })()
                   ) : m.id === "init" ? (
                     (() => {
-                      const match = messageText.match(/website[.,!?]?/i);
+                      const match = messageText.match(/[.!?]/);
                       let beforePart = messageText;
                       let afterPart = "";
                       if (match && typeof match.index === "number") {
                         const endIdx = match.index + match[0].length;
                         beforePart = messageText.slice(0, endIdx);
                         afterPart = messageText.slice(endIdx).trimStart();
-                      } else {
-                        const periodIdx = messageText.indexOf(".");
-                        if (periodIdx !== -1) {
-                          beforePart = messageText.slice(0, periodIdx + 1);
-                          afterPart = messageText.slice(periodIdx + 1).trimStart();
-                        }
                       }
                       const chipsCount = !chat.isInitialTyping ? 3 : (chat.initialChipsCount ?? 0);
                       return (
