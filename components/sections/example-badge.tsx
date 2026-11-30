@@ -1,10 +1,11 @@
 "use client";
 import React from "react";
+import { useEditorChromeEnabled } from "./editor-chrome-context";
 
 /**
  * Marks a section whose content is still a system-generated sample ("_is_example").
- * Editor-only: the public site never renders sample sections, and the server drops
- * them on publish until the user edits them.
+ * Editor-only: the public site never renders sample sections, and the wizard preview
+ * (where editor chrome is disabled) hides the badge as well.
  */
 export function ExampleBadgeWrap({
   show,
@@ -15,7 +16,8 @@ export function ExampleBadgeWrap({
   language?: string;
   children: React.ReactNode;
 }) {
-  if (!show) return <>{children}</>;
+  const chromeEnabled = useEditorChromeEnabled();
+  if (!show || !chromeEnabled) return <>{children}</>;
   const isEN = (language || "id").toLowerCase().startsWith("en");
   return (
     <div style={{ position: "relative" }}>
