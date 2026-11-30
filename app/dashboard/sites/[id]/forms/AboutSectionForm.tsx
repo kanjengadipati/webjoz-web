@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { SidebarField } from "@/components/sidebar-field";
 import FileUpload from "@/components/file-upload";
-import { CollapsibleGroup, AiImageButton, SIDEBAR_FIELD_CLASS } from "./shared";
+import { CollapsibleGroup, AiImageButton, CvUrlField, SIDEBAR_FIELD_CLASS } from "./shared";
 import type { BaseSectionFormProps } from "./types";
 
 export function AboutSectionForm({
@@ -171,16 +171,10 @@ export function AboutSectionForm({
         <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground block">
           📄 Link CV / Resume (Portofolio)
         </label>
-        <div className="space-y-1">
-          <label className="text-[10px] text-sidebar-muted-foreground block">URL File CV (Google Drive, Dropbox, dll)</label>
-          <input
-            type="text"
-            value={content.about?.cv_url || ""}
-            onChange={(e) => updateField("about", "cv_url", e.target.value)}
-            placeholder="https://drive.google.com/..."
-            className={`${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground placeholder-sidebar-subtle-foreground`}
-          />
-        </div>
+        <CvUrlField
+          value={content.about?.cv_url || ""}
+          onChange={(val) => updateField("about", "cv_url", val)}
+        />
         <div className="space-y-1">
           <label className="text-[10px] text-sidebar-muted-foreground block">{locale === "en" ? "Button Text (Default: Download CV / Resume)" : "Teks Tombol (Default: Unduh CV / Resume)"}</label>
           <input

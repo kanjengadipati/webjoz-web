@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   ChevronDown, ChevronUp, RefreshCw, Star, Zap, Shield, Award, Heart, CheckCircle,
   Clock, Globe, Users, TrendingUp, Leaf, Flame, Lightbulb, Target, Truck,
   ThumbsUp, Lock, Phone, Mail, MapPin, Camera, Utensils, Coffee, ShoppingBag,
-  Wrench, Stethoscope, BookOpen, Home, Building2, Briefcase,
+  Wrench, Stethoscope, BookOpen, Home, Building2, Briefcase, Upload, Loader2, Check,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { CV_UPLOAD_EXTS, uploadCvFile } from "@/components/file-upload";
 export { SIDEBAR_FIELD_CLASS, SIDEBAR_FIELD_CLASS_ICON } from "@/lib/editor-field-class";
 import { SIDEBAR_FIELD_CLASS, SIDEBAR_FIELD_CLASS_ICON } from "@/lib/editor-field-class";
 
@@ -315,5 +316,88 @@ export function AiImageButton({
       <RefreshCw className="w-3 h-3" />
       {locale === "en" ? "Random photo" : "Random foto"}
     </button>
+  );
+}
+
+/** Input URL CV/Resume dengan tombol upload file (.pdf, .doc, .docx) ke Cloudinary. */
+export function CvUrlField({
+  id,
+  value,
+  onChange,
+}: {
+  id?: string;
+  value: string;
+  onChange: (val: string) => void;
+}) {
+  const { locale } = useI18n();
+  const isEN = locale === "en";
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadedOk, setUploadedOk] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError("");
+    setUploadedOk(false);
+    setUploading(true);
+    try {
+      const url = await uploadCvFile(file);
+      onChange(url);
+      setUploadedOk(true);
+      setTimeout(() => setUploadedOk(false), 2500);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : isEN ? "Failed to upload CV." : "Gagal mengupload CV.");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-[10px] text-sidebar-muted-foreground block">
+          {isEN ? "CV File URL (or upload PDF/DOC)" : "URL File CV (Google Drive, Dropbox, atau upload)"}
+        </label>
+        <input
+          ref={fileRef}
+          type="file"
+          accept={CV_UPLOAD_EXTS.join(",")}
+          onChange={handleFileChange}
+          className="hidden"
+        />
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          disabled={uploading}
+          className="inline-flex items-center gap-1 px-2 h-6 rounded-md bg-primary/15 text-primary hover:bg-primary/25 text-[10px] font-semibold transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+        >
+          {uploading ? (
+            <Loader2 className="w-3 h-3 animate-spin" />
+          ) : uploadedOk ? (
+            <Check className="w-3 h-3 text-emerald-500" />
+          ) : (
+            <Upload className="w-3 h-3" />
+          )}
+          <span>{uploading ? (isEN ? "Uploading..." : "Mengupload...") : (isEN ? "Upload CV" : "Upload CV")}</span>
+        </button>
+      </div>
+      <input
+        id={id}
+        type="text"
+        value={value}
+        onChange={(e) => {
+          setError("");
+          onChange(e.target.value);
+        }}
+        placeholder="https://drive.google.com/..."
+        className={`${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground placeholder-sidebar-subtle-foreground`}
+      />
+      {error && (
+        <p className="text-[10px] text-red-500 leading-snug">{error}</p>
+      )}
+    </div>
   );
 }

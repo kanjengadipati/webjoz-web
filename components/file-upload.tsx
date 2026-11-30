@@ -147,12 +147,11 @@ export async function uploadImageFile(
 export const FONT_UPLOAD_EXTS = [".woff2", ".woff", ".ttf", ".otf"];
 export const FONT_UPLOAD_MAX_BYTES = 3 * 1024 * 1024;
 
-/**
- * Upload file font ke Cloudinary (resource_type "raw") dan kembalikan secure_url.
- * Dipakai sebagai pengganti data URL base64 supaya design token hanya menyimpan URL.
- * Catatan: upload preset unsigned harus mengizinkan resource type raw.
- */
-export async function uploadFontFile(file: File): Promise<string> {
+/** Ekstensi dan batas ukuran file CV/Resume (PDF/Word). */
+export const CV_UPLOAD_EXTS = [".pdf", ".doc", ".docx"];
+export const CV_UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
+
+async function uploadRawFileToCloudinary(file: File, label: string): Promise<string> {
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
   const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 
@@ -174,7 +173,7 @@ export async function uploadFontFile(file: File): Promise<string> {
 
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));
-    throw new Error(errBody?.error?.message || "Gagal mengupload font ke Cloudinary.");
+    throw new Error(errBody?.error?.message || `Gagal mengupload ${label} ke Cloudinary.`);
   }
 
   const body = await res.json();
@@ -183,6 +182,30 @@ export async function uploadFontFile(file: File): Promise<string> {
   }
 
   return body.secure_url;
+}
+
+/**
+ * Upload file font ke Cloudinary (resource_type "raw") dan kembalikan secure_url.
+ * Dipakai sebagai pengganti data URL base64 supaya design token hanya menyimpan URL.
+ * Catatan: upload preset unsigned harus mengizinkan resource type raw.
+ */
+export async function uploadFontFile(file: File): Promise<string> {
+  return uploadRawFileToCloudinary(file, "font");
+}
+
+/**
+ * Upload file CV/Resume (.pdf, .doc, .docx) ke Cloudinary (resource_type "raw")
+ * dan kembalikan secure_url.
+ */
+export async function uploadCvFile(file: File): Promise<string> {
+  const lowerName = file.name.toLowerCase();
+  if (!CV_UPLOAD_EXTS.some((ext) => lowerName.endsWith(ext))) {
+    throw new Error("Format CV harus PDF, DOC, atau DOCX.");
+  }
+  if (file.size > CV_UPLOAD_MAX_BYTES) {
+    throw new Error("Ukuran file CV maksimal 10 MB.");
+  }
+  return uploadRawFileToCloudinary(file, "CV");
 }
 
 export default function FileUpload({

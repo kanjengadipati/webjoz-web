@@ -4,6 +4,7 @@ import { HeaderSectionForm } from "./forms/HeaderSectionForm";
 import { ContactSectionForm } from "./forms/ContactSectionForm";
 import { SEOSectionForm } from "./forms/SEOSectionForm";
 import { AboutSectionForm } from "./forms/AboutSectionForm";
+import { CvUrlField } from "./forms/shared";
 import { BenefitsSectionForm } from "./forms/BenefitsSectionForm";
 import { FaqSectionForm } from "./forms/FaqSectionForm";
 import { CtaSectionForm } from "./forms/CtaSectionForm";
@@ -1304,17 +1305,11 @@ export default function SectionForms({
             <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground block">
               📄 Link CV / Resume (Portofolio)
             </label>
-            <div className="space-y-1">
-              <label className="text-[10px] text-sidebar-muted-foreground block">URL File CV (Google Drive, Dropbox, dll)</label>
-              <input
-                id="field-hero.cv_url"
-                type="text"
-                value={content.hero?.cv_url || ""}
-                onChange={(e) => updateField("hero", "cv_url", e.target.value)}
-                placeholder="https://drive.google.com/..."
-                className={`${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground placeholder-sidebar-subtle-foreground`}
-              />
-            </div>
+            <CvUrlField
+              id="field-hero.cv_url"
+              value={content.hero?.cv_url || ""}
+              onChange={(val) => updateField("hero", "cv_url", val)}
+            />
             <div className="space-y-1">
               <label className="text-[10px] text-sidebar-muted-foreground block">{locale === "en" ? "Button Text (Default: Download CV)" : "Teks Tombol (Default: Unduh CV)"}</label>
               <input
