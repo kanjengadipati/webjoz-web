@@ -3264,6 +3264,7 @@ export function SiteWizard({
           initialDetails={chat.portfolioDetails}
           onSave={chat.handleSavePortfolioDetails}
           onSkip={chat.handleSkipPortfolioDetails}
+          onDismiss={() => chat.setPortfolioDetailsOpen(false)}
         />
       )}
 

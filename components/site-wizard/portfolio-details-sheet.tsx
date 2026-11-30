@@ -32,6 +32,7 @@ interface PortfolioDetailsSheetProps {
   initialDetails: PortfolioOwnerDetails;
   onSave: (details: PortfolioOwnerDetails) => void;
   onSkip: () => void;
+  onDismiss: () => void;
 }
 
 type CvActionState = "idle" | "uploading" | "parsing" | "success" | "error";
@@ -90,6 +91,7 @@ export function PortfolioDetailsSheet({
   initialDetails,
   onSave,
   onSkip,
+  onDismiss,
 }: PortfolioDetailsSheetProps) {
   const { t, locale } = useI18n();
   const token = useAuthToken();
@@ -289,7 +291,7 @@ export function PortfolioDetailsSheet({
     <Dialog
       open={isOpen}
       onOpenChange={(open) => {
-        if (!open) onSkip();
+        if (!open) onDismiss();
       }}
       className="sm:max-w-xl"
       title={
