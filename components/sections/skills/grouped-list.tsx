@@ -37,55 +37,59 @@ export default function SkillsGroupedList({
     >
       <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
         {/* Section Header */}
-        <div style={{ textAlign: "center", marginBottom: "3rem" }}>
+        <div style={{ textAlign: "center", marginBottom: "3rem", display: "flex", flexDirection: "column", alignItems: "center" }}>
           {(Boolean(skills.eyebrow?.trim()) || isEditorMode) && (
-            <span
-              style={{
-                display: "inline-block",
-                fontSize: "0.75rem",
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.15em",
-                color: brandPrimary,
-                background: `color-mix(in srgb, ${brandPrimary} 10%, transparent)`,
-                padding: "0.3rem 0.8rem",
-                borderRadius: "9999px",
-                marginBottom: "0.75rem",
-              }}
-            >
-              <InlineText
-                section="skills"
-                fieldKey="eyebrow"
-                value={skills.eyebrow || "Keahlian"}
-                onUpdateField={onUpdateField}
-                isEditorMode={isEditorMode}
-                isSelected={isSelected}
-                as="span"
-                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                onEditingStateChange={onEditingStateChange}
-              />
-            </span>
+            <div style={{ marginBottom: "0.75rem" }}>
+              <span
+                style={{
+                  display: "inline-block",
+                  fontSize: "0.75rem",
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.15em",
+                  color: brandPrimary,
+                  background: `color-mix(in srgb, ${brandPrimary} 10%, transparent)`,
+                  padding: "0.3rem 0.8rem",
+                  borderRadius: "9999px",
+                }}
+              >
+                <InlineText
+                  section="skills"
+                  fieldKey="eyebrow"
+                  value={skills.eyebrow || "Keahlian"}
+                  onUpdateField={onUpdateField}
+                  isEditorMode={isEditorMode}
+                  isSelected={isSelected}
+                  as="span"
+                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                  onEditingStateChange={onEditingStateChange}
+                />
+              </span>
+            </div>
           )}
 
-          <InlineText
-            section="skills"
-            fieldKey="title"
-            value={skills.title || "Toolkit & Keahlian"}
-            onUpdateField={onUpdateField}
-            isEditorMode={isEditorMode}
-            isSelected={isSelected}
-            as="h2"
-            style={{
-              fontFamily: "var(--dt-heading-font)",
-              fontWeight: "var(--dt-heading-weight)" as any,
-              fontSize: "clamp(1.75rem, 4vw, 2.5rem)",
-              color: brandText,
-              lineHeight: 1.2,
-              margin: "0 0 0.75rem",
-            }}
-            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            onEditingStateChange={onEditingStateChange}
-          />
+          <div style={{ width: "100%" }}>
+            <InlineText
+              section="skills"
+              fieldKey="title"
+              value={skills.title || "Toolkit & Keahlian"}
+              onUpdateField={onUpdateField}
+              isEditorMode={isEditorMode}
+              isSelected={isSelected}
+              as="h2"
+              multiline
+              style={{
+                fontFamily: "var(--dt-heading-font)",
+                fontWeight: "var(--dt-heading-weight)" as any,
+                fontSize: "clamp(1.75rem, 4vw, 2.5rem)",
+                color: brandText,
+                lineHeight: 1.2,
+                margin: "0 0 0.75rem",
+              }}
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              onEditingStateChange={onEditingStateChange}
+            />
+          </div>
 
           {(Boolean(skills.subtitle?.trim()) || isEditorMode) && (
             <InlineText
