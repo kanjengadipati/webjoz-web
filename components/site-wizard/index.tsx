@@ -578,6 +578,13 @@ export function SiteWizard({
       // Alternatif layout dari server (kosong bila flag mati): tombol "Coba rekomendasi lain"
       // memakainya alih-alih menukar template.
       preview.setLayoutAlternatives(layoutAlternatives ?? [], rawToken.layout);
+      if (process.env.NODE_ENV !== "production") {
+        console.info("[layout-reco] done", {
+          serverHero: rawToken.layout?.hero_style,
+          sectionVariantsHero: rawToken.layout?.section_variants?.hero,
+          alternativeHeroes: (layoutAlternatives ?? []).map((a) => a.hero_style ?? "(hero sama)"),
+        });
+      }
 
       const basePreview: PreviewData & { logo_url?: string | null } = {
         content: Object.keys(finalContent).length > 0 ? finalContent : {},

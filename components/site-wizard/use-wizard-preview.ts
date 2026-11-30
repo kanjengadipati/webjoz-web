@@ -386,6 +386,24 @@ export function useWizardPreview() {
     previewData?.design_token?.theme_mode,
   ]);
 
+  // Diagnostik (hanya dev): opsi Utama harus sama dengan hero yang dirender di indeks 0.
+  // Bila tidak, log ini menunjukkan sumber selisihnya (token server vs token tampil).
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    if (!usingLayoutAlternatives || layoutIndex !== 0) return;
+    const layout = previewData?.design_token?.layout as Record<string, any> | undefined;
+    const rendered = layout?.hero_style;
+    const utama = layoutOptions[0]?.heroStyle;
+    if (rendered && utama && rendered !== utama) {
+      console.warn("[layout-reco] Utama tidak sama dengan hero yang dirender", {
+        utama,
+        rendered,
+        serverHero: layoutBaseRef.current?.hero_style,
+        sectionVariantsHero: layout?.section_variants?.hero,
+      });
+    }
+  }, [usingLayoutAlternatives, layoutIndex, layoutOptions, previewData?.design_token?.layout]);
+
   const selectLayoutOption = useCallback((targetIndex: number) => {
     const base = layoutBaseRef.current;
     if (layoutAlternatives.length > 0 && base && previewData?.template_id === "TEMPLATE_DYNAMIC") {
