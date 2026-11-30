@@ -65,17 +65,40 @@ export function WizardChatInput({
           "Cth: Studio Lensa Kreatif...",
         ];
 
+  const descriptionPlaceholderVariants: string[] =
+    locale === "en"
+      ? [
+          "e.g. Full-stack web developer with 5 yrs experience in React & Go (Enter to skip)",
+          "e.g. Specialty coffee shop in Jakarta, dine-in & wholesale beans (Enter to skip)",
+          "e.g. Freelance UI/UX designer & brand illustrator based in Bali (Enter to skip)",
+          "e.g. Residential renovation & interior design contractor (Enter to skip)",
+        ]
+      : [
+          "Contoh: Web developer 5 tahun berpengalaman di React & Go (Enter untuk lewati)",
+          "Contoh: Jual kopi spesial di Jogja, melayani pesanan partai besar (Enter untuk lewati)",
+          "Contoh: Desainer UI/UX & ilustrator lepas berbasis di Jakarta (Enter untuk lewati)",
+          "Contoh: Jasa renovasi rumah & desain interior area Jabodetabek (Enter untuk lewati)",
+        ];
+
   React.useEffect(() => {
-    if (chat.chatStage !== "name") return;
+    if (chat.chatStage !== "name" && chat.chatStage !== "description") return;
+    const len =
+      chat.chatStage === "description"
+        ? descriptionPlaceholderVariants.length
+        : namePlaceholderVariants.length;
     const interval = setInterval(() => {
-      setPlaceholderIndex((prev) => (prev + 1) % namePlaceholderVariants.length);
+      setPlaceholderIndex((prev) => (prev + 1) % len);
     }, 3200);
     return () => clearInterval(interval);
-  }, [chat.chatStage, namePlaceholderVariants.length]);
+  }, [chat.chatStage, namePlaceholderVariants.length, descriptionPlaceholderVariants.length]);
 
   const currentNamePlaceholder =
     namePlaceholderVariants[placeholderIndex % namePlaceholderVariants.length] ||
     namePlaceholderVariants[0];
+
+  const currentDescriptionPlaceholder =
+    descriptionPlaceholderVariants[placeholderIndex % descriptionPlaceholderVariants.length] ||
+    getDynamicDescriptionPlaceholder(locale);
 
   if (
     chat.chatStage === "type" ||
@@ -240,7 +263,7 @@ export function WizardChatInput({
                 : chat.awaitingNameConfirm
                 ? t("dashboard.wizard.nameConfirmPlaceholder", "Ketik 'ya' untuk lanjut, atau nama yang benar...")
                 : chat.chatStage === "description"
-                ? getDynamicDescriptionPlaceholder(locale)
+                ? currentDescriptionPlaceholder
                 : isBrandLogoStage
                 ? t(
                     "dashboard.wizard.inputDisabledBrandLogo",
