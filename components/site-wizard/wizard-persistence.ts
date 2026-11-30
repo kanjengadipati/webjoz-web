@@ -75,6 +75,8 @@ function sanitizePortfolioDetails(value: unknown): PortfolioOwnerDetails | undef
     ownerSkills: [text(skills[0]), text(skills[1]), text(skills[2])] as [string, string, string],
     ownerGithub: text(raw.ownerGithub),
     ownerLinkedIn: text(raw.ownerLinkedIn),
+    ownerInstagram: text(raw.ownerInstagram),
+    ownerPortfolioUrl: text(raw.ownerPortfolioUrl),
   };
 }
 

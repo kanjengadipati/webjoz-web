@@ -25,11 +25,12 @@ import {
   savePendingCvToLocalStorage,
   validatePdfFile,
 } from "@/lib/pending-cv-store";
-import type { PortfolioOwnerDetails } from "./types";
+import type { PortfolioGoal, PortfolioOwnerDetails } from "./types";
 
 interface PortfolioDetailsSheetProps {
   isOpen: boolean;
   initialDetails: PortfolioOwnerDetails;
+  goal?: PortfolioGoal;
   onSave: (details: PortfolioOwnerDetails) => void;
   onSkip: () => void;
   onDismiss: () => void;
@@ -89,6 +90,7 @@ function CvDocumentIllustration() {
 export function PortfolioDetailsSheet({
   isOpen,
   initialDetails,
+  goal = "hire",
   onSave,
   onSkip,
   onDismiss,
@@ -157,6 +159,8 @@ export function PortfolioDetailsSheet({
         ownerSkills: nextSkills,
         ownerGithub: parsed.owner_github?.trim() || prev.ownerGithub,
         ownerLinkedIn: parsed.owner_linkedin?.trim() || prev.ownerLinkedIn,
+        ownerInstagram: parsed.owner_instagram?.trim() || prev.ownerInstagram,
+        ownerPortfolioUrl: parsed.owner_portfolio_url?.trim() || prev.ownerPortfolioUrl,
         cvLabel: prev.cvLabel || t("dashboard.wizard.portfolioDetailsCvLabelDefault", "Unduh CV"),
       };
     });
@@ -268,6 +272,9 @@ export function PortfolioDetailsSheet({
   const canParseUrl = /^https?:\/\//i.test(draft.cvUrl.trim());
   const isBusy = cvState === "uploading" || cvState === "parsing";
   const pendingFilename = getPendingCvFilename(draft.cvUrl);
+  const isClientGoal = goal === "clients";
+  const isBothGoal = goal === "both";
+  const showCvUrlField = !isClientGoal;
 
   const renderField = (
     label: string,
@@ -395,69 +402,71 @@ export function PortfolioDetailsSheet({
           </div>
         </div>
 
-        {/* ── CV URL (full width; button text edited in site editor) ── */}
-        <div className="space-y-1.5">
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-            {t("dashboard.wizard.portfolioDetailsCvUrl", "Link CV / resume")}
-          </label>
-          <div className="flex gap-1.5">
-            <Input
-              value={draft.cvUrl}
-              onChange={(e) => {
-                const next = e.target.value;
-                if (!isPendingCvUrl(next)) clearPendingCvFromLocalStorage();
-                setField("cvUrl", next);
-              }}
-              placeholder="https://.../cv.pdf"
-              className="flex-1 min-w-0"
-            />
-            {canParseUrl && (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="shrink-0"
-                disabled={isBusy}
-                onClick={handleParseFromUrl}
-                title={t("dashboard.wizard.portfolioDetailsCvParseUrl", "Ambil data dari URL PDF")}
-              >
-                {cvState === "parsing" ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Sparkles className="h-4 w-4" />
-                )}
-              </Button>
+        {/* ── CV URL (shown only when goal is hire or both; hidden for clients) ── */}
+        {showCvUrlField && (
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+              {t("dashboard.wizard.portfolioDetailsCvUrl", "Link CV / resume")}
+            </label>
+            <div className="flex gap-1.5">
+              <Input
+                value={draft.cvUrl}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (!isPendingCvUrl(next)) clearPendingCvFromLocalStorage();
+                  setField("cvUrl", next);
+                }}
+                placeholder="https://.../cv.pdf"
+                className="flex-1 min-w-0"
+              />
+              {canParseUrl && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="shrink-0"
+                  disabled={isBusy}
+                  onClick={handleParseFromUrl}
+                  title={t("dashboard.wizard.portfolioDetailsCvParseUrl", "Ambil data dari URL PDF")}
+                >
+                  {cvState === "parsing" ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-4 w-4" />
+                  )}
+                </Button>
+              )}
+              {cvState === "success" && (
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-foreground">
+                  <CheckCircle2 className="h-4 w-4" />
+                </div>
+              )}
+            </div>
+            {pendingFilename && cvState !== "error" && (
+              <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                <HardDrive className="h-3 w-3 shrink-0" />
+                <span>
+                  {t(
+                    "dashboard.wizard.portfolioDetailsCvLocalNotice",
+                    "Tersimpan lokal ({file}) — akan diupload setelah login."
+                  ).replace("{file}", pendingFilename)}
+                </span>
+              </p>
             )}
-            {cvState === "success" && (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-foreground">
-                <CheckCircle2 className="h-4 w-4" />
-              </div>
+            {cvState === "error" && cvMessage && (
+              <p className="flex items-center gap-1 text-[11px] text-destructive">
+                <AlertCircle className="h-3 w-3 shrink-0" />
+                <span>{cvMessage}</span>
+              </p>
+            )}
+            {cvState === "success" && cvMessage && (
+              <p className="flex items-center gap-1 text-[11px] text-foreground/80">
+                <CheckCircle2 className="h-3 w-3 shrink-0" />
+                <span>{cvMessage}</span>
+              </p>
             )}
           </div>
-          {pendingFilename && cvState !== "error" && (
-            <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-              <HardDrive className="h-3 w-3 shrink-0" />
-              <span>
-                {t(
-                  "dashboard.wizard.portfolioDetailsCvLocalNotice",
-                  "Tersimpan lokal ({file}) — akan diupload setelah login."
-                ).replace("{file}", pendingFilename)}
-              </span>
-            </p>
-          )}
-          {cvState === "error" && cvMessage && (
-            <p className="flex items-center gap-1 text-[11px] text-destructive">
-              <AlertCircle className="h-3 w-3 shrink-0" />
-              <span>{cvMessage}</span>
-            </p>
-          )}
-          {cvState === "success" && cvMessage && (
-            <p className="flex items-center gap-1 text-[11px] text-foreground/80">
-              <CheckCircle2 className="h-3 w-3 shrink-0" />
-              <span>{cvMessage}</span>
-            </p>
-          )}
-        </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {renderField(
@@ -476,7 +485,9 @@ export function PortfolioDetailsSheet({
 
         <div className="space-y-1.5">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-            {t("dashboard.wizard.portfolioDetailsSkills", "3 keahlian utama")}
+            {isClientGoal
+              ? t("dashboard.wizard.portfolioDetailsSkillsClient", "Spesialisasi utama")
+              : t("dashboard.wizard.portfolioDetailsSkills", "3 keahlian utama")}
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {[0, 1, 2].map((index) => (
@@ -484,27 +495,100 @@ export function PortfolioDetailsSheet({
                 key={index}
                 value={draft.ownerSkills[index]}
                 onChange={(e) => setSkill(index, e.target.value)}
-                placeholder={index === 0 ? "React" : index === 1 ? "TypeScript" : "UI Design"}
-                aria-label={t(`dashboard.wizard.portfolioDetailsSkill${index + 1}`, `Keahlian ${index + 1}`)}
+                placeholder={
+                  isClientGoal
+                    ? index === 0
+                      ? "UI/UX Design"
+                      : index === 1
+                      ? "Brand Identity"
+                      : "Web Development"
+                    : index === 0
+                    ? "React"
+                    : index === 1
+                    ? "TypeScript"
+                    : "UI Design"
+                }
+                aria-label={
+                  isClientGoal
+                    ? `Spesialisasi ${index + 1}`
+                    : t(`dashboard.wizard.portfolioDetailsSkill${index + 1}`, `Keahlian ${index + 1}`)
+                }
               />
             ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {renderField(
-            t("dashboard.wizard.portfolioDetailsGithub", "GitHub"),
-            draft.ownerGithub,
-            (v) => setField("ownerGithub", v),
-            "https://github.com/username"
-          )}
-          {renderField(
-            t("dashboard.wizard.portfolioDetailsLinkedIn", "LinkedIn"),
-            draft.ownerLinkedIn,
-            (v) => setField("ownerLinkedIn", v),
-            "https://linkedin.com/in/username"
-          )}
-        </div>
+        {/* ── Social / Portfolio Links conditional per goal ── */}
+        {isClientGoal ? (
+          <div className="space-y-3">
+            {renderField(
+              t("dashboard.wizard.portfolioDetailsPortfolioUrl", "Portofolio / Tautan Karya"),
+              draft.ownerPortfolioUrl,
+              (v) => setField("ownerPortfolioUrl", v),
+              "https://behance.net/username"
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {renderField(
+                t("dashboard.wizard.portfolioDetailsInstagram", "Instagram"),
+                draft.ownerInstagram,
+                (v) => setField("ownerInstagram", v),
+                "https://instagram.com/username"
+              )}
+              {renderField(
+                t("dashboard.wizard.portfolioDetailsLinkedIn", "LinkedIn"),
+                draft.ownerLinkedIn,
+                (v) => setField("ownerLinkedIn", v),
+                "https://linkedin.com/in/username"
+              )}
+            </div>
+          </div>
+        ) : isBothGoal ? (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {renderField(
+                t("dashboard.wizard.portfolioDetailsGithub", "GitHub"),
+                draft.ownerGithub,
+                (v) => setField("ownerGithub", v),
+                "https://github.com/username"
+              )}
+              {renderField(
+                t("dashboard.wizard.portfolioDetailsLinkedIn", "LinkedIn"),
+                draft.ownerLinkedIn,
+                (v) => setField("ownerLinkedIn", v),
+                "https://linkedin.com/in/username"
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {renderField(
+                t("dashboard.wizard.portfolioDetailsInstagram", "Instagram"),
+                draft.ownerInstagram,
+                (v) => setField("ownerInstagram", v),
+                "https://instagram.com/username"
+              )}
+              {renderField(
+                t("dashboard.wizard.portfolioDetailsPortfolioUrl", "Portofolio / Tautan Karya"),
+                draft.ownerPortfolioUrl,
+                (v) => setField("ownerPortfolioUrl", v),
+                "https://behance.net/username"
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {renderField(
+              t("dashboard.wizard.portfolioDetailsGithub", "GitHub"),
+              draft.ownerGithub,
+              (v) => setField("ownerGithub", v),
+              "https://github.com/username"
+            )}
+            {renderField(
+              t("dashboard.wizard.portfolioDetailsLinkedIn", "LinkedIn"),
+              draft.ownerLinkedIn,
+              (v) => setField("ownerLinkedIn", v),
+              "https://linkedin.com/in/username"
+            )}
+          </div>
+        )}
       </div>
     </Dialog>
   );

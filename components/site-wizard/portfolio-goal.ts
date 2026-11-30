@@ -55,5 +55,7 @@ export function portfolioPayload(details: PortfolioOwnerDetails, goal: Portfolio
     owner_skills: skills,
     owner_github: details.ownerGithub.trim(),
     owner_linkedin: details.ownerLinkedIn.trim(),
+    owner_instagram: (details.ownerInstagram || "").trim(),
+    owner_portfolio_url: (details.ownerPortfolioUrl || "").trim(),
   };
 }

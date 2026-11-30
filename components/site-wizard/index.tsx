@@ -2303,7 +2303,9 @@ export function SiteWizard({
                     chat.portfolioDetails.ownerExperience ||
                     chat.portfolioDetails.ownerSkills.some(Boolean) ||
                     chat.portfolioDetails.ownerGithub ||
-                    chat.portfolioDetails.ownerLinkedIn
+                    chat.portfolioDetails.ownerLinkedIn ||
+                    chat.portfolioDetails.ownerInstagram ||
+                    chat.portfolioDetails.ownerPortfolioUrl
                   )}
                   onSelect={(goal) => chat.handleSelectPortfolioGoal(goal)}
                   onOpenDetails={() => chat.setPortfolioDetailsOpen(true)}
@@ -3256,6 +3258,7 @@ export function SiteWizard({
         <PortfolioDetailsSheet
           isOpen
           initialDetails={chat.portfolioDetails}
+          goal={chat.portfolioGoal}
           onSave={chat.handleSavePortfolioDetails}
           onSkip={chat.handleSkipPortfolioDetails}
           onDismiss={() => chat.setPortfolioDetailsOpen(false)}

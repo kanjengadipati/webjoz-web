@@ -46,6 +46,8 @@ export type ParseCvResult = {
   owner_skills: string[];
   owner_github: string;
   owner_linkedin: string;
+  owner_instagram: string;
+  owner_portfolio_url: string;
 };
 
 /**

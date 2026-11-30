@@ -3397,6 +3397,8 @@ export interface Translations {
       variantContactMinimalCenteredDesc: string;
       variantContactOfficeShowcase: string;
       variantContactOfficeShowcaseDesc: string;
+      variantContactProfessionalLinks: string;
+      variantContactProfessionalLinksDesc: string;
       // header
       variantHeaderLeftLogoInlineNav: string;
       variantHeaderLeftLogoInlineNavDesc: string;
@@ -3608,6 +3610,7 @@ export interface Translations {
       portfolioDetailsRole: string;
       portfolioDetailsExperience: string;
       portfolioDetailsSkills: string;
+      portfolioDetailsSkillsClient: string;
       portfolioDetailsSkill1: string;
       portfolioDetailsSkill2: string;
       portfolioDetailsSkill3: string;
@@ -3633,6 +3636,8 @@ export interface Translations {
       portfolioDetailsCvLocalNotice: string;
       portfolioDetailsGithub: string;
       portfolioDetailsLinkedIn: string;
+      portfolioDetailsInstagram: string;
+      portfolioDetailsPortfolioUrl: string;
       portfolioDetailsSave: string;
       portfolioDetailsSkip: string;
       portfolioDetailsSaved: string;
@@ -7851,6 +7856,9 @@ export const translations: Record<Locale, Translations> = {
         variantContactOfficeShowcase: "Showcase Kantor",
         variantContactOfficeShowcaseDesc:
           "Foto lokasi atau kantor fisik berdampingan dengan info kontak dan arah lokasi.",
+        variantContactProfessionalLinks: "Tautan Profesional",
+        variantContactProfessionalLinksDesc:
+          "Kartu kontak portofolio personal dengan tautan GitHub, LinkedIn, email, dan WhatsApp.",
         // header
         variantHeaderLeftLogoInlineNav: "Logo Kiri + Nav Inline",
         variantHeaderLeftLogoInlineNavDesc:
@@ -8127,6 +8135,7 @@ export const translations: Record<Locale, Translations> = {
         portfolioDetailsRole: "Peran singkat",
         portfolioDetailsExperience: "Lama pengalaman",
         portfolioDetailsSkills: "3 keahlian utama",
+        portfolioDetailsSkillsClient: "Spesialisasi utama",
         portfolioDetailsSkill1: "Keahlian 1",
         portfolioDetailsSkill2: "Keahlian 2",
         portfolioDetailsSkill3: "Keahlian 3",
@@ -8152,6 +8161,8 @@ export const translations: Record<Locale, Translations> = {
         portfolioDetailsCvLocalNotice: "Tersimpan lokal ({file}) — akan diupload setelah login.",
         portfolioDetailsGithub: "GitHub",
         portfolioDetailsLinkedIn: "LinkedIn",
+        portfolioDetailsInstagram: "Instagram",
+        portfolioDetailsPortfolioUrl: "Portofolio / Tautan Karya",
         portfolioDetailsSave: "Simpan detail",
         portfolioDetailsSkip: "Lewati saja",
         portfolioDetailsSaved: "Detail profil disimpan",
@@ -12543,6 +12554,9 @@ export const translations: Record<Locale, Translations> = {
         variantContactOfficeShowcase: "Office Showcase",
         variantContactOfficeShowcaseDesc:
           "Physical office or location photo paired with contact details and directions.",
+        variantContactProfessionalLinks: "Professional Links",
+        variantContactProfessionalLinksDesc:
+          "Personal portfolio contact card with GitHub, LinkedIn, email, and WhatsApp links.",
         // header
         variantHeaderLeftLogoInlineNav: "Logo Left + Inline Nav",
         variantHeaderLeftLogoInlineNavDesc:
@@ -12822,6 +12836,7 @@ export const translations: Record<Locale, Translations> = {
         portfolioDetailsRole: "Short role",
         portfolioDetailsExperience: "Years of experience",
         portfolioDetailsSkills: "3 main skills",
+        portfolioDetailsSkillsClient: "Core specializations",
         portfolioDetailsSkill1: "Skill 1",
         portfolioDetailsSkill2: "Skill 2",
         portfolioDetailsSkill3: "Skill 3",
@@ -12847,6 +12862,8 @@ export const translations: Record<Locale, Translations> = {
         portfolioDetailsCvLocalNotice: "Saved locally ({file}) — will upload after sign in.",
         portfolioDetailsGithub: "GitHub",
         portfolioDetailsLinkedIn: "LinkedIn",
+        portfolioDetailsInstagram: "Instagram",
+        portfolioDetailsPortfolioUrl: "Portfolio / Work Link",
         portfolioDetailsSave: "Save details",
         portfolioDetailsSkip: "Skip for now",
         portfolioDetailsSaved: "Profile details saved",
