@@ -50,7 +50,7 @@ export function PortfolioGoalWidget({
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-400 space-y-2">
-      <div className="grid grid-cols-1 gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {goals.map((goal) => {
           const Icon = GOAL_ICONS[goal];
           const isSelected = selectedGoal === goal;
@@ -62,7 +62,7 @@ export function PortfolioGoalWidget({
               disabled={isLocked}
               onClick={() => !isLocked && onSelect(goal)}
               className={cn(
-                "group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all duration-200 focus:outline-none",
+                "group relative inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-left transition-all duration-200 focus:outline-none",
                 isSelected
                   ? "border-primary bg-primary/10 ring-2 ring-primary/30 shadow-md shadow-primary/15"
                   : isLocked
@@ -71,7 +71,7 @@ export function PortfolioGoalWidget({
               )}
             >
               <Icon className="h-4 w-4 shrink-0 text-zinc-200" aria-hidden="true" />
-              <span className="flex-1 text-[13px] font-semibold text-white leading-snug">{labels[goal]}</span>
+              <span className="text-[13px] font-semibold text-white leading-snug">{labels[goal]}</span>
               {isRecommended && !isLocked && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-medium leading-tight text-zinc-200 ring-1 ring-white/15">
                   <SparkleGenAI className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
