@@ -2,6 +2,7 @@
 import React from "react";
 import { Flag, Award, Users, Rocket, Sparkles, Plus, Trash2 } from "lucide-react";
 import { InlineText } from "../../templates/shared";
+import { InlineAddTile } from "../inline-add";
 import type { AboutVariantProps } from "./classic";
 
 const defaultMilestones = [
@@ -227,6 +228,15 @@ export default function AboutMilestoneShowcase({
             );
           })}
         </div>
+        {isEditorMode && onAddItem && (
+          <div className="mt-8 flex justify-center">
+            <InlineAddTile
+              label={isEN ? "Add Milestone" : "Tambah Milestone"}
+              onClick={onAddItem}
+              style={{ borderRadius: "var(--dt-radius)", maxWidth: "24rem" }}
+            />
+          </div>
+        )}
       </div>
       </div>
     </section>

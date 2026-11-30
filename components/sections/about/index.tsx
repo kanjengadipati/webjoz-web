@@ -21,7 +21,7 @@ export default function AboutSection({
 
   const onAddItem = React.useCallback(() => {
     if (!onUpdateField) return;
-    if (variant === "timeline") {
+    if (variant === "timeline" || variant === "milestone-showcase") {
       const milestones = [...(about?.milestones || [])];
       milestones.push({
         year: String(new Date().getFullYear()),
