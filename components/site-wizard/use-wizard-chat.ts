@@ -857,7 +857,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setChatStage("brand-logo");
     setTimeout(() => {
       typeMessage(
-        t("dashboard.wizard.logoPrompt", "Pilihan bagus! Punya logo brand? Upload supaya warna brandmu dipakai sejak awal. Kalau belum, lewati saja."),
+        t("dashboard.wizard.logoPrompt", "Punya logo brand? Upload supaya warna brandmu dipakai sejak awal. Kalau belum, lewati saja."),
         () => {
           setMessages((prev) => [
             ...prev,
