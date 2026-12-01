@@ -15,6 +15,10 @@ export interface FooterVariantProps {
   };
   design_token?: DesignToken | null;
   brand_name?: string;
+  /** URL logo brand — sama dengan header?.logo_url */
+  logo_url?: string;
+  /** Icon key brand — sama dengan header?.icon */
+  logo_icon?: string;
   language?: "id" | "en";
   hasBlog?: boolean;
   /** Key section yang benar-benar punya konten (mis. "about", "faq"). Undefined = perilaku lama (semua link tampil). */

@@ -3,7 +3,7 @@
 import React from "react";
 import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
-import { InlineText, navCtaHref } from "../../templates/shared";
+import { InlineText, LogoImage, navCtaHref } from "../../templates/shared";
 import { footerStrings } from "./footer-strings";
 import { ArrowRight, Sparkles } from "lucide-react";
 
@@ -18,6 +18,8 @@ import { ArrowRight, Sparkles } from "lucide-react";
 export default function BrandGradientCta({
   footer,
   brand_name,
+  logo_url,
+  logo_icon,
   language = "id",
   onUpdateField,
   isEditorMode = false,
@@ -53,9 +55,19 @@ export default function BrandGradientCta({
           {/* Kiri: Brand info */}
           <div className="space-y-1 text-center lg:text-left min-w-[200px]">
             <div className="flex items-center justify-center lg:justify-start gap-2">
-              <span className="p-1 rounded-md bg-white/15 backdrop-blur-xs">
-                <Sparkles className="w-4 h-4 text-white" />
-              </span>
+              <LogoImage
+                url={logo_url}
+                icon={logo_icon}
+                defaultIcon={Sparkles}
+                iconClass="w-6 h-6 text-white"
+                imgClass="h-8 w-auto max-w-[100px] shrink-0 object-contain"
+                section="header"
+                onUpdateField={onUpdateField}
+                isEditorMode={isEditorMode && editorChrome !== false}
+                isSelected={isSelected}
+                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                lightOnHero
+              />
               <p className="text-lg font-bold tracking-tight text-white">
                 <InlineText
                   section="header"
