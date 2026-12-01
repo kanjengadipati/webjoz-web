@@ -32,10 +32,10 @@ export function WizardSheet({
 
   return (
     <>
-      {/* Backdrop — tap to close, no dim */}
+      {/* Backdrop — pointer-events-none so the preview canvas behind stays scrollable.
+          Tap-to-close is handled by the handle bar above. */}
       <div
-        className="fixed inset-0 z-40"
-        onClick={onClose}
+        className="fixed inset-0 z-40 pointer-events-none"
         aria-hidden="true"
       />
 
@@ -59,6 +59,16 @@ export function WizardSheet({
         {/* Header */}
         <div className="flex items-center px-4 py-2 shrink-0">
           <p className="text-sm font-bold text-sidebar-foreground flex-1">{title}</p>
+          <button
+            type="button"
+            onClick={onClose}
+            className="ml-2 flex items-center justify-center w-7 h-7 rounded-full text-sidebar-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-muted/60 transition-colors cursor-pointer"
+            aria-label={locale === "en" ? "Close" : "Tutup"}
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+            </svg>
+          </button>
         </div>
 
         {/* Content */}
