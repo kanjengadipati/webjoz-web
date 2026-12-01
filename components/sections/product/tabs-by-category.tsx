@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Utensils, Image as ImageIcon, X } from "lucide-react";
+import { EditableControlButton } from "../../inline-edit";
 import { MenuCatalogCard, InlineText, type MenuCatalogCardStyles } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
@@ -130,7 +131,9 @@ export default function ProductTabsByCategory({
             const itemCount = cat.items?.length ?? 0;
             return (
               <span key={i} className="relative inline-flex items-center shrink-0">
-                <button
+                <EditableControlButton
+                  editable={Boolean(isEditorMode)}
+                  language={language}
                   onClick={() => setActiveIdx(i)}
                   className="flex items-center gap-1.5 transition-all duration-200"
                   style={{
@@ -156,7 +159,7 @@ export default function ProductTabsByCategory({
                   >
                     {itemCount}
                   </span>
-                </button>
+                </EditableControlButton>
                 {isEditorMode && onDeleteCategory && (
                   <InlineDeleteButton
                     compact

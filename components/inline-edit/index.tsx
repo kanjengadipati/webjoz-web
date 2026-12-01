@@ -1,5 +1,10 @@
 "use client";
 
+export { EditableActionLink } from "./editable-action-link";
+export type { EditableActionLinkProps } from "./editable-action-link";
+export { EditableControlButton } from "./editable-control-button";
+export type { EditableControlButtonProps } from "./editable-control-button";
+
 import React, { useState, useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n/context";
 import { Camera, Link2, Check, X, Loader2, Pencil } from "lucide-react";

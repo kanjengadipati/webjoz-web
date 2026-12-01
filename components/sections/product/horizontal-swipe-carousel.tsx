@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useRef } from "react";
 import { ChevronLeft, ChevronRight, Utensils, Image as ImageIcon } from "lucide-react";
+import { EditableControlButton } from "../../inline-edit";
 import { MenuCatalogCard, InlineText, type MenuCatalogCardStyles } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { SectionHeader } from "../section-header";
@@ -132,7 +133,9 @@ export default function ProductHorizontalSwipeCarousel({
           const isActive = idx === safeActiveIdx;
           return (
             <span key={idx} className="relative inline-block">
-              <button
+              <EditableControlButton
+                editable={Boolean(isEditorMode)}
+                language={language}
                 onClick={() => {
                   setActiveCategoryIdx(idx);
                   if (scrollContainerRef.current) {
@@ -157,7 +160,7 @@ export default function ProductHorizontalSwipeCarousel({
                 {isActive && (
                   <span className="absolute bottom-0 left-0 right-0 h-0.5" style={{ backgroundColor: brandPrimary }} />
                 )}
-              </button>
+              </EditableControlButton>
               {isEditorMode && onDeleteCategory && (
                 <InlineDeleteButton
                   compact

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { ArrowRight, CheckCircle, Sparkles } from "lucide-react";
+import { EditableActionLink } from "../../inline-edit";
 import { DynamicIcon, InlineImage, InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings } from "./benefits-strings";
@@ -357,8 +358,10 @@ export default function BenefitsSplitFeature({
 
             {/* CTA Button / Action */}
             <div className="pt-2 flex flex-wrap items-center gap-4">
-              <a
+              <EditableActionLink
                 href={b?.cta_url || "#contact"}
+                editable={Boolean(isEditorMode)}
+                language={language}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--dt-radius)] font-bold text-sm text-white transition-transform active:scale-95 shadow-md"
                 style={{
                   background: "var(--dt-primary)",
@@ -377,7 +380,7 @@ export default function BenefitsSplitFeature({
                   onEditingStateChange={onEditingStateChange}
                 />
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </EditableActionLink>
 
               {isEditorMode && onAddItem && (
                 <InlineAddTile

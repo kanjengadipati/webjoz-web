@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Check, Send } from "lucide-react";
+import { EditableControlButton } from "../../inline-edit";
 import { InlineText } from "../../templates/shared";
 
 export default function DynamicLeadForm({
@@ -77,8 +78,11 @@ export default function DynamicLeadForm({
         <label style={{ display: "block", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--dt-text-muted)", marginBottom: "0.375rem" }}>{isEN ? "Message" : "Pesan"}</label>
         <textarea required rows={4} value={message} onChange={(e) => setMessage(e.target.value)} style={{ ...inputStyle, resize: "none" }} placeholder={isEN ? "Write your message or inquiry..." : "Tulis pesan atau pertanyaan Anda..."} />
       </div>
-      <button
+      <EditableControlButton
         type="submit"
+        editable={Boolean(isEditorMode)}
+        language={language}
+        actionLabel={isEN ? "Submit" : "Kirim"}
         disabled={submitting}
         style={{ padding: "0.75rem 1.5rem", background: "var(--dt-primary)", color: "var(--dt-primary-foreground)", borderRadius: "var(--dt-radius)", fontWeight: 700, fontFamily: "var(--dt-body-font)", cursor: submitting ? "not-allowed" : "pointer", opacity: submitting ? 0.6 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", transition: "opacity 0.2s", border: "none" }}
       >
@@ -100,7 +104,7 @@ export default function DynamicLeadForm({
             />
           </>
         )}
-      </button>
+      </EditableControlButton>
     </form>
   );
 }

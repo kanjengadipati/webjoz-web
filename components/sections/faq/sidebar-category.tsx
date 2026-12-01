@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { ChevronDown, MessageCircleQuestion } from "lucide-react";
 import type { FaqItem, TemplateProps, DesignToken } from "../../templates/types";
+import { EditableControlButton } from "../../inline-edit";
 import { InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { faqStrings } from "./faq-strings";
@@ -159,7 +160,7 @@ export default function FaqSidebarCategory({
               const catIdx = items.findIndex(i => i.category === cat);
               const count = items.filter(i => (cat === L.allCategory ? true : i.category === cat)).length;
               return (
-                <button key={cat} onClick={() => setActiveCat(cat)}
+                <EditableControlButton key={cat} editable={Boolean(isEditorMode)} language={language} onClick={() => setActiveCat(cat)}
                   style={{
                     padding: "0.4rem 0.85rem",
                     borderRadius: "2rem",
@@ -202,7 +203,7 @@ export default function FaqSidebarCategory({
                   >
                     {count}
                   </span>
-                </button>
+                </EditableControlButton>
               );
             })}
           </div>

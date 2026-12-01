@@ -3,6 +3,7 @@
 import React from "react";
 import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
+import { EditableActionLink } from "../../inline-edit";
 import { InlineText, navCtaHref } from "../../templates/shared";
 import { footerStrings } from "./footer-strings";
 import { ArrowRight, Globe } from "lucide-react";
@@ -123,8 +124,10 @@ export default function SocialPillCta({
 
           {/* Kanan: CTA Button */}
           <div className="shrink-0">
-            <a
+            <EditableActionLink
               href={navCtaHref(footer?.cta_text || defaultCta, "#contact")}
+              editable={Boolean(isEditorMode && editorChrome !== false)}
+              language={language}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--dt-radius)] bg-[var(--dt-primary)] text-[var(--dt-primary-foreground)] font-semibold text-xs sm:text-sm shadow-sm hover:opacity-90 transition-all hover:scale-105 active:scale-95"
             >
               <InlineText
@@ -140,7 +143,7 @@ export default function SocialPillCta({
                 as="span"
               />
               <ArrowRight className="w-3.5 h-3.5" />
-            </a>
+            </EditableActionLink>
           </div>
         </div>
 

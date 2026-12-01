@@ -13,6 +13,7 @@
  * lalu migrasi sisanya per PR. Varian yang belum dimigrasi tetap valid.
  */
 import React from "react";
+import { EditableActionLink } from "../../inline-edit";
 import { ArrowRight } from "lucide-react";
 import { InlineText, InlineImage } from "../../templates/shared";
 import type { ImageCredit } from "../../templates/types";
@@ -136,17 +137,18 @@ export function HeroCta({
   );
 
   return (
-    <a
+    <EditableActionLink
       href={safe}
       className={className}
       style={style}
+      editable={Boolean(isEditorMode && editable)}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       {...anchorProps}
     >
       {iconPosition === "start" && iconNode}
       {labelNode}
       {iconPosition !== "start" && iconNode}
-    </a>
+    </EditableActionLink>
   );
 }
 

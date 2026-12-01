@@ -3,6 +3,7 @@
 import React from "react";
 import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
+import { EditableActionLink } from "../../inline-edit";
 import { InlineText, LogoImage, navCtaHref } from "../../templates/shared";
 import { footerStrings } from "./footer-strings";
 import { ArrowRight, Sparkles } from "lucide-react";
@@ -121,8 +122,10 @@ export default function BrandGradientCta({
 
           {/* Kanan: CTA Kontras */}
           <div className="shrink-0">
-            <a
+            <EditableActionLink
               href={navCtaHref(footer?.cta_text || defaultCta, "#contact")}
+              editable={Boolean(isEditorMode && editorChrome !== false)}
+              language={language}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-slate-950 font-bold text-xs sm:text-sm shadow-md hover:bg-slate-100 transition-all hover:scale-105 active:scale-95"
               style={{ color: "#0b1220" }}
             >
@@ -140,7 +143,7 @@ export default function BrandGradientCta({
                 style={{ color: "#0b1220" }}
               />
               <ArrowRight className="w-3.5 h-3.5" style={{ color: "#0b1220" }} />
-            </a>
+            </EditableActionLink>
           </div>
         </div>
 

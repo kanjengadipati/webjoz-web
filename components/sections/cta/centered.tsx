@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { EditableActionLink } from "../../inline-edit";
 import { InlineText } from "../../templates/shared";
 
 interface CtaVariantProps {
@@ -39,7 +40,7 @@ export default function CtaCentered({
           collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           onEditingStateChange={onEditingStateChange}
         />
-        <a href={c.button_url} className="px-6 py-2.5 md:px-8 md:py-3 text-sm md:text-base font-bold" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", minWidth: "140px", justifyContent: "center", background: "var(--dt-primary)", color: "#ffffff", borderRadius: "var(--dt-radius)", textDecoration: "none", transition: "opacity 0.2s, transform 0.15s" }}
+        <EditableActionLink href={c.button_url} editable={Boolean(isEditorMode)} language={language} className="px-6 py-2.5 md:px-8 md:py-3 text-sm md:text-base font-bold" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", minWidth: "140px", justifyContent: "center", background: "var(--dt-primary)", color: "#ffffff", borderRadius: "var(--dt-radius)", textDecoration: "none", transition: "opacity 0.2s, transform 0.15s" }}
           onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.9"; e.currentTarget.style.transform = "translateY(-1px)"; }}
           onMouseLeave={(e) => { e.currentTarget.style.opacity = "1"; e.currentTarget.style.transform = "translateY(0)"; }}
         >
@@ -55,7 +56,7 @@ export default function CtaCentered({
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
             onEditingStateChange={onEditingStateChange}
           />
-        </a>
+        </EditableActionLink>
       </div>
     </section>
   );

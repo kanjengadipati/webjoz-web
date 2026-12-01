@@ -2,6 +2,7 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { EditableActionLink } from "../../inline-edit";
 import { InlineText } from "../../templates/shared";
 
 interface CtaVariantProps {
@@ -42,7 +43,7 @@ export default function CtaClassic({
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
             onEditingStateChange={onEditingStateChange}
           />
-          <a href={c.button_url} className="px-6 py-2.5 md:px-10 md:py-3.5 text-sm md:text-base font-bold" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", minWidth: "160px", justifyContent: "center", background: "var(--dt-cta-btn-bg, #ffffff)", color: "var(--dt-cta-btn-text, #1e293b)", borderRadius: "var(--dt-radius)", textDecoration: "none", transition: "opacity 0.2s, transform 0.15s", boxShadow: "0 4px 20px rgba(0,0,0,0.18)" }}
+          <EditableActionLink href={c.button_url} editable={Boolean(isEditorMode)} language={language} className="px-6 py-2.5 md:px-10 md:py-3.5 text-sm md:text-base font-bold" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", minWidth: "160px", justifyContent: "center", background: "var(--dt-cta-btn-bg, #ffffff)", color: "var(--dt-cta-btn-text, #1e293b)", borderRadius: "var(--dt-radius)", textDecoration: "none", transition: "opacity 0.2s, transform 0.15s", boxShadow: "0 4px 20px rgba(0,0,0,0.18)" }}
             onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.92"; e.currentTarget.style.transform = "translateY(-1px)"; }}
             onMouseLeave={(e) => { e.currentTarget.style.opacity = "1"; e.currentTarget.style.transform = "translateY(0)"; }}
           >
@@ -58,7 +59,7 @@ export default function CtaClassic({
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
               onEditingStateChange={onEditingStateChange}
             /> <ArrowRight style={{ width: 16, height: 16, flexShrink: 0 }} />
-          </a>
+          </EditableActionLink>
         </div>
       </div>
     </section>

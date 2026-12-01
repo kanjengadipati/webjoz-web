@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Download, Plus } from "lucide-react";
+import { EditableActionLink } from "../../inline-edit";
 import { InlineText, navCtaHref } from "../../templates/shared";
 import { headerActionStrings } from "./header-strings";
 import { portfolioHeaderAction } from "./portfolio-goal";
@@ -38,16 +39,16 @@ export default function HeaderAction({
   const action = portfolioHeaderAction(header, design_token, language);
   const strings = headerActionStrings(language);
   const editable = isEditorMode && editorChrome !== false;
-  const linkClassName = editable ? `${className} !overflow-visible group/inline` : className;
 
   if (action.kind === "contact" && action.cvMissing && editable) {
     return (
-      <a
+      <EditableActionLink
         href="#contact"
         aria-label={strings.addCvAria}
-        className={linkClassName}
+        className={className}
         style={style}
-        onClick={editable ? (e) => e.preventDefault() : undefined}
+        editable={editable}
+        language={language}
       >
         <Plus className={`${mobile ? "mr-2" : "mr-1.5"} h-3.5 w-3.5`} aria-hidden="true" />
         <span className="truncate">
@@ -66,19 +67,21 @@ export default function HeaderAction({
             alwaysShowPencil
           />
         </span>
-      </a>
+      </EditableActionLink>
     );
   }
 
   if (action.kind === "cv") {
     return (
-      <a
+      <EditableActionLink
         href={action.href}
         target="_blank"
         rel="noopener"
         aria-label={action.ariaLabel}
-        className={linkClassName}
+        className={className}
         style={style}
+        editable={editable}
+        language={language}
       >
         <Download className={`${mobile ? "mr-2" : "mr-1.5"} h-3.5 w-3.5 shrink-0`} aria-hidden="true" />
         <span className="truncate">
@@ -99,16 +102,18 @@ export default function HeaderAction({
             />
           ) : null}
         </span>
-      </a>
+      </EditableActionLink>
     );
   }
 
   return (
-    <a
+    <EditableActionLink
       href={action.href ?? navCtaHref(header?.nav_cta_text, header?.nav_cta_href)}
       aria-label={action.ariaLabel}
-      className={linkClassName}
+      className={className}
       style={style}
+      editable={editable}
+      language={language}
     >
       <InlineText
         section="header"
@@ -124,6 +129,6 @@ export default function HeaderAction({
         pencilAs="span"
         alwaysShowPencil
       />
-    </a>
+    </EditableActionLink>
   );
 }

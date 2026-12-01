@@ -2,6 +2,7 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { EditableActionLink } from "../../inline-edit";
 import { InlineText, InlineImage } from "../../templates/shared";
 
 interface CtaVariantProps {
@@ -55,7 +56,7 @@ export default function CtaSplitImage({
               onEditingStateChange={onEditingStateChange}
             />
           )}
-          <a href={c.button_url} className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold" style={{ alignSelf: "flex-start", background: "var(--dt-cta-btn-bg, #ffffff)", color: "var(--dt-cta-btn-text, #1e293b)", borderRadius: "var(--dt-radius)", textDecoration: "none", transition: "opacity 0.2s, transform 0.15s", boxShadow: "0 4px 20px rgba(0,0,0,0.18)" }}
+          <EditableActionLink href={c.button_url} editable={Boolean(isEditorMode)} language={language} className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold" style={{ alignSelf: "flex-start", background: "var(--dt-cta-btn-bg, #ffffff)", color: "var(--dt-cta-btn-text, #1e293b)", borderRadius: "var(--dt-radius)", textDecoration: "none", transition: "opacity 0.2s, transform 0.15s", boxShadow: "0 4px 20px rgba(0,0,0,0.18)" }}
             onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.92"; e.currentTarget.style.transform = "translateY(-1px)"; }}
             onMouseLeave={(e) => { e.currentTarget.style.opacity = "1"; e.currentTarget.style.transform = "translateY(0)"; }}
           >
@@ -71,7 +72,7 @@ export default function CtaSplitImage({
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
               onEditingStateChange={onEditingStateChange}
             /> <ArrowRight style={{ width: 16, height: 16, flexShrink: 0 }} />
-          </a>
+          </EditableActionLink>
           {(c.trust_signal || isEditorMode) && (
             <InlineText
               section="cta"
