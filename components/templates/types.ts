@@ -542,6 +542,7 @@ export interface TemplateProps {
       eyebrow?: string;
       subtitle?: string;
       plans: PricingPlan[];
+      _is_example?: boolean;
     };
     seo?: {
       title?: string;

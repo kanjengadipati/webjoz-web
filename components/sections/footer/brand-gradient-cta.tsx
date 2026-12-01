@@ -112,6 +112,7 @@ export default function BrandGradientCta({
             <a
               href={navCtaHref(footer?.cta_text || defaultCta, "#contact")}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-slate-950 font-bold text-xs sm:text-sm shadow-md hover:bg-slate-100 transition-all hover:scale-105 active:scale-95"
+              style={{ color: "#0b1220" }}
             >
               <InlineText
                 section="footer"
@@ -124,8 +125,9 @@ export default function BrandGradientCta({
                 collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                 onEditingStateChange={onEditingStateChange}
                 as="span"
+                style={{ color: "#0b1220" }}
               />
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" style={{ color: "#0b1220" }} />
             </a>
           </div>
         </div>

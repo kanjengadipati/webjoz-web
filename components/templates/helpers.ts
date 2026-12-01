@@ -563,9 +563,18 @@ export function filterEmptySections(sectionOrder: string[], content: any, isEdit
     if (key === "works") return (content.works?.items?.length ?? 0) > 0;
     if (key === "menu") return (content.menu?.categories?.length ?? 0) > 0;
     if (key === "catalog") return (content.catalog?.categories?.length ?? 0) > 0;
-    if (key === "stats") return (content.stats?.items?.length ?? 0) > 0;
-    if (key === "partners") return (content.partners?.items?.length ?? 0) > 0;
-    if (key === "pricing") return (content.pricing?.plans?.length ?? 0) > 0;
+    if (key === "stats") {
+      if ((content.stats?.items?.length ?? 0) === 0) return false;
+      return !(content.stats?._is_example === true && !isEditorMode);
+    }
+    if (key === "partners") {
+      if ((content.partners?.items?.length ?? 0) === 0) return false;
+      return !(content.partners?._is_example === true && !isEditorMode);
+    }
+    if (key === "pricing") {
+      if ((content.pricing?.plans?.length ?? 0) === 0) return false;
+      return !(content.pricing?._is_example === true && !isEditorMode);
+    }
     if (key === "skills") return (content.skills?.categories?.length ?? 0) > 0 || (content.skills?.groups?.length ?? 0) > 0;
     if (key === "blog") return (content.blog?.posts?.length ?? 0) > 0;
     return true;

@@ -4,6 +4,7 @@ import type { DesignToken, TemplateProps } from "../../templates/types";
 
 import { resolveVariant } from "../variant-meta";
 import { PRICING_VARIANTS } from "./variants";
+import { ExampleBadgeWrap } from "../example-badge";
 
 export interface PricingVariantProps {
   pricing: NonNullable<TemplateProps["content"]["pricing"]>;
@@ -29,5 +30,11 @@ export default function PricingSection(props: {
   if (!props.pricing?.plans?.length) return null;
   const variant = props.design_token?.layout?.section_variants?.pricing ?? "cards";
   const Renderer = resolveVariant<PricingVariantProps>(PRICING_VARIANTS, variant, "cards");
-  return <Renderer {...props} pricing={props.pricing} />;
+  const isExample = props.pricing._is_example === true;
+  if (isExample && !props.isEditorMode) return null; // sample prices never show publicly
+  return (
+    <ExampleBadgeWrap show={isExample} language={props.language}>
+      <Renderer {...props} pricing={props.pricing} />
+    </ExampleBadgeWrap>
+  );
 }
