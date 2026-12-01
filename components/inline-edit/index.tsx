@@ -493,6 +493,7 @@ export function InlineText({
           - When Saved: Morphs into green Check [✓] for 1.5s (Auto-save confirmation)
       */}
       <ActionTag
+        data-inline-pencil={!isFocused && !justSaved && !aiWriting ? "true" : undefined}
         {...(pencilAs === "span"
           ? { role: "button", tabIndex: 0, "aria-disabled": aiWriting }
           : { type: "button", disabled: aiWriting })}

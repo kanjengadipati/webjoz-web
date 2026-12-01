@@ -53,7 +53,8 @@ export function EditableControlButton({
     }
 
     const isTouchDevice =
-      typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: none), (max-width: 767px)").matches;
     if (!isTouchDevice) {
       onClick?.(e);
       return;
@@ -92,7 +93,7 @@ export function EditableControlButton({
     <span ref={containerRef} className="relative inline-flex items-center">
       <button
         type={type}
-        className={`${className} !overflow-visible group/inline`}
+        className={`${className} !overflow-visible group/inline${touchMenuOpen ? " [&_[data-inline-pencil]]:hidden" : ""}`}
         onClick={handleButtonClick}
         {...rest}
       >
@@ -101,23 +102,25 @@ export function EditableControlButton({
       {touchMenuOpen && (
         <div
           role="menu"
-          className="absolute left-0 top-full mt-2 z-50 flex items-center gap-1 rounded-full border border-white/15 bg-slate-900/95 p-1 text-xs font-medium text-white shadow-xl backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 whitespace-nowrap"
+          className="absolute -top-3.5 -right-2 z-50 flex items-center gap-1 animate-in fade-in zoom-in-95 duration-150"
         >
           <button
             type="button"
             onClick={triggerEditText}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
+            aria-label={isEN ? "Edit Text" : "Edit Teks"}
+            title={isEN ? "Edit Text" : "Edit Teks"}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-white shadow-md hover:bg-slate-800 active:scale-95 transition-all cursor-pointer"
           >
-            <Pencil className="h-3 w-3" />
-            <span>{isEN ? "Edit Text" : "Edit Teks"}</span>
+            <Pencil className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={triggerAction}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-slate-300 hover:bg-white/10 hover:text-white active:scale-95 transition-all cursor-pointer"
+            aria-label={actionLabel || (isEN ? "Select" : "Pilih")}
+            title={actionLabel || (isEN ? "Select" : "Pilih")}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-slate-200 shadow-md hover:bg-slate-800 hover:text-white active:scale-95 transition-all cursor-pointer"
           >
-            <Check className="h-3 w-3" />
-            <span>{actionLabel || (isEN ? "Select" : "Pilih")}</span>
+            <Check className="h-3.5 w-3.5" />
           </button>
         </div>
       )}

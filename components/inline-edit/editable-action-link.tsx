@@ -48,7 +48,8 @@ export function EditableActionLink({
     if (e.defaultPrevented || !editable) return;
 
     const isTouchDevice =
-      typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: none), (max-width: 767px)").matches;
     if (!isTouchDevice) return;
 
     const active = document.activeElement as HTMLElement | null;
@@ -96,7 +97,7 @@ export function EditableActionLink({
       <a
         href={href}
         target={target}
-        className={`${className} !overflow-visible group/inline`}
+        className={`${className} !overflow-visible group/inline${touchMenuOpen ? " [&_[data-inline-pencil]]:hidden" : ""}`}
         onClick={handleLinkClick}
         {...rest}
       >
@@ -105,23 +106,25 @@ export function EditableActionLink({
       {touchMenuOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 z-50 flex items-center gap-1 rounded-full border border-white/15 bg-slate-900/95 p-1 text-xs font-medium text-white shadow-xl backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 whitespace-nowrap"
+          className="absolute -top-3.5 -right-2 z-50 flex items-center gap-1 animate-in fade-in zoom-in-95 duration-150"
         >
           <button
             type="button"
             onClick={triggerEditText}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
+            aria-label={isEN ? "Edit Text" : "Edit Teks"}
+            title={isEN ? "Edit Text" : "Edit Teks"}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-white shadow-md hover:bg-slate-800 active:scale-95 transition-all cursor-pointer"
           >
-            <Pencil className="h-3 w-3" />
-            <span>{isEN ? "Edit Text" : "Edit Teks"}</span>
+            <Pencil className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={triggerOpenLink}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-slate-300 hover:bg-white/10 hover:text-white active:scale-95 transition-all cursor-pointer"
+            aria-label={isEN ? "Open Link" : "Buka Link"}
+            title={isEN ? "Open Link" : "Buka Link"}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-slate-200 shadow-md hover:bg-slate-800 hover:text-white active:scale-95 transition-all cursor-pointer"
           >
-            <ExternalLink className="h-3 w-3" />
-            <span>{isEN ? "Open Link" : "Buka Link"}</span>
+            <ExternalLink className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
