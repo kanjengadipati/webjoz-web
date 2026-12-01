@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Palette, Pencil } from "lucide-react";
+import { Plus, Palette, Pencil, Check } from "lucide-react";
 import { useWizardPreview } from "./use-wizard-preview";
 import { useWizardDevice } from "./use-wizard-device";
 import { useI18n } from "@/lib/i18n/context";
@@ -16,6 +16,8 @@ interface MobileActionBarProps {
   showLengkapiHint?: boolean;
   showEditPublishHint?: boolean;
   isInlineEditing?: boolean;
+  /** Sembunyikan tombol Lengkapi Data kalau data sudah lengkap */
+  dataAlreadyComplete?: boolean;
 }
 
 /** Tooltip bubble — reused for both edu tooltip and hints */
@@ -43,6 +45,7 @@ export function MobileActionBar({
   showLengkapiHint = false,
   showEditPublishHint = false,
   isInlineEditing = false,
+  dataAlreadyComplete = false,
 }: MobileActionBarProps) {
   const { t } = useI18n();
 
@@ -127,7 +130,25 @@ export function MobileActionBar({
         centerLabel={editLabel}
         onCenterPress={onGoToEditor}
         centerContent={centerContent}
-        items={[
+        items={dataAlreadyComplete ? [
+          {
+            id: "tema",
+            icon: Palette,
+            label: temaLabel,
+            onClick: () => {
+              setShowTemaHint(false);
+              try { localStorage.setItem("wiz_tema_hint_seen", "1"); } catch { /* noop */ }
+              onOpenTheme?.();
+            },
+            tooltip: temaTooltipNode,
+          },
+          {
+            id: "data-done",
+            icon: Check,
+            label: t("dashboard.wizard.dataComplete", "Data lengkap"),
+            active: true,
+          },
+        ] : [
           {
             id: "tema",
             icon: Palette,

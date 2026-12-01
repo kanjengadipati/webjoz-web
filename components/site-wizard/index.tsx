@@ -963,8 +963,8 @@ export function SiteWizard({
       design_token: initialToken,
       logo_url: nextLogoUrl || undefined,
       story: nextDescription || undefined,
-      tagline: chat.tagline || undefined,
-      proof: chat.proof || undefined,
+      tagline: chat.taglineRef.current?.trim() || undefined,
+      proof: chat.proofRef.current?.trim() || undefined,
       // v2 fields: prefer direct chat state (archetype/industryId from classify v2),
       // fall back to derivation from v1 type/subType for old FE compatibility.
       ...(() => {
@@ -987,8 +987,8 @@ export function SiteWizard({
         ? portfolioPayload(chat.portfolioDetails, chat.portfolioGoalRef.current || "hire")
         : {
             // Non-individual: pass enriched business context data
-            ...(Array.isArray(chat.sellingPoints) && chat.sellingPoints.length > 0
-              ? { selling_points: chat.sellingPoints }
+            ...(Array.isArray(chat.sellingPointsRef.current) && chat.sellingPointsRef.current.length > 0
+              ? { selling_points: chat.sellingPointsRef.current }
               : {}),
           }),
     });
@@ -3124,7 +3124,8 @@ export function SiteWizard({
           {preview.previewState === "result" && (
             <div className="hidden md:flex absolute bottom-6 right-6 z-40 gap-2 items-end">
 
-              {/* Lengkapi Data */}
+              {/* Lengkapi Data — hanya tampil kalau data belum lengkap */}
+              {!(chat.whatsapp && chat.serviceArea && chat.sellingPoints?.some(Boolean)) && (
               <div className="relative">
                 {showLengkapiHint && (
                   <div className="absolute bottom-full right-0 mb-3 z-50 pointer-events-auto animate-in fade-in slide-in-from-bottom-2 duration-300 w-[240px]">
@@ -3164,6 +3165,7 @@ export function SiteWizard({
 
 
               </div>
+              )}
 
               {/* Edit & Publikasikan */}
               <div className="relative">
@@ -3246,6 +3248,7 @@ export function SiteWizard({
           showLengkapiHint={showLengkapiHint}
           showEditPublishHint={showEditPublishHint}
           isInlineEditing={isInlineEditing}
+          dataAlreadyComplete={Boolean(chat.whatsapp && chat.serviceArea && chat.sellingPoints?.some(Boolean))}
         />
       )}
 
