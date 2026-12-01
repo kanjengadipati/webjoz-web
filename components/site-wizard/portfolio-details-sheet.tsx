@@ -403,6 +403,15 @@ export function PortfolioDetailsSheet({
                     : t("dashboard.wizard.portfolioDetailsCvLimitGuest", "PDF • Maks. 3.5 MB")}
                 </span>
               </p>
+              <p className="flex items-start justify-center sm:justify-start gap-1 text-[11px] text-muted-foreground leading-snug">
+                <Sparkles className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>
+                  {t(
+                    "dashboard.wizard.portfolioDetailsCvAiNotice",
+                    "CV dibaca oleh AI, bukan parser manual. Hasil bisa kurang tepat, jadi periksa kembali isiannya sebelum disimpan."
+                  )}
+                </span>
+              </p>
             </div>
           </div>
         </div>

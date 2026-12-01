@@ -3650,6 +3650,7 @@ export interface Translations {
       portfolioDetailsCvLabelDefault: string;
       portfolioDetailsCvBannerTitle: string;
       portfolioDetailsCvBannerDesc: string;
+      portfolioDetailsCvAiNotice: string;
       portfolioDetailsCvChooseBtn: string;
       portfolioDetailsCvDragHint: string;
       portfolioDetailsCvLimitAuth: string;
@@ -8208,7 +8209,8 @@ export const translations: Record<Locale, Translations> = {
         portfolioDetailsCvLabel: "Teks tombol CV",
         portfolioDetailsCvLabelDefault: "Unduh CV",
         portfolioDetailsCvBannerTitle: "Isi otomatis dari CV Anda",
-        portfolioDetailsCvBannerDesc: "Data peran, pengalaman, keahlian, dan tautan profil akan diambil dari file PDF.",
+        portfolioDetailsCvBannerDesc: "Data peran, pengalaman, keahlian, dan tautan profil akan dibaca AI dari file PDF.",
+        portfolioDetailsCvAiNotice: "CV dibaca oleh AI, bukan parser manual. Hasil bisa kurang tepat, jadi periksa kembali isiannya sebelum disimpan.",
         portfolioDetailsCvChooseBtn: "Pilih File CV",
         portfolioDetailsCvDragHint: "atau drag & drop",
         portfolioDetailsCvLimitAuth: "PDF • Maks. 10 MB",
@@ -12941,7 +12943,8 @@ export const translations: Record<Locale, Translations> = {
         portfolioDetailsCvLabel: "CV button text",
         portfolioDetailsCvLabelDefault: "Download CV",
         portfolioDetailsCvBannerTitle: "Auto-fill from your CV",
-        portfolioDetailsCvBannerDesc: "Role, experience, skills, and profile links will be extracted from your PDF.",
+        portfolioDetailsCvBannerDesc: "Role, experience, skills, and profile links will be read by AI from your PDF.",
+        portfolioDetailsCvAiNotice: "Your CV is read by AI, not a manual parser. Results may be inaccurate, so please review the fields before saving.",
         portfolioDetailsCvChooseBtn: "Choose CV File",
         portfolioDetailsCvDragHint: "or drag & drop",
         portfolioDetailsCvLimitAuth: "PDF • Max 10 MB",
