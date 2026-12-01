@@ -63,6 +63,7 @@ export default function HeaderAction({
             as="span"
             className="truncate"
             pencilAs="span"
+            alwaysShowPencil
           />
         </span>
       </a>
@@ -94,6 +95,7 @@ export default function HeaderAction({
               as="span"
               className="truncate"
               pencilAs="span"
+              alwaysShowPencil
             />
           ) : null}
         </span>
@@ -120,6 +122,7 @@ export default function HeaderAction({
         as="span"
         className="truncate"
         pencilAs="span"
+        alwaysShowPencil
       />
     </a>
   );

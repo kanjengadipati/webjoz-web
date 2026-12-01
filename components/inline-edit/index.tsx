@@ -74,6 +74,8 @@ export interface InlineTextProps {
    * tidak valid dan memicu hydration error. Perilaku klik tetap sama.
    */
   pencilAs?: "button" | "span";
+  /** Selalu tampilkan ikon pensil tanpa menunggu hover/tap (mis. di dalam tombol CTA). */
+  alwaysShowPencil?: boolean;
   /**
    * Callback regenerate untuk wizard preview (editorChrome=false).
    * Jika disediakan, icon Refresh akan muncul saat focus/klik teks.
@@ -102,6 +104,7 @@ export function InlineText({
   onRegen: onRegenProp,
   wrapperClassName = "",
   pencilAs = "button",
+  alwaysShowPencil = false,
 }: InlineTextProps) {
   const { t } = useI18n();
   const wizardRegen = useWizardRegen();
@@ -570,7 +573,7 @@ export function InlineText({
               ? "bg-white text-slate-950 border-white/20 cursor-wait opacity-100 scale-100"
               : isFocused
               ? "bg-slate-900/95 text-white border-white/40 shadow-lg shadow-black/50 ring-2 ring-white/20 opacity-100 scale-110"
-              : badgeRevealed
+              : badgeRevealed || alwaysShowPencil
               ? "bg-slate-900/90 text-white border-white/20 opacity-100 scale-100"
               : "bg-slate-900/90 text-white border-white/20 opacity-0 pointer-events-none [@media(hover:hover)]:pointer-events-auto [@media(hover:hover)]:group-hover/inline:opacity-100 active:scale-95"
           }
