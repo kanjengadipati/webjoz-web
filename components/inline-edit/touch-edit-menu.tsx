@@ -96,11 +96,13 @@ export function TouchEditMenu({ anchorRef, onClose, children }: TouchEditMenuPro
     };
     document.addEventListener("pointerdown", handleOutside);
     document.addEventListener("keydown", handleKey);
+    document.addEventListener("scroll", handleDismiss, { passive: true, capture: true });
     window.addEventListener("scroll", handleDismiss, { passive: true, capture: true });
     window.addEventListener("resize", handleDismiss);
     return () => {
       document.removeEventListener("pointerdown", handleOutside);
       document.removeEventListener("keydown", handleKey);
+      document.removeEventListener("scroll", handleDismiss, { capture: true });
       window.removeEventListener("scroll", handleDismiss, { capture: true });
       window.removeEventListener("resize", handleDismiss);
     };
