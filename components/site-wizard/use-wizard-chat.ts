@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import { INITIAL_MESSAGE, NAME_ACK_VARIANTS, NAME_CONFIRM_VARIANTS, DESCRIPTION_PROMPT, DESCRIPTION_SKIP_KEYWORD, DESCRIPTION_INFERENCE_HIGH, DESCRIPTION_INFERENCE_MEDIUM, DESCRIPTION_INFERENCE_NONE, MOOD_OPTIONS } from "./constants";
+import { PURPOSE_OPTIONS, PERSONAL_SUB_OPTIONS } from "./chat/purpose-chips-widget";
 
 const INITIAL_MESSAGE_WORDS = INITIAL_MESSAGE.split(" ");
 import { capitalizeWords, pickVariant, isLikelyGibberish, extractLocationFromDescription, generateDescriptionFromBusinessName } from "./helpers";
@@ -13,6 +14,7 @@ import {
   type InferenceResult,
   type PortfolioGoal,
   type PortfolioOwnerDetails,
+  type SitePurpose,
 } from "./types";
 import type { WizardResumeChat } from "./wizard-persistence";
 import { isIndividualWizard } from "./portfolio-goal";
@@ -62,7 +64,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const [initialWordCount, setInitialWordCount] = useState(0);
   const [initialChipsCount, setInitialChipsCount] = useState(0);
   const [isInitialTyping, setIsInitialTyping] = useState(true);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const subTypeRef = useRef<HTMLDivElement>(null);
 
@@ -91,6 +93,11 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const [manualPicker, setManualPicker] = useState(false);
   const [whatsapp, setWhatsapp] = useState("");
   const [serviceArea, setServiceArea] = useState("");
+  const [sellingPoints, setSellingPoints] = useState<string[]>([]);
+  const [tagline, setTagline] = useState("");
+  const [proof, setProof] = useState("");
+  const [businessDetailsOpen, setBusinessDetailsOpen] = useState(false);
+  const [sitePurpose, setSitePurpose] = useState<SitePurpose | null>(null);
   const [mood, setMood] = useState("");
   const [siteLanguage, setSiteLanguage] = useState<"id" | "en" | null>(null);
 
@@ -463,6 +470,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const descriptionRef = useRef(description);
   const whatsappRef = useRef(whatsapp);
   const serviceAreaRef = useRef(serviceArea);
+  const sellingPointsRef = useRef<string[]>(sellingPoints);
+  const taglineRef = useRef(tagline);
+  const proofRef = useRef(proof);
+  const sitePurposeRef = useRef<SitePurpose | null>(sitePurpose);
   const moodRef = useRef(mood);
   const entityRef = useRef<Entity>(null);
   const entitySourceRef = useRef<EntitySource>(null);
@@ -494,6 +505,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   useEffect(() => { descriptionRef.current = description; }, [description]);
   useEffect(() => { whatsappRef.current = whatsapp; }, [whatsapp]);
   useEffect(() => { serviceAreaRef.current = serviceArea; }, [serviceArea]);
+  useEffect(() => { sellingPointsRef.current = sellingPoints; }, [sellingPoints]);
+  useEffect(() => { taglineRef.current = tagline; }, [tagline]);
+  useEffect(() => { proofRef.current = proof; }, [proof]);
+  useEffect(() => { sitePurposeRef.current = sitePurpose; }, [sitePurpose]);
   useEffect(() => { siteLanguageRef.current = siteLanguage; }, [siteLanguage]);
 
   // Chat auto-scroll
@@ -773,7 +788,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     } else if (currentDesc.trim()) {
       // Sesuaikan bahasa tagline/deskripsi (termasuk refinedText di wireframe) ke bahasa situs yang dipilih
       const targetName = businessNameRef.current || businessName;
-      processBusinessDescription(currentDesc, targetName, lang)
+      processBusinessDescription(currentDesc, targetName, lang, {
+        purpose: sitePurposeRef.current || undefined,
+        entity: entityRef.current || undefined,
+      })
         .then((aiRes) => {
           const translated = aiRes?.data?.refined_text?.trim();
           if (!translated || siteLanguageRef.current !== lang) return;
@@ -830,27 +848,6 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       ...prev,
       { id: Date.now().toString(), sender: "user", text: displayText, moodValue: selectedMood },
     ]);
-
-    // Individual portfolio gets a goal step; other sites go straight to logo.
-    if (isIndividualWizard({
-      entity: entityRef.current,
-      archetype: archetypeRef.current,
-      businessType: businessTypeRef.current,
-    })) {
-      setChatStage("portfolio-goal");
-      setTimeout(() => {
-        typeMessage(
-          t("dashboard.wizard.portfolioGoalPrompt", "Apa tujuan utama portofolio ini?"),
-          () => {
-            setMessages((prev) => [
-              ...prev,
-              { id: `widget-portfolio-goal-${Date.now()}`, sender: "ai", text: "", widget: "portfolio-goal-chips" as const },
-            ]);
-          }
-        );
-      }, 400);
-      return;
-    }
     continueToBrandLogo();
   };
 
@@ -921,6 +918,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
   const handleSavePortfolioDetails = (details: PortfolioOwnerDetails) => {
     setPortfolioDetails(details);
+    setPortfolioDetailsOpen(false);
+    // When opened from InferenceConfirmCard (type stage), stay on the card so the user can click Continue.
+    if (chatStage === "type") return;
     setMessages((prev) => [
       ...prev,
       {
@@ -933,7 +933,35 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   };
 
   const handleSkipPortfolioDetails = () => {
+    setPortfolioDetailsOpen(false);
+    if (chatStage === "type") return;
     continueToBrandLogo();
+  };
+
+  const handleSaveBusinessDetails = (data: {
+    whatsapp: string;
+    serviceArea: string;
+    sellingPoints?: string[];
+    tagline?: string;
+    proof?: string;
+  }) => {
+    setWhatsapp(data.whatsapp);
+    whatsappRef.current = data.whatsapp;
+    setServiceArea(data.serviceArea);
+    serviceAreaRef.current = data.serviceArea;
+    if (data.sellingPoints !== undefined) {
+      setSellingPoints(data.sellingPoints);
+      sellingPointsRef.current = data.sellingPoints;
+    }
+    if (data.tagline !== undefined) {
+      setTagline(data.tagline);
+      taglineRef.current = data.tagline;
+    }
+    if (data.proof !== undefined) {
+      setProof(data.proof);
+      proofRef.current = data.proof;
+    }
+    setBusinessDetailsOpen(false);
   };
 
   const handleStartGeneration = (
@@ -953,6 +981,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       brandLogoThemeMode: brandLogoThemeMode || undefined,
       portfolioGoal: portfolioGoalRef.current,
       portfolioDetails,
+      sellingPoints: sellingPointsRef.current.length > 0 ? sellingPointsRef.current : undefined,
+      tagline: taglineRef.current.trim() || undefined,
+      proof: proofRef.current.trim() || undefined,
     });
   };
 
@@ -1001,9 +1032,142 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }
   };
 
-  const analyzeBusinessNameAndAdvance = (name: string) => {
+  const descriptionPromptForPurpose = (purpose: SitePurpose | null, subGoal?: PortfolioGoal) => {
+    const skipHint = t("dashboard.wizard.descriptionSkipHint", "(Enter untuk melewati)");
+    switch (purpose) {
+      case "personal":
+        if (subGoal === "hire") {
+          return `${t(
+            "dashboard.wizard.descriptionPromptPersonalHire",
+            "Ceritakan singkat tentang diri Anda: profesi, keahlian utama, tahun pengalaman, dan hal yang ingin ditonjolkan:"
+          )} ${skipHint}`;
+        }
+        if (subGoal === "clients") {
+          return `${t(
+            "dashboard.wizard.descriptionPromptPersonalClients",
+            "Ceritakan singkat tentang jasa atau karya Anda: bidang keahlian, portofolio, dan jenis klien yang ingin Anda tarik:"
+          )} ${skipHint}`;
+        }
+        // both / personal brand
+        return `${t(
+          "dashboard.wizard.descriptionPromptPersonalBrand",
+          "Ceritakan tentang diri Anda: keahlian, passion, atau karya yang ingin Anda tampilkan ke publik:"
+        )} ${skipHint}`;
+      case "company_profile":
+        return `${t(
+          "dashboard.wizard.descriptionPromptCompany",
+          "Ceritakan bidang perusahaan Anda, layanan utama, atau target kliennya:"
+        )} ${skipHint}`;
+      case "institution":
+        return `${t(
+          "dashboard.wizard.descriptionPromptInstitution",
+          "Ceritakan tentang instansi atau lembaga Anda serta layanan/program utamanya:"
+        )} ${skipHint}`;
+      case "business":
+        return `${t(
+          "dashboard.wizard.descriptionPromptBusiness",
+          "Ceritakan produk atau jasa yang Anda tawarkan dan keunggulannya:"
+        )} ${skipHint}`;
+      default:
+        return t("dashboard.wizard.descriptionPrompt", DESCRIPTION_PROMPT);
+    }
+  };
+
+  const handleSelectPurpose = (purpose: SitePurpose, subGoal?: PortfolioGoal) => {
+    setSitePurpose(purpose);
+    sitePurposeRef.current = purpose;
+
+    const purposeOpt = PURPOSE_OPTIONS.find((o) => o.value === purpose);
+    const purposeIconName = purposeOpt?.icon.displayName ?? purposeOpt?.icon.name ?? undefined;
+
+    let displayText = "";
+    if (purpose === "personal") {
+      if (!subGoal) {
+        // User klik "Pribadi" tapi belum pilih sub-goal → inject user bubble + AI bubble sub-goal
+        displayText = t("dashboard.wizard.purposePersonal", "Pribadi");
+        setMessages((prev) => [
+          ...prev,
+          { id: `user-purpose-${Date.now()}`, sender: "user", text: displayText, purposeIcon: purposeIconName },
+        ]);
+        setTimeout(() => {
+          typeMessage(
+            t("dashboard.wizard.purposePersonalSubPrompt", "Fokus utama website pribadi Anda:"),
+            () => {
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: `widget-personal-subgoal-${Date.now()}`,
+                  sender: "ai",
+                  text: "",
+                  widget: "personal-subgoal-chips" as const,
+                },
+              ]);
+              setChatStage("personal-subgoal");
+            }
+          );
+        }, 300);
+        return;
+      }
+      // User sudah pilih sub-goal
+      const resolvedGoal: PortfolioGoal = subGoal;
+      setPortfolioGoal(resolvedGoal);
+      portfolioGoalRef.current = resolvedGoal;
+      setEntityState({ value: "individual", source: "user" });
+      entityRef.current = "individual";
+      entitySourceRef.current = "user";
+      const goalLabels: Record<PortfolioGoal, string> = {
+        hire: t("dashboard.wizard.purposePersonalHire", "Cari Kerja"),
+        clients: t("dashboard.wizard.purposePersonalClients", "Freelance & Klien"),
+        both: t("dashboard.wizard.purposePersonalBrand", "Personal Brand"),
+      };
+      displayText = goalLabels[resolvedGoal];
+      const subOpt = PERSONAL_SUB_OPTIONS.find((o) => o.goal === resolvedGoal);
+      const subIconName = subOpt?.icon.displayName ?? subOpt?.icon.name ?? undefined;
+      setMessages((prev) => [
+        ...prev,
+        { id: `user-purpose-${Date.now()}`, sender: "user", text: displayText, purposeIcon: subIconName },
+      ]);
+      const resolvedSubGoal = subGoal;
+      setTimeout(() => {
+        typeMessage(descriptionPromptForPurpose(purpose, resolvedSubGoal), () => {
+          setChatStage("description");
+          setTimeout(() => inputRef.current?.focus(), 80);
+        });
+      }, 300);
+      return;
+    } else if (purpose === "other") {
+      setEntityState({ value: null, source: null });
+      entityRef.current = null;
+      entitySourceRef.current = null;
+      displayText = t("dashboard.wizard.purposeOther", "Lainnya");
+    } else {
+      setEntityState({ value: "organization", source: "user" });
+      entityRef.current = "organization";
+      entitySourceRef.current = "user";
+      const orgLabels: Record<"business" | "company_profile" | "institution", string> = {
+        business: t("dashboard.wizard.purposeBusiness", "Usaha"),
+        company_profile: t("dashboard.wizard.purposeCompany", "Profil perusahaan"),
+        institution: t("dashboard.wizard.purposeInstitution", "Instansi"),
+      };
+      displayText = orgLabels[purpose];
+    }
+
+    setMessages((prev) => [
+      ...prev,
+      { id: `user-purpose-${Date.now()}`, sender: "user", text: displayText, purposeIcon: purposeIconName },
+    ]);
+
+    setTimeout(() => {
+      typeMessage(descriptionPromptForPurpose(purpose, undefined), () => {
+        setChatStage("description");
+        setTimeout(() => inputRef.current?.focus(), 80);
+      });
+    }, 300);
+  };
+
+  const analyzeBusinessNameAndAdvance = (_name: string) => {
     // No AI call here — classification happens when the user submits their
-    // description (or skips). This keeps the name→description transition instant.
+    // description (or skips). This keeps the name→purpose→description transition instant.
     if (prefill?.businessType && prefill?.businessSubType) {
       typeMessage(
         `${pickVariant(nameAckVariants)} ${t("dashboard.wizard.prefillTypePrompt", "Saya sudah memperkirakan kategori website Anda. Lanjutkan jika sesuai, atau ubah dulu:")}`,
@@ -1017,9 +1181,13 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       );
     } else {
       typeMessage(
-        `${pickVariant(nameAckVariants)} ${t("dashboard.wizard.descriptionPrompt", DESCRIPTION_PROMPT)}`,
+        `${pickVariant(nameAckVariants)} ${t("dashboard.wizard.purposePrompt", "Untuk apa website ini?")}`,
         () => {
-          setChatStage("description");
+          setMessages((prev) => [
+            ...prev,
+            { id: `widget-purpose-chips-${Date.now()}`, sender: "ai", text: "", widget: "purpose-chips" as const },
+          ]);
+          setChatStage("purpose");
         }
       );
     }
@@ -1120,7 +1288,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       setMessages((prev) => [...prev, { id: skipMsgId, sender: "user", text: t("dashboard.wizard.btnNext", "Lanjut") }]);
       setIsAnalyzingDescription(true);
       try {
-        const aiRes = await processBusinessDescription("", currentBizName, locale);
+        const aiRes = await processBusinessDescription("", currentBizName, locale, {
+          purpose: sitePurposeRef.current || undefined,
+          entity: entityRef.current || undefined,
+        });
         const d = aiRes?.data;
         if (d && (d.confidence === "high" || d.confidence === "medium")) {
           // B1: gunakan routeInference — jangan simpan archetype/industry_id bila needs_choice
@@ -1322,11 +1493,34 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       setIsAnalyzingDescription(true);
       // 3A. Primary: Call AI Classifier Server (understands context & semantics)
       try {
-        const aiRes = await processBusinessDescription(val, businessNameRef.current, locale);
+        const aiRes = await processBusinessDescription(val, businessNameRef.current, locale, {
+          purpose: sitePurposeRef.current || undefined,
+          entity: entityRef.current || undefined,
+        });
         if (aiRes && aiRes.data) {
           const aiLoc = aiRes.data.location?.trim();
           if (aiLoc && !serviceArea) {
             setServiceArea(aiLoc);
+          }
+          // Pre-fill portfolioDetails from AI semantic extraction (only empty fields)
+          const aiRole = aiRes.data.owner_role?.trim();
+          const aiExp = aiRes.data.owner_experience?.trim();
+          const aiSkills = Array.isArray(aiRes.data.owner_skills)
+            ? aiRes.data.owner_skills.map((s) => s.trim()).filter(Boolean).slice(0, 3)
+            : [];
+          if (aiRole || aiExp || aiSkills.length > 0) {
+            setPortfolioDetails((prev) => {
+              const nextSkills = [...prev.ownerSkills] as [string, string, string];
+              aiSkills.forEach((sk, idx) => {
+                if (!nextSkills[idx]?.trim()) nextSkills[idx] = sk;
+              });
+              return {
+                ...prev,
+                ownerRole: prev.ownerRole.trim() ? prev.ownerRole : (aiRole || prev.ownerRole),
+                ownerExperience: prev.ownerExperience.trim() ? prev.ownerExperience : (aiExp || prev.ownerExperience),
+                ownerSkills: nextSkills,
+              };
+            });
           }
           if (aiRes.data.refined_text && aiRes.data.refined_text.trim()) {
             const refined = aiRes.data.refined_text.trim();
@@ -1525,9 +1719,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         { id: Date.now().toString(), sender: "user", text: t("dashboard.wizard.nameConfirmYes", "Ya") },
       ]);
       setTimeout(() => {
-        typeMessage(`${pickVariant(nameAckVariants)} ${t("dashboard.wizard.descriptionPrompt", DESCRIPTION_PROMPT)}`, () => {
-          setChatStage("description");
-        });
+        analyzeBusinessNameAndAdvance(businessNameRef.current || businessName);
       }, 400);
     } else {
       setBusinessName("");
@@ -1656,6 +1848,15 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setDescriptionSource(snap.description ? "user" : "none"); // konservatif: resume dianggap user
     setWhatsapp(snap.whatsapp ?? "");
     setServiceArea(snap.serviceArea ?? "");
+    setSellingPoints(Array.isArray(snap.sellingPoints) ? snap.sellingPoints : []);
+    setTagline(snap.tagline ?? "");
+    setProof(snap.proof ?? "");
+    setBusinessDetailsOpen(false);
+    setSitePurpose(snap.sitePurpose ?? null);
+    sitePurposeRef.current = snap.sitePurpose ?? null;
+    sellingPointsRef.current = Array.isArray(snap.sellingPoints) ? snap.sellingPoints : [];
+    taglineRef.current = snap.tagline ?? "";
+    proofRef.current = snap.proof ?? "";
     setMood(snap.mood ?? "");
     setSiteLanguage(snap.siteLanguage ?? null);
     setAwaitingNameConfirm(!!snap.awaitingNameConfirm);
@@ -1724,6 +1925,11 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setSelectedBidang(null);
     setWhatsapp("");
     setServiceArea("");
+    setSellingPoints([]);
+    setTagline("");
+    setProof("");
+    setBusinessDetailsOpen(false);
+    setSitePurpose(null);
     setMood("");
     setBrandLogoUrlState(null);
     setBrandLogoPaletteState(null);
@@ -1754,6 +1960,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     descriptionRef.current = "";
     whatsappRef.current = "";
     serviceAreaRef.current = "";
+    sellingPointsRef.current = [];
+    taglineRef.current = "";
+    proofRef.current = "";
+    sitePurposeRef.current = null;
     moodRef.current = "";
     entityRef.current = null;
     entitySourceRef.current = null;
@@ -1829,7 +2039,23 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     handleSkipPortfolioGoal,
     handleSavePortfolioDetails,
     handleSkipPortfolioDetails,
+    handleSaveBusinessDetails,
     handleStartGeneration,
+    sitePurpose,
+    setSitePurpose,
+    sitePurposeRef,
+    handleSelectPurpose,
+    sellingPoints,
+    setSellingPoints,
+    sellingPointsRef,
+    tagline,
+    setTagline,
+    taglineRef,
+    proof,
+    setProof,
+    proofRef,
+    businessDetailsOpen,
+    setBusinessDetailsOpen,
     isAiTyping,
     isAnalyzingDescription,
     isInitialTyping,

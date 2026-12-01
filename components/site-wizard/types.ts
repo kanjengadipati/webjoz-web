@@ -15,13 +15,17 @@ export interface SiteWizardProps {
   initialDesignToken?: Record<string, any>;
 }
 
+export type SitePurpose = "business" | "company_profile" | "institution" | "personal" | "other";
+
 export type Message = {
   id: string;
   sender: "ai" | "user";
   text: string;
-  widget?: "type-chips" | "inference-confirm" | "inference-confirm-card" | "subtype-chips" | "mood-chips" | "language-chips" | "name-confirm" | "portfolio-goal-chips" | "portfolio-details" | "brand-logo";
+  widget?: "purpose-chips" | "personal-subgoal-chips" | "type-chips" | "inference-confirm" | "inference-confirm-card" | "subtype-chips" | "mood-chips" | "language-chips" | "name-confirm" | "portfolio-details" | "brand-logo";
   /** Mood value yang dipilih user — dipakai untuk render SVG icon di bubble */
   moodValue?: string;
+  /** Nama icon lucide untuk bubble pilihan purpose/subgoal */
+  purposeIcon?: string;
   isPreparing?: boolean;
   isEdited?: boolean;
   isRefined?: boolean;
@@ -34,7 +38,7 @@ export type PreviewData = {
   template_id?: string;
 };
 
-export type ChatStage = "name" | "description" | "type" | "language" | "mood" | "portfolio-goal" | "brand-logo" | "done";
+export type ChatStage = "name" | "purpose" | "personal-subgoal" | "description" | "type" | "language" | "mood" | "brand-logo" | "done";
 
 export type PortfolioGoal = "hire" | "clients" | "both";
 

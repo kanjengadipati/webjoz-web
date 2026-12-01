@@ -31,6 +31,7 @@ interface PortfolioDetailsSheetProps {
   isOpen: boolean;
   initialDetails: PortfolioOwnerDetails;
   goal?: PortfolioGoal;
+  roleHint?: string;
   onSave: (details: PortfolioOwnerDetails) => void;
   onSkip: () => void;
   onDismiss: () => void;
@@ -91,11 +92,13 @@ export function PortfolioDetailsSheet({
   isOpen,
   initialDetails,
   goal = "hire",
+  roleHint,
   onSave,
   onSkip,
   onDismiss,
 }: PortfolioDetailsSheetProps) {
   const { t, locale } = useI18n();
+  const isEN = locale === "en";
   const token = useAuthToken();
   const isLoggedIn = Boolean(token);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -103,6 +106,7 @@ export function PortfolioDetailsSheet({
   // Sheet only mounts while open (see index.tsx), so props are a fresh snapshot.
   const [draft, setDraft] = React.useState<PortfolioOwnerDetails>(() => ({
     ...initialDetails,
+    ownerRole: initialDetails.ownerRole?.trim() ? initialDetails.ownerRole : (roleHint?.trim() || ""),
     ownerSkills: [...initialDetails.ownerSkills] as [string, string, string],
   }));
 
@@ -290,6 +294,7 @@ export function PortfolioDetailsSheet({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        className="placeholder:text-muted-foreground/45"
       />
     </div>
   );
@@ -473,13 +478,13 @@ export function PortfolioDetailsSheet({
             t("dashboard.wizard.portfolioDetailsRole", "Peran singkat"),
             draft.ownerRole,
             (v) => setField("ownerRole", v),
-            "Frontend Developer"
+            isEN ? `e.g. ${roleHint?.trim() || "Graphic Designer"}` : `Contoh: ${roleHint?.trim() || "Desainer Grafis"}`
           )}
           {renderField(
             t("dashboard.wizard.portfolioDetailsExperience", "Lama pengalaman"),
             draft.ownerExperience,
             (v) => setField("ownerExperience", v),
-            "5 tahun"
+            isEN ? "e.g. 5 years" : "Contoh: 5 tahun"
           )}
         </div>
 
@@ -495,18 +500,11 @@ export function PortfolioDetailsSheet({
                 key={index}
                 value={draft.ownerSkills[index]}
                 onChange={(e) => setSkill(index, e.target.value)}
+                className="placeholder:text-muted-foreground/45"
                 placeholder={
-                  isClientGoal
-                    ? index === 0
-                      ? "UI/UX Design"
-                      : index === 1
-                      ? "Brand Identity"
-                      : "Web Development"
-                    : index === 0
-                    ? "React"
-                    : index === 1
-                    ? "TypeScript"
-                    : "UI Design"
+                  isEN
+                    ? `e.g. Skill ${index + 1}`
+                    : `Contoh: Keahlian ${index + 1}`
                 }
                 aria-label={
                   isClientGoal

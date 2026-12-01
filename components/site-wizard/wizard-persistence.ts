@@ -1,4 +1,4 @@
-import type { ChatStage, InferenceResult, Message, PortfolioGoal, PortfolioOwnerDetails, PreviewData } from "./types";
+import type { ChatStage, InferenceResult, Message, PortfolioGoal, PortfolioOwnerDetails, PreviewData, SitePurpose } from "./types";
 import type { ThemeOverrides } from "@/lib/theme-overrides";
 import { sanitizeContentMedia } from "@/lib/materialize-content-media";
 
@@ -33,6 +33,11 @@ export interface WizardResumeChat {
   brandLogoUrl?: string | null;
   brandLogoPalette?: Record<string, string> | null;
   brandLogoThemeMode?: "light" | "dark" | null;
+  // Purpose & enriched business details (wizard-only)
+  sitePurpose?: SitePurpose | null;
+  sellingPoints?: string[];
+  tagline?: string;
+  proof?: string;
   // Individual portfolio goal (wizard-only)
   portfolioGoal?: PortfolioGoal;
   portfolioDetails?: PortfolioOwnerDetails;
@@ -58,7 +63,8 @@ export interface WizardResumeSnapshot {
   theme?: WizardResumeTheme;
 }
 
-const VALID_STAGES: ChatStage[] = ["name", "description", "type", "language", "mood", "portfolio-goal", "brand-logo", "done"];
+const VALID_PURPOSES: SitePurpose[] = ["business", "company_profile", "institution", "personal", "other"];
+const VALID_STAGES: ChatStage[] = ["name", "purpose", "personal-subgoal", "description", "type", "language", "mood", "brand-logo", "done"];
 
 const VALID_GOALS: PortfolioGoal[] = ["hire", "clients", "both"];
 
@@ -97,11 +103,16 @@ export function loadWizardSnapshot(): WizardResumeSnapshot | null {
     const raw = window.localStorage.getItem(WIZARD_RESUME_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as WizardResumeSnapshot;
+    // Backward-compat: old snapshots may still have the removed portfolio-goal
+    // stage. Normalize before validation so those snapshots remain resumable.
+    const rawStage = parsed?.chat?.chatStage as string | undefined;
+    const chatStage = (rawStage === "portfolio-goal" ? "type" : rawStage) as ChatStage | undefined;
     if (
       !parsed ||
       typeof parsed !== "object" ||
       !parsed.chat ||
-      !VALID_STAGES.includes(parsed.chat.chatStage)
+      !chatStage ||
+      !VALID_STAGES.includes(chatStage)
     ) {
       return null;
     }
@@ -110,10 +121,17 @@ export function loadWizardSnapshot(): WizardResumeSnapshot | null {
       chat: {
         ...parsed.chat,
         messages: sanitizeMessages(parsed.chat.messages),
+        chatStage,
+        sitePurpose: VALID_PURPOSES.includes(parsed.chat.sitePurpose as SitePurpose)
+          ? (parsed.chat.sitePurpose as SitePurpose)
+          : undefined,
         portfolioGoal: VALID_GOALS.includes(parsed.chat.portfolioGoal as PortfolioGoal)
           ? (parsed.chat.portfolioGoal as PortfolioGoal)
           : undefined,
         portfolioDetails: sanitizePortfolioDetails(parsed.chat.portfolioDetails),
+        sellingPoints: Array.isArray(parsed.chat.sellingPoints) ? (parsed.chat.sellingPoints as string[]).filter((s) => typeof s === "string") : undefined,
+        tagline: typeof parsed.chat.tagline === "string" ? parsed.chat.tagline : undefined,
+        proof: typeof parsed.chat.proof === "string" ? parsed.chat.proof : undefined,
       },
       preview: parsed.preview && parsed.preview.content ? parsed.preview : undefined,
       theme: parsed.theme?.applied ? { applied: parsed.theme.applied } : undefined,

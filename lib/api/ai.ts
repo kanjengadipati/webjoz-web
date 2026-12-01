@@ -25,9 +25,17 @@ export type ProcessBusinessDescriptionResult = {
   suggested_industry_id?: string;
   entity?: "individual" | "organization";
   location?: string;
+  owner_role?: string;
+  owner_experience?: string;
+  owner_skills?: string[];
 };
 
-export async function processBusinessDescription(rawText: string, businessName?: string, language?: string) {
+export async function processBusinessDescription(
+  rawText: string,
+  businessName?: string,
+  language?: string,
+  opts?: { purpose?: string; entity?: string }
+) {
   // Normalize locale to 2-char ISO code: "id-ID" → "id", "en-US" → "en"
   const lang = (language || "id").split(/[-_]/)[0].toLowerCase();
   return request<ProcessBusinessDescriptionResult>("/ai/public/process-business-description", {
@@ -36,6 +44,8 @@ export async function processBusinessDescription(rawText: string, businessName?:
       raw_text: rawText,
       business_name: businessName || "",
       language: lang,
+      ...(opts?.purpose ? { purpose: opts.purpose } : {}),
+      ...(opts?.entity ? { entity: opts.entity } : {}),
     }),
   });
 }

@@ -1,4 +1,4 @@
-import { isPendingCvUrl } from "@/lib/pending-cv-store";
+import { isPendingCvUrl } from "@/lib/pending-cv-url";
 import type { PortfolioGoal, PortfolioOwnerDetails } from "./types";
 
 export const PORTFOLIO_GOALS: PortfolioGoal[] = ["hire", "clients", "both"];

@@ -3603,6 +3603,37 @@ export interface Translations {
       portfolioGoalSkip: string;
       portfolioGoalContinue: string;
       portfolioGoalHint: string;
+      purposePrompt: string;
+      purposePersonal: string;
+      purposePersonalHire: string;
+      purposePersonalClients: string;
+      purposePersonalBrand: string;
+      purposePersonalSubPrompt: string;
+      purposeBusiness: string;
+      purposeCompany: string;
+      purposeInstitution: string;
+      purposeOther: string;
+      descriptionSkipHint: string;
+      cardCompanyName: string;
+      cardInstitutionName: string;
+      businessExtraTitle: string;
+      businessExtraHint: string;
+      labelSellingPoints: string;
+      placeholderSellingPoint: string;
+      labelTagline: string;
+      placeholderTagline: string;
+      labelProof: string;
+      placeholderProof: string;
+      fillDataBadge: string;
+      fillDataBizTitle: string;
+      fillDataPortfolioTitle: string;
+      fillDataBtnOpen: string;
+      fillDataBtnUpdate: string;
+      fillDataDone: string;
+      filled: string;
+      companyProfileReady: string;
+      institutionProfileReady: string;
+      personalProfileReady: string;
       portfolioGoalChosen: string;
       portfolioDetailsBtn: string;
       portfolioDetailsTitle: string;
@@ -8128,6 +8159,39 @@ export const translations: Record<Locale, Translations> = {
         portfolioGoalSkip: "Lewati",
         portfolioGoalContinue: "Lanjut",
         portfolioGoalHint: "Pilihan Anda menentukan tombol utama di header. Bisa diubah nanti di editor.",
+        purposePrompt: "Untuk apa website ini?",
+        purposePersonal: "Pribadi",
+        purposePersonalHire: "Cari Kerja",
+        purposePersonalClients: "Freelance & Klien",
+        purposePersonalBrand: "Personal Brand",
+        purposePersonalSubPrompt: "Fokus utama website pribadi Anda:",
+        purposeBusiness: "Usaha",
+        purposeCompany: "Profil perusahaan",
+        purposeInstitution: "Instansi",
+        purposeOther: "Lainnya",
+        descriptionSkipHint: "(Enter untuk melewati)",
+        cardCompanyName: "Nama Perusahaan",
+        cardInstitutionName: "Nama Instansi",
+        businessExtraTitle: "Keunggulan & Bukti",
+        businessExtraHint: "Data ini membantu AI menulis tagline, deskripsi, dan copy yang makin tepat sasaran.",
+        labelSellingPoints: "3 Keunggulan Utama",
+        placeholderSellingPoint: "Keunggulan {n}",
+        labelTagline: "Tagline / Slogan",
+        placeholderTagline: "cth. Solusi terdekat untuk masalah Anda",
+        labelProof: "Bukti / Pencapaian",
+        placeholderProof: "cth. Sudah dipercaya 500+ pelanggan, rating 4.9/5",
+        fillDataBadge: "Disarankan",
+        fillDataBizTitle: "Lengkapi Data Bisnis",
+        fillDataPortfolioTitle: "Lengkapi Profil & CV",
+        fillDataBtnOpen: "Lengkapi Sekarang",
+        fillDataBtnUpdate: "Perbarui Data",
+        fillDataDone: "Sudah dilengkapi",
+        filled: "Terisi",
+        profileLooksGreat: "Profil bisnis sudah siap!",
+        companyProfileReady: "Profil perusahaan sudah siap!",
+        institutionProfileReady: "Profil instansi sudah siap!",
+        personalProfileReady: "Profil pribadi sudah siap!",
+        portfolioLooksGreat: "Profil portofolio sudah siap!",
         portfolioGoalChosen: "Tujuan portofolio: {goal}",
         portfolioDetailsBtn: "Isi detail opsional",
         portfolioDetailsTitle: "Detail profil (opsional)",
@@ -8387,8 +8451,6 @@ export const translations: Record<Locale, Translations> = {
         btnDone: "Tutup",
         btnEdit: "Ubah",
         btnGenerate: "Buat Website Sekarang",
-        profileLooksGreat: "Profil bisnis sudah siap!",
-        portfolioLooksGreat: "Profil portofolio sudah siap!",
         capturedInfo: "Berikut informasi yang kami rangkum:",
         namePlaceholder: "Ketik nama usaha...",
         portfolioNamePlaceholder: "Ketik nama lengkap atau nama tampilan...",
@@ -12829,6 +12891,39 @@ export const translations: Record<Locale, Translations> = {
         portfolioGoalSkip: "Skip",
         portfolioGoalContinue: "Continue",
         portfolioGoalHint: "Your choice sets the main header button. You can change the copy later in the editor.",
+        purposePrompt: "What is this website for?",
+        purposePersonal: "Personal",
+        purposePersonalHire: "Looking for a Job",
+        purposePersonalClients: "Freelance & Clients",
+        purposePersonalBrand: "Personal Brand",
+        purposePersonalSubPrompt: "What is the main focus of your personal website?",
+        purposeBusiness: "Business",
+        purposeCompany: "Company profile",
+        purposeInstitution: "Institution",
+        purposeOther: "Other",
+        descriptionSkipHint: "(Press Enter to skip)",
+        cardCompanyName: "Company Name",
+        cardInstitutionName: "Institution Name",
+        businessExtraTitle: "Highlights & Proof",
+        businessExtraHint: "This data helps AI write a tagline, description, and more relevant copy.",
+        labelSellingPoints: "3 Main Strengths",
+        placeholderSellingPoint: "Strength {n}",
+        labelTagline: "Tagline / Slogan",
+        placeholderTagline: "e.g. The closest solution to your problem",
+        labelProof: "Proof / Achievements",
+        placeholderProof: "e.g. Trusted by 500+ customers, rated 4.9/5",
+        fillDataBadge: "Recommended",
+        fillDataBizTitle: "Complete Business Details",
+        fillDataPortfolioTitle: "Complete Profile & CV",
+        fillDataBtnOpen: "Complete now",
+        fillDataBtnUpdate: "Update Details",
+        fillDataDone: "Completed",
+        filled: "Filled",
+        profileLooksGreat: "Your business profile is ready!",
+        companyProfileReady: "Your company profile is ready!",
+        institutionProfileReady: "Your institution profile is ready!",
+        personalProfileReady: "Your personal profile is ready!",
+        portfolioLooksGreat: "Your portfolio profile is ready!",
         portfolioGoalChosen: "Portfolio goal: {goal}",
         portfolioDetailsBtn: "Add optional details",
         portfolioDetailsTitle: "Profile details (optional)",
@@ -13088,8 +13183,6 @@ export const translations: Record<Locale, Translations> = {
         btnDone: "Done",
         btnEdit: "Edit",
         btnGenerate: "Build My Website Now",
-        profileLooksGreat: "Your business profile looks great!",
-        portfolioLooksGreat: "Your portfolio profile looks great!",
         capturedInfo: "Here's the information we've captured:",
         namePlaceholder: "Enter business name...",
         portfolioNamePlaceholder: "Enter full name or display name...",

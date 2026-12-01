@@ -1,7 +1,9 @@
 import { uploadCvFile } from "@/components/file-upload";
+import { PENDING_CV_PREFIX, getPendingCvFilename, isPendingCvUrl } from "@/lib/pending-cv-url";
+
+export { PENDING_CV_PREFIX, getPendingCvFilename, isPendingCvUrl };
 
 const PENDING_CV_STORAGE_KEY = "webjoz_pending_cv_v1";
-export const PENDING_CV_PREFIX = "local-cv://";
 const LOCAL_STORAGE_MAX_PDF_BYTES = 3.5 * 1024 * 1024; // ~4.7 MB base64, safe within 5 MB localStorage quota
 
 export interface PendingCvRecord {
@@ -9,15 +11,6 @@ export interface PendingCvRecord {
   mimeType: string;
   dataUrl: string;
   savedAt: number;
-}
-
-export function isPendingCvUrl(url: string | undefined | null): boolean {
-  return Boolean(url && url.trim().startsWith(PENDING_CV_PREFIX));
-}
-
-export function getPendingCvFilename(url: string | undefined | null): string {
-  if (!isPendingCvUrl(url)) return "";
-  return url!.trim().slice(PENDING_CV_PREFIX.length);
 }
 
 export function readFileAsDataUrl(file: File): Promise<string> {

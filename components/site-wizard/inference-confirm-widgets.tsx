@@ -13,6 +13,8 @@ import {
   MapPin,
   Pencil,
   ArrowRight,
+  FileUser,
+  Phone,
 } from "lucide-react";
 import { CustomSelect, SparkleGenAI, Button } from "webjoz-ui";
 import { SUB_TYPE_ICONS } from "./icons-map";
@@ -168,6 +170,7 @@ interface InferenceConfirmCardProps {
   uiLang: string;
   onConfirm: (subType: string) => void;
   onChangeCategory: () => void;
+  onOpenDataDetails?: () => void;
   t: (key: string, fallback?: string) => string;
 }
 
@@ -179,6 +182,7 @@ export function InferenceConfirmCard({
   uiLang,
   onConfirm,
   onChangeCategory,
+  onOpenDataDetails,
   t,
 }: InferenceConfirmCardProps) {
   const [editing, setEditing] = useState<string | null>(null);
@@ -189,7 +193,6 @@ export function InferenceConfirmCard({
   const isLocked =
     chat.chatStage === "language" ||
     chat.chatStage === "mood" ||
-    chat.chatStage === "portfolio-goal" ||
     chat.chatStage === "brand-logo" ||
     chat.chatStage === "done";
   const [draftBidang, setDraftBidang] = useState<string>("");
@@ -358,6 +361,37 @@ export function InferenceConfirmCard({
     businessType: chat.businessType,
   });
   const NameIcon = isPortfolioContext ? User : Store;
+  const purpose = chat.sitePurposeRef?.current ?? chat.sitePurpose;
+  const goal = chat.portfolioGoalRef?.current ?? chat.portfolioGoal;
+
+  const cardTitle = (() => {
+    if (purpose === "personal") {
+      if (goal === "both") {
+        return t("dashboard.wizard.personalProfileReady", "Profil pribadi sudah siap!");
+      }
+      return t("dashboard.wizard.portfolioLooksGreat", "Profil portofolio sudah siap!");
+    }
+    if (purpose === "company_profile") {
+      return t("dashboard.wizard.companyProfileReady", "Profil perusahaan sudah siap!");
+    }
+    if (purpose === "institution") {
+      return t("dashboard.wizard.institutionProfileReady", "Profil instansi sudah siap!");
+    }
+    if (purpose === "business") {
+      return t("dashboard.wizard.profileLooksGreat", "Profil bisnis sudah siap!");
+    }
+    return t(isPortfolioContext ? "dashboard.wizard.portfolioLooksGreat" : "dashboard.wizard.profileLooksGreat");
+  })();
+
+  const cardNameLabel = (() => {
+    if (purpose === "company_profile") {
+      return t("dashboard.wizard.cardCompanyName", "Nama Perusahaan");
+    }
+    if (purpose === "institution") {
+      return t("dashboard.wizard.cardInstitutionName", "Nama Instansi");
+    }
+    return t(isPortfolioContext ? "dashboard.wizard.cardPortfolioName" : "dashboard.wizard.cardName");
+  })();
 
   if (!isLocked && !isCategoryResolved) return null;
 
@@ -372,7 +406,7 @@ export function InferenceConfirmCard({
           </div>
           <div>
             <h3 className="text-base font-bold text-white leading-tight">
-              {t(isPortfolioContext ? "dashboard.wizard.portfolioLooksGreat" : "dashboard.wizard.profileLooksGreat")}
+              {cardTitle}
             </h3>
             <p className="text-xs text-slate-400 leading-snug mt-0.5">
               {t("dashboard.wizard.capturedInfo")}
@@ -387,7 +421,7 @@ export function InferenceConfirmCard({
             <div className="flex items-center gap-3 min-w-0">
               <NameIcon className="w-5 h-5 text-slate-400 shrink-0" />
               <span className="text-sm text-slate-300">
-                {t(isPortfolioContext ? "dashboard.wizard.cardPortfolioName" : "dashboard.wizard.cardName")}
+                {cardNameLabel}
               </span>
             </div>
             {!isEditingAll && (
@@ -462,6 +496,7 @@ export function InferenceConfirmCard({
                 }))}
                 size="sm"
                 triggerClassName="border-white/10 bg-white/[0.06] text-white rounded-xl"
+                menuClassName="dark border-white/10 bg-[#16191E]/98 text-slate-200"
               />
             </div>
           )}
@@ -514,6 +549,7 @@ export function InferenceConfirmCard({
                 ]}
                 size="sm"
                 triggerClassName="border-white/10 bg-white/[0.06] text-white rounded-xl"
+                menuClassName="dark border-white/10 bg-[#16191E]/98 text-slate-200"
               />
               {draftIndustry === "__other__" && (
                 <div className="relative flex items-center">
@@ -615,6 +651,72 @@ export function InferenceConfirmCard({
             </div>
           )}
         </div>
+
+        {/* ── Lengkapi Data — entry point (opsional, direkomendasikan) ── */}
+        {!isLocked && (() => {
+          const isPortfolio = isIndividualWizard({
+            entity: chat.entity,
+            archetype: chat.archetype,
+            businessType: chat.businessType,
+          });
+          const hasPortfolioData = Boolean(
+            chat.portfolioDetails?.cvUrl ||
+            chat.portfolioDetails?.ownerRole ||
+            chat.portfolioDetails?.ownerExperience ||
+            chat.portfolioDetails?.ownerSkills?.some(Boolean) ||
+            chat.portfolioDetails?.ownerGithub ||
+            chat.portfolioDetails?.ownerLinkedIn
+          );
+          const hasBusinessData = Boolean(chat.whatsapp && chat.serviceArea && chat.sellingPoints?.some(Boolean));
+          const hasData = isPortfolio ? hasPortfolioData : hasBusinessData;
+          const hintText = isPortfolio
+            ? (isEN
+                ? "Complete your profile & upload CV so AI builds your sections using real data."
+                : "Lengkapi profil & upload CV agar AI menyusun section karya, keahlian, dan tombol kontak sesuai data asli Anda.")
+            : (isEN
+                ? "Add your WhatsApp, strengths & proof so AI builds more accurate copy & sections."
+                : "Tambahkan nomor WA, keunggulan, & bukti kepercayaan agar AI menyusun konten dan section yang tepat sasaran.");
+          const DataIcon = isPortfolio ? FileUser : Phone;
+          return (
+            <div className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 space-y-2.5">
+              <div className="flex items-start gap-2.5">
+                <div className="shrink-0 mt-0.5 flex h-6 w-6 items-center justify-center rounded-lg bg-white/[0.07]">
+                  <DataIcon className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[12px] font-semibold text-white leading-snug">
+                      {isPortfolio
+                        ? t("dashboard.wizard.fillDataPortfolioTitle", "Lengkapi Profil & CV")
+                        : t("dashboard.wizard.fillDataBizTitle", "Lengkapi Data Bisnis")}
+                    </span>
+                    {hasData ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300 ring-1 ring-emerald-500/20">
+                        <Check className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                        {t("dashboard.wizard.fillDataDone", "Sudah dilengkapi")}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-medium leading-tight text-zinc-200 ring-1 ring-white/15">
+                        <SparkleGenAI className="w-2.5 h-2.5 shrink-0 text-zinc-200" aria-hidden="true" />
+                        {t("dashboard.wizard.fillDataBadge", "Disarankan")}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-slate-400 leading-relaxed">{hintText}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenDataDetails?.()}
+                className="w-full rounded-lg border border-white/15 bg-white/[0.05] py-2 text-[12px] font-semibold text-white hover:bg-white/[0.10] hover:border-white/25 transition-colors cursor-pointer active:scale-[0.99]"
+              >
+                {hasData
+                  ? t("dashboard.wizard.fillDataBtnUpdate", "Perbarui Data")
+                  : t("dashboard.wizard.fillDataBtnOpen", "Lengkapi Sekarang")}
+              </button>
+            </div>
+          );
+        })()}
 
         {/* Action Buttons */}
         <div className="flex items-center gap-3 pt-4 mt-4">

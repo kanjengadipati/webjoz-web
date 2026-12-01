@@ -75,5 +75,7 @@ test("wizard payload sends explicit owner facts in snake_case", () => {
     owner_skills: ["React", "TypeScript", "UI Design"],
     owner_github: "https://github.com/andi",
     owner_linkedin: "",
+    owner_instagram: "",
+    owner_portfolio_url: "",
   });
 });

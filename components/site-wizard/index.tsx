@@ -86,6 +86,9 @@ import {
   X,
   Maximize2,
   Minimize2,
+  Handshake,
+  Award,
+  MoreHorizontal,
 } from "lucide-react";
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
 import { AudioWaveform } from "./audio-waveform";
@@ -152,7 +155,7 @@ import { WizardResumeBanner } from "./chat/wizard-resume-banner";
 import { WizardChatFooter } from "./chat/wizard-chat-footer";
 import { WizardChatInput } from "./chat/wizard-chat-input";
 import { BrandLogoWidget } from "./chat/brand-logo-widget";
-import { PortfolioGoalWidget } from "./portfolio-goal-widget";
+import { PurposeChipsWidget, PersonalSubgoalChipsWidget } from "./chat/purpose-chips-widget";
 import { PortfolioDetailsSheet } from "./portfolio-details-sheet";
 import { isIndividualWizard, portfolioPayload, recommendPortfolioGoal } from "./portfolio-goal";
 
@@ -264,6 +267,10 @@ function pickCompatibleVariants(
   }
   return Object.keys(core).length > 0 ? core : undefined;
 }
+
+const PURPOSE_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  Briefcase, Building2, Landmark, User, Handshake, Award, MoreHorizontal,
+};
 
 export function SiteWizard({
   mode,
@@ -956,8 +963,8 @@ export function SiteWizard({
       design_token: initialToken,
       logo_url: nextLogoUrl || undefined,
       story: nextDescription || undefined,
-      tagline: undefined,
-      proof: undefined,
+      tagline: chat.tagline || undefined,
+      proof: chat.proof || undefined,
       // v2 fields: prefer direct chat state (archetype/industryId from classify v2),
       // fall back to derivation from v1 type/subType for old FE compatibility.
       ...(() => {
@@ -978,7 +985,12 @@ export function SiteWizard({
         businessType: safeBusinessType,
       })
         ? portfolioPayload(chat.portfolioDetails, chat.portfolioGoalRef.current || "hire")
-        : {}),
+        : {
+            // Non-individual: pass enriched business context data
+            ...(Array.isArray(chat.sellingPoints) && chat.sellingPoints.length > 0
+              ? { selling_points: chat.sellingPoints }
+              : {}),
+          }),
     });
   };
 
@@ -1306,9 +1318,12 @@ export function SiteWizard({
   };
 
 
-  const handleDetailsSheetSave = (whatsapp: string, serviceArea: string) => {
+  const handleDetailsSheetSave = (whatsapp: string, serviceArea: string, extra?: { sellingPoints?: string[]; tagline?: string; proof?: string }) => {
     chat.setWhatsapp(whatsapp);
     chat.setServiceArea(serviceArea);
+    if (extra?.tagline !== undefined) chat.setTagline(extra.tagline);
+    if (extra?.proof !== undefined) chat.setProof(extra.proof);
+    if (extra?.sellingPoints !== undefined) chat.setSellingPoints(extra.sellingPoints);
     setSheetOpen(false);
 
     if (preview.previewData) {
@@ -1369,8 +1384,12 @@ export function SiteWizard({
         brandLogoUrl: chat.brandLogoUrl || undefined,
         brandLogoPalette: chat.brandLogoPalette || undefined,
         brandLogoThemeMode: chat.brandLogoThemeMode || undefined,
+        sitePurpose: chat.sitePurpose || undefined,
         portfolioGoal: chat.portfolioGoal || "hire",
         portfolioDetails: chat.portfolioDetails,
+        sellingPoints: chat.sellingPoints.length ? chat.sellingPoints : undefined,
+        tagline: chat.tagline || undefined,
+        proof: chat.proof || undefined,
       },
       preview: preview.previewData
         ? toResumePreview(preview.previewData, baseToken)
@@ -1404,8 +1423,12 @@ export function SiteWizard({
     chat.brandLogoUrl,
     chat.brandLogoPalette,
     chat.brandLogoThemeMode,
+    chat.sitePurpose,
     chat.portfolioGoal,
     chat.portfolioDetails,
+    chat.sellingPoints,
+    chat.tagline,
+    chat.proof,
     preview.previewData,
     preview.previewHistory,
     preview.historyIndex,
@@ -1731,6 +1754,34 @@ export function SiteWizard({
         <div className="relative flex-1 min-h-0 flex flex-col">
         <div className={`flex-1 overflow-y-auto px-4 py-5 space-y-4 ${device.isMobile ? (device.mobileScreen === "preview" ? "pb-28" : "pb-6") : "md:pb-8"}`}>
           {chat.messages.map((m) => {
+            if (m.widget === "purpose-chips") {
+              const isLocked = chat.chatStage !== "purpose";
+              if (isLocked && chat.sitePurpose) return null;
+              return (
+                <PurposeChipsWidget
+                  key={m.id}
+                  isLocked={isLocked}
+                  selectedPurpose={chat.sitePurpose ?? null}
+                  t={t}
+                  onSelect={(purpose) => !isLocked && chat.handleSelectPurpose(purpose)}
+                />
+              );
+            }
+
+            if (m.widget === "personal-subgoal-chips") {
+              const isLocked = chat.chatStage !== "personal-subgoal";
+              if (isLocked && chat.portfolioGoal) return null;
+              return (
+                <PersonalSubgoalChipsWidget
+                  key={m.id}
+                  isLocked={isLocked}
+                  selectedGoal={isLocked ? chat.portfolioGoal : null}
+                  t={t}
+                  onSelect={(goal) => !isLocked && chat.handleSelectPurpose("personal", goal)}
+                />
+              );
+            }
+
             if (m.widget === "name-confirm") {
               const isLocked = !chat.awaitingNameConfirm;
               return (
@@ -1783,6 +1834,14 @@ export function SiteWizard({
                   onChangeCategory={() => {
                     chat.setMessages((prev) => prev.filter((msg) => msg.id !== m.id));
                     chat.showManualPicker();
+                  }}
+                  onOpenDataDetails={() => {
+                    if (isIndividualWizard({ entity: chat.entity, archetype: chat.archetypeRef?.current, businessType: chat.businessType })) {
+                      chat.setPortfolioDetailsOpen(true);
+                    } else {
+                      setShowLengkapiHint(false);
+                      setSheetOpen(true);
+                    }
                   }}
                   t={t}
                 />
@@ -1868,7 +1927,6 @@ export function SiteWizard({
               const isLocked =
                 chat.chatStage === "language" ||
                 chat.chatStage === "mood" ||
-                chat.chatStage === "portfolio-goal" ||
                 chat.chatStage === "brand-logo" ||
                 chat.chatStage === "done" ||
                 chat.messages.some((msg) => msg.widget === "inference-confirm-card");
@@ -2280,39 +2338,6 @@ export function SiteWizard({
               );
             }
 
-            if (m.widget === "portfolio-goal-chips") {
-              const isLocked = chat.chatStage !== "portfolio-goal";
-              return (
-                <PortfolioGoalWidget
-                  key={m.id}
-                  isLocked={isLocked}
-                  selectedGoal={chat.portfolioGoal}
-                  recommendedGoal={recommendedPortfolioGoal}
-                  labels={portfolioGoalLabels}
-                  badgeText={t("dashboard.wizard.moodRecommended", "Disarankan")}
-                  hint={t("dashboard.wizard.portfolioGoalHint", "Pilihan Anda menentukan tombol utama di header.")}
-                  chosenText={t("dashboard.wizard.portfolioGoalChosen", "Tujuan portofolio: {goal}", {
-                    goal: portfolioGoalLabels[chat.portfolioGoal],
-                  })}
-                  detailsText={t("dashboard.wizard.portfolioDetailsBtn", "Isi detail opsional")}
-                  skipText={t("dashboard.wizard.portfolioGoalSkip", "Lewati")}
-                  continueText={t("dashboard.wizard.portfolioGoalContinue", "Lanjut")}
-                  hasDetails={Boolean(
-                    chat.portfolioDetails.cvUrl ||
-                    chat.portfolioDetails.ownerRole ||
-                    chat.portfolioDetails.ownerExperience ||
-                    chat.portfolioDetails.ownerSkills.some(Boolean) ||
-                    chat.portfolioDetails.ownerGithub ||
-                    chat.portfolioDetails.ownerLinkedIn ||
-                    chat.portfolioDetails.ownerInstagram ||
-                    chat.portfolioDetails.ownerPortfolioUrl
-                  )}
-                  onSelect={(goal) => chat.handleSelectPortfolioGoal(goal)}
-                  onOpenDetails={() => chat.setPortfolioDetailsOpen(true)}
-                  onContinue={chat.handleSkipPortfolioGoal}
-                />
-              );
-            }
 
             if (m.widget === "brand-logo") {
               const isLocked = chat.chatStage !== "brand-logo";
@@ -2351,7 +2376,7 @@ export function SiteWizard({
             }
 
             if (m.widget === "type-chips") {
-              const isLocked = chat.chatStage === "language" || chat.chatStage === "mood" || chat.chatStage === "portfolio-goal" || chat.chatStage === "done";
+              const isLocked = chat.chatStage === "language" || chat.chatStage === "mood" || chat.chatStage === "done";
               // Gunakan ref untuk nilai sinkron
               const tcArchetype = chat.archetypeRef.current || chat.archetype;
               const tcIndustryId = chat.industryIdRef.current || chat.industryId;
@@ -2790,7 +2815,12 @@ export function SiteWizard({
                     })()
                   ) : (
                     <>
-                      {formatText(messageText, isUser)}
+                      {m.purposeIcon && PURPOSE_ICON_MAP[m.purposeIcon] ? (
+                        <span className="inline-flex items-center gap-2">
+                          {React.createElement(PURPOSE_ICON_MAP[m.purposeIcon]!, { className: "h-3.5 w-3.5 shrink-0 text-slate-900" })}
+                          {formatText(messageText, isUser)}
+                        </span>
+                      ) : formatText(messageText, isUser)}
                       {m.id === "init" && chat.isInitialTyping && (
                         <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse rounded-full bg-slate-300" />
                       )}
@@ -3132,16 +3162,7 @@ export function SiteWizard({
                   {t("dashboard.wizard.btnCompleteData", "Lengkapi Data")}
                 </button>
 
-                {/* Popover anchored directly above button with left edge aligned */}
-                <div className="hidden md:block">
-                  <BusinessDetailsSheet
-                    isOpen={sheetOpen}
-                    onClose={() => setSheetOpen(false)}
-                    chat={chat}
-                    onSave={handleDetailsSheetSave}
-                    variant="popover"
-                  />
-                </div>
+
               </div>
 
               {/* Edit & Publikasikan */}
@@ -3244,21 +3265,20 @@ export function SiteWizard({
         />
       )}
 
-      <div className="md:hidden">
-        <BusinessDetailsSheet
-          isOpen={sheetOpen}
-          onClose={() => setSheetOpen(false)}
-          chat={chat}
-          onSave={handleDetailsSheetSave}
-          variant="sheet"
-        />
-      </div>
+      {/* Business details dialog — ditampilkan di semua ukuran layar via Dialog */}
+      <BusinessDetailsSheet
+        isOpen={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        chat={chat}
+        onSave={handleDetailsSheetSave}
+      />
 
       {chat.portfolioDetailsOpen && (
         <PortfolioDetailsSheet
           isOpen
           initialDetails={chat.portfolioDetails}
           goal={chat.portfolioGoal}
+          roleHint={chat.inferenceResult?.industryLabel || chat.inferenceResult?.subType || chat.industryCustom || ""}
           onSave={chat.handleSavePortfolioDetails}
           onSkip={chat.handleSkipPortfolioDetails}
           onDismiss={() => chat.setPortfolioDetailsOpen(false)}

@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
-import { Loader2, Square, Mic, ArrowRight } from "lucide-react";
+import { Loader2, Square, Mic, ArrowRight, FileText } from "lucide-react";
 import { AudioWaveform } from "../audio-waveform";
 import { MicOnboardingHint } from "../mic-onboarding-hint";
 import { getDynamicDescriptionPlaceholder } from "../helpers";
+import type { PortfolioGoal, SitePurpose } from "../types";
 
 interface WizardChatInputProps {
   chat: {
@@ -19,7 +20,7 @@ interface WizardChatInputProps {
     stopRecording: () => void;
     cancelRecording: () => void;
     startRecording: () => void;
-    inputRef: React.RefObject<HTMLInputElement | null>;
+    inputRef: React.RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
     inputValue: string;
     setInputValue: (val: string) => void;
     chatEndRef: React.RefObject<HTMLDivElement | null>;
@@ -28,6 +29,8 @@ interface WizardChatInputProps {
     isProcessingAudio: boolean;
     awaitingNameConfirm: boolean;
     chatStage: string;
+    sitePurpose?: SitePurpose | null;
+    portfolioGoal?: PortfolioGoal;
     messages: { widget?: string }[];
   };
   isKeyboardOpen: boolean;
@@ -65,8 +68,75 @@ export function WizardChatInput({
           "Cth: Studio Lensa Kreatif (Fotografer)",
         ];
 
-  const descriptionPlaceholderVariants: string[] =
-    locale === "en"
+  const descriptionPlaceholderVariants: string[] = React.useMemo(() => {
+    const isEN = locale === "en";
+    if (chat.sitePurpose === "personal") {
+      if (chat.portfolioGoal === "hire") {
+        return isEN
+          ? [
+              "e.g. Frontend engineer, 4 yrs React & TypeScript, ex-fintech (Enter to skip)",
+              "e.g. Fresh graduate in Informatics, UI/UX & product design focus (Enter to skip)",
+            ]
+          : [
+              "Cth: Software engineer 4 tahun di React & Go, fokus backend (Enter untuk lewati)",
+              "Cth: Fresh graduate Manajemen, berpengalaman di digital marketing (Enter untuk lewati)",
+            ];
+      }
+      if (chat.portfolioGoal === "clients") {
+        return isEN
+          ? [
+              "e.g. Freelance UI/UX designer & brand illustrator for startups (Enter to skip)",
+              "e.g. Wedding & commercial photographer based in Bali (Enter to skip)",
+            ]
+          : [
+              "Cth: Desainer UI/UX lepas untuk aplikasi & landing page UMKM (Enter untuk lewati)",
+              "Cth: Fotografer & videografer komersial berbasis di Jakarta (Enter untuk lewati)",
+            ];
+      }
+      return isEN
+        ? [
+            "e.g. Product builder, tech writer & indie maker (Enter to skip)",
+            "e.g. Creative director sharing design essays & case studies (Enter to skip)",
+          ]
+        : [
+            "Cth: Kreator konten edukasi bisnis & pembicara publik (Enter untuk lewati)",
+            "Cth: Arsitek & penulis yang berbagi karya serta gagasan desain (Enter untuk lewati)",
+          ];
+    }
+    if (chat.sitePurpose === "company_profile") {
+      return isEN
+        ? [
+            "e.g. B2B logistics & supply chain company across Java (Enter to skip)",
+            "e.g. Software house & IT consulting serving enterprise clients (Enter to skip)",
+          ]
+        : [
+            "Cth: Perusahaan konstruksi sipil & kontraktor gedung komersial (Enter untuk lewati)",
+            "Cth: Konsultan IT & software house untuk klien korporasi (Enter untuk lewati)",
+          ];
+    }
+    if (chat.sitePurpose === "institution") {
+      return isEN
+        ? [
+            "e.g. Vocational training center with coding & design programs (Enter to skip)",
+            "e.g. Community foundation focused on literacy & youth education (Enter to skip)",
+          ]
+        : [
+            "Cth: Lembaga kursus & pelatihan kerja bidang digital marketing (Enter untuk lewati)",
+            "Cth: Yayasan pendidikan & sosial dengan program beasiswa daerah (Enter untuk lewati)",
+          ];
+    }
+    if (chat.sitePurpose === "business") {
+      return isEN
+        ? [
+            "e.g. Specialty coffee shop in Jakarta, dine-in & wholesale beans (Enter to skip)",
+            "e.g. Home renovation & custom interior contractor (Enter to skip)",
+          ]
+        : [
+            "Cth: Kedai kopi spesialti di Jogja, dine-in & jual biji sangrai (Enter untuk lewati)",
+            "Cth: Jasa renovasi rumah & interior custom area Jabodetabek (Enter untuk lewati)",
+          ];
+    }
+    return isEN
       ? [
           "e.g. Full-stack web developer with 5 yrs experience in React & Go (Enter to skip)",
           "e.g. Specialty coffee shop in Jakarta, dine-in & wholesale beans (Enter to skip)",
@@ -79,6 +149,150 @@ export function WizardChatInput({
           "Contoh: Desainer UI/UX & ilustrator lepas berbasis di Jakarta (Enter untuk lewati)",
           "Contoh: Jasa renovasi rumah & desain interior area Jabodetabek (Enter untuk lewati)",
         ];
+  }, [locale, chat.sitePurpose, chat.portfolioGoal]);
+
+  const [isTemplateUntouched, setIsTemplateUntouched] = React.useState(false);
+
+  React.useEffect(() => {
+    if (chat.chatStage !== "description" || !chat.inputValue) {
+      setIsTemplateUntouched(false);
+    }
+  }, [chat.chatStage, chat.inputValue]);
+
+  const descriptionTemplates = React.useMemo(() => {
+    const isEN = locale === "en";
+    if (chat.sitePurpose === "personal") {
+      if (chat.portfolioGoal === "hire") {
+        return isEN
+          ? [
+              {
+                label: "Experienced profile",
+                text: "I work as a UI/UX Designer with 4 years of experience in mobile apps & branding. Previously worked on fintech & e-commerce products.",
+              },
+              {
+                label: "Fresh graduate",
+                text: "I graduated in Informatics and focus on web development. I have built a campus event app and completed an internship in frontend engineering.",
+              },
+            ]
+          : [
+              {
+                label: "Sudah berpengalaman",
+                text: "Saya bekerja sebagai Desainer Grafis dengan pengalaman 3 tahun di bidang desain logo & media sosial. Pernah mengerjakan kampanye brand lokal.",
+              },
+              {
+                label: "Baru lulus / pemula",
+                text: "Saya lulusan Manajemen dengan minat di digital marketing. Pernah membuat proyek promosi UMKM saat magang.",
+              },
+            ];
+      }
+      if (chat.portfolioGoal === "clients") {
+        return isEN
+          ? [
+              {
+                label: "Freelance service",
+                text: "I am a freelance Web Developer with 3 years of experience helping small businesses build fast company websites.",
+              },
+            ]
+          : [
+              {
+                label: "Template jasa freelance",
+                text: "Saya seorang Fotografer lepas dengan pengalaman 4 tahun, membantu UMKM & brand lokal mengerjakan foto produk dan katalog.",
+              },
+            ];
+      }
+      return isEN
+        ? [
+            {
+              label: "Personal brand",
+              text: "I am a Content Creator focusing on personal finance, sharing weekly articles & speaking notes.",
+            },
+          ]
+        : [
+            {
+              label: "Template profil diri",
+              text: "Saya seorang Penulis & Pembicara yang fokus membahas pengembangan karier, aktif berbagi artikel dan kelas online.",
+            },
+          ];
+    }
+    if (chat.sitePurpose === "company_profile") {
+      return isEN
+        ? [
+            {
+              label: "Company profile",
+              text: "We are a company in IT consulting providing custom software & cloud setup for retail & logistics companies.",
+            },
+          ]
+        : [
+            {
+              label: "Template profil perusahaan",
+              text: "Kami perusahaan di bidang konstruksi sipil yang melayani bangun gedung & renovasi kantor untuk klien korporasi di Jawa.",
+            },
+          ];
+    }
+    if (chat.sitePurpose === "institution") {
+      return isEN
+        ? [
+            {
+              label: "Institution profile",
+              text: "We are an organization in vocational education running coding & design bootcamps for young professionals.",
+            },
+          ]
+        : [
+            {
+              label: "Template profil instansi",
+              text: "Kami lembaga di bidang pelatihan kerja yang menyelenggarakan kursus desain & pemasaran digital untuk pelajar dan pencari kerja.",
+            },
+          ];
+    }
+    if (chat.sitePurpose === "business") {
+      return isEN
+        ? [
+            {
+              label: "Business description",
+              text: "We offer specialty coffee & pastries in South Jakarta, known for freshly roasted local beans for dine-in & events.",
+            },
+          ]
+        : [
+            {
+              label: "Template deskripsi usaha",
+              text: "Kami menyediakan kopi susu & roti panggang di Jogja dengan keunggulan bahan segar tanpa pengawet untuk anak muda & pekerja.",
+            },
+          ];
+    }
+    return isEN
+      ? [
+          {
+            label: "Use template",
+            text: "Focused on creative design, offering logo & website services for local businesses.",
+          },
+        ]
+      : [
+          {
+            label: "Gunakan contoh kalimat",
+            text: "Saya fokus di bidang desain kreatif, menawarkan jasa pembuatan logo & website untuk UMKM.",
+          },
+        ];
+  }, [locale, chat.sitePurpose, chat.portfolioGoal]);
+
+  const handleApplyTemplate = (templateText: string) => {
+    chat.setInputValue(templateText);
+    setIsTemplateUntouched(true);
+    requestAnimationFrame(() => {
+      chat.inputRef.current?.focus();
+    });
+  };
+
+  React.useEffect(() => {
+    if (chat.chatStage !== "description") return;
+    const el = chat.inputRef.current;
+    if (!el || el.tagName !== "TEXTAREA") return;
+    if (!chat.inputValue) {
+      el.style.height = "auto";
+      return;
+    }
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
+  }, [chat.inputValue, chat.chatStage, chat.inputRef]);
 
   React.useEffect(() => {
     if (chat.chatStage !== "name" && chat.chatStage !== "description") return;
@@ -114,6 +328,10 @@ export function WizardChatInput({
   const hasActiveConfirmCard = chat.messages.some(
     (m) => m.widget === "inference-confirm-card"
   );
+  if (hasActiveConfirmCard) {
+    return null;
+  }
+  const isMultilineDesc = chat.chatStage === "description" && Boolean(chat.inputValue);
   const isInputDisabled =
     chat.isAiTyping ||
     chat.isAnalyzingDescription ||
@@ -234,50 +452,108 @@ export function WizardChatInput({
           </div>
         </div>
       ) : (
-        <form
-          onSubmit={isBrandLogoStage ? (e) => e.preventDefault() : handleSendText}
-          className={`flex items-center rounded-full pl-4 pr-1.5 py-1.5 gap-2 transition-all ${
-            isBrandLogoStage ? "opacity-40 cursor-not-allowed" : ""
-          }`}
-          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.06)" }}
-        >
-          <input
-            ref={chat.inputRef}
-            type="text"
-            readOnly={isBrandLogoStage}
-            onFocus={
-              isBrandLogoStage
-                ? (e) => e.target.blur()
-                : () => {
-                    setTimeout(() => {
-                      window.scrollTo(0, 0);
-                      chat.chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-                    }, 120);
-                  }
+        <div className="space-y-1.5">
+          {chat.chatStage === "description" && !chat.inputValue.trim() && !isInputDisabled && (
+            <div className="flex flex-wrap items-center gap-1.5 px-1 animate-in fade-in slide-in-from-bottom-1 duration-200">
+              {descriptionTemplates.map((tpl) => (
+                <button
+                  key={tpl.label}
+                  type="button"
+                  onClick={() => handleApplyTemplate(tpl.text)}
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 transition-all active:scale-95 cursor-pointer"
+                >
+                  <FileText className="w-3 h-3 text-slate-400 shrink-0" />
+                  <span>{tpl.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <form
+            onSubmit={
+              isBrandLogoStage || isTemplateUntouched
+                ? (e) => e.preventDefault()
+                : handleSendText
             }
-            value={isBrandLogoStage ? "" : chat.inputValue}
-            onChange={isBrandLogoStage ? undefined : (e) => chat.setInputValue(e.target.value)}
-            placeholder={
-              chat.isRecording
-                ? t("dashboard.wizard.sttListening", "Mendengarkan...")
-                : chat.awaitingNameConfirm
-                ? t("dashboard.wizard.nameConfirmPlaceholder", "Ketik 'ya' untuk lanjut, atau nama yang benar...")
-                : chat.chatStage === "description"
-                ? currentDescriptionPlaceholder
-                : isBrandLogoStage
-                ? t(
-                    "dashboard.wizard.inputDisabledBrandLogo",
-                    "Klik 'Buat website saya' di atas untuk melanjutkan..."
-                  )
-                : currentNamePlaceholder
-            }
-            autoFocus={!isBrandLogoStage}
-            disabled={isInputDisabled}
-            className={`flex-1 bg-transparent border-none py-1.5 text-base md:text-sm text-slate-200 placeholder-slate-500 focus:outline-none disabled:opacity-50 min-w-0 ${
-              isBrandLogoStage ? "cursor-not-allowed select-none" : ""
+            className={`flex ${isMultilineDesc ? "items-end rounded-2xl py-2" : "items-center rounded-full py-1.5"} pl-4 pr-1.5 gap-2 transition-all ${
+              isBrandLogoStage ? "opacity-40 cursor-not-allowed" : ""
             }`}
-            style={{ textOverflow: "ellipsis" }}
-          />
+            style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.06)" }}
+          >
+            {chat.chatStage === "description" ? (
+              <textarea
+                ref={chat.inputRef as React.RefObject<HTMLTextAreaElement | null>}
+                rows={1}
+                onPointerDown={() => {
+                  if (isTemplateUntouched) setIsTemplateUntouched(false);
+                }}
+                onFocus={() => {
+                  setTimeout(() => {
+                    window.scrollTo(0, 0);
+                    chat.chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+                  }, 120);
+                }}
+                value={chat.inputValue}
+                onChange={(e) => {
+                  if (isTemplateUntouched) setIsTemplateUntouched(false);
+                  chat.setInputValue(e.target.value);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    if (isTemplateUntouched) return;
+                    e.currentTarget.form?.requestSubmit();
+                  }
+                }}
+                placeholder={
+                  chat.isRecording
+                    ? t("dashboard.wizard.sttListening", "Mendengarkan...")
+                    : currentDescriptionPlaceholder
+                }
+                autoFocus
+                disabled={isInputDisabled}
+                className={`flex-1 bg-transparent border-none text-base md:text-sm text-slate-200 placeholder-slate-500 focus:outline-none disabled:opacity-50 min-w-0 resize-none max-h-24 ${
+                  isMultilineDesc
+                    ? "py-1 leading-relaxed overflow-y-auto"
+                    : "py-1.5 whitespace-nowrap overflow-hidden text-ellipsis"
+                }`}
+              />
+            ) : (
+              <input
+                ref={chat.inputRef as React.RefObject<HTMLInputElement | null>}
+                type="text"
+                readOnly={isBrandLogoStage}
+                onFocus={
+                  isBrandLogoStage
+                    ? (e) => e.target.blur()
+                    : () => {
+                        setTimeout(() => {
+                          window.scrollTo(0, 0);
+                          chat.chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+                        }, 120);
+                      }
+                }
+                value={isBrandLogoStage ? "" : chat.inputValue}
+                onChange={isBrandLogoStage ? undefined : (e) => chat.setInputValue(e.target.value)}
+                placeholder={
+                  chat.isRecording
+                    ? t("dashboard.wizard.sttListening", "Mendengarkan...")
+                    : chat.awaitingNameConfirm
+                    ? t("dashboard.wizard.nameConfirmPlaceholder", "Ketik 'ya' untuk lanjut, atau nama yang benar...")
+                    : isBrandLogoStage
+                    ? t(
+                        "dashboard.wizard.inputDisabledBrandLogo",
+                        "Klik 'Buat website saya' di atas untuk melanjutkan..."
+                      )
+                    : currentNamePlaceholder
+                }
+                autoFocus={!isBrandLogoStage}
+                disabled={isInputDisabled}
+                className={`flex-1 bg-transparent border-none py-1.5 text-base md:text-sm text-slate-200 placeholder-slate-500 focus:outline-none disabled:opacity-50 min-w-0 ${
+                  isBrandLogoStage ? "cursor-not-allowed select-none" : ""
+                }`}
+                style={{ textOverflow: "ellipsis" }}
+              />
+            )}
           {chat.chatStage === "description" && (
             <div className="relative shrink-0 flex items-center">
               <MicOnboardingHint
@@ -298,6 +574,7 @@ export function WizardChatInput({
             type="submit"
             disabled={
               isInputDisabled ||
+              isTemplateUntouched ||
               (chat.chatStage === "name" && !chat.inputValue.trim())
             }
             className={`w-8 h-8 flex items-center justify-center rounded-full bg-[#e5e5e5] text-slate-900 hover:bg-white transition-all disabled:opacity-30 shrink-0 shadow-xs ${
@@ -310,7 +587,8 @@ export function WizardChatInput({
               <ArrowRight className="w-3.5 h-3.5" />
             )}
           </button>
-        </form>
+          </form>
+        </div>
       )}
     </div>
   );

@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { Phone, MapPin } from "lucide-react";
+import { Phone, MapPin, ChevronDown, ChevronUp, Trophy } from "lucide-react";
+import { Button, Input, Textarea, Label, Badge, Dialog } from "webjoz-ui";
 import { normalizeWhatsapp } from "./helpers";
 import { useI18n } from "@/lib/i18n/context";
-import { WizardSheet } from "./wizard-sheet";
 
 interface BusinessDetailsSheetProps {
   isOpen: boolean;
@@ -14,9 +14,11 @@ interface BusinessDetailsSheetProps {
     serviceArea: string;
     businessName: string;
     businessType: string;
+    sellingPoints?: string[];
+    tagline?: string;
+    proof?: string;
   };
-  onSave: (whatsapp: string, serviceArea: string) => void;
-  variant?: "popover" | "sheet";
+  onSave: (whatsapp: string, serviceArea: string, extra?: { sellingPoints?: string[]; tagline?: string; proof?: string }) => void;
 }
 
 export function BusinessDetailsSheet({
@@ -24,111 +26,193 @@ export function BusinessDetailsSheet({
   onClose,
   chat,
   onSave,
-  variant = "sheet",
 }: BusinessDetailsSheetProps) {
   const { t } = useI18n();
   const [waDraft, setWaDraft] = useState(chat.whatsapp || "");
   const [areaDraft, setAreaDraft] = useState(chat.serviceArea || "");
+  const [taglineDraft, setTaglineDraft] = useState(chat.tagline || "");
+  const [proofDraft, setProofDraft] = useState(chat.proof || "");
+  const [sellingPointsDraft, setSellingPointsDraft] = useState<string[]>(
+    chat.sellingPoints?.length ? chat.sellingPoints : ["", "", ""]
+  );
+  const [extraOpen, setExtraOpen] = useState(false);
 
   React.useEffect(() => {
     if (isOpen) {
       setWaDraft(chat.whatsapp || "");
       setAreaDraft(chat.serviceArea || "");
+      setTaglineDraft(chat.tagline || "");
+      setProofDraft(chat.proof || "");
+      setSellingPointsDraft(chat.sellingPoints?.length ? chat.sellingPoints : ["", "", ""]);
     }
-  }, [isOpen, chat.whatsapp, chat.serviceArea]);
+  }, [isOpen, chat.whatsapp, chat.serviceArea, chat.tagline, chat.proof, chat.sellingPoints]);
 
-  if (!isOpen) return null;
-
-  const isUnchanged = waDraft === (chat.whatsapp || "") && areaDraft === (chat.serviceArea || "");
+  const isUnchanged =
+    waDraft === (chat.whatsapp || "") &&
+    areaDraft === (chat.serviceArea || "") &&
+    taglineDraft === (chat.tagline || "") &&
+    proofDraft === (chat.proof || "") &&
+    JSON.stringify(sellingPointsDraft) === JSON.stringify(chat.sellingPoints?.length ? chat.sellingPoints : ["", "", ""]);
 
   const handleSave = () => {
     const finalWa = waDraft ? normalizeWhatsapp(waDraft) : "";
-    onSave(finalWa, areaDraft);
+    const cleanPoints = sellingPointsDraft.map((s) => s.trim()).filter(Boolean);
+    onSave(finalWa, areaDraft, {
+      sellingPoints: cleanPoints.length ? cleanPoints : undefined,
+      tagline: taglineDraft.trim() || undefined,
+      proof: proofDraft.trim() || undefined,
+    });
   };
 
-  const renderContent = () => (
-    <>
-      <p className="text-xs text-sidebar-muted-foreground mb-4 leading-relaxed px-4">{t("dashboard.wizard.businessDetailsSubtitle", "Dua data ini langsung dipakai AI untuk isi tombol kontak dan bikin copy yang lebih relevan.")}</p>
-      <div className="flex gap-2 mb-3 flex-wrap px-4">
-        <span className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-full border bg-sidebar-muted/40 text-sidebar-muted-foreground border-border">
-          <Phone className="w-3 h-3" />
-          {waDraft ? t("dashboard.wizard.waSaved", "WA tersimpan") : t("dashboard.wizard.waEmpty", "WA belum diisi")}
-        </span>
-        <span className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-full border bg-sidebar-muted/40 text-sidebar-muted-foreground border-border">
-          <MapPin className="w-3 h-3" />
-          {areaDraft ? areaDraft : t("dashboard.wizard.areaEmpty", "Area belum diisi")}
-        </span>
-      </div>
-      <div className="space-y-3 mb-4 px-4">
-        <div>
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-subtle-foreground mb-1 block">{t("dashboard.wizard.labelWhatsapp", "Nomor WhatsApp")}</label>
-          <input
-            type="tel"
-            value={waDraft}
-            onChange={(e) => setWaDraft(e.target.value)}
-            placeholder={t("dashboard.wizard.placeholderPhone", "cth. +6281234567890 atau 081234567890")}
-            className="w-full bg-sidebar-input border border-border rounded-xl px-3 py-2.5 text-base md:text-xs text-sidebar-foreground placeholder:text-sidebar-muted-foreground outline-none focus:border-primary/50 transition-colors"
-          />
-          <p className="text-[10px] text-sidebar-muted-foreground mt-1">{t("dashboard.wizard.waHint", "Langsung jadi tombol chat di hero & footer")}</p>
-        </div>
-        <div>
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-subtle-foreground mb-1 block">{t("dashboard.wizard.labelServiceArea", "Wilayah Layanan")}</label>
-          <input
-            type="text"
-            value={areaDraft}
-            onChange={(e) => setAreaDraft(e.target.value)}
-            placeholder={t("dashboard.wizard.placeholderArea", "cth. Jogja, Jabodetabek, seluruh Indonesia")}
-            className="w-full bg-sidebar-input border border-border rounded-xl px-3 py-2.5 text-base md:text-xs text-sidebar-foreground placeholder:text-sidebar-muted-foreground outline-none focus:border-primary/50 transition-colors"
-          />
-          <p className="text-[10px] text-sidebar-muted-foreground mt-1">{t("dashboard.wizard.serviceAreaHint", "AI pakai ini untuk nulis copy yang lebih relevan")}</p>
-        </div>
-      </div>
-      <div className="flex gap-2 px-4 pb-2">
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-10 px-5 rounded-xl bg-sidebar-muted text-xs font-semibold text-sidebar-foreground transition-all active:scale-95 hover:bg-sidebar-muted/70 cursor-pointer"
-        >
-          {t("dashboard.wizard.btnLater", "Nanti saja")}
-        </button>
-        <button
-          type="button"
-          disabled={isUnchanged}
-          onClick={handleSave}
-          className="flex-1 h-10 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold bg-primary text-primary-foreground transition-all active:scale-95 disabled:opacity-40 hover:brightness-110 cursor-pointer"
-        >
-          {t("dashboard.wizard.btnSave", "Simpan")}
-        </button>
-      </div>
-    </>
-  );
+  const hasExtraData = !!(chat.tagline || chat.proof || chat.sellingPoints?.some(Boolean));
 
-  if (variant === "popover") {
-    return (
-      <>
-        {/* Backdrop to dismiss on click outside */}
-        <div className="fixed inset-0 z-40" onClick={onClose} />
-        <div
-          className="absolute bottom-full left-0 mb-3 z-50 w-[360px] md:w-[380px] max-w-[calc(100vw-32px)] rounded-2xl bg-sidebar p-5 border border-border shadow-xl text-sidebar-foreground animate-in fade-in slide-in-from-bottom-2 duration-200"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {renderContent()}
-        </div>
-      </>
-    );
-  }
-
-  // Mobile Bottom Sheet variant
   return (
-    <WizardSheet
+    <Dialog
       open={isOpen}
-      title={t("dashboard.wizard.businessDetailsTitle", "Detail Bisnis")}
-      onClose={onClose}
-      maxHeight="85dvh"
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      className="sm:max-w-md"
+      title={
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-foreground">
+            <Phone className="h-4 w-4" />
+          </div>
+          <span>{t("dashboard.wizard.businessDetailsTitle", "Detail Bisnis")}</span>
+        </div>
+      }
+      footer={
+        <div className="flex w-full flex-col-reverse sm:flex-row sm:justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t("dashboard.wizard.btnLater", "Nanti saja")}
+          </Button>
+          <Button type="button" disabled={isUnchanged} onClick={handleSave}>
+            {t("dashboard.wizard.btnSave", "Simpan")}
+          </Button>
+        </div>
+      }
     >
-      <div className="flex-1 overflow-y-auto">
-        {renderContent()}
+      <div className="space-y-4">
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          {t("dashboard.wizard.businessDetailsSubtitle", "Dua data ini langsung dipakai AI untuk isi tombol kontak dan bikin copy yang lebih relevan.")}
+        </p>
+
+        {/* Status chips */}
+        <div className="flex gap-2 flex-wrap">
+          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-full border bg-muted/40 text-muted-foreground border-border">
+            <Phone className="w-3 h-3" />
+            {waDraft ? t("dashboard.wizard.waSaved", "WA tersimpan") : t("dashboard.wizard.waEmpty", "WA belum diisi")}
+          </span>
+          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-full border bg-muted/40 text-muted-foreground border-border">
+            <MapPin className="w-3 h-3" />
+            {areaDraft ? areaDraft : t("dashboard.wizard.areaEmpty", "Area belum diisi")}
+          </span>
+        </div>
+
+        {/* Core fields */}
+        <div className="space-y-3">
+          <div>
+            <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+              {t("dashboard.wizard.labelWhatsapp", "Nomor WhatsApp")}
+            </Label>
+            <Input
+              type="tel"
+              value={waDraft}
+              onChange={(e) => setWaDraft(e.target.value)}
+              placeholder={t("dashboard.wizard.placeholderPhone", "cth. +6281234567890 atau 081234567890")}
+            />
+            <p className="text-[10px] text-muted-foreground mt-1">
+              {t("dashboard.wizard.waHint", "Langsung jadi tombol chat di hero & footer")}
+            </p>
+          </div>
+          <div>
+            <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+              {t("dashboard.wizard.labelServiceArea", "Wilayah Layanan")}
+            </Label>
+            <Input
+              type="text"
+              value={areaDraft}
+              onChange={(e) => setAreaDraft(e.target.value)}
+              placeholder={t("dashboard.wizard.placeholderArea", "cth. Jogja, Jabodetabek, seluruh Indonesia")}
+            />
+            <p className="text-[10px] text-muted-foreground mt-1">
+              {t("dashboard.wizard.serviceAreaHint", "AI pakai ini untuk nulis copy yang lebih relevan")}
+            </p>
+          </div>
+        </div>
+
+        {/* Collapsible: Keunggulan & Bukti */}
+        <div className="rounded-xl border border-border overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setExtraOpen((v) => !v)}
+            className="w-full flex items-center justify-between gap-2 px-3 py-2.5 bg-muted/30 hover:bg-muted/60 transition-colors text-left"
+          >
+            <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
+              <Trophy className="w-3.5 h-3.5 text-muted-foreground" />
+              {t("dashboard.wizard.businessExtraTitle", "Keunggulan & Bukti")}
+              {hasExtraData && (
+                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
+                  {t("dashboard.wizard.filled", "Terisi")}
+                </Badge>
+              )}
+            </span>
+            {extraOpen
+              ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
+              : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
+          </button>
+          {extraOpen && (
+            <div className="px-3 py-3 space-y-3">
+              <p className="text-[10px] text-muted-foreground leading-relaxed">
+                {t("dashboard.wizard.businessExtraHint", "Data ini membantu AI menulis tagline, deskripsi, dan copy yang makin tepat sasaran.")}
+              </p>
+              <div>
+                <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                  {t("dashboard.wizard.labelTagline", "Tagline / Slogan")}
+                </Label>
+                <Input
+                  type="text"
+                  value={taglineDraft}
+                  onChange={(e) => setTaglineDraft(e.target.value)}
+                  placeholder={t("dashboard.wizard.placeholderTagline", "cth. Solusi terdekat untuk masalah Anda")}
+                />
+              </div>
+              <div>
+                <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                  {t("dashboard.wizard.labelSellingPoints", "3 Keunggulan Utama")}
+                </Label>
+                <div className="space-y-2">
+                {sellingPointsDraft.map((sp, i) => (
+                  <Input
+                    key={i}
+                    type="text"
+                    value={sp}
+                    onChange={(e) => {
+                      const next = [...sellingPointsDraft];
+                      next[i] = e.target.value;
+                      setSellingPointsDraft(next);
+                    }}
+                    placeholder={t("dashboard.wizard.placeholderSellingPoint", "Keunggulan {n}", { n: String(i + 1) })}
+                  />
+                ))}
+              </div>
+              </div>
+              <div>
+                <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                  {t("dashboard.wizard.labelProof", "Bukti / Pencapaian")}
+                </Label>
+                <Textarea
+                  value={proofDraft}
+                  onChange={(e) => setProofDraft(e.target.value)}
+                  rows={2}
+                  placeholder={t("dashboard.wizard.placeholderProof", "cth. Sudah dipercaya 500+ pelanggan, rating 4.9/5")}
+                  className="resize-none"
+                />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-    </WizardSheet>
+    </Dialog>
   );
 }
