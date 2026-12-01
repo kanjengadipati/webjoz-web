@@ -107,6 +107,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   // Tracks whether the portfolio-goal user message has been inserted into the chat.
   // Using a ref (not state) avoids React batching races when chip is clicked multiple times quickly.
   const portfolioGoalMsgInsertedRef = useRef(false);
+  // Mencegah klik ganda chip tujuan/sub-fokus selama animasi mengetik (stage baru berubah di callback typeMessage).
+  const purposeLockRef = useRef(false);
   const [portfolioDetails, setPortfolioDetails] = useState<PortfolioOwnerDetails>(() => ({
     ...DEFAULT_PORTFOLIO_OWNER_DETAILS,
     ownerSkills: [...DEFAULT_PORTFOLIO_OWNER_DETAILS.ownerSkills],
@@ -768,11 +770,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     // sesuaikan bahasa deskripsi secara instan via template lokal (0 token AI)
     // agar pratinjau wireframe dan prompt sinkron dengan bahasa yang dipilih.
     const currentDesc = descriptionRef.current || description;
-    const isAutoDesc =
-      descriptionSource !== "user" ||
-      !currentDesc ||
-      /^(Providing|Serving|Offering|Capturing|Cinematic|Creative|Modern|Strategic|Fast|Professional|Showcasing|Freshly)/i.test(currentDesc) ||
-      /^(Menyajikan|Melayani|Penginapan|Penyedia|Layanan|Potong|Pusat|Membuat|Jasa|Produksi|Solusi|Memproduksi|Menyediakan)/i.test(currentDesc);
+    // Hanya `descriptionSource` yang menentukan: "ai"/"none" = hasil template/AI (boleh diganti),
+    // "user" = tulisan user (jangan ditimpa). Jangan menebak dari kata pembuka — deskripsi user
+    // seperti "Jasa sewa ..." atau "Layanan ..." sering diawali kata yang sama dengan template.
+    const isAutoDesc = descriptionSource !== "user" || !currentDesc;
 
     if (isAutoDesc) {
       const refreshed = generateDescriptionFromBusinessName(
@@ -916,11 +917,21 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     continueToBrandLogo();
   };
 
+  /**
+   * True bila sheet detail dibuka dari InferenceConfirmCard. Di jalur normal
+   * (confidence tinggi) kartu muncul saat chatStage masih "description";
+   * di jalur picker manual stage-nya "type". Kartu dianggap aktif selama
+   * wizard belum maju ke language/mood/brand-logo.
+   */
+  const isOpenedFromConfirmCard = () =>
+    chatStage === "type" ||
+    (chatStage === "description" && messages.some((m) => m.widget === "inference-confirm-card"));
+
   const handleSavePortfolioDetails = (details: PortfolioOwnerDetails) => {
     setPortfolioDetails(details);
     setPortfolioDetailsOpen(false);
-    // When opened from InferenceConfirmCard (type stage), stay on the card so the user can click Continue.
-    if (chatStage === "type") return;
+    // Dibuka dari InferenceConfirmCard: tetap di kartu supaya user menekan Lanjutkan.
+    if (isOpenedFromConfirmCard()) return;
     setMessages((prev) => [
       ...prev,
       {
@@ -934,7 +945,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
   const handleSkipPortfolioDetails = () => {
     setPortfolioDetailsOpen(false);
-    if (chatStage === "type") return;
+    if (isOpenedFromConfirmCard()) return;
     continueToBrandLogo();
   };
 
@@ -1074,6 +1085,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   };
 
   const handleSelectPurpose = (purpose: SitePurpose, subGoal?: PortfolioGoal) => {
+    if (purposeLockRef.current) return;
+    purposeLockRef.current = true;
     setSitePurpose(purpose);
     sitePurposeRef.current = purpose;
 
@@ -1103,6 +1116,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
                 },
               ]);
               setChatStage("personal-subgoal");
+              purposeLockRef.current = false;
             }
           );
         }, 300);
@@ -1131,6 +1145,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       setTimeout(() => {
         typeMessage(descriptionPromptForPurpose(purpose, resolvedSubGoal), () => {
           setChatStage("description");
+          purposeLockRef.current = false;
           setTimeout(() => inputRef.current?.focus(), 80);
         });
       }, 300);
@@ -1160,6 +1175,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setTimeout(() => {
       typeMessage(descriptionPromptForPurpose(purpose, undefined), () => {
         setChatStage("description");
+        purposeLockRef.current = false;
         setTimeout(() => inputRef.current?.focus(), 80);
       });
     }, 300);
@@ -1799,6 +1815,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   };
 
   const hydrate = (snap: WizardResumeChat) => {
+    purposeLockRef.current = false;
     initialTypingDoneRef.current = true;
     setIsInitialTyping(false);
     setChatStage(snap.chatStage);
@@ -1937,6 +1954,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setPortfolioGoal("hire");
     portfolioGoalRef.current = "hire";
     portfolioGoalMsgInsertedRef.current = false;
+    purposeLockRef.current = false;
     setPortfolioDetails({
       ...DEFAULT_PORTFOLIO_OWNER_DETAILS,
       ownerSkills: [...DEFAULT_PORTFOLIO_OWNER_DETAILS.ownerSkills],

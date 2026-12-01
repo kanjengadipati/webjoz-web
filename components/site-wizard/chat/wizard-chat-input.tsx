@@ -315,6 +315,8 @@ export function WizardChatInput({
     getDynamicDescriptionPlaceholder(locale);
 
   if (
+    chat.chatStage === "purpose" ||
+    chat.chatStage === "personal-subgoal" ||
     chat.chatStage === "type" ||
     chat.chatStage === "language" ||
     chat.chatStage === "mood" ||

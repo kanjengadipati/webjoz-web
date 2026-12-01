@@ -6,17 +6,20 @@ interface WizardStepProgressBarProps {
   chatStage: string;
 }
 
+// 5 langkah dari sudut pandang user. "type" (picker kategori manual) digabung ke
+// "description" karena keduanya satu langkah: jelaskan, lalu konfirmasi kategori.
 const STEP_MAP: Record<string, number> = {
-  name:         1,
-  purpose:      2,
-  description:  3,
-  type:         4,
-  language:     5,
-  mood:         6,
-  "brand-logo": 6,
+  name:               1,
+  purpose:            2,
+  "personal-subgoal": 2,
+  description:        3,
+  type:               3,
+  language:           4,
+  mood:               5,
+  "brand-logo":       5,
 };
 
-const TOTAL_STEPS = 6;
+const TOTAL_STEPS = 5;
 
 export function WizardStepProgressBar({ chatStage }: WizardStepProgressBarProps) {
   if (chatStage === "done") return null;
