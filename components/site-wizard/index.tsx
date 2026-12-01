@@ -1752,7 +1752,7 @@ export function SiteWizard({
           {chat.messages.map((m) => {
             if (m.widget === "purpose-chips") {
               const isLocked = chat.chatStage !== "purpose";
-              if (isLocked && chat.sitePurpose) return null;
+              if (chat.sitePurpose) return null;
               return (
                 <PurposeChipsWidget
                   key={m.id}
@@ -1766,7 +1766,7 @@ export function SiteWizard({
 
             if (m.widget === "personal-subgoal-chips") {
               const isLocked = chat.chatStage !== "personal-subgoal";
-              if (isLocked && chat.portfolioGoal) return null;
+              if (chat.portfolioGoal) return null;
               return (
                 <PersonalSubgoalChipsWidget
                   key={m.id}
