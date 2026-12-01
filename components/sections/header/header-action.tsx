@@ -38,13 +38,14 @@ export default function HeaderAction({
   const action = portfolioHeaderAction(header, design_token, language);
   const strings = headerActionStrings(language);
   const editable = isEditorMode && editorChrome !== false;
+  const linkClassName = editable ? `${className} !overflow-visible` : className;
 
   if (action.kind === "contact" && action.cvMissing && editable) {
     return (
       <a
         href="#contact"
         aria-label={strings.addCvAria}
-        className={className}
+        className={linkClassName}
         style={style}
         onClick={editable ? (e) => e.preventDefault() : undefined}
       >
@@ -75,7 +76,7 @@ export default function HeaderAction({
         target="_blank"
         rel="noopener"
         aria-label={action.ariaLabel}
-        className={className}
+        className={linkClassName}
         style={style}
       >
         <Download className={`${mobile ? "mr-2" : "mr-1.5"} h-3.5 w-3.5 shrink-0`} aria-hidden="true" />
@@ -104,7 +105,7 @@ export default function HeaderAction({
     <a
       href={action.href ?? navCtaHref(header?.nav_cta_text, header?.nav_cta_href)}
       aria-label={action.ariaLabel}
-      className={className}
+      className={linkClassName}
       style={style}
     >
       <InlineText

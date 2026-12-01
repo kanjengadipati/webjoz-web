@@ -116,6 +116,7 @@ export function InlineText({
   const [aiError, setAiError] = useState<string | null>(null);
   // Touch devices: pensil hanya muncul setelah teks di-tap murni (bukan saat scroll)
   const [badgeRevealed, setBadgeRevealed] = useState(false);
+  const [textRightOffset, setTextRightOffset] = useState<number | null>(null);
   const badgeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchCoordsRef = useRef<{ startX: number; startY: number } | null>(null);
   const isTouchScrollingRef = useRef(false);
@@ -125,6 +126,31 @@ export function InlineText({
       if (badgeTimerRef.current) clearTimeout(badgeTimerRef.current);
     };
   }, []);
+
+  const measureTextRightOffset = React.useCallback(() => {
+    if (!multiline || !isEditorMode) return;
+    const el = elementRef.current;
+    const wrapper = wrapperRef.current;
+    if (!el || !wrapper || typeof document === "undefined") return;
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const textRect = range.getBoundingClientRect();
+      const wrapperRect = wrapper.getBoundingClientRect();
+      if (textRect.width > 0 && wrapperRect.width > 0) {
+        const offset = Math.max(0, wrapperRect.right - textRect.right);
+        setTextRightOffset(offset);
+      } else {
+        setTextRightOffset(null);
+      }
+    } catch {
+      setTextRightOffset(null);
+    }
+  }, [multiline, isEditorMode]);
+
+  useEffect(() => {
+    measureTextRightOffset();
+  }, [measureTextRightOffset, value, isFocused]);
 
   // Dismiss badge saat scroll
   useEffect(() => {
@@ -410,6 +436,7 @@ export function InlineText({
     <span
       ref={wrapperRef}
       className={`relative group/inline ${multiline ? "block" : "inline-block"} max-w-full ${wrapperClassName}`}
+      onMouseEnter={measureTextRightOffset}
       onTouchStart={(e) => {
         isTouchScrollingRef.current = false;
         const touch = e.touches[0];
@@ -530,6 +557,9 @@ export function InlineText({
         }
         style={{
           borderRadius: "9999px",
+          ...(multiline && textRightOffset !== null
+            ? { right: `${textRightOffset - 10}px` }
+            : {}),
         }}
         className={`absolute -top-3 -right-3 sm:-top-2.5 sm:-right-2.5 z-30 flex items-center justify-center w-7 h-7 sm:w-5 sm:h-5 rounded-full shadow-md border transition-all duration-150 cursor-pointer
           before:absolute before:-inset-2 before:content-['']
