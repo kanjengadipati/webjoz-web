@@ -49,7 +49,21 @@ export default function HeaderAction({
         onClick={editable ? (e) => e.preventDefault() : undefined}
       >
         <Plus className={`${mobile ? "mr-2" : "mr-1.5"} h-3.5 w-3.5`} aria-hidden="true" />
-        <span className="truncate">{strings.addCvLabel}</span>
+        <span className="truncate">
+          <InlineText
+            section="header"
+            fieldKey="nav_cta_text"
+            value={header?.nav_cta_text || strings.addCvLabel}
+            onUpdateField={onUpdateField}
+            isEditorMode={editable}
+            isSelected={isSelected}
+            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+            onEditingStateChange={onEditingStateChange}
+            as="span"
+            className="truncate"
+            pencilAs="span"
+          />
+        </span>
       </a>
     );
   }

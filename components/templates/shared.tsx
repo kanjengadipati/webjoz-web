@@ -627,7 +627,7 @@ const NavMenu: React.FC<NavMenuProps> = ({
           // editor variant uses a <span> (InlineText stops propagation itself).
           if (!isExtraLink && isEditorMode) {
             return (
-              <span key={item.key} className={className}>
+              <span key={item.key} className={className} onClick={(e) => handleClick(e as unknown as React.MouseEvent<HTMLButtonElement>, item)} style={{ cursor: "pointer" }}>
                 <InlineText
                   section="header"
                   fieldKey={`nav_labels.${item.key}`}
@@ -690,7 +690,7 @@ const NavMenu: React.FC<NavMenuProps> = ({
               // See desktop nav above: avoid a <button> around InlineText's pencil button.
               if (!isExtraLink && isEditorMode) {
                 return (
-                  <span key={item.key} className={className}>
+                  <span key={item.key} className={className} onClick={(e) => handleClick(e as unknown as React.MouseEvent<HTMLButtonElement>, item)} style={{ cursor: "pointer" }}>
                     <InlineText
                       section="header"
                       fieldKey={`nav_labels.${item.key}`}
