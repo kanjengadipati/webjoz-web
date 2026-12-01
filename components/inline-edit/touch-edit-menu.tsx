@@ -10,9 +10,18 @@ import { createPortal } from "react-dom";
  */
 export const TOUCH_EDIT_QUERY = "(hover: none), (max-width: 767px)";
 
+/**
+ * SAKELAR POPOVER SENTUH. `false` (sementara): di mobile, tombol/link editable
+ * berperilaku seperti desktop — tap pada teks memunculkan pensil (InlineText),
+ * tap di luar teks menjalankan link/aksi. Ubah ke `true` untuk mengaktifkan lagi
+ * popover "Edit Teks | Buka Link/Pilih" dan penyembunyian badge pensil.
+ */
+export const ENABLE_TOUCH_EDIT_MENU = false;
+
 export function useTouchEditMode(): boolean {
   const [touchMode, setTouchMode] = useState(false);
   useEffect(() => {
+    if (!ENABLE_TOUCH_EDIT_MENU) return;
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mq = window.matchMedia(TOUCH_EDIT_QUERY);
     const update = () => setTouchMode(mq.matches);
