@@ -14,6 +14,10 @@ import { createDeferredImageUrl } from "@/lib/deferred-image";
 import { useToast } from "@/components/toast-provider";
 import { useEditorChromeEnabled } from "@/components/sections/editor-chrome-context";
 import { useWizardRegen } from "@/components/sections/wizard-regen-context";
+import {
+  scrollEditableIntoVisibleViewport,
+  watchKeyboardWhileEditing,
+} from "./keyboard-scroll";
 
 // ─── Global AI Rewrite Singleton ─────────────────────────────────────────────
 // Set by the dashboard editor (page.tsx) so InlineText doesn't need to receive
@@ -246,21 +250,23 @@ export function InlineText({
         // fallback
       }
 
-      const scrollToActiveText = () => {
-        if (!el.isConnected) return;
-        el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
-      };
+      const scrollToActiveText = () => scrollEditableIntoVisibleViewport(el);
 
       // Immediate scroll
       scrollToActiveText();
 
-      // Scroll again after soft keyboard slides up on mobile (typically 200-350ms)
+      // Keyboard virtual: gulir ulang tiap visual viewport berubah (bukan hanya
+      // timer tetap), dan perbarui --inline-keyboard-inset untuk padding canvas.
+      const stopWatchingKeyboard = watchKeyboardWhileEditing(el);
+
+      // Fallback timer untuk browser tanpa event visualViewport yang andal
       const t1 = setTimeout(scrollToActiveText, 150);
       const t2 = setTimeout(scrollToActiveText, 350);
 
       return () => {
         clearTimeout(t1);
         clearTimeout(t2);
+        stopWatchingKeyboard();
         if (doc?.body) {
           doc.body.classList.remove("inline-editing-active");
         }
@@ -588,7 +594,7 @@ export function InlineText({
         {justSaved ? (
           <Check className="w-3.5 h-3.5 sm:w-3 sm:h-3 text-white stroke-[3] animate-in zoom-in-75 duration-150" style={{ width: 14, height: 14 }} />
         ) : aiWriting ? (
-          <Loader2 className="w-3.5 h-3.5 sm:w-3 sm:h-3 animate-spin text-slate-950" style={{ width: 14, height: 14 }} />
+          <Loader2 className="w-3.5 h-3.5 sm:w-3 sm:h-3 animate-spin text-white" style={{ width: 14, height: 14 }} />
         ) : isFocused ? (
           showAiButton || showRegenButton ? (
             <AiRefreshIcon className="w-3.5 h-3.5 sm:w-3 sm:h-3 text-white animate-in zoom-in-75 duration-150" style={{ width: 14, height: 14 }} />

@@ -25,8 +25,10 @@ export function useTouchEditMode(): boolean {
 
 /** True bila fokus saat ini ada di dalam teks contentEditable milik `container`. */
 export function isEditingInside(container: HTMLElement | null): boolean {
-  if (typeof document === "undefined" || !container) return false;
-  const active = document.activeElement as HTMLElement | null;
+  if (!container) return false;
+  // Pakai dokumen milik container: di preview wizard konten ada di <iframe>,
+  // sehingga document.activeElement milik halaman induk hanyalah elemen iframe.
+  const active = container.ownerDocument.activeElement as HTMLElement | null;
   return !!active && container.contains(active) && active.isContentEditable;
 }
 
@@ -56,6 +58,10 @@ interface TouchEditMenuProps {
  * Popover aksi untuk perangkat sentuh. Dirender lewat portal ke <body> dengan
  * position: fixed agar tidak terpotong container `overflow-x-auto` (tab bar)
  * dan tetap berada di dalam viewport (di-clamp, flip ke atas bila tidak muat).
+ *
+ * Semua akses document/window memakai dokumen milik jangkar (`anchor.ownerDocument`),
+ * bukan global: di preview wizard konten dirender di dalam <iframe>, jadi portal,
+ * koordinat, dan listener scroll harus berada di dokumen iframe yang sama.
  */
 export function TouchEditMenu({ anchorRef, onClose, children }: TouchEditMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
@@ -65,10 +71,11 @@ export function TouchEditMenu({ anchorRef, onClose, children }: TouchEditMenuPro
     const anchor = anchorRef.current;
     const menu = menuRef.current;
     if (!anchor || !menu) return;
+    const win = anchor.ownerDocument.defaultView ?? window;
     const rect = anchor.getBoundingClientRect();
-    const vv = window.visualViewport;
-    const vw = vv?.width ?? window.innerWidth;
-    const vh = vv?.height ?? window.innerHeight;
+    const vv = win.visualViewport;
+    const vw = vv?.width ?? win.innerWidth;
+    const vh = vv?.height ?? win.innerHeight;
     const gap = 6;
     const pad = 8;
     const w = menu.offsetWidth;
@@ -84,7 +91,15 @@ export function TouchEditMenu({ anchorRef, onClose, children }: TouchEditMenuPro
   }, [place]);
 
   useEffect(() => {
-    const handleOutside = (e: PointerEvent) => {
+    const anchor = anchorRef.current;
+    const doc = anchor?.ownerDocument ?? document;
+    const win = doc.defaultView ?? window;
+    // Dokumen induk (bila jangkar di dalam iframe) juga dipantau: tap/scroll di luar
+    // iframe harus menutup popover.
+    const docs = doc === document ? [doc] : [doc, document];
+    const wins = win === window ? [win] : [win, window];
+
+    const handleOutside = (e: Event) => {
       const target = e.target as Node;
       if (menuRef.current?.contains(target)) return;
       if (anchorRef.current?.contains(target)) return;
@@ -94,17 +109,24 @@ export function TouchEditMenu({ anchorRef, onClose, children }: TouchEditMenuPro
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    document.addEventListener("pointerdown", handleOutside);
-    document.addEventListener("keydown", handleKey);
-    document.addEventListener("scroll", handleDismiss, { passive: true, capture: true });
-    window.addEventListener("scroll", handleDismiss, { passive: true, capture: true });
-    window.addEventListener("resize", handleDismiss);
+
+    docs.forEach((d) => {
+      d.addEventListener("pointerdown", handleOutside);
+      d.addEventListener("keydown", handleKey as EventListener);
+    });
+    wins.forEach((w) => {
+      w.addEventListener("scroll", handleDismiss, { passive: true, capture: true });
+      w.addEventListener("resize", handleDismiss);
+    });
     return () => {
-      document.removeEventListener("pointerdown", handleOutside);
-      document.removeEventListener("keydown", handleKey);
-      document.removeEventListener("scroll", handleDismiss, { capture: true });
-      window.removeEventListener("scroll", handleDismiss, { capture: true });
-      window.removeEventListener("resize", handleDismiss);
+      docs.forEach((d) => {
+        d.removeEventListener("pointerdown", handleOutside);
+        d.removeEventListener("keydown", handleKey as EventListener);
+      });
+      wins.forEach((w) => {
+        w.removeEventListener("scroll", handleDismiss, { capture: true });
+        w.removeEventListener("resize", handleDismiss);
+      });
     };
   }, [anchorRef, onClose]);
 
@@ -129,7 +151,7 @@ export function TouchEditMenu({ anchorRef, onClose, children }: TouchEditMenuPro
     >
       {children}
     </div>,
-    document.body,
+    (anchorRef.current?.ownerDocument ?? document).body,
   );
 }
 

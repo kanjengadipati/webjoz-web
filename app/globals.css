@@ -675,3 +675,12 @@ body::after {
 /* Kontrol native (input, select, scrollbar) di situs hasil generate mengikuti tema situs. */
 [data-site-theme="dark"] { color-scheme: dark; }
 [data-site-theme="light"] { color-scheme: light; }
+
+/* Editor dashboard (mobile): beri ruang scroll di bawah canvas sebesar tinggi
+   keyboard virtual saat teks sedang diedit. --inline-keyboard-inset diset oleh
+   components/inline-edit/keyboard-scroll.ts. Minimum tetap 48vh (ruang bottom sheet). */
+@media (max-width: 767px) {
+  body.inline-editing-active #preview-scroll-container {
+    padding-bottom: max(48vh, calc(var(--inline-keyboard-inset, 0px) + 8rem));
+  }
+}
