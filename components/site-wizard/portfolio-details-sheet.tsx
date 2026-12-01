@@ -407,6 +407,33 @@ export function PortfolioDetailsSheet({
           </div>
         </div>
 
+        {/* ── Status upload CV — tampil untuk SEMUA goal (termasuk clients, yang menyembunyikan field URL) ── */}
+        <div className="space-y-1.5 empty:hidden">
+        {pendingFilename && cvState !== "error" && (
+          <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            <HardDrive className="h-3 w-3 shrink-0" />
+            <span>
+              {t(
+                "dashboard.wizard.portfolioDetailsCvLocalNotice",
+                "Tersimpan lokal ({file}) — akan diupload setelah login."
+              ).replace("{file}", pendingFilename)}
+            </span>
+          </p>
+        )}
+        {cvState === "error" && cvMessage && (
+          <p className="flex items-center gap-1 text-[11px] text-destructive">
+            <AlertCircle className="h-3 w-3 shrink-0" />
+            <span>{cvMessage}</span>
+          </p>
+        )}
+        {cvState === "success" && cvMessage && (
+          <p className="flex items-center gap-1 text-[11px] text-foreground/80">
+            <CheckCircle2 className="h-3 w-3 shrink-0" />
+            <span>{cvMessage}</span>
+          </p>
+        )}
+        </div>
+
         {/* ── CV URL (shown only when goal is hire or both; hidden for clients) ── */}
         {showCvUrlField && (
           <div className="space-y-1.5">
@@ -447,29 +474,6 @@ export function PortfolioDetailsSheet({
                 </div>
               )}
             </div>
-            {pendingFilename && cvState !== "error" && (
-              <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                <HardDrive className="h-3 w-3 shrink-0" />
-                <span>
-                  {t(
-                    "dashboard.wizard.portfolioDetailsCvLocalNotice",
-                    "Tersimpan lokal ({file}) — akan diupload setelah login."
-                  ).replace("{file}", pendingFilename)}
-                </span>
-              </p>
-            )}
-            {cvState === "error" && cvMessage && (
-              <p className="flex items-center gap-1 text-[11px] text-destructive">
-                <AlertCircle className="h-3 w-3 shrink-0" />
-                <span>{cvMessage}</span>
-              </p>
-            )}
-            {cvState === "success" && cvMessage && (
-              <p className="flex items-center gap-1 text-[11px] text-foreground/80">
-                <CheckCircle2 className="h-3 w-3 shrink-0" />
-                <span>{cvMessage}</span>
-              </p>
-            )}
           </div>
         )}
 

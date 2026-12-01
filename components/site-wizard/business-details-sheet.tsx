@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Phone, MapPin, ChevronDown, ChevronUp, Trophy } from "lucide-react";
 import { Button, Input, Textarea, Label, Badge, Dialog } from "webjoz-ui";
-import { normalizeWhatsapp } from "./helpers";
+import { parseWhatsapp } from "./helpers";
 import { useI18n } from "@/lib/i18n/context";
 
 interface BusinessDetailsSheetProps {
@@ -21,6 +21,13 @@ interface BusinessDetailsSheetProps {
   onSave: (whatsapp: string, serviceArea: string, extra?: { sellingPoints?: string[]; tagline?: string; proof?: string }) => void;
 }
 
+/** Selalu 3 slot keunggulan, meski yang tersimpan lebih sedikit. */
+const padPoints = (pts?: string[]): string[] => {
+  const base = (pts ?? []).slice(0, 3);
+  while (base.length < 3) base.push("");
+  return base;
+};
+
 export function BusinessDetailsSheet({
   isOpen,
   onClose,
@@ -32,10 +39,13 @@ export function BusinessDetailsSheet({
   const [areaDraft, setAreaDraft] = useState(chat.serviceArea || "");
   const [taglineDraft, setTaglineDraft] = useState(chat.tagline || "");
   const [proofDraft, setProofDraft] = useState(chat.proof || "");
-  const [sellingPointsDraft, setSellingPointsDraft] = useState<string[]>(
-    chat.sellingPoints?.length ? chat.sellingPoints : ["", "", ""]
-  );
+  const [sellingPointsDraft, setSellingPointsDraft] = useState<string[]>(padPoints(chat.sellingPoints));
   const [extraOpen, setExtraOpen] = useState(false);
+  const [waTouched, setWaTouched] = useState(false);
+
+  const waParsed = parseWhatsapp(waDraft);
+  const waInvalid = waParsed === null;
+  const showWaError = waInvalid && waTouched;
 
   React.useEffect(() => {
     if (isOpen) {
@@ -43,7 +53,8 @@ export function BusinessDetailsSheet({
       setAreaDraft(chat.serviceArea || "");
       setTaglineDraft(chat.tagline || "");
       setProofDraft(chat.proof || "");
-      setSellingPointsDraft(chat.sellingPoints?.length ? chat.sellingPoints : ["", "", ""]);
+      setSellingPointsDraft(padPoints(chat.sellingPoints));
+      setWaTouched(false);
     }
   }, [isOpen, chat.whatsapp, chat.serviceArea, chat.tagline, chat.proof, chat.sellingPoints]);
 
@@ -52,15 +63,19 @@ export function BusinessDetailsSheet({
     areaDraft === (chat.serviceArea || "") &&
     taglineDraft === (chat.tagline || "") &&
     proofDraft === (chat.proof || "") &&
-    JSON.stringify(sellingPointsDraft) === JSON.stringify(chat.sellingPoints?.length ? chat.sellingPoints : ["", "", ""]);
+    JSON.stringify(sellingPointsDraft) === JSON.stringify(padPoints(chat.sellingPoints));
 
   const handleSave = () => {
-    const finalWa = waDraft ? normalizeWhatsapp(waDraft) : "";
+    if (waInvalid) {
+      setWaTouched(true);
+      return;
+    }
     const cleanPoints = sellingPointsDraft.map((s) => s.trim()).filter(Boolean);
-    onSave(finalWa, areaDraft, {
-      sellingPoints: cleanPoints.length ? cleanPoints : undefined,
-      tagline: taglineDraft.trim() || undefined,
-      proof: proofDraft.trim() || undefined,
+    // Kirim nilai eksplisit (termasuk kosong) agar user bisa menghapus data yang sudah tersimpan.
+    onSave(waParsed ?? "", areaDraft.trim(), {
+      sellingPoints: cleanPoints,
+      tagline: taglineDraft.trim(),
+      proof: proofDraft.trim(),
     });
   };
 
@@ -101,7 +116,7 @@ export function BusinessDetailsSheet({
         <div className="flex gap-2 flex-wrap">
           <span className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-full border bg-muted/40 text-muted-foreground border-border">
             <Phone className="w-3 h-3" />
-            {waDraft ? t("dashboard.wizard.waSaved", "WA tersimpan") : t("dashboard.wizard.waEmpty", "WA belum diisi")}
+            {waDraft && !waInvalid ? t("dashboard.wizard.waSaved", "WA tersimpan") : t("dashboard.wizard.waEmpty", "WA belum diisi")}
           </span>
           <span className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-full border bg-muted/40 text-muted-foreground border-border">
             <MapPin className="w-3 h-3" />
@@ -119,11 +134,19 @@ export function BusinessDetailsSheet({
               type="tel"
               value={waDraft}
               onChange={(e) => setWaDraft(e.target.value)}
+              onBlur={() => setWaTouched(true)}
+              aria-invalid={showWaError}
               placeholder={t("dashboard.wizard.placeholderPhone", "cth. +6281234567890 atau 081234567890")}
             />
-            <p className="text-[10px] text-muted-foreground mt-1">
-              {t("dashboard.wizard.waHint", "Langsung jadi tombol chat di hero & footer")}
-            </p>
+            {showWaError ? (
+              <p className="text-[10px] text-destructive mt-1">
+                {t("dashboard.wizard.waInvalid", "Nomor WhatsApp tidak valid. Contoh: 081234567890 atau +6281234567890")}
+              </p>
+            ) : (
+              <p className="text-[10px] text-muted-foreground mt-1">
+                {t("dashboard.wizard.waHint", "Langsung jadi tombol chat di hero & footer")}
+              </p>
+            )}
           </div>
           <div>
             <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">

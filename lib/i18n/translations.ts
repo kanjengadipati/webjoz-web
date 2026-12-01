@@ -3791,6 +3791,7 @@ export interface Translations {
       waEmpty: string;
       areaEmpty: string;
       waHint: string;
+      waInvalid: string;
       serviceAreaHint: string;
       voiceNotAvailable: string;
       chooseMoreAppropriate: string;
@@ -8354,6 +8355,7 @@ export const translations: Record<Locale, Translations> = {
         waEmpty: "WA belum diisi",
         areaEmpty: "Area belum diisi",
         waHint: "Langsung jadi tombol chat di hero & footer",
+        waInvalid: "Nomor WhatsApp tidak valid. Contoh: 081234567890 atau +6281234567890",
         serviceAreaHint: "Informasi wilayah jangkauan atau lokasi operasional bisnis",
         voiceNotAvailable: "Browser Anda tidak mendukung fitur Voice/STT.",
         chooseMoreAppropriate: "Baik, silakan pilih yang lebih tepat:",
@@ -13086,6 +13088,7 @@ export const translations: Record<Locale, Translations> = {
         waEmpty: "WA not set",
         areaEmpty: "Area not set",
         waHint: "Becomes instant chat button in hero & footer",
+        waInvalid: "Invalid WhatsApp number. Example: 081234567890 or +6281234567890",
         serviceAreaHint: "Operational location or service coverage area",
         voiceNotAvailable: "Your browser does not support Voice/STT features.",
         chooseMoreAppropriate: "Sure, please choose a more appropriate one:",

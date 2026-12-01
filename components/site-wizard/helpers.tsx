@@ -113,6 +113,29 @@ export function normalizeWhatsapp(val: string): string {
   return digits.startsWith("0") ? "62" + digits.slice(1) : digits;
 }
 
+/**
+ * Parse nomor WhatsApp dari input bebas.
+ * - "" → "" (kosong diperbolehkan)
+ * - Nomor Indonesia (08…, 8…, 62…, +62…) → "62…" dengan 8–12 digit nasional
+ * - Nomor luar negeri hanya diterima bila ditulis dengan "+" (8–15 digit)
+ * - Selain itu → null (tidak valid)
+ */
+export function parseWhatsapp(val: string): string | null {
+  const raw = (val || "").trim();
+  if (!raw) return "";
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return null;
+  let national: string | null = null;
+  if (digits.startsWith("62")) national = digits.slice(2);
+  else if (digits.startsWith("0")) national = digits.slice(1);
+  else if (digits.startsWith("8")) national = digits;
+  if (national !== null) {
+    return /^8\d{7,11}$/.test(national) ? "62" + national : null;
+  }
+  if (raw.startsWith("+") && digits.length >= 8 && digits.length <= 15) return digits;
+  return null;
+}
+
 export function generateSubdomain(name: string): string {
   return (
     name.toLowerCase().replace(/[^a-z0-9-]/g, "") +

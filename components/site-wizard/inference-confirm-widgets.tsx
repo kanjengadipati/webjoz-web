@@ -221,6 +221,12 @@ export function InferenceConfirmCard({
     if (isLocked) setEditing(null);
   }, [isLocked]);
 
+  // Sinkronkan draftArea bila lokasi diubah dari luar kartu (mis. dialog "Lengkapi Data"),
+  // supaya handleContinue tidak menimpa nilai baru dengan draft lama.
+  useEffect(() => {
+    setDraftArea(chat.serviceArea || "");
+  }, [chat.serviceArea]);
+
   // Keep draftDesc in sync if chat.description gets populated by AI
   useEffect(() => {
     const cur = chat.descriptionRef?.current || chat.description || "";
@@ -341,10 +347,18 @@ export function InferenceConfirmCard({
   useEffect(() => {
     if (isLocked) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && editing === null) {
-        e.preventDefault();
-        handleContinue();
+      if (e.key !== "Enter" || e.defaultPrevented || editing !== null) return;
+      // Jangan bajak Enter dari dialog (Lengkapi Data), field input, atau tombol yang sedang fokus.
+      const el = e.target as HTMLElement | null;
+      if (
+        el?.closest?.(
+          'input, textarea, select, button, a, [contenteditable="true"], [role="dialog"], [aria-modal="true"], [role="listbox"], [role="menu"]'
+        )
+      ) {
+        return;
       }
+      e.preventDefault();
+      handleContinue();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
