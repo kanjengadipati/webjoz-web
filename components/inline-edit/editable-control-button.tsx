@@ -1,7 +1,15 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { Check, Pencil } from "lucide-react";
+import React, { useCallback, useRef, useState } from "react";
+import { MousePointerClick, Pencil } from "lucide-react";
+import {
+  TouchEditMenu,
+  TouchEditMenuButton,
+  findInlinePencil,
+  isEditingInside,
+  startInlineEdit,
+  useTouchEditMode,
+} from "./touch-edit-menu";
 
 export interface EditableControlButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -17,9 +25,11 @@ export interface EditableControlButtonProps
 /**
  * Wrapper untuk tombol kontrol (<button>) seperti tab, filter pill, accordion,
  * atau submit button yang berisi InlineText.
- * - Di preview/live (!editable) atau desktop (hover:hover): berperilaku seperti <button> biasa.
- * - Di editor mobile/touch (hover: none): tap memunculkan mini popover (Edit Teks | Pilih)
- *   agar user tidak salah tap saat ingin mengedit label.
+ * - Di preview/live (!editable) atau desktop (hover:hover, lebar ≥ 768): <button> biasa.
+ * - Di editor sentuh/sempit: tap memunculkan popover (Edit Teks | Pilih) agar user
+ *   tidak salah tap saat ingin mengedit label.
+ * - Saat teks sedang diedit, tap di dalam teks hanya memindahkan kursor — aksi/submit
+ *   tombol TIDAK dijalankan.
  */
 export function EditableControlButton({
   editable = false,
@@ -33,38 +43,26 @@ export function EditableControlButton({
 }: EditableControlButtonProps) {
   const isEN = language === "en";
   const containerRef = useRef<HTMLSpanElement>(null);
+  const touchMode = useTouchEditMode();
   const [touchMenuOpen, setTouchMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setTouchMenuOpen(false), []);
 
-  useEffect(() => {
-    if (!touchMenuOpen) return;
-    const handleOutside = (e: PointerEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setTouchMenuOpen(false);
-      }
-    };
-    document.addEventListener("pointerdown", handleOutside);
-    return () => document.removeEventListener("pointerdown", handleOutside);
-  }, [touchMenuOpen]);
+  // Cegah submit/aksi bawaan saat user hanya memindahkan kursor di teks yang diedit.
+  const handleClickCapture = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (editable && isEditingInside(containerRef.current)) e.preventDefault();
+  };
 
   const handleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (!editable) {
+    if (!editable || !touchMode) {
       onClick?.(e);
       return;
     }
-
-    const isTouchDevice =
-      typeof window !== "undefined" &&
-      window.matchMedia("(hover: none), (max-width: 767px)").matches;
-    if (!isTouchDevice) {
+    if (isEditingInside(containerRef.current)) return;
+    // Tidak ada teks yang bisa diedit di dalam tombol ini → perilaku tombol normal.
+    if (!findInlinePencil(containerRef.current)) {
       onClick?.(e);
       return;
     }
-
-    const active = document.activeElement as HTMLElement | null;
-    if (active && containerRef.current?.contains(active) && active.isContentEditable) {
-      return;
-    }
-
     e.preventDefault();
     e.stopPropagation();
     setTouchMenuOpen((prev) => !prev);
@@ -72,13 +70,16 @@ export function EditableControlButton({
 
   const triggerEditText = () => {
     setTouchMenuOpen(false);
-    const el = containerRef.current?.querySelector<HTMLElement>("[contenteditable]");
-    el?.focus();
+    startInlineEdit(containerRef.current);
   };
 
   const triggerAction = (e: React.MouseEvent<HTMLButtonElement>) => {
     setTouchMenuOpen(false);
     onClick?.(e);
+    // Tombol submit: popover menahan klik asli, jadi submit form dijalankan manual.
+    if (type === "submit" && !e.defaultPrevented) {
+      containerRef.current?.closest("form")?.requestSubmit();
+    }
   };
 
   if (!editable) {
@@ -93,36 +94,28 @@ export function EditableControlButton({
     <span ref={containerRef} className="relative inline-flex items-center">
       <button
         type={type}
-        className={`${className} !overflow-visible group/inline [@media(hover:none)]:[&_[data-inline-pencil]]:hidden`}
+        className={`${className} !overflow-visible group/inline ${
+          touchMode ? "[&_[data-inline-pencil]]:hidden" : ""
+        }`}
+        onClickCapture={handleClickCapture}
         onClick={handleButtonClick}
         {...rest}
       >
         {children}
       </button>
       {touchMenuOpen && (
-        <div
-          role="menu"
-          className="absolute right-0 top-full mt-1.5 z-50 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-150"
-        >
-          <button
-            type="button"
-            onClick={triggerEditText}
-            aria-label={isEN ? "Edit Text" : "Edit Teks"}
-            title={isEN ? "Edit Text" : "Edit Teks"}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-white shadow-lg hover:bg-slate-800 active:scale-95 transition-all cursor-pointer"
-          >
+        <TouchEditMenu anchorRef={containerRef} onClose={closeMenu}>
+          <TouchEditMenuButton label={isEN ? "Edit Text" : "Edit Teks"} onClick={triggerEditText}>
             <Pencil className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
+          </TouchEditMenuButton>
+          <TouchEditMenuButton
+            label={actionLabel || (isEN ? "Select" : "Pilih")}
             onClick={triggerAction}
-            aria-label={actionLabel || (isEN ? "Select" : "Pilih")}
-            title={actionLabel || (isEN ? "Select" : "Pilih")}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-slate-200 shadow-lg hover:bg-slate-800 hover:text-white active:scale-95 transition-all cursor-pointer"
+            muted
           >
-            <Check className="h-4 w-4" />
-          </button>
-        </div>
+            <MousePointerClick className="h-4 w-4" />
+          </TouchEditMenuButton>
+        </TouchEditMenu>
       )}
     </span>
   );

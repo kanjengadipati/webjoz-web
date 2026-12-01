@@ -1,7 +1,15 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { ExternalLink, Pencil } from "lucide-react";
+import {
+  TouchEditMenu,
+  TouchEditMenuButton,
+  findInlinePencil,
+  isEditingInside,
+  startInlineEdit,
+  useTouchEditMode,
+} from "./touch-edit-menu";
 
 export interface EditableActionLinkProps
   extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -15,8 +23,10 @@ export interface EditableActionLinkProps
 /**
  * Wrapper untuk tombol aksi (<a href=...>) yang berisi InlineText.
  * - Di preview/live (!editable): merender <a> biasa tanpa wrapper tambahan.
- * - Di editor (editable): menambahkan mini popover (Edit Teks | Buka Link) saat
- *   tap di perangkat sentuh (hover: none) agar tidak salah tap ke link.
+ * - Di editor (editable) desktop: klik teks mengedit lewat pensil, link tidak ikut terbuka.
+ * - Di editor (editable) sentuh/sempit: tap memunculkan popover (Edit Teks | Buka Link)
+ *   sehingga edit teks dan membuka link bisa dipilih tanpa salah tap.
+ * - Saat teks sedang diedit, tap di dalam teks hanya memindahkan kursor — link TIDAK terbuka.
  */
 export function EditableActionLink({
   editable = false,
@@ -30,41 +40,37 @@ export function EditableActionLink({
 }: EditableActionLinkProps) {
   const isEN = language === "en";
   const containerRef = useRef<HTMLSpanElement>(null);
+  const touchMode = useTouchEditMode();
   const [touchMenuOpen, setTouchMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setTouchMenuOpen(false), []);
 
-  useEffect(() => {
-    if (!touchMenuOpen) return;
-    const handleOutside = (e: PointerEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setTouchMenuOpen(false);
-      }
-    };
-    document.addEventListener("pointerdown", handleOutside);
-    return () => document.removeEventListener("pointerdown", handleOutside);
-  }, [touchMenuOpen]);
+  // Tap kursor di dalam teks yang sedang diedit: InlineText hanya stopPropagation,
+  // aksi default <a> (navigasi/buka tab) tetap jalan kecuali dicegah di sini (capture).
+  const handleClickCapture = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (editable && isEditingInside(containerRef.current)) e.preventDefault();
+  };
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    onClick?.(e);
-    if (e.defaultPrevented || !editable) return;
-
-    const isTouchDevice =
-      typeof window !== "undefined" &&
-      window.matchMedia("(hover: none), (max-width: 767px)").matches;
-    if (!isTouchDevice) return;
-
-    const active = document.activeElement as HTMLElement | null;
-    if (active && containerRef.current?.contains(active) && active.isContentEditable) {
+    if (!editable || !touchMode) {
+      onClick?.(e);
       return;
     }
-
+    if (isEditingInside(containerRef.current)) {
+      e.preventDefault();
+      return;
+    }
+    // Tidak ada teks yang bisa diedit di dalam link ini → perilaku link normal.
+    if (!findInlinePencil(containerRef.current)) {
+      onClick?.(e);
+      return;
+    }
     e.preventDefault();
     setTouchMenuOpen((prev) => !prev);
   };
 
   const triggerEditText = () => {
     setTouchMenuOpen(false);
-    const el = containerRef.current?.querySelector<HTMLElement>("[contenteditable]");
-    el?.focus();
+    startInlineEdit(containerRef.current);
   };
 
   const triggerOpenLink = () => {
@@ -97,36 +103,28 @@ export function EditableActionLink({
       <a
         href={href}
         target={target}
-        className={`${className} !overflow-visible group/inline [@media(hover:none)]:[&_[data-inline-pencil]]:hidden`}
+        className={`${className} !overflow-visible group/inline ${
+          touchMode ? "[&_[data-inline-pencil]]:hidden" : ""
+        }`}
+        onClickCapture={handleClickCapture}
         onClick={handleLinkClick}
         {...rest}
       >
         {children}
       </a>
       {touchMenuOpen && (
-        <div
-          role="menu"
-          className="absolute right-0 top-full mt-1.5 z-50 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-150"
-        >
-          <button
-            type="button"
-            onClick={triggerEditText}
-            aria-label={isEN ? "Edit Text" : "Edit Teks"}
-            title={isEN ? "Edit Text" : "Edit Teks"}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-white shadow-lg hover:bg-slate-800 active:scale-95 transition-all cursor-pointer"
-          >
+        <TouchEditMenu anchorRef={containerRef} onClose={closeMenu}>
+          <TouchEditMenuButton label={isEN ? "Edit Text" : "Edit Teks"} onClick={triggerEditText}>
             <Pencil className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
+          </TouchEditMenuButton>
+          <TouchEditMenuButton
+            label={isEN ? "Open Link" : "Buka Link"}
             onClick={triggerOpenLink}
-            aria-label={isEN ? "Open Link" : "Buka Link"}
-            title={isEN ? "Open Link" : "Buka Link"}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-slate-200 shadow-lg hover:bg-slate-800 hover:text-white active:scale-95 transition-all cursor-pointer"
+            muted
           >
             <ExternalLink className="h-4 w-4" />
-          </button>
-        </div>
+          </TouchEditMenuButton>
+        </TouchEditMenu>
       )}
     </span>
   );
