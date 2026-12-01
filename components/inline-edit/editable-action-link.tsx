@@ -97,7 +97,7 @@ export function EditableActionLink({
       <a
         href={href}
         target={target}
-        className={`${className} !overflow-visible group/inline${touchMenuOpen ? " [&_[data-inline-pencil]]:hidden" : ""}`}
+        className={`${className} !overflow-visible group/inline [@media(hover:none)]:[&_[data-inline-pencil]]:hidden`}
         onClick={handleLinkClick}
         {...rest}
       >
@@ -106,25 +106,25 @@ export function EditableActionLink({
       {touchMenuOpen && (
         <div
           role="menu"
-          className="absolute -top-3.5 -right-2 z-50 flex items-center gap-1 animate-in fade-in zoom-in-95 duration-150"
+          className="absolute right-0 top-full mt-1.5 z-50 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-150"
         >
           <button
             type="button"
             onClick={triggerEditText}
             aria-label={isEN ? "Edit Text" : "Edit Teks"}
             title={isEN ? "Edit Text" : "Edit Teks"}
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-white shadow-md hover:bg-slate-800 active:scale-95 transition-all cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-white shadow-lg hover:bg-slate-800 active:scale-95 transition-all cursor-pointer"
           >
-            <Pencil className="h-3.5 w-3.5" />
+            <Pencil className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={triggerOpenLink}
             aria-label={isEN ? "Open Link" : "Buka Link"}
             title={isEN ? "Open Link" : "Buka Link"}
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-slate-200 shadow-md hover:bg-slate-800 hover:text-white active:scale-95 transition-all cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-900/95 text-slate-200 shadow-lg hover:bg-slate-800 hover:text-white active:scale-95 transition-all cursor-pointer"
           >
-            <ExternalLink className="h-3.5 w-3.5" />
+            <ExternalLink className="h-4 w-4" />
           </button>
         </div>
       )}
