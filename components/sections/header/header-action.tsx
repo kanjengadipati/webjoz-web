@@ -38,7 +38,7 @@ export default function HeaderAction({
   const action = portfolioHeaderAction(header, design_token, language);
   const strings = headerActionStrings(language);
   const editable = isEditorMode && editorChrome !== false;
-  const linkClassName = editable ? `${className} !overflow-visible` : className;
+  const linkClassName = editable ? `${className} !overflow-visible group/inline` : className;
 
   if (action.kind === "contact" && action.cvMissing && editable) {
     return (
