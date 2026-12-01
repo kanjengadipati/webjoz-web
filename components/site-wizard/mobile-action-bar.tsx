@@ -1,23 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Palette, Pencil, Check } from "lucide-react";
+import { Palette, Pencil } from "lucide-react";
 import { useWizardPreview } from "./use-wizard-preview";
 import { useWizardDevice } from "./use-wizard-device";
 import { useI18n } from "@/lib/i18n/context";
-import { BottomNavBar } from "webjoz-ui";
+import { BottomNavBar, type BottomNavItem } from "webjoz-ui";
 
 interface MobileActionBarProps {
   preview: ReturnType<typeof useWizardPreview>;
   device: ReturnType<typeof useWizardDevice>;
-  onOpenSheet: () => void;
   onGoToEditor: () => void;
   onOpenTheme?: () => void;
-  showLengkapiHint?: boolean;
   showEditPublishHint?: boolean;
   isInlineEditing?: boolean;
-  /** Sembunyikan tombol Lengkapi Data kalau data sudah lengkap */
-  dataAlreadyComplete?: boolean;
 }
 
 /** Tooltip bubble — reused for both edu tooltip and hints */
@@ -39,19 +35,19 @@ function TooltipBubble({ title, desc }: { title: string; desc: string }) {
 export function MobileActionBar({
   preview,
   device,
-  onOpenSheet,
   onGoToEditor,
   onOpenTheme,
-  showLengkapiHint = false,
   showEditPublishHint = false,
   isInlineEditing = false,
-  dataAlreadyComplete = false,
 }: MobileActionBarProps) {
   const { t } = useI18n();
 
   // Show "Tema" edu tooltip only on first visit
   const [showTemaHint, setShowTemaHint] = useState(false);
+  const hasThemePanel = Boolean(onOpenTheme);
   useEffect(() => {
+    // Tooltip "Branding" hanya relevan bila tombolnya ada (feature flag THEME_PANEL aktif).
+    if (!hasThemePanel) return;
     if (!device.isMobile || device.mobileScreen !== "preview" || preview.previewState !== "result") return;
     try {
       if (!localStorage.getItem("wiz_tema_hint_seen")) {
@@ -66,7 +62,7 @@ export function MobileActionBar({
         return () => clearTimeout(timer);
       }
     } catch { /* localStorage unavailable */ }
-  }, [device.isMobile, device.mobileScreen, preview.previewState]);
+  }, [hasThemePanel, device.isMobile, device.mobileScreen, preview.previewState]);
 
   if (!device.isMobile || device.mobileScreen !== "preview" || preview.previewState !== "result") {
     return null;
@@ -74,20 +70,12 @@ export function MobileActionBar({
 
   const temaLabel = t("dashboard.wizard.theme.openPanel", "Branding");
   const editLabel = t("dashboard.wizard.btnEditPublish", "Edit & Publish");
-  const lengkapiLabel = t("dashboard.wizard.btnCompleteData", "Lengkapi");
 
   // Hint tooltips above center and right items
   const editPublishHintNode = showEditPublishHint ? (
     <TooltipBubble
       title={t("dashboard.wizard.mobileEditPublishHintTitle", "✏️ Bebas atur & sesuaikan!")}
       desc={t("dashboard.wizard.mobileEditPublishHintDesc", "Full edit, ubah, atau hapus section")}
-    />
-  ) : undefined;
-
-  const lengkapiHintNode = showLengkapiHint ? (
-    <TooltipBubble
-      title={t("dashboard.wizard.mobileHintTitle", "📋 Tambah nomor WA & area")}
-      desc={t("dashboard.wizard.mobileHintDesc", "Supaya tombol kontak aktif")}
     />
   ) : undefined;
 
@@ -118,6 +106,24 @@ export function MobileActionBar({
     </button>
   );
 
+  // Item samping: hanya "Branding" (bila panel tema aktif). BottomNavBar menjaga pill
+  // "Edit & Publish" tetap di tengah untuk 0 atau 1 item (spacer otomatis).
+  const sideItems: BottomNavItem[] = onOpenTheme
+    ? [
+        {
+          id: "tema",
+          icon: Palette,
+          label: temaLabel,
+          onClick: () => {
+            setShowTemaHint(false);
+            try { localStorage.setItem("wiz_tema_hint_seen", "1"); } catch { /* noop */ }
+            onOpenTheme();
+          },
+          tooltip: temaTooltipNode,
+        },
+      ]
+    : [];
+
   return (
     <div
       className={`absolute bottom-0 left-0 right-0 z-50 transition-all duration-300 ease-out ${
@@ -130,44 +136,7 @@ export function MobileActionBar({
         centerLabel={editLabel}
         onCenterPress={onGoToEditor}
         centerContent={centerContent}
-        items={dataAlreadyComplete ? [
-          {
-            id: "tema",
-            icon: Palette,
-            label: temaLabel,
-            onClick: () => {
-              setShowTemaHint(false);
-              try { localStorage.setItem("wiz_tema_hint_seen", "1"); } catch { /* noop */ }
-              onOpenTheme?.();
-            },
-            tooltip: temaTooltipNode,
-          },
-          {
-            id: "data-done",
-            icon: Check,
-            label: t("dashboard.wizard.dataComplete", "Data lengkap"),
-            active: true,
-          },
-        ] : [
-          {
-            id: "tema",
-            icon: Palette,
-            label: temaLabel,
-            onClick: () => {
-              setShowTemaHint(false);
-              try { localStorage.setItem("wiz_tema_hint_seen", "1"); } catch { /* noop */ }
-              onOpenTheme?.();
-            },
-            tooltip: temaTooltipNode,
-          },
-          {
-            id: "lengkapi",
-            icon: Plus,
-            label: lengkapiLabel,
-            onClick: onOpenSheet,
-            tooltip: lengkapiHintNode,
-          },
-        ]}
+        items={sideItems}
       />
     </div>
   );

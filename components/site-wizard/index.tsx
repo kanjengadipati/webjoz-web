@@ -57,8 +57,6 @@ import {
   Palette,
   Pencil,
   PencilRuler,
-  Phone,
-  Plus,
   RefreshCw,
   RotateCcw,
   Scale,
@@ -455,8 +453,8 @@ export function SiteWizard({
     setEditingText("");
   };
 
-  // One-time edu tooltips for "Lengkapi Data" and "Edit & Publikasikan" buttons
-  const [showLengkapiHint, setShowLengkapiHint] = useState(false);
+  // One-time edu tooltip for the "Edit & Publikasikan" button.
+  // (Tombol "Lengkapi Data" tidak ada di preview pasca-generate: edit data dilakukan di sidebar Editor.)
   const [showEditPublishHint, setShowEditPublishHint] = useState(false);
   const actionHintsShownRef = React.useRef(false);
 
@@ -1615,10 +1613,8 @@ export function SiteWizard({
       if (!localStorage.getItem("wiz_action_hints_seen")) {
         // Tunggu sampai success toast selesai (~6 detik) baru tampilkan hint
         setTimeout(() => {
-          setShowLengkapiHint(true);
           setShowEditPublishHint(true);
           setTimeout(() => {
-            setShowLengkapiHint(false);
             setShowEditPublishHint(false);
             try { localStorage.setItem("wiz_action_hints_seen", "1"); } catch { /* noop */ }
           }, 10000);
@@ -1839,7 +1835,6 @@ export function SiteWizard({
                     if (isIndividualWizard({ entity: chat.entity, archetype: chat.archetypeRef?.current, businessType: chat.businessType })) {
                       chat.setPortfolioDetailsOpen(true);
                     } else {
-                      setShowLengkapiHint(false);
                       setSheetOpen(true);
                     }
                   }}
@@ -3124,48 +3119,6 @@ export function SiteWizard({
           {preview.previewState === "result" && (
             <div className="hidden md:flex absolute bottom-6 right-6 z-40 gap-2 items-end">
 
-              {/* Lengkapi Data — hanya tampil kalau data belum lengkap */}
-              {!(chat.whatsapp && chat.serviceArea && chat.sellingPoints?.some(Boolean)) && (
-              <div className="relative">
-                {showLengkapiHint && (
-                  <div className="absolute bottom-full right-0 mb-3 z-50 pointer-events-auto animate-in fade-in slide-in-from-bottom-2 duration-300 w-[240px]">
-                    <div className="relative bg-[#1a1d24] border border-white/10 text-slate-200 rounded-2xl p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md">
-                      <button
-                        type="button"
-                        onClick={() => setShowLengkapiHint(false)}
-                        className="absolute top-2.5 right-2.5 text-slate-500 hover:text-white transition-colors p-0.5 rounded cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                      <div className="flex items-start gap-2.5">
-                        <div className="w-6 h-6 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 mt-0.5">
-                          <Phone className="w-3.5 h-3.5 text-slate-200" />
-                        </div>
-                        <div className="space-y-1 pr-3">
-                          <p className="text-xs font-bold text-slate-100 leading-tight">
-                            {t("dashboard.wizard.completeContactDataTitle", "Lengkapi data kontak")}
-                          </p>
-                          <p className="text-[11px] text-slate-400 leading-snug">
-                            {t("dashboard.wizard.completeContactDataDesc", "Tambah nomor WA supaya tombol kontak di website aktif.")}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="absolute -bottom-1.5 right-[28px] w-3 h-3 bg-[#1a1d24] border-r border-b border-white/10 transform rotate-45" />
-                    </div>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => { setShowLengkapiHint(false); setSheetOpen(true); }}
-                  className="flex items-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold bg-white text-slate-900 shadow-[0_8px_25px_rgba(0,0,0,0.2)] transition-all hover:scale-105 active:scale-95 hover:brightness-110 active:brightness-95"
-                >
-                  <Plus className="h-4 w-4" />
-                  {t("dashboard.wizard.btnCompleteData", "Lengkapi Data")}
-                </button>
-
-
-              </div>
-              )}
 
               {/* Edit & Publikasikan */}
               <div className="relative">
@@ -3242,13 +3195,10 @@ export function SiteWizard({
         <MobileActionBar
           preview={preview}
           device={device}
-          onOpenSheet={() => { setShowLengkapiHint(false); setSheetOpen(true); }}
           onGoToEditor={() => { setShowEditPublishHint(false); handleGoToEditor(); }}
           onOpenTheme={FEATURE_FLAGS.THEME_PANEL ? () => setThemeSheetOpen(true) : undefined}
-          showLengkapiHint={showLengkapiHint}
           showEditPublishHint={showEditPublishHint}
           isInlineEditing={isInlineEditing}
-          dataAlreadyComplete={Boolean(chat.whatsapp && chat.serviceArea && chat.sellingPoints?.some(Boolean))}
         />
       )}
 
