@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Spinner } from "webjoz-ui";
 import { useAuthToken, useAuthReady } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { useToast } from "@/components/toast-provider";
@@ -438,18 +438,11 @@ export default function PublicWizardPage() {
     <Suspense
       fallback={
         <div
-          className="min-h-screen text-white flex flex-col items-center justify-center gap-8"
+          className="min-h-screen text-white flex flex-col items-center justify-center gap-4"
           style={{ background: "linear-gradient(160deg, #090d1f 0%, #05070f 100%)" }}
         >
-          <div className="relative">
-            <div className="w-20 h-20 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center">
-              <Loader2 className="w-9 h-9 text-primary animate-spin" />
-            </div>
-            <div className="absolute -inset-2 rounded-3xl border border-primary/20 animate-ping opacity-30" />
-          </div>
-          <div className="text-center space-y-2">
-            <p className="text-white font-semibold text-lg">Memuat halaman...</p>
-          </div>
+          <Spinner size="lg" className="text-white" />
+          <p className="text-sm font-medium text-white/80">Memuat halaman...</p>
         </div>
       }
     >
