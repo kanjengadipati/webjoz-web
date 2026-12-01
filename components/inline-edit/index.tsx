@@ -588,7 +588,7 @@ export function InlineText({
         {justSaved ? (
           <Check className="w-3.5 h-3.5 sm:w-3 sm:h-3 text-white stroke-[3] animate-in zoom-in-75 duration-150" style={{ width: 14, height: 14 }} />
         ) : aiWriting ? (
-          <Loader2 className="w-3.5 h-3.5 sm:w-3 sm:h-3 animate-spin text-white" style={{ width: 14, height: 14 }} />
+          <Loader2 className="w-3.5 h-3.5 sm:w-3 sm:h-3 animate-spin text-slate-950" style={{ width: 14, height: 14 }} />
         ) : isFocused ? (
           showAiButton || showRegenButton ? (
             <AiRefreshIcon className="w-3.5 h-3.5 sm:w-3 sm:h-3 text-white animate-in zoom-in-75 duration-150" style={{ width: 14, height: 14 }} />
