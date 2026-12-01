@@ -489,6 +489,8 @@ export function InlineText({
           }
         }}
         onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
           if (justSaved || aiWriting) return;
           if (isFocused) {
             if (showAiButton) {
