@@ -21,6 +21,7 @@ import ContactSectionInner from "../sections/contact";
 import MenuSectionInner from "../sections/menu";
 import CatalogSectionInner from "../sections/catalog";
 import type { TemplateProps } from "./types";
+import { EditableActionLink } from "../inline-edit";
 
 export const TemplateMinimalist: React.FC<TemplateProps> = ({
   content, design_token, onSubmitLead, leadSubmitting = false, leadSuccess = false, leadError = null,
@@ -161,9 +162,9 @@ export const TemplateMinimalist: React.FC<TemplateProps> = ({
               <InlineText section="cta" fieldKey="headline" value={c.headline} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "cta"} multiline as="h2" className="text-3xl md:text-5xl font-light tracking-tight leading-tight max-w-2xl" style={{ color: "#F4F4F5", ...headingVars }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
               {c.subheadline && <InlineText section="cta" fieldKey="subheadline" value={c.subheadline} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "cta"} multiline as="p" className="text-sm font-light max-w-xl" style={{ color: zinc500 }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />}
               <div className="flex flex-col sm:flex-row items-start gap-4 pt-4">
-                <a href={c.button_url} className="inline-flex items-center gap-2 px-6 py-3.5 text-xs font-semibold uppercase tracking-widest transition-all hover:opacity-80" style={{ background: "#F4F4F5", color: zinc900 }}>
+                <EditableActionLink editable={Boolean(isEditorMode)} href={c.button_url} className="inline-flex items-center gap-2 px-6 py-3.5 text-xs font-semibold uppercase tracking-widest transition-all hover:opacity-80" style={{ background: "#F4F4F5", color: zinc900 }}>
                   <InlineText section="cta" fieldKey="button_text" value={c.button_text} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "cta"} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /> <ArrowRight className="w-4 h-4" />
-                </a>
+                </EditableActionLink>
                 {c.trust_signal && <InlineText section="cta" fieldKey="trust_signal" value={c.trust_signal} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "cta"} as="span" className="text-[11px] font-light self-center" style={{ color: zinc500 }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />}
               </div>
             </div>

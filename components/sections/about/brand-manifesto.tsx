@@ -3,6 +3,7 @@ import React from "react";
 import { ArrowRight } from "lucide-react";
 import { InlineText } from "../../templates/shared";
 import type { AboutVariantProps } from "./classic";
+import { EditableActionLink } from "../../inline-edit";
 
 export default function AboutBrandManifesto({
   about: a,
@@ -119,7 +120,7 @@ export default function AboutBrandManifesto({
             />
 
             <div className="pt-2">
-              <a
+              <EditableActionLink editable={Boolean(isEditorMode)}
                 href={a.cv_url || "#contact"}
                 target={a.cv_url ? "_blank" : undefined}
                 rel={a.cv_url ? "noopener noreferrer" : undefined}
@@ -149,7 +150,7 @@ export default function AboutBrandManifesto({
                   onEditingStateChange={onEditingStateChange}
                 />
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </EditableActionLink>
             </div>
           </div>
         </div>

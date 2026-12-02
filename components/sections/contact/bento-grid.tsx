@@ -6,6 +6,7 @@ import DynamicLeadForm from "./lead-form";
 import InlineMapPicker from "./inline-map-picker";
 import { InlineText } from "../../templates/shared";
 import { contactStrings } from "./contact-strings";
+import { EditableActionLink } from "../../inline-edit";
 
 function mapsDirUrl(c: ContactVariantProps["contact"]): string {
   if (!c.address) return "";
@@ -443,7 +444,7 @@ export default function BentoGrid({
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.375rem" }}>
                   {socialLinks.map((s, si) => (
-                    <a
+                    <EditableActionLink editable={Boolean(isEditorMode)}
                       key={`${s.platform}-${si}`}
                       href={s.url}
                       target="_blank"
@@ -470,7 +471,7 @@ export default function BentoGrid({
                         onEditingStateChange={onEditingStateChange}
                         as="span"
                       />
-                    </a>
+                    </EditableActionLink>
                   ))}
                 </div>
               </div>

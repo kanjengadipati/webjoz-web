@@ -4,6 +4,7 @@ import { Sparkles, TrendingUp, Users, ArrowRight } from "lucide-react";
 import { InlineText, InlineImage } from "../../templates/shared";
 import PhotoCredit from "../PhotoCredit";
 import type { AboutVariantProps } from "./classic";
+import { EditableActionLink } from "../../inline-edit";
 
 export default function AboutBentoGrid({
   about: a,
@@ -108,7 +109,7 @@ export default function AboutBentoGrid({
 
           {Boolean(a.cv_url?.trim()) ? (
             <div className="pt-2">
-              <a
+              <EditableActionLink editable={Boolean(isEditorMode)}
                 href={a.cv_url}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -138,11 +139,11 @@ export default function AboutBentoGrid({
                   onEditingStateChange={onEditingStateChange}
                 />
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </EditableActionLink>
             </div>
           ) : (
             <div className="pt-1">
-              <a
+              <EditableActionLink editable={Boolean(isEditorMode)}
                 href="#contact"
                 style={{
                   display: "inline-flex",
@@ -170,7 +171,7 @@ export default function AboutBentoGrid({
                   onEditingStateChange={onEditingStateChange}
                 />
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </EditableActionLink>
             </div>
           )}
         </div>

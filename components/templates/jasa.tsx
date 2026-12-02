@@ -24,6 +24,7 @@ import { BlogPostsSection } from "./blog-section";
 import { buildCssVars, resolveSiteTheme, loadGoogleFont, headingVars, filterEmptySections, getSectionVariant, computePrimaryFg, withoutHidden } from "./helpers";
 import PhotoCredit from "../sections/PhotoCredit";
 import type { TemplateProps } from "./types";
+import { EditableActionLink } from "../inline-edit";
 
 export const TemplateJasa: React.FC<TemplateProps> = ({
   content, design_token, onSubmitLead, leadSubmitting = false, leadSuccess = false, leadError = null,
@@ -244,7 +245,7 @@ export const TemplateJasa: React.FC<TemplateProps> = ({
                   onEditingStateChange={onEditingStateChange}
                 />
                 <div className="pt-4">
-                  <a
+                  <EditableActionLink editable={Boolean(isEditorMode)}
                     href={cta.button_url}
                     className="min-h-11 px-8 py-4 bg-[var(--dt-primary)] hover:bg-[var(--dt-primary-hover)] rounded-[var(--dt-radius)] font-bold shadow-md transition-all inline-flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-[var(--dt-primary)] focus:ring-offset-2 focus:ring-offset-[var(--dt-bg)]" style={{ color: "var(--dt-cta-text)" }}
                   >
@@ -260,7 +261,7 @@ export const TemplateJasa: React.FC<TemplateProps> = ({
                       onEditingStateChange={onEditingStateChange}
                     />
                     <ArrowRight className="w-4 h-4" />
-                  </a>
+                  </EditableActionLink>
                 </div>
               </div>
             </div>

@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { InlineText, InlineImage } from "../../templates/shared";
 import PhotoCredit from "../PhotoCredit";
 import type { AboutVariantProps } from "./classic";
+import { EditableActionLink } from "../../inline-edit";
 
 export default function AboutEditorialMagazine({
   about: a,
@@ -113,7 +114,7 @@ export default function AboutEditorialMagazine({
           />
 
           <div className="pt-2">
-            <a
+            <EditableActionLink editable={Boolean(isEditorMode)}
               href={a.cv_url || "#contact"}
               target={a.cv_url ? "_blank" : undefined}
               rel={a.cv_url ? "noopener noreferrer" : undefined}
@@ -135,7 +136,7 @@ export default function AboutEditorialMagazine({
                 />
               </span>
               <ArrowUpRight className="w-4 h-4 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-            </a>
+            </EditableActionLink>
           </div>
         </div>
 

@@ -4,6 +4,7 @@ import { Quote, ArrowRight, Award } from "lucide-react";
 import { InlineText, InlineImage } from "../../templates/shared";
 import PhotoCredit from "../PhotoCredit";
 import type { AboutVariantProps } from "./classic";
+import { EditableActionLink } from "../../inline-edit";
 
 export default function AboutFounderSpotlight({
   about: a,
@@ -203,7 +204,7 @@ export default function AboutFounderSpotlight({
           {/* Digital Signature Accent & Action Link */}
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
             {Boolean(a.cv_url?.trim()) ? (
-              <a
+              <EditableActionLink editable={Boolean(isEditorMode)}
                 href={a.cv_url}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -233,9 +234,9 @@ export default function AboutFounderSpotlight({
                   onEditingStateChange={onEditingStateChange}
                 />
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </EditableActionLink>
             ) : (
-              <a
+              <EditableActionLink editable={Boolean(isEditorMode)}
                 href="#contact"
                 style={{
                   display: "inline-flex",
@@ -263,7 +264,7 @@ export default function AboutFounderSpotlight({
                   onEditingStateChange={onEditingStateChange}
                 />
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </EditableActionLink>
             )}
 
             {/* Stylized Signature Mock Accent */}

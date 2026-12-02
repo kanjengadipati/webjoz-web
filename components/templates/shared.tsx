@@ -30,6 +30,7 @@ import {
   type InlineImageProps,
   setInlineAiRewrite,
 } from "@/components/inline-edit";
+import { EditableActionLink } from "../inline-edit";
 
 // Global variable to store editorSiteId (only used in dashboard editor)
 let EDITOR_SITE_ID: number | null = null;
@@ -2112,7 +2113,7 @@ function MenuCatalogCard({
       {delivery_platforms && delivery_platforms.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {delivery_platforms.map((dp, di) => (
-            <a
+            <EditableActionLink editable={Boolean(isEditorMode)}
               key={di}
               href={dp.url}
               target="_blank"
@@ -2127,7 +2128,7 @@ function MenuCatalogCard({
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
               <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".delivery_platforms." + di + ".name" : ""} value={dp.name || "Order Online"} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
-            </a>
+            </EditableActionLink>
           ))}
         </div>
       )}

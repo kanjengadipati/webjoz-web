@@ -7,6 +7,7 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { useCatalogFilter } from "../use-catalog-filter";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { EditableActionLink } from "../../inline-edit";
 
 /**
  * Text List — traditional restaurant menu style.
@@ -189,7 +190,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                       {item.delivery_platforms && item.delivery_platforms.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 mb-2">
                           {item.delivery_platforms.map((dp: { name: string; url: string }, di: number) => (
-                            <a
+                            <EditableActionLink editable={Boolean(isEditorMode)}
                               key={di}
                               href={dp.url}
                               target="_blank"
@@ -211,7 +212,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                                 onEditingStateChange={onEditingStateChange}
                                 as="span"
                               />
-                            </a>
+                            </EditableActionLink>
                           ))}
                         </div>
                       )}

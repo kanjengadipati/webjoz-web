@@ -21,6 +21,7 @@ import ContactSectionInner from "../sections/contact";
 import MenuSectionInner from "../sections/menu";
 import CatalogSectionInner from "../sections/catalog";
 import type { TemplateProps } from "./types";
+import { EditableActionLink } from "../inline-edit";
 
 export const TemplateColorful: React.FC<TemplateProps> = ({
   content, design_token, onSubmitLead, leadSubmitting = false, leadSuccess = false, leadError = null,
@@ -74,17 +75,17 @@ export const TemplateColorful: React.FC<TemplateProps> = ({
               <InlineText section="hero" fieldKey="headline" value={h.headline} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "hero"} multiline as="h1" className="text-4xl md:text-6xl font-black uppercase leading-tight tracking-tight" style={{ color: black, ...headingVars }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
               <InlineText section="hero" fieldKey="subheadline" value={h.subheadline} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "hero"} multiline as="p" className="text-sm font-bold leading-relaxed" style={{ color: "#3D2B00" }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
               <div className="flex flex-wrap gap-3 pt-2">
-                <a href={ctaHref(contact.phone, h.cta_url)}
+                <EditableActionLink editable={Boolean(isEditorMode)} href={ctaHref(contact.phone, h.cta_url)}
                   className={`inline-flex items-center gap-2 px-6 py-3.5 border-2 border-black font-black text-xs uppercase tracking-wider transition-all ${shadowBlock} ${shadowBlockHover}`}
                   style={{ background: yellow, color: ctaText }}>
                   <InlineText section="hero" fieldKey="cta_text" value={h.cta_text} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "hero"} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /> <ArrowRight className="w-4 h-4 stroke-[3]" />
-                </a>
+                </EditableActionLink>
                 {h.cta_secondary_text && (
-                  <a href="#contact"
+                  <EditableActionLink editable={Boolean(isEditorMode)} href="#contact"
                     className={`inline-flex items-center gap-2 px-6 py-3.5 border-2 border-black font-black text-xs uppercase tracking-wider transition-all bg-white ${shadowBlock} ${shadowBlockHover}`}
                     style={{ color: black }}>
                     <InlineText section="hero" fieldKey="cta_secondary_text" value={h.cta_secondary_text} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "hero"} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
-                  </a>
+                  </EditableActionLink>
                 )}
               </div>
               {h.badge_text && <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: pink }}><InlineText section="hero" fieldKey="badge_text" value={h.badge_text ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "hero"} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></p>}
@@ -193,9 +194,9 @@ export const TemplateColorful: React.FC<TemplateProps> = ({
               {(c.eyebrow || isEditorMode) && <InlineText section="cta" fieldKey="eyebrow" value={c.eyebrow} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "cta"} as="span" className="inline-block border-2 border-yellow-300 text-yellow-300 text-[10px] font-black uppercase px-2.5 py-1" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />}
               <InlineText section="cta" fieldKey="headline" value={c.headline} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "cta"} multiline as="h2" className="text-2xl md:text-4xl font-black uppercase leading-tight" style={{ color: yellow, ...headingVars }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
               {c.subheadline && <InlineText section="cta" fieldKey="subheadline" value={c.subheadline} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "cta"} multiline as="p" className="text-sm font-bold" style={{ color: "#ccc" }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />}
-              <a href={c.button_url} className={`inline-flex items-center gap-2 px-8 py-4 border-4 font-black text-sm uppercase tracking-wider transition-all ${shadowBlock} hover:translate-y-0.5`} style={{ borderColor: yellow, background: yellow, color: ctaText }}>
+              <EditableActionLink editable={Boolean(isEditorMode)} href={c.button_url} className={`inline-flex items-center gap-2 px-8 py-4 border-4 font-black text-sm uppercase tracking-wider transition-all ${shadowBlock} hover:translate-y-0.5`} style={{ borderColor: yellow, background: yellow, color: ctaText }}>
                 <InlineText section="cta" fieldKey="button_text" value={c.button_text} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "cta"} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /> <ArrowRight className="w-4 h-4 stroke-[3]" />
-              </a>
+              </EditableActionLink>
               {c.trust_signal && <InlineText section="cta" fieldKey="trust_signal" value={c.trust_signal} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "cta"} multiline as="p" className="text-[11px] font-bold" style={{ color: "#999" }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />}
             </div>
           </section>
