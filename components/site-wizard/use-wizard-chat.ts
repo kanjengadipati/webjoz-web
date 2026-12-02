@@ -2132,5 +2132,6 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     syncChatRefs,
     hydrate,
     resetChat,
+    portfolioGoalMsgInserted: portfolioGoalMsgInsertedRef.current,
   };
 }

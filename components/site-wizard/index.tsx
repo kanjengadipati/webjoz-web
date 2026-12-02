@@ -1766,7 +1766,7 @@ export function SiteWizard({
 
             if (m.widget === "personal-subgoal-chips") {
               const isLocked = chat.chatStage !== "personal-subgoal";
-              if (chat.portfolioGoal) return null;
+              if (chat.portfolioGoalMsgInserted) return null;
               return (
                 <PersonalSubgoalChipsWidget
                   key={m.id}
