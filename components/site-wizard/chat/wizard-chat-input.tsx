@@ -74,80 +74,80 @@ export function WizardChatInput({
       if (chat.portfolioGoal === "hire") {
         return isEN
           ? [
-              "e.g. Frontend engineer, 4 yrs React & TypeScript, ex-fintech (Enter to skip)",
-              "e.g. Fresh graduate in Informatics, UI/UX & product design focus (Enter to skip)",
+              "e.g. Frontend engineer, 4 yrs React & TypeScript, ex-fintech",
+              "e.g. Fresh graduate in Informatics, UI/UX & product design focus",
             ]
           : [
-              "Cth: Software engineer 4 tahun di React & Go, fokus backend (Enter untuk lewati)",
-              "Cth: Fresh graduate Manajemen, berpengalaman di digital marketing (Enter untuk lewati)",
+              "Cth: Software engineer 4 tahun di React & Go, fokus backend",
+              "Cth: Fresh graduate Manajemen, berpengalaman di digital marketing",
             ];
       }
       if (chat.portfolioGoal === "clients") {
         return isEN
           ? [
-              "e.g. Freelance UI/UX designer & brand illustrator for startups (Enter to skip)",
-              "e.g. Wedding & commercial photographer based in Bali (Enter to skip)",
+              "e.g. Freelance UI/UX designer & brand illustrator for startups",
+              "e.g. Wedding & commercial photographer based in Bali",
             ]
           : [
-              "Cth: Desainer UI/UX lepas untuk aplikasi & landing page UMKM (Enter untuk lewati)",
-              "Cth: Fotografer & videografer komersial berbasis di Jakarta (Enter untuk lewati)",
+              "Cth: Desainer UI/UX lepas untuk aplikasi & landing page UMKM",
+              "Cth: Fotografer & videografer komersial berbasis di Jakarta",
             ];
       }
       return isEN
         ? [
-            "e.g. Product builder, tech writer & indie maker (Enter to skip)",
-            "e.g. Creative director sharing design essays & case studies (Enter to skip)",
+            "e.g. Product builder, tech writer & indie maker",
+            "e.g. Creative director sharing design essays & case studies",
           ]
         : [
-            "Cth: Kreator konten edukasi bisnis & pembicara publik (Enter untuk lewati)",
-            "Cth: Arsitek & penulis yang berbagi karya serta gagasan desain (Enter untuk lewati)",
+            "Cth: Kreator konten edukasi bisnis & pembicara publik",
+            "Cth: Arsitek & penulis yang berbagi karya serta gagasan desain",
           ];
     }
     if (chat.sitePurpose === "company_profile") {
       return isEN
         ? [
-            "e.g. B2B logistics & supply chain company across Java (Enter to skip)",
-            "e.g. Software house & IT consulting serving enterprise clients (Enter to skip)",
+            "e.g. B2B logistics & supply chain company across Java",
+            "e.g. Software house & IT consulting serving enterprise clients",
           ]
         : [
-            "Cth: Perusahaan konstruksi sipil & kontraktor gedung komersial (Enter untuk lewati)",
-            "Cth: Konsultan IT & software house untuk klien korporasi (Enter untuk lewati)",
+            "Cth: Perusahaan konstruksi sipil & kontraktor gedung komersial",
+            "Cth: Konsultan IT & software house untuk klien korporasi",
           ];
     }
     if (chat.sitePurpose === "institution") {
       return isEN
         ? [
-            "e.g. Vocational training center with coding & design programs (Enter to skip)",
-            "e.g. Community foundation focused on literacy & youth education (Enter to skip)",
+            "e.g. Vocational training center with coding & design programs",
+            "e.g. Community foundation focused on literacy & youth education",
           ]
         : [
-            "Cth: Lembaga kursus & pelatihan kerja bidang digital marketing (Enter untuk lewati)",
-            "Cth: Yayasan pendidikan & sosial dengan program beasiswa daerah (Enter untuk lewati)",
+            "Cth: Lembaga kursus & pelatihan kerja bidang digital marketing",
+            "Cth: Yayasan pendidikan & sosial dengan program beasiswa daerah",
           ];
     }
     if (chat.sitePurpose === "business") {
       return isEN
         ? [
-            "e.g. Specialty coffee shop in Jakarta, dine-in & wholesale beans (Enter to skip)",
-            "e.g. Home renovation & custom interior contractor (Enter to skip)",
+            "e.g. Specialty coffee shop in Jakarta, dine-in & wholesale beans",
+            "e.g. Home renovation & custom interior contractor",
           ]
         : [
-            "Cth: Kedai kopi spesialti di Jogja, dine-in & jual biji sangrai (Enter untuk lewati)",
-            "Cth: Jasa renovasi rumah & interior custom area Jabodetabek (Enter untuk lewati)",
+            "Cth: Kedai kopi spesialti di Jogja, dine-in & jual biji sangrai",
+            "Cth: Jasa renovasi rumah & interior custom area Jabodetabek",
           ];
     }
     return isEN
       ? [
-          "e.g. Full-stack web developer with 5 yrs experience in React & Go (Enter to skip)",
-          "e.g. Specialty coffee shop in Jakarta, dine-in & wholesale beans (Enter to skip)",
-          "e.g. Freelance UI/UX designer & brand illustrator based in Bali (Enter to skip)",
-          "e.g. Residential renovation & interior design contractor (Enter to skip)",
+          "e.g. Full-stack web developer with 5 yrs experience in React & Go",
+          "e.g. Specialty coffee shop in Jakarta, dine-in & wholesale beans",
+          "e.g. Freelance UI/UX designer & brand illustrator based in Bali",
+          "e.g. Residential renovation & interior design contractor",
         ]
       : [
-          "Contoh: Web developer 5 tahun berpengalaman di React & Go (Enter untuk lewati)",
-          "Contoh: Jual kopi spesial di Jogja, melayani pesanan partai besar (Enter untuk lewati)",
-          "Contoh: Desainer UI/UX & ilustrator lepas berbasis di Jakarta (Enter untuk lewati)",
-          "Contoh: Jasa renovasi rumah & desain interior area Jabodetabek (Enter untuk lewati)",
+          "Contoh: Web developer 5 tahun berpengalaman di React & Go",
+          "Contoh: Jual kopi spesial di Jogja, melayani pesanan partai besar",
+          "Contoh: Desainer UI/UX & ilustrator lepas berbasis di Jakarta",
+          "Contoh: Jasa renovasi rumah & desain interior area Jabodetabek",
         ];
   }, [locale, chat.sitePurpose, chat.portfolioGoal]);
 
@@ -468,6 +468,14 @@ export function WizardChatInput({
                   <span>{tpl.label}</span>
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => handleSendText({ preventDefault() {} } as React.FormEvent)}
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-slate-400 hover:text-white bg-transparent hover:bg-white/[0.1] border border-dashed border-white/15 transition-all active:scale-95 cursor-pointer"
+              >
+                <span>{t("dashboard.wizard.descriptionSkipChip", "Lewati")}</span>
+                <ArrowRight className="w-3 h-3 shrink-0" />
+              </button>
             </div>
           )}
           <form

@@ -3614,6 +3614,13 @@ export interface Translations {
       purposeInstitution: string;
       purposeOther: string;
       descriptionSkipHint: string;
+      descriptionSkipChip: string;
+      descriptionPromptPersonalHire: string;
+      descriptionPromptPersonalClients: string;
+      descriptionPromptPersonalBrand: string;
+      descriptionPromptCompany: string;
+      descriptionPromptInstitution: string;
+      descriptionPromptBusiness: string;
       cardCompanyName: string;
       cardInstitutionName: string;
       businessExtraTitle: string;
@@ -8136,7 +8143,7 @@ export const translations: Record<Locale, Translations> = {
           "Cth: Studio Lensa Kreatif (Fotografer)",
         ],
         descriptionPrompt:
-          "Ceritakan sekilas tentang bisnis atau profil Anda 1-2 paragraf. (Tekan Enter untuk lewati)",
+          "Ceritakan sekilas tentang bisnis atau profil Anda 1-2 paragraf. (Boleh dilewati — ketuk Lewati)",
         descriptionSkipKeyword: "lewat",
         descriptionInferenceHigh:
           "Sepertinya Anda cocok di kategori **{subType}**. Langsung buat website-nya?",
@@ -8166,12 +8173,19 @@ export const translations: Record<Locale, Translations> = {
         purposePersonalHire: "Cari Kerja",
         purposePersonalClients: "Freelance & Klien",
         purposePersonalBrand: "Personal Brand",
-        purposePersonalSubPrompt: "Fokus utama website pribadi Anda:",
+        purposePersonalSubPrompt: "Fokus utama website pribadi Anda?",
         purposeBusiness: "Usaha",
         purposeCompany: "Profil perusahaan",
         purposeInstitution: "Instansi",
         purposeOther: "Lainnya",
-        descriptionSkipHint: "(Enter untuk melewati)",
+        descriptionSkipHint: "(Boleh dilewati — ketuk Lewati)",
+        descriptionSkipChip: "Lewati",
+        descriptionPromptPersonalHire: "Ceritakan tentang diri Anda: profesi, keahlian utama, pengalaman, dan hal yang ingin ditonjolkan.",
+        descriptionPromptPersonalClients: "Ceritakan jasa atau karya Anda: bidang keahlian, portofolio, dan jenis klien yang ingin Anda tarik.",
+        descriptionPromptPersonalBrand: "Ceritakan tentang diri Anda: keahlian, passion, atau karya yang ingin Anda tampilkan ke publik.",
+        descriptionPromptCompany: "Ceritakan bidang perusahaan Anda, layanan utama, dan target kliennya.",
+        descriptionPromptInstitution: "Ceritakan tentang instansi atau lembaga Anda beserta layanan atau program utamanya.",
+        descriptionPromptBusiness: "Ceritakan produk atau jasa yang Anda tawarkan — apa yang membuat bisnis ini berbeda?",
         cardCompanyName: "Nama Perusahaan",
         cardInstitutionName: "Nama Instansi",
         businessExtraTitle: "Keunggulan & Bukti",
@@ -12869,7 +12883,7 @@ export const translations: Record<Locale, Translations> = {
           "e.g. Studio Lumina Design (Design Studio)",
         ],
         descriptionPrompt:
-          "Tell us briefly about your business or profile in 1-2 paragraphs. (Press Enter to skip)",
+          "Tell us briefly about your business or profile in 1-2 paragraphs. (Optional — tap Skip)",
         descriptionSkipKeyword: "skip",
         descriptionInferenceHigh:
           "Looks like you fit into the **{subType}** category. Shall we create the website?",
@@ -12905,7 +12919,14 @@ export const translations: Record<Locale, Translations> = {
         purposeCompany: "Company profile",
         purposeInstitution: "Institution",
         purposeOther: "Other",
-        descriptionSkipHint: "(Press Enter to skip)",
+        descriptionSkipHint: "(Optional — tap Skip)",
+        descriptionSkipChip: "Skip",
+        descriptionPromptPersonalHire: "Tell us about yourself: your profession, main skills, experience, and what you want to highlight.",
+        descriptionPromptPersonalClients: "Tell us about your services or work: your expertise, portfolio, and the kind of clients you want to attract.",
+        descriptionPromptPersonalBrand: "Tell us about yourself: your skills, passions, or the work you want to show the public.",
+        descriptionPromptCompany: "Tell us about your company's field, main services, and target clients.",
+        descriptionPromptInstitution: "Tell us about your institution and its main services or programs.",
+        descriptionPromptBusiness: "Tell us about the products or services you offer — what makes this business different?",
         cardCompanyName: "Company Name",
         cardInstitutionName: "Institution Name",
         businessExtraTitle: "Highlights & Proof",

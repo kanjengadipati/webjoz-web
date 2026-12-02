@@ -114,6 +114,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     ownerSkills: [...DEFAULT_PORTFOLIO_OWNER_DETAILS.ownerSkills],
   }));
   const [portfolioDetailsOpen, setPortfolioDetailsOpen] = useState(false);
+  // True hanya setelah user menyimpan dialog "Lengkapi Profil & CV". Isian hasil prefill AI
+  // (ownerRole/skills dari deskripsi) tidak dihitung sebagai "sudah dilengkapi".
+  const [portfolioDetailsConfirmed, setPortfolioDetailsConfirmed] = useState(false);
 
   // Brand Logo — wizard step setelah mood
   const [brandLogoUrl, setBrandLogoUrlState] = useState<string | null>(null);
@@ -929,6 +932,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
   const handleSavePortfolioDetails = (details: PortfolioOwnerDetails) => {
     setPortfolioDetails(details);
+    setPortfolioDetailsConfirmed(true);
     setPortfolioDetailsOpen(false);
     // Dibuka dari InferenceConfirmCard: tetap di kartu supaya user menekan Lanjutkan.
     if (isOpenedFromConfirmCard()) return;
@@ -1043,8 +1047,13 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }
   };
 
+  // Fallback offline (daftar kota) hanya untuk non-Pribadi. Di jalur Pribadi nama kota di deskripsi
+  // sering riwayat kerja/kampus, bukan domisili, jadi domisili hanya dari AI atau input user.
+  const locationFallback = (text: string): string | null =>
+    sitePurposeRef.current === "personal" ? null : extractLocationFromDescription(text);
+
   const descriptionPromptForPurpose = (purpose: SitePurpose | null, subGoal?: PortfolioGoal) => {
-    const skipHint = t("dashboard.wizard.descriptionSkipHint", "(kosongkan & Enter untuk lewati)");
+    const skipHint = t("dashboard.wizard.descriptionSkipHint", "(Boleh dilewati — ketuk Lewati)");
     switch (purpose) {
       case "personal":
         if (subGoal === "hire") {
@@ -1104,7 +1113,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         ]);
         setTimeout(() => {
           typeMessage(
-            t("dashboard.wizard.purposePersonalSubPrompt", "Fokus utama website pribadi Anda:"),
+            t("dashboard.wizard.purposePersonalSubPrompt", "Fokus utama website pribadi Anda?"),
             () => {
               setMessages((prev) => [
                 ...prev,
@@ -1338,7 +1347,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
           const refinedText = d.refined_text?.trim() || "";
           const aiLoc = d.location?.trim() || "";
-          const detectedLoc = aiLoc || extractLocationFromDescription(currentBizName);
+          const detectedLoc = aiLoc || locationFallback(currentBizName);
           if (detectedLoc && !serviceArea) setServiceArea(detectedLoc);
 
           // Bila ada refined_text dari AI, rekursi ke typed path agar STEP 2-4 berjalan normal.
@@ -1547,10 +1556,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
               // Simpan refined_text AI secara terpisah untuk wireframe tagline
               setRefinedText(refined);
               // descriptionSource tetap "user" — ini hanya poles gaya, bukan teks baru dari AI
-              // Directly override the user's message bubble with the refined text (matching voice flow)
-              setMessages((prev) =>
-                prev.map((m) => (m.id === userMsgId ? { ...m, text: refined, isRefined: true } : m))
-              );
+              // Bubble user tetap menampilkan teks asli. Hasil poles hanya tampil di kartu
+              // konfirmasi ("Ringkasan AI"), supaya tidak ada dua salinan identik dan kata
+              // asli user tidak hilang.
               // Also attempt to detect location from refined text if not already found
               if (!serviceArea && !aiLoc) {
                 const detected = extractLocationFromDescription(refined);
@@ -1892,6 +1900,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       ownerSkills: [...DEFAULT_PORTFOLIO_OWNER_DETAILS.ownerSkills],
     });
     setPortfolioDetailsOpen(false);
+    setPortfolioDetailsConfirmed(Boolean(snap.portfolioDetailsConfirmed));
 
     if (snap.chatStage !== "name") hasAskedNameConfirmRef.current = true;
     businessNameRef.current = snap.businessName ?? "";
@@ -1960,6 +1969,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       ownerSkills: [...DEFAULT_PORTFOLIO_OWNER_DETAILS.ownerSkills],
     });
     setPortfolioDetailsOpen(false);
+    setPortfolioDetailsConfirmed(false);
     setEntityState({ value: null, source: null });
     setSiteLanguage(null);
     setIsAiTyping(false);
@@ -2051,6 +2061,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     portfolioGoal,
     portfolioGoalRef,
     portfolioDetails,
+    portfolioDetailsConfirmed,
     portfolioDetailsOpen,
     setPortfolioDetailsOpen,
     handleSelectPortfolioGoal,

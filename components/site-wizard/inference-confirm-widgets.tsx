@@ -227,13 +227,12 @@ export function InferenceConfirmCard({
     setDraftArea(chat.serviceArea || "");
   }, [chat.serviceArea]);
 
-  // Keep draftDesc in sync if chat.description gets populated by AI
+  // Sinkronkan draftDesc setiap deskripsi berubah dari luar kartu (hasil AI, edit bubble chat).
+  // Tanpa ini handleContinue menganggap draft lama sebagai edit user dan menimpa teks terbaru.
   useEffect(() => {
     const cur = chat.descriptionRef?.current || chat.description || "";
-    if (cur && !draftDesc) {
-      setDraftDesc(cur);
-    }
-  }, [chat.description, draftDesc]);
+    if (cur) setDraftDesc(cur);
+  }, [chat.description]);
 
   const effectiveBidangId =
     draftBidang ||

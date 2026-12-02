@@ -41,6 +41,8 @@ export interface WizardResumeChat {
   // Individual portfolio goal (wizard-only)
   portfolioGoal?: PortfolioGoal;
   portfolioDetails?: PortfolioOwnerDetails;
+  /** User sudah menyimpan dialog profil (bukan sekadar prefill AI). */
+  portfolioDetailsConfirmed?: boolean;
 }
 
 export interface WizardResumePreview {
@@ -129,6 +131,7 @@ export function loadWizardSnapshot(): WizardResumeSnapshot | null {
           ? (parsed.chat.portfolioGoal as PortfolioGoal)
           : undefined,
         portfolioDetails: sanitizePortfolioDetails(parsed.chat.portfolioDetails),
+        portfolioDetailsConfirmed: parsed.chat.portfolioDetailsConfirmed === true,
         sellingPoints: Array.isArray(parsed.chat.sellingPoints) ? (parsed.chat.sellingPoints as string[]).filter((s) => typeof s === "string") : undefined,
         tagline: typeof parsed.chat.tagline === "string" ? parsed.chat.tagline : undefined,
         proof: typeof parsed.chat.proof === "string" ? parsed.chat.proof : undefined,
