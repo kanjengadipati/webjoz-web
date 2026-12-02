@@ -155,6 +155,8 @@ export interface WorksItem {
   description?: string;
   image_url?: string | null;
   project_url?: string;
+  /** Link video proyek: YouTube, Vimeo, atau file .mp4/.webm. Tidak pernah diisi AI. */
+  video_url?: string | null;
   alt_text?: string;
 }
 

@@ -1,9 +1,10 @@
 "use client";
-import React, { useCallback } from "react";
-import { Plus, Trash2, Check, ChevronLeft, ChevronRight, Camera, Link2, Loader2, X, ExternalLink } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Plus, Trash2, Check, ChevronLeft, ChevronRight, Camera, Link2, Loader2, X, ExternalLink, Play } from "lucide-react";
 import type { WorksItem, DesignToken } from "@/components/templates/types";
 import { InlineText, InlineImage } from "../../templates/shared";
-import { useGalleryUpload } from "../gallery/shared";
+import { useGalleryUpload, getVideoEmbedUrl } from "../gallery/shared";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import { safeHref, isExternalHref } from "@/lib/safe-url";
 import { useI18n } from "@/lib/i18n/context";
@@ -550,6 +551,77 @@ export function WorksAddButton({
   );
 }
 
+const YT_ID_RE = /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([\w-]{11})/;
+const RAW_VIDEO_RE = /\.(mp4|webm|ogg|mov)(\?.*)?$/i;
+
+/** Thumbnail otomatis untuk link YouTube. Vimeo/mp4 tidak punya thumbnail tanpa API, jadi null. */
+function getVideoThumb(url?: string | null): string | null {
+  const m = url ? url.match(YT_ID_RE) : null;
+  return m ? `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` : null;
+}
+
+/** Lightbox video proyek. Di-portal ke body supaya tidak terpotong overflow/transform kartu. */
+function WorksVideoModal({ url, title, isEN, onClose }: { url: string; title: string; isEN?: boolean; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [onClose]);
+
+  const embed = getVideoEmbedUrl(url);
+  if (!embed || typeof document === "undefined") return null;
+  const isRaw = RAW_VIDEO_RE.test(embed);
+  // File mentah hanya boleh http(s); embed YouTube/Vimeo dibangun dari ID sehingga aman.
+  if (isRaw && !/^https?:\/\//i.test(embed)) return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={isEN ? `Video: ${title}` : `Video: ${title}`}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4"
+      onClick={onClose}
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={isEN ? "Close video" : "Tutup video"}
+        className="absolute right-4 top-4 rounded-full bg-black/50 p-2 text-white transition-colors hover:bg-black/70 cursor-pointer"
+      >
+        <X className="h-6 w-6" />
+      </button>
+      <div onClick={(e) => e.stopPropagation()}>
+        {isRaw ? (
+          <video
+            src={embed}
+            controls
+            autoPlay
+            className="max-h-[75vh] max-w-full rounded-lg bg-black shadow-2xl"
+            style={{ minWidth: "min(640px, 90vw)" }}
+          />
+        ) : (
+          <iframe
+            src={embed}
+            title={title}
+            allow="autoplay; fullscreen; picture-in-picture"
+            allowFullScreen
+            className="rounded-lg bg-black shadow-2xl"
+            style={{ width: "min(840px, 90vw)", height: "min(473px, 60vh)", border: "none" }}
+          />
+        )}
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 export function WorksCard({
   item,
   idx,
@@ -593,6 +665,12 @@ export function WorksCard({
   );
 
   const viewLabel = isEN ? "View Project" : "Lihat Proyek";
+
+  // Video proyek (opsional): link YouTube/Vimeo/mp4. Dibuka di lightbox, bukan tab baru.
+  const hasVideo = Boolean(getVideoEmbedUrl(item.video_url || ""));
+  const videoThumb = !item.image_url ? getVideoThumb(item.video_url) : null;
+  const [videoOpen, setVideoOpen] = useState(false);
+  const closeVideo = useCallback(() => setVideoOpen(false), []);
 
   // Safe link validation (P1-2): prevents javascript: / data: execution
   const href = safeHref(item.project_url, "");
@@ -679,9 +757,17 @@ export function WorksCard({
             />
           )
         ) : null}
+        {videoThumb ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={videoThumb}
+            alt={item.alt_text || item.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : null}
         {/* Fallback placeholder shown when image fails to load or no URL */}
         <div
-          className={`works-img-fallback w-full h-full items-center justify-center text-slate-300 bg-[var(--dt-primary-soft, #f8fafc)] absolute inset-0 ${item.image_url && !isEditorMode ? "hidden" : "flex"}`}
+          className={`works-img-fallback w-full h-full items-center justify-center text-slate-300 bg-[var(--dt-primary-soft, #f8fafc)] absolute inset-0 ${(item.image_url && !isEditorMode) || videoThumb ? "hidden" : "flex"}`}
         >
           <Camera className="w-10 h-10" />
         </div>
@@ -696,6 +782,25 @@ export function WorksCard({
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           />
         )}
+        {hasVideo &&
+          (isEditorMode ? (
+            <span aria-hidden className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm">
+                <Play className="h-6 w-6 translate-x-0.5 fill-current" />
+              </span>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setVideoOpen(true)}
+              aria-label={isEN ? `Play video: ${item.title}` : `Putar video: ${item.title}`}
+              className="absolute inset-0 z-10 flex items-center justify-center bg-black/10 transition-colors hover:bg-black/25 cursor-pointer"
+            >
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-transform group-hover:scale-110">
+                <Play className="h-6 w-6 translate-x-0.5 fill-current" />
+              </span>
+            </button>
+          ))}
         {item.year ? (
           <span
             className={`absolute top-3 left-3 px-2.5 py-1 text-[11px] font-bold rounded-full text-white bg-black/55 backdrop-blur-sm ${isEditorMode ? "z-30 pointer-events-auto" : "z-10"}`}
@@ -815,6 +920,9 @@ export function WorksCard({
           </a>
         ) : null}
       </div>
+    {videoOpen && item.video_url ? (
+        <WorksVideoModal url={item.video_url} title={item.title} isEN={isEN} onClose={closeVideo} />
+      ) : null}
     </article>
   );
 }

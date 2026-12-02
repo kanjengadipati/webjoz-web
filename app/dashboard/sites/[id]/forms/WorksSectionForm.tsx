@@ -79,6 +79,7 @@ export function WorksSectionForm({
                   description: "Deskripsi proyek ini",
                   image_url: "",
                   project_url: "",
+                  video_url: "",
                   alt_text: "",
                 },
               ];
@@ -203,6 +204,25 @@ export function WorksSectionForm({
             </div>
             <div className="space-y-1">
               <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
+                {t("dashboard.sitesEditor.worksVideoUrl")}
+              </label>
+              <input
+                type="text"
+                value={item.video_url || ""}
+                onChange={(e) => {
+                  const next = [...(content.works?.items || [])];
+                  next[idx] = { ...next[idx], video_url: e.target.value };
+                  updateField("works", "items", next);
+                }}
+                className={`${SIDEBAR_FIELD_CLASS} font-mono`}
+                placeholder="https://youtube.com/watch?v=..."
+              />
+              <p className="text-[10px] text-sidebar-muted-foreground">
+                {t("dashboard.sitesEditor.worksVideoUrlHint")}
+              </p>
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
                 {t("dashboard.sitesEditor.worksDescription")}
               </label>
               <textarea
@@ -278,6 +298,7 @@ export function WorksSectionForm({
                   description: "",
                   image_url: "",
                   project_url: "",
+                  video_url: "",
                   alt_text: "",
                 },
               ])

@@ -2925,6 +2925,8 @@ export interface Translations {
       commonCaption: string;
       commonClientLabel: string;
       commonProjectLink: string;
+      worksVideoUrl: string;
+      worksVideoUrlHint: string;
       // About section
       aboutImage: string;
       aboutStatHighlight: string;
@@ -7316,6 +7318,8 @@ export const translations: Record<Locale, Translations> = {
         commonCaption: "Caption",
         commonClientLabel: "Klien",
         commonProjectLink: "Link Proyek",
+        worksVideoUrl: "Link Video (opsional)",
+        worksVideoUrlHint: "Tempel link YouTube, Vimeo, atau file .mp4. Pengunjung memutarnya di dalam situs.",
         // About
         aboutImage: "Gambar Tentang",
         aboutStatHighlight: "Statistik Highlight",
@@ -12063,6 +12067,8 @@ export const translations: Record<Locale, Translations> = {
         commonCaption: "Caption",
         commonClientLabel: "Client",
         commonProjectLink: "Project Link",
+        worksVideoUrl: "Video Link (optional)",
+        worksVideoUrlHint: "Paste a YouTube, Vimeo, or .mp4 link. Visitors play it inside your site.",
         // About
         aboutImage: "About Image",
         aboutStatHighlight: "Highlight Statistics",
