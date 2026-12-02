@@ -57,6 +57,7 @@ export interface GenerateStreamRequest {
   template_id?: string;
   whatsapp?: string;
   service_area?: string;
+  email?: string;
   mood?: string;
   language?: string;
   selling_points?: string[];

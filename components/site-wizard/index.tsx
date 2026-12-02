@@ -850,6 +850,7 @@ export function SiteWizard({
     overrides: {
       businessSubType?: string;
       whatsapp?: string;
+      email?: string;
       serviceArea?: string;
       description?: string;
       mood?: string;
@@ -870,6 +871,7 @@ export function SiteWizard({
     }
     const safeBusinessSubType = safePair.businessSubType;
     const nextWhatsapp = overrides.whatsapp ?? chat.whatsappRef.current;
+    const nextEmail = overrides.email ?? chat.emailRef.current;
     const nextServiceArea = overrides.serviceArea ?? chat.serviceAreaRef.current;
     const nextDescription = overrides.description ?? chat.descriptionRef.current;
     const nextMood = overrides.mood ?? chat.moodRef.current;
@@ -912,6 +914,7 @@ export function SiteWizard({
       businessType: safeBusinessType,
       businessSubType: safeBusinessSubType,
       whatsapp: nextWhatsapp,
+      email: nextEmail,
       serviceArea: nextServiceArea,
       mood: nextMood,
     });
@@ -921,7 +924,7 @@ export function SiteWizard({
       localStorage.setItem(PENDING_KEY, JSON.stringify({
         businessName: bName, businessType: safeBusinessType, businessSubType: safeBusinessSubType,
         description: nextDescription || "",
-        whatsapp: nextWhatsapp || "", service_area: nextServiceArea || "", mood: nextMood || "",
+        whatsapp: nextWhatsapp || "", email: nextEmail || "", service_area: nextServiceArea || "", mood: nextMood || "",
         language: nextLanguage,
         ...(nextLogoUrl ? { logo_url: nextLogoUrl } : {}),
         ...(nextBrandPalette ? { brandPalette: nextBrandPalette, brandLogoThemeMode: overrides.brandLogoThemeMode ?? chat.brandLogoThemeMode } : {}),
@@ -955,7 +958,7 @@ export function SiteWizard({
 
     await generate.startStream({
       business_name: bName, business_type: safeBusinessType, business_sub_type: safeBusinessSubType || undefined,
-      whatsapp: nextWhatsapp || "", service_area: nextServiceArea || "",
+      whatsapp: nextWhatsapp || "", email: nextEmail || undefined, service_area: nextServiceArea || "",
       description: nextDescription || undefined, mood: nextMood || undefined,
       language: nextLanguage,
       design_token: initialToken,
@@ -1316,8 +1319,9 @@ export function SiteWizard({
   };
 
 
-  const handleDetailsSheetSave = (whatsapp: string, serviceArea: string, extra?: { sellingPoints?: string[]; tagline?: string; proof?: string }) => {
+  const handleDetailsSheetSave = (whatsapp: string, serviceArea: string, extra?: { sellingPoints?: string[]; tagline?: string; proof?: string; email?: string }) => {
     chat.setWhatsapp(whatsapp);
+    if (extra?.email !== undefined) chat.setEmail(extra.email);
     chat.setServiceArea(serviceArea);
     if (extra?.tagline !== undefined) chat.setTagline(extra.tagline);
     if (extra?.proof !== undefined) chat.setProof(extra.proof);
@@ -1330,6 +1334,7 @@ export function SiteWizard({
         const nextContent = { ...(prev.content || {}) };
         const nextContact = { ...(nextContent.contact || {}) };
         if (whatsapp) nextContact.phone = whatsapp;
+        if (extra?.email) nextContact.email = extra.email;
         if (serviceArea) nextContact.address = serviceArea;
         nextContent.contact = nextContact;
         return { ...prev, content: nextContent };
@@ -1363,6 +1368,7 @@ export function SiteWizard({
         businessSubType: chat.businessSubType,
         description: chat.description,
         whatsapp: chat.whatsapp,
+        email: chat.email,
         serviceArea: chat.serviceArea,
         mood: chat.mood,
         siteLanguage: chat.siteLanguageRef.current ?? chat.siteLanguage ?? null,
@@ -1406,6 +1412,7 @@ export function SiteWizard({
     chat.businessSubType,
     chat.description,
     chat.whatsapp,
+    chat.email,
     chat.serviceArea,
     chat.mood,
     chat.siteLanguage,
@@ -3233,6 +3240,7 @@ export function SiteWizard({
           isOpen
           initialDetails={chat.portfolioDetails}
           initialWhatsapp={chat.whatsapp}
+          initialEmail={chat.email}
           goal={chat.portfolioGoal}
           roleHint={chat.inferenceResult?.industryLabel || chat.inferenceResult?.subType || chat.industryCustom || ""}
           onSave={chat.handleSavePortfolioDetails}

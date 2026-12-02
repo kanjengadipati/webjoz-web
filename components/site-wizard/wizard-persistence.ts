@@ -14,6 +14,8 @@ export interface WizardResumeChat {
   businessSubType: string;
   description: string;
   whatsapp: string;
+  /** Opsional: snapshot lama belum punya field ini. */
+  email?: string;
   serviceArea: string;
   mood: string;
   siteLanguage: "id" | "en" | null;
@@ -134,6 +136,7 @@ export function loadWizardSnapshot(): WizardResumeSnapshot | null {
         portfolioDetailsConfirmed: parsed.chat.portfolioDetailsConfirmed === true,
         sellingPoints: Array.isArray(parsed.chat.sellingPoints) ? (parsed.chat.sellingPoints as string[]).filter((s) => typeof s === "string") : undefined,
         tagline: typeof parsed.chat.tagline === "string" ? parsed.chat.tagline : undefined,
+        email: typeof parsed.chat.email === "string" ? parsed.chat.email : undefined,
         proof: typeof parsed.chat.proof === "string" ? parsed.chat.proof : undefined,
       },
       preview: parsed.preview && parsed.preview.content ? parsed.preview : undefined,

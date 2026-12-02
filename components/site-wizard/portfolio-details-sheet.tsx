@@ -25,7 +25,7 @@ import {
   savePendingCvToLocalStorage,
   validatePdfFile,
 } from "@/lib/pending-cv-store";
-import { parseWhatsapp } from "./helpers";
+import { parseEmail, parseWhatsapp } from "./helpers";
 import type { PortfolioGoal, PortfolioOwnerDetails } from "./types";
 
 interface PortfolioDetailsSheetProps {
@@ -35,7 +35,9 @@ interface PortfolioDetailsSheetProps {
   roleHint?: string;
   /** Nomor WhatsApp yang sudah tersimpan di wizard (dipakai untuk tombol kontak situs). */
   initialWhatsapp?: string;
-  onSave: (details: PortfolioOwnerDetails, extra?: { whatsapp?: string }) => void;
+  /** Email yang sudah tersimpan di wizard (tampil di bagian kontak situs). */
+  initialEmail?: string;
+  onSave: (details: PortfolioOwnerDetails, extra?: { whatsapp?: string; email?: string }) => void;
   onSkip: () => void;
   onDismiss: () => void;
 }
@@ -97,6 +99,7 @@ export function PortfolioDetailsSheet({
   goal = "hire",
   roleHint,
   initialWhatsapp = "",
+  initialEmail = "",
   onSave,
   onSkip,
   onDismiss,
@@ -119,6 +122,11 @@ export function PortfolioDetailsSheet({
   const waParsed = parseWhatsapp(waDraft);
   const waInvalid = waParsed === null;
   const showWaError = waInvalid && waTouched;
+  const [emailDraft, setEmailDraft] = React.useState(initialEmail);
+  const [emailTouched, setEmailTouched] = React.useState(false);
+  const emailParsed = parseEmail(emailDraft);
+  const emailInvalid = emailParsed === null;
+  const showEmailError = emailInvalid && emailTouched;
 
   const [cvState, setCvState] = React.useState<CvActionState>("idle");
   const [cvMessage, setCvMessage] = React.useState<string | null>(null);
@@ -267,11 +275,12 @@ export function PortfolioDetailsSheet({
   };
 
   const handleSaveClick = async () => {
-    if (waInvalid) {
+    if (waInvalid || emailInvalid) {
       setWaTouched(true);
+      setEmailTouched(true);
       return;
     }
-    const extra = { whatsapp: waParsed ?? "" };
+    const extra = { whatsapp: waParsed ?? "", email: emailParsed ?? "" };
     if (isLoggedIn && isPendingCvUrl(draft.cvUrl)) {
       setCvState("uploading");
       setCvMessage(t("dashboard.wizard.portfolioDetailsCvSyncing", "Menyimpan CV ke akun..."));
@@ -564,6 +573,30 @@ export function PortfolioDetailsSheet({
           ) : (
             <p className="text-[10px] text-muted-foreground">
               {t("dashboard.wizard.waHint", "Langsung jadi tombol chat di hero & footer")}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+            {t("dashboard.wizard.labelEmail", "Email (opsional)")}
+          </label>
+          <Input
+            type="email"
+            value={emailDraft}
+            onChange={(e) => setEmailDraft(e.target.value)}
+            onBlur={() => setEmailTouched(true)}
+            aria-invalid={showEmailError}
+            placeholder={t("dashboard.wizard.placeholderEmail", "cth. nama@domain.com")}
+            className="placeholder:text-muted-foreground/45"
+          />
+          {showEmailError ? (
+            <p className="text-[10px] text-destructive">
+              {t("dashboard.wizard.emailInvalid", "Email tidak valid. Contoh: nama@domain.com")}
+            </p>
+          ) : (
+            <p className="text-[10px] text-muted-foreground">
+              {t("dashboard.wizard.emailHint", "Tampil di bagian kontak website")}
             </p>
           )}
         </div>

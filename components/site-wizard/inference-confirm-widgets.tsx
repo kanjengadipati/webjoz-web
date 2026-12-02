@@ -676,6 +676,7 @@ export function InferenceConfirmCard({
           const hasPortfolioData = Boolean(
             chat.portfolioDetailsConfirmed && (
             chat.whatsapp ||
+            chat.email ||
             chat.portfolioDetails?.cvUrl ||
             chat.portfolioDetails?.ownerRole ||
             chat.portfolioDetails?.ownerExperience ||

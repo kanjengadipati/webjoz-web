@@ -708,3 +708,14 @@ export function getInsight(businessType: string, lang: string = "id"): string {
   ]);
   return pool[Math.floor(Math.random() * pool.length)];
 }
+
+/**
+ * Validasi email isian user. "" → "" (opsional), alamat valid → huruf kecil,
+ * tidak valid → null. Sengaja longgar: server tetap memvalidasi ulang.
+ */
+export function parseEmail(val: string): string | null {
+  const v = (val ?? "").trim();
+  if (!v) return "";
+  if (v.length > 254 || /\s/.test(v)) return null;
+  return /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(v) ? v.toLowerCase() : null;
+}

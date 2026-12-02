@@ -92,6 +92,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const [suggestedIndustryId, setSuggestedIndustryId] = useState("");
   const [manualPicker, setManualPicker] = useState(false);
   const [whatsapp, setWhatsapp] = useState("");
+  const [email, setEmail] = useState("");
   const [serviceArea, setServiceArea] = useState("");
   const [sellingPoints, setSellingPoints] = useState<string[]>([]);
   const [tagline, setTagline] = useState("");
@@ -474,6 +475,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const industryIdRef = useRef(industryId);
   const descriptionRef = useRef(description);
   const whatsappRef = useRef(whatsapp);
+  const emailRef = useRef(email);
   const serviceAreaRef = useRef(serviceArea);
   const sellingPointsRef = useRef<string[]>(sellingPoints);
   const taglineRef = useRef(tagline);
@@ -509,6 +511,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   useEffect(() => { businessSubTypeRef.current = businessSubType; }, [businessSubType]);
   useEffect(() => { descriptionRef.current = description; }, [description]);
   useEffect(() => { whatsappRef.current = whatsapp; }, [whatsapp]);
+  useEffect(() => { emailRef.current = email; }, [email]);
   useEffect(() => { serviceAreaRef.current = serviceArea; }, [serviceArea]);
   useEffect(() => { sellingPointsRef.current = sellingPoints; }, [sellingPoints]);
   useEffect(() => { taglineRef.current = tagline; }, [tagline]);
@@ -930,13 +933,17 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     chatStage === "type" ||
     (chatStage === "description" && messages.some((m) => m.widget === "inference-confirm-card"));
 
-  const handleSavePortfolioDetails = (details: PortfolioOwnerDetails, extra?: { whatsapp?: string }) => {
+  const handleSavePortfolioDetails = (details: PortfolioOwnerDetails, extra?: { whatsapp?: string; email?: string }) => {
     setPortfolioDetails(details);
     setPortfolioDetailsConfirmed(true);
     // Nomor WhatsApp dari dialog profil dipakai untuk tombol kontak situs (sama dengan jalur usaha).
     if (extra?.whatsapp !== undefined) {
       setWhatsapp(extra.whatsapp);
       whatsappRef.current = extra.whatsapp;
+    }
+    if (extra?.email !== undefined) {
+      setEmail(extra.email);
+      emailRef.current = extra.email;
     }
     setPortfolioDetailsOpen(false);
     // Dibuka dari InferenceConfirmCard: tetap di kartu supaya user menekan Lanjutkan.
@@ -1813,6 +1820,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     businessSubType?: string;
     description?: string;
     whatsapp?: string;
+    email?: string;
     serviceArea?: string;
     mood?: string;
     entity?: "individual" | "organization" | null;
@@ -1822,6 +1830,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     if (overrides.businessSubType !== undefined) businessSubTypeRef.current = overrides.businessSubType;
     if (overrides.description !== undefined) descriptionRef.current = overrides.description;
     if (overrides.whatsapp !== undefined) whatsappRef.current = overrides.whatsapp;
+    if (overrides.email !== undefined) emailRef.current = overrides.email;
     if (overrides.serviceArea !== undefined) serviceAreaRef.current = overrides.serviceArea;
     if (overrides.mood !== undefined) moodRef.current = overrides.mood;
     if (overrides.entity !== undefined) entityRef.current = overrides.entity;
@@ -1877,6 +1886,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setDescription(snap.description ?? "");
     setDescriptionSource(snap.description ? "user" : "none"); // konservatif: resume dianggap user
     setWhatsapp(snap.whatsapp ?? "");
+    setEmail(snap.email ?? "");
     setServiceArea(snap.serviceArea ?? "");
     setSellingPoints(Array.isArray(snap.sellingPoints) ? snap.sellingPoints : []);
     setTagline(snap.tagline ?? "");
@@ -1913,6 +1923,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     businessSubTypeRef.current = finalSubType;
     descriptionRef.current = snap.description ?? "";
     whatsappRef.current = snap.whatsapp ?? "";
+    emailRef.current = snap.email ?? "";
     serviceAreaRef.current = snap.serviceArea ?? "";
     moodRef.current = snap.mood ?? "";
     siteLanguageRef.current = snap.siteLanguage ?? null;
@@ -1955,6 +1966,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setManualPicker(false);
     setSelectedBidang(null);
     setWhatsapp("");
+    setEmail("");
     setServiceArea("");
     setSellingPoints([]);
     setTagline("");
@@ -1992,6 +2004,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     industryIdRef.current = "";
     descriptionRef.current = "";
     whatsappRef.current = "";
+    emailRef.current = "";
     serviceAreaRef.current = "";
     sellingPointsRef.current = [];
     taglineRef.current = "";
@@ -2052,6 +2065,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setManualPicker,
     whatsapp,
     setWhatsapp,
+    email,
+    setEmail,
     serviceArea,
     setServiceArea,
     mood,
@@ -2123,6 +2138,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     industryIdRef,
     descriptionRef,
     whatsappRef,
+    emailRef,
     serviceAreaRef,
     moodRef,
     entityRef,

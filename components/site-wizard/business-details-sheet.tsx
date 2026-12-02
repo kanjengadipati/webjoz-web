@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Phone, MapPin, ChevronDown, ChevronUp, Trophy } from "lucide-react";
 import { Button, Input, Textarea, Label, Badge, Dialog } from "webjoz-ui";
-import { parseWhatsapp } from "./helpers";
+import { parseEmail, parseWhatsapp } from "./helpers";
 import { useI18n } from "@/lib/i18n/context";
 
 interface BusinessDetailsSheetProps {
@@ -11,6 +11,7 @@ interface BusinessDetailsSheetProps {
   onClose: () => void;
   chat: {
     whatsapp: string;
+    email?: string;
     serviceArea: string;
     businessName: string;
     businessType: string;
@@ -18,7 +19,7 @@ interface BusinessDetailsSheetProps {
     tagline?: string;
     proof?: string;
   };
-  onSave: (whatsapp: string, serviceArea: string, extra?: { sellingPoints?: string[]; tagline?: string; proof?: string }) => void;
+  onSave: (whatsapp: string, serviceArea: string, extra?: { sellingPoints?: string[]; tagline?: string; proof?: string; email?: string }) => void;
 }
 
 /** Selalu 3 slot keunggulan, meski yang tersimpan lebih sedikit. */
@@ -36,6 +37,8 @@ export function BusinessDetailsSheet({
 }: BusinessDetailsSheetProps) {
   const { t } = useI18n();
   const [waDraft, setWaDraft] = useState(chat.whatsapp || "");
+  const [emailDraft, setEmailDraft] = useState(chat.email || "");
+  const [emailTouched, setEmailTouched] = useState(false);
   const [areaDraft, setAreaDraft] = useState(chat.serviceArea || "");
   const [taglineDraft, setTaglineDraft] = useState(chat.tagline || "");
   const [proofDraft, setProofDraft] = useState(chat.proof || "");
@@ -46,28 +49,35 @@ export function BusinessDetailsSheet({
   const waParsed = parseWhatsapp(waDraft);
   const waInvalid = waParsed === null;
   const showWaError = waInvalid && waTouched;
+  const emailParsed = parseEmail(emailDraft);
+  const emailInvalid = emailParsed === null;
+  const showEmailError = emailInvalid && emailTouched;
 
   React.useEffect(() => {
     if (isOpen) {
       setWaDraft(chat.whatsapp || "");
+      setEmailDraft(chat.email || "");
+      setEmailTouched(false);
       setAreaDraft(chat.serviceArea || "");
       setTaglineDraft(chat.tagline || "");
       setProofDraft(chat.proof || "");
       setSellingPointsDraft(padPoints(chat.sellingPoints));
       setWaTouched(false);
     }
-  }, [isOpen, chat.whatsapp, chat.serviceArea, chat.tagline, chat.proof, chat.sellingPoints]);
+  }, [isOpen, chat.whatsapp, chat.email, chat.serviceArea, chat.tagline, chat.proof, chat.sellingPoints]);
 
   const isUnchanged =
     waDraft === (chat.whatsapp || "") &&
+    emailDraft === (chat.email || "") &&
     areaDraft === (chat.serviceArea || "") &&
     taglineDraft === (chat.tagline || "") &&
     proofDraft === (chat.proof || "") &&
     JSON.stringify(sellingPointsDraft) === JSON.stringify(padPoints(chat.sellingPoints));
 
   const handleSave = () => {
-    if (waInvalid) {
+    if (waInvalid || emailInvalid) {
       setWaTouched(true);
+      setEmailTouched(true);
       return;
     }
     const cleanPoints = sellingPointsDraft.map((s) => s.trim()).filter(Boolean);
@@ -76,6 +86,7 @@ export function BusinessDetailsSheet({
       sellingPoints: cleanPoints,
       tagline: taglineDraft.trim(),
       proof: proofDraft.trim(),
+      email: emailParsed ?? "",
     });
   };
 
@@ -145,6 +156,28 @@ export function BusinessDetailsSheet({
             ) : (
               <p className="text-[10px] text-muted-foreground mt-1">
                 {t("dashboard.wizard.waHint", "Langsung jadi tombol chat di hero & footer")}
+              </p>
+            )}
+          </div>
+          <div>
+            <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+              {t("dashboard.wizard.labelEmail", "Email (opsional)")}
+            </Label>
+            <Input
+              type="email"
+              value={emailDraft}
+              onChange={(e) => setEmailDraft(e.target.value)}
+              onBlur={() => setEmailTouched(true)}
+              aria-invalid={showEmailError}
+              placeholder={t("dashboard.wizard.placeholderEmail", "cth. nama@domain.com")}
+            />
+            {showEmailError ? (
+              <p className="text-[10px] text-destructive mt-1">
+                {t("dashboard.wizard.emailInvalid", "Email tidak valid. Contoh: nama@domain.com")}
+              </p>
+            ) : (
+              <p className="text-[10px] text-muted-foreground mt-1">
+                {t("dashboard.wizard.emailHint", "Tampil di bagian kontak website")}
               </p>
             )}
           </div>

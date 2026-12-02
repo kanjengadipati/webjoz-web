@@ -3800,6 +3800,10 @@ export interface Translations {
       waEmpty: string;
       areaEmpty: string;
       waHint: string;
+      labelEmail: string;
+      placeholderEmail: string;
+      emailInvalid: string;
+      emailHint: string;
       waInvalid: string;
       serviceAreaHint: string;
       voiceNotAvailable: string;
@@ -8373,6 +8377,10 @@ export const translations: Record<Locale, Translations> = {
         waEmpty: "WA belum diisi",
         areaEmpty: "Area belum diisi",
         waHint: "Langsung jadi tombol chat di hero & footer",
+        labelEmail: "Email (opsional)",
+        placeholderEmail: "cth. nama@domain.com",
+        emailInvalid: "Email tidak valid. Contoh: nama@domain.com",
+        emailHint: "Tampil di bagian kontak website",
         waInvalid: "Nomor WhatsApp tidak valid. Contoh: 081234567890 atau +6281234567890",
         serviceAreaHint: "Informasi wilayah jangkauan atau lokasi operasional bisnis",
         voiceNotAvailable: "Browser Anda tidak mendukung fitur Voice/STT.",
@@ -13115,6 +13123,10 @@ export const translations: Record<Locale, Translations> = {
         waEmpty: "WA not set",
         areaEmpty: "Area not set",
         waHint: "Becomes instant chat button in hero & footer",
+        labelEmail: "Email (optional)",
+        placeholderEmail: "e.g. name@domain.com",
+        emailInvalid: "Invalid email. Example: name@domain.com",
+        emailHint: "Shown in your website's contact section",
         waInvalid: "Invalid WhatsApp number. Example: 081234567890 or +6281234567890",
         serviceAreaHint: "Operational location or service coverage area",
         voiceNotAvailable: "Your browser does not support Voice/STT features.",
