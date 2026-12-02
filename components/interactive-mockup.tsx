@@ -907,25 +907,28 @@ function MobileChatCard({
               </div>
               <div className="space-y-1.5 flex-1 min-w-0">
                 <div className="rounded-2xl rounded-tl-xs bg-white/[0.06] border border-white/5 px-3 py-1.5 text-xs text-white/90 shadow-sm">
-                  {t("landing.mockupPickType")}
+                  {isIndonesian ? "Untuk apa website ini?" : "What is this website for?"}
                 </div>
 
-                {/* Category Chips: 4 parent groups, 1 chip per line (decorative, non-clickable) */}
-                <div className="flex flex-col gap-1.5 pt-1">
-                  {MOCKUP_CHIP_GROUPS.map((grp) => {
-                    const chipText = isIndonesian ? grp.labelId : grp.labelEn;
-                    const isSelected = grp.key === activeGroupKey && flowStep >= STEP_PICK_TYPE;
+                {/* Purpose Chips (latest wizard flow) */}
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {[
+                    { key: "business", label: isIndonesian ? "Usaha" : "Business" },
+                    { key: "company_profile", label: isIndonesian ? "Profil perusahaan" : "Company profile" },
+                    { key: "institution", label: isIndonesian ? "Instansi" : "Institution" },
+                    { key: "personal", label: isIndonesian ? "Pribadi" : "Personal" },
+                  ].map((item) => {
+                    const isSelected = item.key === "business" && flowStep >= STEP_PICK_TYPE;
                     return (
                       <div
-                        key={grp.key}
-                        className={`w-fit min-w-[125px] whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-semibold select-none transition-all duration-300 flex items-center justify-center gap-1.5 ${
+                        key={item.key}
+                        className={`w-fit whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold select-none transition-all duration-300 ${
                           isSelected
                             ? "bg-white text-black shadow-md"
                             : "bg-white/5 border border-white/10 text-white/80"
                         }`}
                       >
-                        <ArchetypeIcon id={grp.archetypes[0]} className="size-3.5 shrink-0" />
-                        <span>{chipText}</span>
+                        {item.label}
                       </div>
                     );
                   })}
@@ -1073,8 +1076,10 @@ function MobileChatCard({
               opacity: flowStep >= STEP_SUCCESS ? 1 : 0,
               transform: flowStep >= STEP_SUCCESS ? "translateY(0)" : "translateY(6px)",
               transition: "transform 0.5s ease-out, opacity 0.4s",
-              background: "rgba(34,197,94,0.18)",
-              border: "1px solid rgba(34,197,94,0.4)",
+              background: "rgba(10, 18, 15, 0.94)",
+              backdropFilter: "blur(8px)",
+              border: "1px solid rgba(34,197,94,0.45)",
+              boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
             }}
           >
             <span className="text-[9.5px] font-bold text-emerald-400 flex items-center gap-1.5">
@@ -1227,25 +1232,28 @@ export function InteractiveMockup() {
                   </div>
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="rounded-2xl rounded-tl-xs bg-card/70 border border-border/50 px-3.5 py-2 text-xs text-foreground shadow-md backdrop-blur-sm">
-                      {t("landing.mockupPickType")}
+                      {isIndonesian ? "Untuk apa website ini?" : "What is this website for?"}
                     </div>
 
-                    {/* Category Chips: 4 parent groups, 1 chip per line (decorative, non-clickable) */}
-                    <div className="flex flex-col gap-1.5 pt-1">
-                      {MOCKUP_CHIP_GROUPS.map((grp) => {
-                        const chip = isIndonesian ? grp.labelId : grp.labelEn;
-                        const sel = grp.key === activeGroupKey && flowStep >= STEP_PICK_TYPE;
+                    {/* Purpose Chips (latest wizard flow) */}
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {[
+                        { key: "business", label: isIndonesian ? "Usaha" : "Business" },
+                        { key: "company_profile", label: isIndonesian ? "Profil perusahaan" : "Company profile" },
+                        { key: "institution", label: isIndonesian ? "Instansi" : "Institution" },
+                        { key: "personal", label: isIndonesian ? "Pribadi" : "Personal" },
+                      ].map((item) => {
+                        const sel = item.key === "business" && flowStep >= STEP_PICK_TYPE;
                         return (
                           <div
-                            key={grp.key}
-                            className={`w-fit min-w-[125px] rounded-full px-3.5 py-1 text-xs font-semibold border select-none transition-all duration-300 whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                            key={item.key}
+                            className={`w-fit rounded-full px-3 py-1 text-[11px] font-semibold border select-none transition-all duration-300 whitespace-nowrap ${
                               sel
                                 ? "bg-white text-black border-white shadow-md dark:bg-white dark:text-black"
                                 : "bg-card/70 border-border/50 text-muted-foreground dark:bg-white/5 dark:border-white/10 dark:text-white/80"
                             }`}
                           >
-                            <ArchetypeIcon id={grp.archetypes[0]} className="size-3.5 shrink-0" />
-                            <span>{chip}</span>
+                            {item.label}
                           </div>
                         );
                       })}
@@ -1404,8 +1412,10 @@ export function InteractiveMockup() {
                   transform: flowStep >= STEP_SUCCESS ? "translateY(0)" : "translateY(6px)",
                   opacity: flowStep >= STEP_SUCCESS ? 1 : 0,
                   transition: "transform 0.5s ease-out, opacity 0.4s",
-                  background: "color-mix(in srgb,#22c55e 8%,transparent)",
-                  border: "1px solid color-mix(in srgb,#22c55e 30%,transparent)",
+                  background: "rgba(10, 18, 15, 0.94)",
+                  backdropFilter: "blur(8px)",
+                  border: "1px solid rgba(34,197,94,0.45)",
+                  boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
                 }}
               >
                 <span className="text-[10px] font-semibold text-emerald-400 flex items-center gap-2">
