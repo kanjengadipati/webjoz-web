@@ -3615,6 +3615,7 @@ export interface Translations {
       purposeOther: string;
       descriptionSkipHint: string;
       descriptionSkipChip: string;
+      portfolioDetailsWhatsapp: string;
       descriptionPromptPersonalHire: string;
       descriptionPromptPersonalClients: string;
       descriptionPromptPersonalBrand: string;
@@ -8180,6 +8181,7 @@ export const translations: Record<Locale, Translations> = {
         purposeOther: "Lainnya",
         descriptionSkipHint: "(Boleh dilewati — ketuk Lewati)",
         descriptionSkipChip: "Lewati",
+        portfolioDetailsWhatsapp: "WhatsApp (opsional)",
         descriptionPromptPersonalHire: "Ceritakan tentang diri Anda: profesi, keahlian utama, pengalaman, dan hal yang ingin ditonjolkan.",
         descriptionPromptPersonalClients: "Ceritakan jasa atau karya Anda: bidang keahlian, portofolio, dan jenis klien yang ingin Anda tarik.",
         descriptionPromptPersonalBrand: "Ceritakan tentang diri Anda: keahlian, passion, atau karya yang ingin Anda tampilkan ke publik.",
@@ -12921,6 +12923,7 @@ export const translations: Record<Locale, Translations> = {
         purposeOther: "Other",
         descriptionSkipHint: "(Optional — tap Skip)",
         descriptionSkipChip: "Skip",
+        portfolioDetailsWhatsapp: "WhatsApp (optional)",
         descriptionPromptPersonalHire: "Tell us about yourself: your profession, main skills, experience, and what you want to highlight.",
         descriptionPromptPersonalClients: "Tell us about your services or work: your expertise, portfolio, and the kind of clients you want to attract.",
         descriptionPromptPersonalBrand: "Tell us about yourself: your skills, passions, or the work you want to show the public.",

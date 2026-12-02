@@ -672,13 +672,17 @@ export function InferenceConfirmCard({
             archetype: chat.archetype,
             businessType: chat.businessType,
           });
+          // Hanya dihitung "lengkap" bila user sendiri yang menyimpan dialog; isian prefill AI tidak.
           const hasPortfolioData = Boolean(
+            chat.portfolioDetailsConfirmed && (
+            chat.whatsapp ||
             chat.portfolioDetails?.cvUrl ||
             chat.portfolioDetails?.ownerRole ||
             chat.portfolioDetails?.ownerExperience ||
             chat.portfolioDetails?.ownerSkills?.some(Boolean) ||
             chat.portfolioDetails?.ownerGithub ||
             chat.portfolioDetails?.ownerLinkedIn
+            )
           );
           const hasBusinessData = Boolean(chat.whatsapp && chat.serviceArea && chat.sellingPoints?.some(Boolean));
           const hasData = isPortfolio ? hasPortfolioData : hasBusinessData;

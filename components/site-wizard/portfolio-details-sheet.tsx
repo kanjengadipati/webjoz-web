@@ -25,6 +25,7 @@ import {
   savePendingCvToLocalStorage,
   validatePdfFile,
 } from "@/lib/pending-cv-store";
+import { parseWhatsapp } from "./helpers";
 import type { PortfolioGoal, PortfolioOwnerDetails } from "./types";
 
 interface PortfolioDetailsSheetProps {
@@ -32,7 +33,9 @@ interface PortfolioDetailsSheetProps {
   initialDetails: PortfolioOwnerDetails;
   goal?: PortfolioGoal;
   roleHint?: string;
-  onSave: (details: PortfolioOwnerDetails) => void;
+  /** Nomor WhatsApp yang sudah tersimpan di wizard (dipakai untuk tombol kontak situs). */
+  initialWhatsapp?: string;
+  onSave: (details: PortfolioOwnerDetails, extra?: { whatsapp?: string }) => void;
   onSkip: () => void;
   onDismiss: () => void;
 }
@@ -93,6 +96,7 @@ export function PortfolioDetailsSheet({
   initialDetails,
   goal = "hire",
   roleHint,
+  initialWhatsapp = "",
   onSave,
   onSkip,
   onDismiss,
@@ -109,6 +113,12 @@ export function PortfolioDetailsSheet({
     ownerRole: initialDetails.ownerRole?.trim() ? initialDetails.ownerRole : (roleHint?.trim() || ""),
     ownerSkills: [...initialDetails.ownerSkills] as [string, string, string],
   }));
+
+  const [waDraft, setWaDraft] = React.useState(initialWhatsapp);
+  const [waTouched, setWaTouched] = React.useState(false);
+  const waParsed = parseWhatsapp(waDraft);
+  const waInvalid = waParsed === null;
+  const showWaError = waInvalid && waTouched;
 
   const [cvState, setCvState] = React.useState<CvActionState>("idle");
   const [cvMessage, setCvMessage] = React.useState<string | null>(null);
@@ -257,12 +267,17 @@ export function PortfolioDetailsSheet({
   };
 
   const handleSaveClick = async () => {
+    if (waInvalid) {
+      setWaTouched(true);
+      return;
+    }
+    const extra = { whatsapp: waParsed ?? "" };
     if (isLoggedIn && isPendingCvUrl(draft.cvUrl)) {
       setCvState("uploading");
       setCvMessage(t("dashboard.wizard.portfolioDetailsCvSyncing", "Menyimpan CV ke akun..."));
       try {
         const secureUrl = await materializePendingCvIfNeeded(draft.cvUrl);
-        onSave({ ...draft, cvUrl: secureUrl });
+        onSave({ ...draft, cvUrl: secureUrl }, extra);
         return;
       } catch (err: unknown) {
         setCvState("error");
@@ -270,7 +285,7 @@ export function PortfolioDetailsSheet({
         return;
       }
     }
-    onSave(draft);
+    onSave(draft, extra);
   };
 
   const canParseUrl = /^https?:\/\//i.test(draft.cvUrl.trim());
@@ -527,6 +542,30 @@ export function PortfolioDetailsSheet({
               />
             ))}
           </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+            {t("dashboard.wizard.portfolioDetailsWhatsapp", "WhatsApp (opsional)")}
+          </label>
+          <Input
+            type="tel"
+            value={waDraft}
+            onChange={(e) => setWaDraft(e.target.value)}
+            onBlur={() => setWaTouched(true)}
+            aria-invalid={showWaError}
+            placeholder={t("dashboard.wizard.placeholderPhone", "cth. +6281234567890 atau 081234567890")}
+            className="placeholder:text-muted-foreground/45"
+          />
+          {showWaError ? (
+            <p className="text-[10px] text-destructive">
+              {t("dashboard.wizard.waInvalid", "Nomor WhatsApp tidak valid. Contoh: 081234567890 atau +6281234567890")}
+            </p>
+          ) : (
+            <p className="text-[10px] text-muted-foreground">
+              {t("dashboard.wizard.waHint", "Langsung jadi tombol chat di hero & footer")}
+            </p>
+          )}
         </div>
 
         {/* ── Social / Portfolio Links conditional per goal ── */}

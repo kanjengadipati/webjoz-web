@@ -3232,6 +3232,7 @@ export function SiteWizard({
         <PortfolioDetailsSheet
           isOpen
           initialDetails={chat.portfolioDetails}
+          initialWhatsapp={chat.whatsapp}
           goal={chat.portfolioGoal}
           roleHint={chat.inferenceResult?.industryLabel || chat.inferenceResult?.subType || chat.industryCustom || ""}
           onSave={chat.handleSavePortfolioDetails}

@@ -930,9 +930,14 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     chatStage === "type" ||
     (chatStage === "description" && messages.some((m) => m.widget === "inference-confirm-card"));
 
-  const handleSavePortfolioDetails = (details: PortfolioOwnerDetails) => {
+  const handleSavePortfolioDetails = (details: PortfolioOwnerDetails, extra?: { whatsapp?: string }) => {
     setPortfolioDetails(details);
     setPortfolioDetailsConfirmed(true);
+    // Nomor WhatsApp dari dialog profil dipakai untuk tombol kontak situs (sama dengan jalur usaha).
+    if (extra?.whatsapp !== undefined) {
+      setWhatsapp(extra.whatsapp);
+      whatsappRef.current = extra.whatsapp;
+    }
     setPortfolioDetailsOpen(false);
     // Dibuka dari InferenceConfirmCard: tetap di kartu supaya user menekan Lanjutkan.
     if (isOpenedFromConfirmCard()) return;
