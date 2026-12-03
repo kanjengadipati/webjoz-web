@@ -6,3 +6,4 @@ export * from "./users";
 export * from "./permissions";
 export * from "./ai";
 export * from "./notifications";
+export * from "./registration-invitations";
