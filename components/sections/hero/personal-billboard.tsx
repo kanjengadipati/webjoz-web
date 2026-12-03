@@ -44,6 +44,9 @@ export default function HeroPersonalBillboard({
       }))
     : [];
 
+  // Scrim harus sewarna dengan latar section, termasuk bila pemilik mengganti background_color.
+  const heroBg = h.background_color || "var(--dt-bg)";
+
   const showStats = rawStats !== null || (Array.isArray(h.stats) && h.stats.length > 0);
 
   return (
@@ -55,7 +58,7 @@ export default function HeroPersonalBillboard({
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        background: h.background_color || "var(--dt-bg)",
+        background: heroBg,
         overflow: "hidden",
       }}
     >
@@ -83,7 +86,7 @@ export default function HeroPersonalBillboard({
               inset: 0,
               pointerEvents: "none",
               background:
-                "linear-gradient(90deg, var(--dt-bg) 0%, color-mix(in srgb, var(--dt-bg) 78%, transparent) 42%, transparent 100%)",
+                `linear-gradient(90deg, ${heroBg} 0%, color-mix(in srgb, ${heroBg} 78%, transparent) 42%, transparent 100%)`,
             }}
           />
           <div style={{ position: "absolute", bottom: 4, right: 8, zIndex: 20 }}>
