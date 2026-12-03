@@ -677,6 +677,15 @@ export function InlineImage({
   const [isTouched, setIsTouched] = useState(false);
   const touchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // opacity/blend/filter dimensi FOTO saja. Bila dipasang di wrapper root, tombol
+  // editor (Ganti Foto, URL) di dalamnya ikut pudar, mis. hero dengan foto samar.
+  const { opacity: imgOpacity, mixBlendMode: imgBlend, filter: imgFilter, ...rootStyle } = style ?? {};
+  const imgEffects: React.CSSProperties = {
+    ...(imgOpacity !== undefined ? { opacity: imgOpacity } : {}),
+    ...(imgBlend !== undefined ? { mixBlendMode: imgBlend } : {}),
+    ...(imgFilter !== undefined ? { filter: imgFilter } : {}),
+  };
+
   const overlayPos = explicitOverlayPosition ?? (isBackground ? "top-right" : "center");
   const positionClasses = {
     center: "items-center justify-center p-4",
@@ -831,7 +840,7 @@ export function InlineImage({
       onPointerDown={(e) => e.stopPropagation()}
       onTouchStart={handleTouchReveal}
       className={`relative group/inline-img overflow-hidden ${className}`}
-      style={style}
+      style={src ? rootStyle : style}
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -844,6 +853,7 @@ export function InlineImage({
             objectPosition:
               style?.objectPosition ||
               (section === "hero" ? "center 20%" : undefined),
+            ...imgEffects,
           }}
         />
       ) : isCompact ? (
