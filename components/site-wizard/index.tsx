@@ -2721,6 +2721,32 @@ export function SiteWizard({
                   </button>
                 )}
 
+                {/* Tombol Lewati untuk AI message: hanya tampil di bawah teks deskripsi */}
+                {!isUser && !chat.isInitialTyping && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      chat.setMessages((prev) => {
+                        if (chat.portfolioGoalMsgInserted) return prev;
+                        chat.portfolioGoalMsgInserted = true;
+                        return [
+                          ...prev,
+                          {
+                            id: "user-portfolio-goal",
+                            sender: "user",
+                            text: t("dashboard.wizard.portfolioGoalSkip", "Lewati"),
+                          },
+                        ];
+                      });
+                      chat.setChatStage("brand-logo");
+                    }}
+                    className="absolute right-2 bottom-2 text-[10px] font-medium text-slate-400 hover:text-slate-200 transition-colors whitespace-nowrap"
+                    aria-label={t("dashboard.wizard.skipMessage", "Lewati deskripsi")}
+                  >
+                    Lewati
+                  </button>
+                )}
+
                 <div
                   className={`max-w-[78%] rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
                     moodCfgMsg

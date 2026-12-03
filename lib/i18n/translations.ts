@@ -8224,7 +8224,7 @@ export const translations: Record<Locale, Translations> = {
           "Ceritakan tentang diri Anda — keahlian, minat, atau karya yang ingin Anda tampilkan ke publik. Tak perlu lengkap — nanti AI bantu rapikan.",
         descriptionPromptCompany: "Ceritakan bidang perusahaan Anda, layanan utama, dan target kliennya.",
         descriptionPromptInstitution: "Ceritakan tentang instansi atau lembaga Anda beserta layanan atau program utamanya.",
-        descriptionPromptBusiness: "Ceritakan produk atau jasa yang Anda tawarkan — apa yang membuat bisnis ini berbeda?",
+        descriptionPromptBusiness: "Ceritakan produk atau jasa yang Anda tawarkan — apa yang jadi keunggulan atau ciri khas bisnis Anda. Tak perlu lengkap — nanti AI bantu rapikan.",
         cardCompanyName: "Nama Perusahaan",
         cardInstitutionName: "Nama Instansi",
         businessExtraTitle: "Keunggulan & Bukti",

@@ -1099,7 +1099,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       case "business":
         return `${t(
           "dashboard.wizard.descriptionPromptBusiness",
-          "Ceritakan produk atau jasa yang Anda tawarkan — apa yang membuat bisnis ini berbeda?"
+          "Ceritakan produk atau jasa yang Anda tawarkan — apa yang jadi keunggulan atau ciri khas bisnis Anda. Tak perlu lengkap — nanti AI bantu rapikan."
         )}\n${skipHint}`;
       default:
         return t("dashboard.wizard.descriptionPrompt", DESCRIPTION_PROMPT);
