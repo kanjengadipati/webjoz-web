@@ -1066,25 +1066,26 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
   const descriptionPromptForPurpose = (purpose: SitePurpose | null, subGoal?: PortfolioGoal) => {
     const skipHint = t("dashboard.wizard.descriptionSkipHint", "(Boleh dilewati — ketuk Lewati)");
+    const personalSkipHint = t("dashboard.wizard.descriptionSkipHintPersonal", "Belum ada ide? Lewati saja dulu.");
     switch (purpose) {
       case "personal":
         if (subGoal === "hire") {
           return `${t(
             "dashboard.wizard.descriptionPromptPersonalHire",
-            "Ceritakan tentang diri Anda: profesi, keahlian utama, pengalaman, dan hal yang ingin ditonjolkan."
-          )}\n${skipHint}`;
+            "Ceritakan keahlian dan pengalaman Anda — profesi, peran yang ingin Anda lamar, dan hal yang ingin Anda tonjolkan. Tak perlu lengkap — nanti AI bantu rapikan."
+          )}\n${personalSkipHint}`;
         }
         if (subGoal === "clients") {
           return `${t(
             "dashboard.wizard.descriptionPromptPersonalClients",
-            "Ceritakan jasa atau karya Anda: bidang keahlian, portofolio, dan jenis klien yang ingin Anda tarik."
-          )}\n${skipHint}`;
+            "Ceritakan jasa atau karya Anda dengan bahasa sendiri — bidang keahlian, portofolio, dan klien yang ingin Anda jangkau. Tak perlu lengkap — nanti AI bantu rapikan."
+          )}\n${personalSkipHint}`;
         }
         // both / personal brand
         return `${t(
           "dashboard.wizard.descriptionPromptPersonalBrand",
-          "Ceritakan tentang diri Anda: keahlian, passion, atau karya yang ingin Anda tampilkan ke publik."
-        )}\n${skipHint}`;
+          "Ceritakan tentang diri Anda — keahlian, minat, atau karya yang ingin Anda tampilkan ke publik. Tak perlu lengkap — nanti AI bantu rapikan."
+        )}\n${personalSkipHint}`;
       case "company_profile":
         return `${t(
           "dashboard.wizard.descriptionPromptCompany",

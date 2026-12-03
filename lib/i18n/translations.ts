@@ -3628,6 +3628,7 @@ export interface Translations {
       purposeInstitution: string;
       purposeOther: string;
       descriptionSkipHint: string;
+      descriptionSkipHintPersonal: string;
       descriptionSkipChip: string;
       portfolioDetailsWhatsapp: string;
       descriptionPromptPersonalHire: string;
@@ -8212,11 +8213,15 @@ export const translations: Record<Locale, Translations> = {
         purposeInstitution: "Instansi",
         purposeOther: "Lainnya",
         descriptionSkipHint: "(Boleh dilewati — ketuk Lewati)",
+        descriptionSkipHintPersonal: "Belum ada ide? Lewati saja dulu.",
         descriptionSkipChip: "Lewati",
         portfolioDetailsWhatsapp: "WhatsApp (opsional)",
-        descriptionPromptPersonalHire: "Ceritakan tentang diri Anda: profesi, keahlian utama, pengalaman, dan hal yang ingin ditonjolkan.",
-        descriptionPromptPersonalClients: "Ceritakan jasa atau karya Anda: bidang keahlian, portofolio, dan jenis klien yang ingin Anda tarik.",
-        descriptionPromptPersonalBrand: "Ceritakan tentang diri Anda: keahlian, passion, atau karya yang ingin Anda tampilkan ke publik.",
+        descriptionPromptPersonalHire:
+          "Ceritakan keahlian dan pengalaman Anda — profesi, peran yang ingin Anda lamar, dan hal yang ingin Anda tonjolkan. Tak perlu lengkap — nanti AI bantu rapikan.",
+        descriptionPromptPersonalClients:
+          "Ceritakan jasa atau karya Anda dengan bahasa sendiri — bidang keahlian, portofolio, dan klien yang ingin Anda jangkau. Tak perlu lengkap — nanti AI bantu rapikan.",
+        descriptionPromptPersonalBrand:
+          "Ceritakan tentang diri Anda — keahlian, minat, atau karya yang ingin Anda tampilkan ke publik. Tak perlu lengkap — nanti AI bantu rapikan.",
         descriptionPromptCompany: "Ceritakan bidang perusahaan Anda, layanan utama, dan target kliennya.",
         descriptionPromptInstitution: "Ceritakan tentang instansi atau lembaga Anda beserta layanan atau program utamanya.",
         descriptionPromptBusiness: "Ceritakan produk atau jasa yang Anda tawarkan — apa yang membuat bisnis ini berbeda?",
@@ -12972,11 +12977,15 @@ export const translations: Record<Locale, Translations> = {
         purposeInstitution: "Institution",
         purposeOther: "Other",
         descriptionSkipHint: "(Optional — tap Skip)",
+        descriptionSkipHintPersonal: "No idea yet? Skip for now.",
         descriptionSkipChip: "Skip",
         portfolioDetailsWhatsapp: "WhatsApp (optional)",
-        descriptionPromptPersonalHire: "Tell us about yourself: your profession, main skills, experience, and what you want to highlight.",
-        descriptionPromptPersonalClients: "Tell us about your services or work: your expertise, portfolio, and the kind of clients you want to attract.",
-        descriptionPromptPersonalBrand: "Tell us about yourself: your skills, passions, or the work you want to show the public.",
+        descriptionPromptPersonalHire:
+          "Tell us about your skills and experience — your profession, the roles you're targeting, and what you want to highlight. No need to be complete — AI will help polish it.",
+        descriptionPromptPersonalClients:
+          "Tell us about your services or work in your own words — your expertise, portfolio, and the clients you want to reach. No need to be complete — AI will help polish it.",
+        descriptionPromptPersonalBrand:
+          "Tell us about yourself — your skills, interests, or the work you want to show publicly. No need to be complete — AI will help polish it.",
         descriptionPromptCompany: "Tell us about your company's field, main services, and target clients.",
         descriptionPromptInstitution: "Tell us about your institution and its main services or programs.",
         descriptionPromptBusiness: "Tell us about the products or services you offer — what makes this business different?",
