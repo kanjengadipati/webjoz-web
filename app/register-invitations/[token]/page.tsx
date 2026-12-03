@@ -21,7 +21,8 @@ function getErrorMessage(err: unknown, fallback: string) {
 export default function AcceptRegistrationInvitationPage() {
   const { token } = useParams<{ token: string }>();
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const isEN = locale === "en";
   const authReady = useAuthReady();
   const authToken = useAuthToken();
   const [status, setStatus] = useState<PageStatus>("loading");
@@ -47,7 +48,7 @@ export default function AcceptRegistrationInvitationPage() {
       .catch((err) => {
         if (cancelled) return;
         setStatus("error");
-        setMessage(getErrorMessage(err, "Undangan tidak valid atau sudah kedaluwarsa"));
+        setMessage(getErrorMessage(err, isEN ? "Invitation is invalid or expired" : "Undangan tidak valid atau sudah kedaluwarsa"));
       });
     return () => { cancelled = true; };
   }, [authReady, authToken, token, router, t]);
@@ -66,11 +67,11 @@ export default function AcceptRegistrationInvitationPage() {
       const accessToken = res.data?.access_token;
       if (accessToken) persistAuthSession(email, accessToken);
       setStatus("success");
-      setMessage("Akun berhasil dibuat.");
+      setMessage(isEN ? "Account created successfully." : "Akun berhasil dibuat.");
       setTimeout(() => router.push("/dashboard"), 1500);
     } catch (err) {
       setStatus("form");
-      setMessage(getErrorMessage(err, "Gagal membuat akun"));
+      setMessage(getErrorMessage(err, isEN ? "Failed to create account" : "Gagal membuat akun"));
     }
   }
 
@@ -87,8 +88,8 @@ export default function AcceptRegistrationInvitationPage() {
           <form onSubmit={handleSubmit} className="space-y-5 text-left">
             <div className="text-center space-y-2">
               <Mail className="h-12 w-12 mx-auto text-primary" />
-              <h1 className="text-2xl font-bold">Undangan Daftar Webjoz</h1>
-              <p className="text-muted-foreground text-sm">Buat akun untuk <span className="font-medium text-foreground">{email}</span></p>
+              <h1 className="text-2xl font-bold">{isEN ? "Webjoz Registration Invitation" : "Undangan Daftar Webjoz"}</h1>
+              <p className="text-muted-foreground text-sm">{isEN ? "Create an account for" : "Buat akun untuk"} <span className="font-medium text-foreground">{email}</span></p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="name">{t("dashboard.team.yourName")}</Label>
@@ -103,7 +104,7 @@ export default function AcceptRegistrationInvitationPage() {
               <Input id="confirmPassword" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} autoComplete="new-password" />
             </div>
             {message && <p className="text-sm text-destructive text-center">{message}</p>}
-            <Button type="submit" className="w-full">Buat Akun</Button>
+            <Button type="submit" className="w-full">{isEN ? "Create Account" : "Buat Akun"}</Button>
           </form>
         )}
         {status === "accepting" && (
@@ -115,7 +116,7 @@ export default function AcceptRegistrationInvitationPage() {
         {status === "success" && (
           <>
             <CheckCircle className="h-12 w-12 mx-auto text-green-500" />
-            <h1 className="text-2xl font-bold">Berhasil</h1>
+            <h1 className="text-2xl font-bold">{isEN ? "Success" : "Berhasil"}</h1>
             <p className="text-muted-foreground">{message}</p>
           </>
         )}
