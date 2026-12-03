@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useAuthToken } from "@/lib/auth-store";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
@@ -11,42 +11,29 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  Dialog,
+  FormField,
   Input,
   Textarea,
-  Badge,
   CustomSelect,
-  Dialog,
-  
-  SectionTitle,
-  SkeletonBlock,
-  EmptyState,
 } from "webjoz-ui";
 import {
   Plus,
-  Edit,
+  Pencil,
   Trash2,
   Eye,
-  Send,
-  Search,
-  ChevronLeft,
-  ChevronRight,
+  Mail,
   Loader2,
-  Copy,
-  Check,
   AlertTriangle,
-  Code,
-  Maximize2,
+  Search,
 } from "lucide-react";
 import {
   fetchEmailTemplates,
   createEmailTemplate,
   updateEmailTemplate,
   deleteEmailTemplate,
-  fetchTemplateKeys,
   previewEmailTemplate,
-  testSendEmailTemplate,
   type EmailTemplate,
-  type TemplateKeys,
 } from "@/lib/api/email-templates";
 
 const LANGUAGES = [
@@ -55,7 +42,7 @@ const LANGUAGES = [
 ];
 
 const DEFAULT_VARIABLES: Record<string, string[]> = {
-  registration_invitation: ["fromName", "link", "role"],
+  registration_invitation: ["fromName", "link", "role", "toEmail"],
   team_invitation: ["fromName", "link"],
   verification: ["fromName", "code", "expiresIn"],
   password_reset: ["fromName", "link", "expiresIn"],
@@ -68,12 +55,36 @@ const DEFAULT_VARIABLES: Record<string, string[]> = {
   admin_alert: ["subject", "message"],
 };
 
+type TemplateForm = {
+  key: string;
+  name: string;
+  subject: string;
+  body_html: string;
+  body_text: string;
+  language: "id" | "en";
+  variables: string;
+  is_active: boolean;
+  description: string;
+};
+
+const emptyForm: TemplateForm = {
+  key: "",
+  name: "",
+  subject: "",
+  body_html: "",
+  body_text: "",
+  language: "id",
+  variables: "[]",
+  is_active: true,
+  description: "",
+};
+
 export default function AdminEmailTemplatesPage() {
   const token = useAuthToken();
   const { pushToast } = useToast();
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const isEN = locale === "en";
-  const { hasPermission, loading: permLoading } = usePermissions();
+  const { hasPermission, loading: permLoading, role } = usePermissions();
 
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,39 +92,25 @@ export default function AdminEmailTemplatesPage() {
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
   const [languageFilter, setLanguageFilter] = useState("");
-  const [selectedTemplate, setSelectedTemplate] = useState<EmailTemplate | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewData, setPreviewData] = useState<{ subject: string; body_html: string; body_text: string } | null>(null);
+  const [previewData, setPreviewData] = useState<{ subject: string; body_html: string } | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
-  const [templateKeys, setTemplateKeys] = useState<TemplateKeys>({});
-
-  const formState = {
-    key: "",
-    name: "",
-    subject: "",
-    body_html: "",
-    body_text: "",
-    language: "id" as "id" | "en",
-    variables: "",
-    is_active: true,
-    description: "",
-  };
-  const [form, setForm] = useState(formState);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState<TemplateForm>(emptyForm);
   const [saving, setSaving] = useState(false);
 
-  const limit = 10;
-  const canRead = hasPermission("email_template.read");
-  const canCreate = hasPermission("email_template.create");
-  const canUpdate = hasPermission("email_template.update");
-  const canDelete = hasPermission("email_template.delete");
+  const limit = 20;
+  const canRead = hasPermission("email_template.read") || role === "superadmin" || role === "admin";
+  const canCreate = hasPermission("email_template.create") || role === "superadmin" || role === "admin";
+  const canUpdate = hasPermission("email_template.update") || role === "superadmin" || role === "admin";
+  const canDelete = hasPermission("email_template.delete") || role === "superadmin" || role === "admin";
 
   const loadTemplates = useCallback(async () => {
     if (!token || !canRead) return;
     setLoading(true);
     try {
-      const res = await fetchEmailTemplates(token, { page, limit, search, language: languageFilter });
+      const res = await fetchEmailTemplates(token, { page, limit, search, language: languageFilter || undefined });
       const payload = (res as any).data;
       setTemplates(payload?.data || payload || []);
       setTotal((payload?.meta?.total as number) || 0);
@@ -124,66 +121,46 @@ export default function AdminEmailTemplatesPage() {
     }
   }, [token, canRead, page, limit, search, languageFilter, pushToast, isEN]);
 
-  const loadKeys = useCallback(async () => {
-    if (!token || !canRead) return;
-    try {
-      const res = await fetchTemplateKeys(token);
-      setTemplateKeys(res.data || {});
-    } catch {
-      // ignore
-    }
-  }, [token, canRead]);
-
   useEffect(() => {
-    if (token && !permLoading && canRead) {
-      loadTemplates();
-      loadKeys();
-    }
-  }, [loadTemplates, loadKeys, token, permLoading, canRead]);
+    if (token && !permLoading && canRead) loadTemplates();
+  }, [token, permLoading, canRead, loadTemplates]);
 
-  const resetForm = () => setForm({ ...formState });
-
-  const handleNew = () => {
-    resetForm();
-    setIsEditing(false);
+  const openCreate = () => {
+    setEditingId(null);
+    setForm({ ...emptyForm });
     setDialogOpen(true);
   };
 
-  const handleEdit = (t: EmailTemplate) => {
+  const openEdit = (t: EmailTemplate) => {
+    setEditingId(t.id);
     setForm({
       key: t.key,
       name: t.name,
       subject: t.subject,
       body_html: t.body_html,
-      body_text: t.body_text,
-      language: t.language as "id" | "en",
-      variables: t.variables,
+      body_text: t.body_text || "",
+      language: (t.language as "id" | "en") || "id",
+      variables: t.variables || "[]",
       is_active: t.is_active,
-      description: t.description,
+      description: t.description || "",
     });
-    setSelectedTemplate(t);
-    setIsEditing(true);
     setDialogOpen(true);
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!token) return;
-    if (!confirm(isEN ? "Delete this template?" : "Hapus template ini?")) return;
-    try {
-      await deleteEmailTemplate(token, id);
-      pushToast(isEN ? "Template deleted" : "Template dihapus", "success");
-      loadTemplates();
-    } catch (err: any) {
-      pushToast(err.message || (isEN ? "Failed to delete" : "Gagal menghapus"), "error");
-    }
   };
 
   const handleSave = async () => {
     if (!token) return;
     setSaving(true);
     try {
-      if (isEditing && selectedTemplate) {
-        await updateEmailTemplate(token, selectedTemplate.id, form);
+      if (editingId) {
+        await updateEmailTemplate(token, editingId, {
+          name: form.name,
+          subject: form.subject,
+          body_html: form.body_html,
+          body_text: form.body_text,
+          variables: form.variables,
+          is_active: form.is_active,
+          description: form.description,
+        });
         pushToast(isEN ? "Template updated" : "Template diperbarui", "success");
       } else {
         await createEmailTemplate(token, form);
@@ -198,150 +175,160 @@ export default function AdminEmailTemplatesPage() {
     }
   };
 
+  const handleDelete = async (id: number) => {
+    if (!token) return;
+    if (!confirm(isEN ? "Delete this template?" : "Hapus template ini?")) return;
+    try {
+      await deleteEmailTemplate(token, id);
+      pushToast(isEN ? "Template deleted" : "Template dihapus", "success");
+      loadTemplates();
+    } catch (err: any) {
+      pushToast(err.message || (isEN ? "Failed to delete" : "Gagal menghapus"), "error");
+    }
+  };
+
   const handlePreview = async (t: EmailTemplate) => {
+    if (!token) return;
     setPreviewLoading(true);
+    setPreviewOpen(true);
+    setPreviewData(null);
     try {
       const vars = DEFAULT_VARIABLES[t.key] || [];
-      const sampleData: Record<string, unknown> = {};
-      vars.forEach(v => { sampleData[v] = `{{${v}}}`; });
-      const res = await previewEmailTemplate(token!, t.key, t.language, sampleData);
-      setPreviewData(res.data);
-      setPreviewOpen(true);
+      const sampleData: Record<string, unknown> = {
+        fromName: "Webjoz",
+        link: "https://www.webjoz.com/register-invitations/sample-token",
+        role: "sales",
+        toEmail: "user@example.com",
+      };
+      vars.forEach(v => { if (!(v in sampleData)) sampleData[v] = `{{${v}}}`; });
+      const res = await previewEmailTemplate(token, t.key, t.language, sampleData);
+      const data = (res as any).data || res;
+      setPreviewData({ subject: data.subject, body_html: data.body_html });
     } catch (err: any) {
       pushToast(err.message || (isEN ? "Failed to preview" : "Gagal pratinjau"), "error");
+      setPreviewOpen(false);
     } finally {
       setPreviewLoading(false);
     }
   };
 
-  const handleTestSend = async (t: EmailTemplate) => {
-    const email = prompt(isEN ? "Enter test email address:" : "Masukkan email test:");
-    if (!email) return;
-    try {
-      const vars = DEFAULT_VARIABLES[t.key] || [];
-      const sampleData: Record<string, unknown> = {};
-      vars.forEach(v => { sampleData[v] = `{{${v}}}`; });
-      await testSendEmailTemplate(token!, t.key, t.language, email, sampleData);
-      pushToast(isEN ? "Test email sent" : "Email test terkirim", "success");
-    } catch (err: any) {
-      pushToast(err.message || (isEN ? "Failed to send test" : "Gagal kirim test"), "error");
-    }
-  };
+  if (permLoading) {
+    return <div className="flex items-center justify-center py-20"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>;
+  }
 
-  const getVariables = (key: string) => DEFAULT_VARIABLES[key] || [];
-
-  if (!permLoading && !canRead) {
+  if (!canRead) {
     return (
-      <div className="space-y-6">
-        <Card className="border-destructive/30 bg-destructive/5">
-          <CardContent className="py-8 text-center">
-            <AlertTriangle className="h-12 w-12 mx-auto text-destructive mb-4" />
-            <h3 className="text-lg font-semibold">Access Denied</h3>
-            <p className="text-muted-foreground mt-1">
-              {isEN ? "You don't have permission to manage email templates." : "Anda tidak memiliki izin untuk mengelola template email."}
-            </p>
-          </CardContent>
-        </Card>
+      <div className="flex flex-col items-center justify-center h-80 text-muted-foreground gap-4">
+        <Mail className="size-12 opacity-40" />
+        <p className="text-sm">{isEN ? "You don't have permission to manage email templates." : "Anda tidak memiliki izin untuk mengelola template email."}</p>
       </div>
     );
   }
 
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader className="border-b border-border/60 flex flex-wrap items-center justify-between gap-4">
-          <SectionTitle
-            eyebrow={String(total)}
-            title={isEN ? "Email Templates" : "Template Email"}
-          />
-          {canCreate && (
-            <Button onClick={handleNew}><Plus className="h-4 w-4 mr-2" />{isEN ? "New Template" : "Template Baru"}</Button>
-          )}
-        </CardHeader>
-        <CardContent className="pt-4">
-          <div className="flex flex-wrap gap-3 mb-4">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder={isEN ? "Search by key, name, subject..." : "Cari key, nama, subject..."}
-                value={search}
-                onChange={e => { setSearch(e.target.value); setPage(1); }}
-                className="pl-10"
-              />
-            </div>
-            <CustomSelect
-              value={languageFilter}
-              onChange={v => { setLanguageFilter(v); setPage(1); }}
-              options={[{ value: "", label: isEN ? "All Languages" : "Semua Bahasa" }, ...LANGUAGES]}
-              className="w-48"
-            />
-          </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight flex items-center gap-3">
+            <Mail className="size-5 text-primary" />
+            {isEN ? "Email Templates" : "Template Email"}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {isEN ? "Manage transactional email templates and content." : "Kelola template dan konten email transaksional."}
+          </p>
+        </div>
+        {canCreate && (
+          <Button onClick={openCreate} className="gap-2 self-start sm:self-auto">
+            <Plus className="size-4" />
+            {isEN ? "New Template" : "Template Baru"}
+          </Button>
+        )}
+      </div>
 
+      <Card className="border-border/40 shadow-sm">
+        <CardHeader className="border-b border-border/20 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <CardTitle className="text-lg font-bold tracking-tight flex items-center gap-3">
+              <Mail className="size-5 text-primary" />
+              {isEN ? "All Templates" : "Semua Template"}
+              <span className="text-xs font-normal text-muted-foreground">({total})</span>
+            </CardTitle>
+            <div className="flex gap-2">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                  placeholder={isEN ? "Search..." : "Cari..."}
+                  className="pl-8 w-48"
+                />
+              </div>
+              <div className="w-40">
+                <CustomSelect
+                  value={languageFilter}
+                  onChange={(v) => { setLanguageFilter(v); setPage(1); }}
+                  options={[{ value: "", label: isEN ? "All languages" : "Semua bahasa" }, ...LANGUAGES]}
+                  size="default"
+                />
+              </div>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
           {loading ? (
-            <div className="grid gap-3">
-              <SkeletonBlock className="h-20" />
-              <SkeletonBlock className="h-20" />
-              <SkeletonBlock className="h-20" />
+            <div className="flex items-center justify-center py-20">
+              <Loader2 className="size-6 animate-spin text-muted-foreground" />
             </div>
           ) : templates.length === 0 ? (
-            <EmptyState text={isEN ? "No email templates found" : "Tidak ada template email"} />
+            <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-3">
+              <Mail className="size-10 opacity-30" />
+              <p className="text-sm">{isEN ? "No email templates yet." : "Belum ada template email."}</p>
+              {canCreate && <Button variant="outline" size="sm" onClick={openCreate}>{isEN ? "Create first template" : "Buat template pertama"}</Button>}
+            </div>
           ) : (
             <>
-              <div className="grid gap-3">
-                {templates.map(t => (
-                  <Card key={t.id} className="border-border/70">
-                    <CardContent className="py-4">
-                      <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-medium text-lg truncate">{t.name}</span>
-                            <Badge variant={t.is_active ? "default" : "secondary"}>{t.is_active ? (isEN ? "Active" : "Aktif") : (isEN ? "Inactive" : "Nonaktif")}</Badge>
-                            <Badge variant="outline">{t.language.toUpperCase()}</Badge>
-                            <span className="text-xs text-muted-foreground font-mono">{t.key}</span>
-                          </div>
-                          <p className="mt-1 text-sm text-muted-foreground truncate">{t.subject}</p>
-                          {t.description && <p className="mt-1 text-xs text-muted-foreground/70">{t.description}</p>}
-                          <div className="mt-2 flex flex-wrap gap-1 text-xs">
-                            {getVariables(t.key).map(v => (
-                              <Badge key={v} variant="outline" className="text-xs h-5 px-2">{v}</Badge>
-                            ))}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <Button variant="ghost" size="sm" onClick={() => handlePreview(t)} disabled={previewLoading}>
-                            <Eye className="h-4 w-4" /> {isEN ? "Preview" : "Pratinjau"}
-                          </Button>
-                          <Button variant="ghost" size="sm" onClick={() => handleTestSend(t)}>
-                            <Send className="h-4 w-4" /> {isEN ? "Test Send" : "Kirim Test"}
-                          </Button>
-                          {canUpdate && (
-                            <Button variant="ghost" size="sm" onClick={() => handleEdit(t)}>
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                          )}
-                          {canDelete && (
-                            <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10" onClick={() => handleDelete(t.id)}>
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          )}
-                        </div>
+              <div className="divide-y divide-border/10">
+                {templates.map((t) => (
+                  <div key={t.id} className="flex flex-col sm:flex-row sm:items-start gap-3 px-6 py-4 hover:bg-muted/30 transition-colors">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-semibold text-sm">{t.name}</h3>
+                        <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${t.is_active ? "border-green-500/30 text-green-600" : "border-red-500/30 text-red-500"}`}>
+                          {t.is_active ? (isEN ? "Active" : "Aktif") : (isEN ? "Inactive" : "Nonaktif")}
+                        </span>
+                        <span className="inline-flex items-center rounded-full border border-border/40 px-2 py-0.5 text-[10px] font-medium uppercase">{t.language}</span>
+                        <span className="text-[11px] text-muted-foreground font-mono">{t.key}</span>
                       </div>
-                    </CardContent>
-                  </Card>
+                      <p className="text-sm text-muted-foreground mt-1 truncate">{t.subject}</p>
+                      {t.description && <p className="text-xs text-muted-foreground/70 mt-0.5 line-clamp-1">{t.description}</p>}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button variant="ghost" size="sm" className="gap-1.5 h-8 px-2.5 text-xs" onClick={() => handlePreview(t)} disabled={previewLoading}>
+                        <Eye className="size-3.5" /> {isEN ? "Preview" : "Pratinjau"}
+                      </Button>
+                      {canUpdate && (
+                        <Button variant="ghost" size="sm" className="gap-1.5 h-8 px-2.5 text-xs" onClick={() => openEdit(t)}>
+                          <Pencil className="size-3.5" /> {isEN ? "Edit" : "Edit"}
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => handleDelete(t.id)}>
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
                 ))}
               </div>
-
-              {total > limit && (
-                <div className="flex items-center justify-center gap-2 mt-4">
-                  <Button variant="outline" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                  <span className="text-sm text-muted-foreground">
-                    {isEN ? "Page" : "Halaman"} {page} {isEN ? "of" : "dari"} Math.ceil(total / limit)
-                  </span>
-                  <Button variant="outline" size="sm" onClick={() => setPage(p => Math.min(Math.ceil(total / limit), p + 1))} disabled={page >= Math.ceil(total / limit)}>
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between px-6 py-3 border-t border-border/20 text-sm">
+                  <span className="text-muted-foreground">{isEN ? `Page ${page} of ${totalPages}` : `Halaman ${page} dari ${totalPages}`}</span>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>{isEN ? "Prev" : "Sebelumnya"}</Button>
+                    <Button variant="outline" size="sm" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page >= totalPages}>{isEN ? "Next" : "Berikutnya"}</Button>
+                  </div>
                 </div>
               )}
             </>
@@ -349,143 +336,68 @@ export default function AdminEmailTemplatesPage() {
         </CardContent>
       </Card>
 
-      {/* Create/Edit Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen} title={isEditing ? (isEN ? "Edit Template" : "Edit Template") : (isEN ? "New Email Template" : "Template Email Baru")} size="xl">
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="space-y-1.5">
-                <label htmlFor="key" className="text-sm font-medium">{isEN ? "Template Key" : "Key Template"}</label>
-                <Input
-                  id="key"
-                  value={form.key}
-                  onChange={e => setForm(f => ({ ...f, key: e.target.value.toLowerCase().trim() }))}
-                  placeholder={isEN ? "e.g. registration_invitation" : "mis. registration_invitation"}
-                  disabled={isEditing}
-                />
-                <p className="text-xs text-muted-foreground">{isEN ? "Unique identifier, cannot be changed after creation" : "Identifier unik, tidak bisa diubah setelah dibuat"}</p>
-              </div>
-              <div className="space-y-1.5">
-                <label htmlFor="language" className="text-sm font-medium">{isEN ? "Language" : "Bahasa"}</label>
-                <CustomSelect
-                  id="language"
-                  value={form.language}
-                  onChange={v => setForm(f => ({ ...f, language: v as "id" | "en" }))}
-                  options={LANGUAGES}
-                  disabled={isEditing}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="name" className="text-sm font-medium">{isEN ? "Template Name" : "Nama Template"}</label>
-              <Input
-                id="name"
-                value={form.name}
-                onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                placeholder={isEN ? "Human readable name" : "Nama yang mudah dibaca"}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="subject" className="text-sm font-medium">{isEN ? "Subject Line" : "Subject Email"}</label>
-              <Input
-                id="subject"
-                value={form.subject}
-                onChange={e => setForm(f => ({ ...f, subject: e.target.value }))}
-                placeholder={isEN ? "Email subject (supports {{variables}})" : "Subject email (dukung {{variabel}})"}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="variables" className="text-sm font-medium">{isEN ? "Variables (JSON Array)" : "Variabel (Array JSON)"}</label>
-              <Textarea
-                id="variables"
-                value={form.variables}
-                onChange={e => setForm(f => ({ ...f, variables: e.target.value }))}
-                placeholder='["fromName", "link", "role"]'
-                rows={2}
-                className="font-mono text-sm"
-              />
-              <p className="text-xs text-muted-foreground">{isEN ? "Available variables for this template key" : "Variabel yang tersedia untuk key ini"}</p>
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="body_html" className="text-sm font-medium">{isEN ? "HTML Body" : "Body HTML"}</label>
-              <Textarea
-                id="body_html"
-                value={form.body_html}
-                onChange={e => setForm(f => ({ ...f, body_html: e.target.value }))}
-                rows={12}
-                className="font-mono text-sm"
-                placeholder={isEN ? "HTML email template with {{variables}}" : "Template HTML email dengan {{variabel}}"}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="body_text" className="text-sm font-medium">{isEN ? "Plain Text Body (optional)" : "Body Plain Text (opsional)"}</label>
-              <Textarea
-                id="body_text"
-                value={form.body_text}
-                onChange={e => setForm(f => ({ ...f, body_text: e.target.value }))}
-                rows={6}
-                className="font-mono text-sm"
-                placeholder={isEN ? "Plain text fallback" : "Fallback plain text"}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="description" className="text-sm font-medium">{isEN ? "Description" : "Deskripsi"}</label>
-              <Textarea
-                id="description"
-                value={form.description}
-                onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                rows={2}
-                placeholder={isEN ? "Internal description" : "Deskripsi internal"}
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="is_active"
-                checked={form.is_active}
-                onChange={e => setForm(f => ({ ...f, is_active: e.target.checked }))}
-                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-              />
-              <label htmlFor="is_active" className="text-sm font-medium cursor-pointer">{isEN ? "Active" : "Aktif"}</label>
-            </div>
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen} title={editingId ? (isEN ? "Edit Email Template" : "Edit Template Email") : (isEN ? "New Email Template" : "Template Email Baru")} size="xl">
+        <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label={isEN ? "Template Key" : "Key Template"} required>
+              <Input value={form.key} onChange={(e) => setForm(f => ({ ...f, key: e.target.value.toLowerCase().trim() }))} placeholder="registration_invitation" disabled={!!editingId} />
+            </FormField>
+            <FormField label={isEN ? "Language" : "Bahasa"}>
+              <CustomSelect value={form.language} onChange={(v) => setForm(f => ({ ...f, language: v as "id" | "en" }))} options={LANGUAGES} size="default" disabled={!!editingId} />
+            </FormField>
           </div>
-          <div className="flex justify-end gap-2 border-t pt-4">
+          <FormField label={isEN ? "Name" : "Nama"} required>
+            <Input value={form.name} onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))} placeholder={isEN ? "Template name" : "Nama template"} />
+          </FormField>
+          <FormField label={isEN ? "Subject" : "Subject"} required>
+            <Input value={form.subject} onChange={(e) => setForm(f => ({ ...f, subject: e.target.value }))} placeholder={isEN ? "Email subject (supports {{.variable}})" : "Subject email (dukung {{.variabel}})"} />
+          </FormField>
+          <FormField label={isEN ? "Variables (JSON array)" : "Variabel (array JSON)"}>
+            <Textarea value={form.variables} onChange={(e) => setForm(f => ({ ...f, variables: e.target.value }))} rows={2} className="font-mono text-xs" placeholder='["fromName","link","role","toEmail"]' />
+          </FormField>
+          <FormField label={isEN ? "HTML Body" : "Body HTML"} required>
+            <Textarea value={form.body_html} onChange={(e) => setForm(f => ({ ...f, body_html: e.target.value }))} rows={14} className="font-mono text-xs" placeholder="<html>..." />
+          </FormField>
+          <FormField label={isEN ? "Plain Text Body" : "Body Plain Text"}>
+            <Textarea value={form.body_text} onChange={(e) => setForm(f => ({ ...f, body_text: e.target.value }))} rows={6} className="font-mono text-xs" />
+          </FormField>
+          <FormField label={isEN ? "Description" : "Deskripsi"}>
+            <Textarea value={form.description} onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))} rows={2} />
+          </FormField>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={form.is_active} onChange={(e) => setForm(f => ({ ...f, is_active: e.target.checked }))} className="h-4 w-4 rounded border-border" />
+            {isEN ? "Active" : "Aktif"}
+          </label>
+          <div className="flex justify-end gap-3 pt-4 border-t border-border/20">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>{isEN ? "Cancel" : "Batal"}</Button>
             <Button onClick={handleSave} disabled={saving || !form.key || !form.name || !form.subject || !form.body_html}>
-              {saving ? (isEN ? "Saving..." : "Menyimpan...") : (isEN ? "Save" : "Simpan")}
+              {saving ? (isEN ? "Saving..." : "Menyimpan...") : editingId ? (isEN ? "Save Changes" : "Simpan Perubahan") : (isEN ? "Create" : "Buat")}
             </Button>
           </div>
+        </div>
       </Dialog>
 
-      {/* Preview Dialog */}
-      <Dialog open={previewOpen} onOpenChange={setPreviewOpen} title={isEN ? "Email Preview" : "Pratinjau Email"} size="lg">
-          <div className="py-4">
-            {previewData ? (
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium">{isEN ? "Subject" : "Subject"}</label>
-                  <Input value={previewData.subject} readOnly />
-                </div>
-                <div>
-                  <label className="text-sm font-medium">{isEN ? "HTML Preview" : "Pratinjau HTML"}</label>
-                  <div className="border rounded-lg p-4 mt-2 max-h-[50vh] overflow-auto bg-white dark:bg-gray-900">
-                    <div dangerouslySetInnerHTML={{ __html: previewData.body_html }} />
-                  </div>
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen} title={isEN ? "Email Preview" : "Pratinjau Email"} size="xl">
+        <div className="space-y-3">
+          {previewLoading ? (
+            <div className="flex items-center justify-center py-16"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>
+          ) : previewData ? (
+            <>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Subject</p>
+                <p className="text-sm font-medium border rounded-md px-3 py-2 bg-muted/20">{previewData.subject}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">HTML</p>
+                <div className="border rounded-lg overflow-hidden bg-white max-h-[55vh] overflow-y-auto">
+                  <div dangerouslySetInnerHTML={{ __html: previewData.body_html }} />
                 </div>
               </div>
-            ) : (
-              <div className="text-center py-8">
-                <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-                <p className="mt-2 text-muted-foreground">{isEN ? "Loading preview..." : "Memuat pratinjau..."}</p>
-              </div>
-            )}
-          </div>
+            </>
+          ) : (
+            <div className="text-sm text-muted-foreground py-8 text-center">{isEN ? "No preview" : "Tidak ada pratinjau"}</div>
+          )}
+        </div>
       </Dialog>
     </div>
   );
