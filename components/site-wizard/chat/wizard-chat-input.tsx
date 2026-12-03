@@ -468,14 +468,6 @@ export function WizardChatInput({
                   <span>{tpl.label}</span>
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={() => handleSendText({ preventDefault() {} } as React.FormEvent)}
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-slate-400 hover:text-white bg-transparent hover:bg-white/[0.1] border border-dashed border-white/15 transition-all active:scale-95 cursor-pointer"
-              >
-                <span>{t("dashboard.wizard.descriptionSkipChip", "Lewati")}</span>
-                <ArrowRight className="w-3 h-3 shrink-0" />
-              </button>
             </div>
           )}
           <form

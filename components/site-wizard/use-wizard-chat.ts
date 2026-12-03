@@ -1065,42 +1065,40 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     sitePurposeRef.current === "personal" ? null : extractLocationFromDescription(text);
 
   const descriptionPromptForPurpose = (purpose: SitePurpose | null, subGoal?: PortfolioGoal) => {
-    const skipHint = t("dashboard.wizard.descriptionSkipHint", "(Boleh dilewati — ketuk Lewati)");
-    const personalSkipHint = t("dashboard.wizard.descriptionSkipHintPersonal", "Belum ada ide? Lewati saja dulu.");
     switch (purpose) {
       case "personal":
         if (subGoal === "hire") {
           return `${t(
             "dashboard.wizard.descriptionPromptPersonalHire",
             "Ceritakan keahlian dan pengalaman Anda — profesi, peran yang ingin Anda lamar, dan hal yang ingin Anda tonjolkan. Tak perlu lengkap — nanti AI bantu rapikan."
-          )}\n${personalSkipHint}`;
+          )}`;
         }
         if (subGoal === "clients") {
           return `${t(
             "dashboard.wizard.descriptionPromptPersonalClients",
             "Ceritakan jasa atau karya Anda dengan bahasa sendiri — bidang keahlian, portofolio, dan klien yang ingin Anda jangkau. Tak perlu lengkap — nanti AI bantu rapikan."
-          )}\n${personalSkipHint}`;
+          )}`;
         }
         // both / personal brand
         return `${t(
           "dashboard.wizard.descriptionPromptPersonalBrand",
           "Ceritakan tentang diri Anda — keahlian, minat, atau karya yang ingin Anda tampilkan ke publik. Tak perlu lengkap — nanti AI bantu rapikan."
-        )}\n${personalSkipHint}`;
+        )}`;
       case "company_profile":
         return `${t(
           "dashboard.wizard.descriptionPromptCompany",
           "Ceritakan bidang perusahaan Anda, layanan utama, dan target kliennya."
-        )}\n${skipHint}`;
+        )}`;
       case "institution":
         return `${t(
           "dashboard.wizard.descriptionPromptInstitution",
           "Ceritakan tentang instansi atau lembaga Anda beserta layanan atau program utamanya."
-        )}\n${skipHint}`;
+        )}`;
       case "business":
         return `${t(
           "dashboard.wizard.descriptionPromptBusiness",
-          "Ceritakan produk atau jasa yang Anda tawarkan — apa yang jadi keunggulan atau ciri khas bisnis Anda. Tak perlu lengkap — nanti AI bantu rapikan."
-        )}\n${skipHint}`;
+          "Ceritakan produk atau jasa Anda dengan bahasa sendiri. Tak perlu lengkap — nanti AI bantu rapikan. Belum punya ide? Lewati saja dulu."
+        )}`;
       default:
         return t("dashboard.wizard.descriptionPrompt", DESCRIPTION_PROMPT);
     }
