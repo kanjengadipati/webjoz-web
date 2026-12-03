@@ -958,6 +958,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     ]);
     continueToBrandLogo();
   };
+  const handleSkipDescription = () => {
+    processDescriptionSubmission("");
+  };
 
   const handleSkipPortfolioDetails = () => {
     setPortfolioDetailsOpen(false);
@@ -1071,36 +1074,36 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
           return `${t(
             "dashboard.wizard.descriptionPromptPersonalHire",
             "Ceritakan keahlian dan pengalaman Anda — profesi, peran yang ingin Anda lamar, dan hal yang ingin Anda tonjolkan. Tak perlu lengkap — nanti AI bantu rapikan."
-          )}`;
+          )}\n[SKIP]`;
         }
         if (subGoal === "clients") {
           return `${t(
             "dashboard.wizard.descriptionPromptPersonalClients",
             "Ceritakan jasa atau karya Anda dengan bahasa sendiri — bidang keahlian, portofolio, dan klien yang ingin Anda jangkau. Tak perlu lengkap — nanti AI bantu rapikan."
-          )}`;
+          )}\n[SKIP]`;
         }
         // both / personal brand
         return `${t(
           "dashboard.wizard.descriptionPromptPersonalBrand",
           "Ceritakan tentang diri Anda — keahlian, minat, atau karya yang ingin Anda tampilkan ke publik. Tak perlu lengkap — nanti AI bantu rapikan."
-        )}`;
+        )}\n[SKIP]`;
       case "company_profile":
         return `${t(
           "dashboard.wizard.descriptionPromptCompany",
-          "Ceritakan bidang perusahaan Anda, layanan utama, dan target kliennya."
-        )}`;
+          "Ceritakan bidang perusahaan Anda, layanan utama, dan target kliennya. Tak perlu lengkap — nanti AI bantu rapikan."
+        )}\n[SKIP]`;
       case "institution":
         return `${t(
           "dashboard.wizard.descriptionPromptInstitution",
-          "Ceritakan tentang instansi atau lembaga Anda beserta layanan atau program utamanya."
-        )}`;
+          "Ceritakan tentang instansi atau lembaga Anda beserta layanan atau program utamanya. Tak perlu lengkap — nanti AI bantu rapikan."
+        )}\n[SKIP]`;
       case "business":
         return `${t(
           "dashboard.wizard.descriptionPromptBusiness",
-          "Ceritakan produk atau jasa Anda dengan bahasa sendiri. Tak perlu lengkap — nanti AI bantu rapikan. Belum punya ide? Lewati saja dulu."
-        )}`;
+          "Ceritakan produk atau jasa Anda dengan bahasa sendiri. Tak perlu lengkap — nanti AI bantu rapikan."
+        )}\n[SKIP]`;
       default:
-        return t("dashboard.wizard.descriptionPrompt", DESCRIPTION_PROMPT);
+        return `${t("dashboard.wizard.descriptionPrompt", DESCRIPTION_PROMPT)}\n[SKIP]`;
     }
   };
 
@@ -2085,6 +2088,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setPortfolioDetailsOpen,
     handleSelectPortfolioGoal,
     handleSkipPortfolioGoal,
+    handleSkipDescription,
     handleSavePortfolioDetails,
     handleSkipPortfolioDetails,
     handleSaveBusinessDetails,

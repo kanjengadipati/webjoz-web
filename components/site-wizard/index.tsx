@@ -2625,10 +2625,15 @@ export function SiteWizard({
               );
             }
 
-            const messageText =
+            const rawMessageText =
               m.id === "init" && chat.chatStage === "name" && chat.isInitialTyping && chat.initialWordCount > 0
                 ? chat.initialMessageWords.slice(0, chat.initialWordCount).join(" ")
                 : m.text;
+            const hasSkip = m.sender !== "user" && rawMessageText.includes("\n[SKIP]");
+            const hasHint = m.sender !== "user" && rawMessageText.includes("\n[HINT]");
+            const messageText = hasSkip
+              ? rawMessageText.replace(/\n\[SKIP\]/g, "").replace(/\n\[HINT\]/g, "")
+              : rawMessageText.replace(/\n\[HINT\]/g, "");
 
             // Mood bubble icon — pakai SVG thumbnail dari public/mood/
             const moodCfgMsg = m.moodValue || null;
@@ -2721,31 +2726,6 @@ export function SiteWizard({
                   </button>
                 )}
 
-                {/* Tombol Lewati untuk AI message: hanya tampil di bawah teks deskripsi */}
-                {!isUser && !chat.isInitialTyping && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      chat.setMessages((prev) => {
-                        if (chat.portfolioGoalMsgInserted) return prev;
-                        chat.portfolioGoalMsgInserted = true;
-                        return [
-                          ...prev,
-                          {
-                            id: "user-portfolio-goal",
-                            sender: "user",
-                            text: t("dashboard.wizard.portfolioGoalSkip", "Lewati"),
-                          },
-                        ];
-                      });
-                      chat.setChatStage("brand-logo");
-                    }}
-                    className="absolute right-2 bottom-2 text-[10px] font-medium text-slate-400 hover:text-slate-200 transition-colors whitespace-nowrap"
-                    aria-label={t("dashboard.wizard.skipMessage", "Lewati deskripsi")}
-                  >
-                    Lewati
-                  </button>
-                )}
 
                 <div
                   className={`max-w-[78%] rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
@@ -2863,6 +2843,26 @@ export function SiteWizard({
                   )}
                   {m.isPreparing && device.mobileScreen === "chat" && (
                     <PreparingWebsiteLoader t={t} />
+                  )}
+                  {hasHint && !chat.isInitialTyping && (
+                    <p className="text-[11px] text-slate-400 mt-1.5">
+                      {t("dashboard.wizard.descriptionHint", "Tak perlu lengkap — nanti AI bantu rapikan.")}
+                    </p>
+                  )}
+                  {hasSkip && !chat.isInitialTyping && (
+                    <div className="flex items-center justify-end gap-2 mt-2.5">
+                      <span className="text-[11px] text-slate-400">
+                        {t("dashboard.wizard.descriptionSkipHintPersonal", "Belum ada ide? Lewati saja dulu.")}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => chat.handleSkipDescription()}
+                        className="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-slate-300 border border-white/15 bg-white/[0.07] hover:bg-white/[0.13] hover:text-white transition-all duration-150 cursor-pointer"
+                        aria-label={t("dashboard.wizard.skipMessage", "Lewati deskripsi")}
+                      >
+                        {t("dashboard.wizard.descriptionSkipChip", "Lewati")}
+                      </button>
+                    </div>
                   )}
                 </div>
 

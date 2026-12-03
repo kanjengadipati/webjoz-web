@@ -390,7 +390,7 @@ export const NAME_ACK_VARIANTS = [
   "Keren!"
 ];
 
-export const DESCRIPTION_PROMPT = "Ceritakan sekilas tentang bisnis atau profil Anda 1-2 paragraf. (Boleh dilewati — ketuk Lewati)";
+export const DESCRIPTION_PROMPT = "Ceritakan sekilas tentang bisnis atau profil Anda. Tak perlu lengkap — nanti AI bantu rapikan.";
 export const DESCRIPTION_SKIP_KEYWORD = "lewat";
 export const DESCRIPTION_INFERENCE_HIGH = "Saya lihat Anda bergerak di bidang %s — %s. Langsung buat website-nya?";
 export const DESCRIPTION_INFERENCE_MEDIUM = "Saya lihat bidang usaha Anda adalah %s. Bisa pilih yang lebih spesifik?";

@@ -8177,7 +8177,7 @@ export const translations: Record<Locale, Translations> = {
           "Cth: Studio Lensa Kreatif (Fotografer)",
         ],
         descriptionPrompt:
-          "Ceritakan sekilas tentang bisnis atau profil Anda 1-2 paragraf. (Boleh dilewati — ketuk Lewati)",
+          "Ceritakan sekilas tentang bisnis atau profil Anda. Tak perlu lengkap — nanti AI bantu rapikan.",
         descriptionSkipKeyword: "lewat",
         descriptionInferenceHigh:
           "Sepertinya Anda cocok di kategori **{subType}**. Langsung buat website-nya?",
@@ -8222,9 +8222,9 @@ export const translations: Record<Locale, Translations> = {
           "Ceritakan jasa atau karya Anda dengan bahasa sendiri — bidang keahlian, portofolio, dan klien yang ingin Anda jangkau. Tak perlu lengkap — nanti AI bantu rapikan.",
         descriptionPromptPersonalBrand:
           "Ceritakan tentang diri Anda — keahlian, minat, atau karya yang ingin Anda tampilkan ke publik. Tak perlu lengkap — nanti AI bantu rapikan.",
-        descriptionPromptCompany: "Ceritakan bidang perusahaan Anda, layanan utama, dan target kliennya.",
-        descriptionPromptInstitution: "Ceritakan tentang instansi atau lembaga Anda beserta layanan atau program utamanya.",
-        descriptionPromptBusiness: "Ceritakan produk atau jasa Anda dengan bahasa sendiri. Tak perlu lengkap — nanti AI bantu rapikan. Belum punya ide? Lewati saja dulu.",
+        descriptionPromptCompany: "Ceritakan bidang perusahaan Anda, layanan utama, dan target kliennya. Tak perlu lengkap — nanti AI bantu rapikan.",
+        descriptionPromptInstitution: "Ceritakan tentang instansi atau lembaga Anda beserta layanan atau program utamanya. Tak perlu lengkap — nanti AI bantu rapikan.",
+        descriptionPromptBusiness: "Ceritakan produk atau jasa Anda dengan bahasa sendiri. Tak perlu lengkap — nanti AI bantu rapikan.",
         cardCompanyName: "Nama Perusahaan",
         cardInstitutionName: "Nama Instansi",
         businessExtraTitle: "Keunggulan & Bukti",
