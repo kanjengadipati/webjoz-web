@@ -5003,6 +5003,9 @@ export const translations: Record<Locale, Translations> = {
           "Anggota dengan role editor bisa mengedit konten situs. Viewer hanya bisa melihat.",
         limitTitle: "Batas Anggota Tim Tercapai",
         later: "Nanti Saja",
+        yourName: "Nama Anda",
+        passwordLabel: "Kata Sandi",
+        confirmPasswordLabel: "Konfirmasi Kata Sandi",
         upgradeToPro: "Upgrade ke Pro",
         limitDesc:
           "Paket Anda saat ini memiliki batas jumlah anggota tim. Upgrade untuk menambah lebih banyak kolaborator.",
@@ -9768,6 +9771,9 @@ export const translations: Record<Locale, Translations> = {
           "Members with the editor role can edit site content. Viewers can only view.",
         limitTitle: "Team Member Limit Reached",
         later: "Later",
+        yourName: "Your Name",
+        passwordLabel: "Password",
+        confirmPasswordLabel: "Confirm Password",
         upgradeToPro: "Upgrade to Pro",
         limitDesc:
           "Your current plan has a limit on the number of team members. Upgrade to add more collaborators.",
