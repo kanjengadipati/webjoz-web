@@ -5,6 +5,7 @@ export const DASHBOARD_NAVIGATION = [
   { id: "promos", href: "/dashboard/admin/promos", label: "Kode Promo", permission: "tenant:manage", icon: "percent", section: "Dashboard", groupStart: false, adminOnly: true },
   { id: "health", href: "/dashboard/admin/health", label: "System Health", permission: "tenant:manage", icon: "activity", section: "Dashboard", groupStart: false, adminOnly: true },
   { id: "announcements", href: "/dashboard/admin/announcements", label: "Announcements", permission: "tenant:manage", icon: "megaphone", section: "Dashboard", groupStart: false, adminOnly: true },
+  { id: "email-templates", href: "/dashboard/admin/email-templates", label: "Email Templates", permission: "email_template.read", icon: "mail", section: "Dashboard", groupStart: false, adminOnly: true },
   { id: "admin-commissions", href: "/dashboard/admin/commissions", label: "Semua Komisi", permission: "commission:read_all", icon: "dollar", section: "Dashboard", groupStart: false, adminOnly: true },
   { id: "admin-payments", href: "/dashboard/admin/payments", label: "Manajemen Pembayaran", permission: "tenant:manage", icon: "credit-card", section: "Dashboard", groupStart: false, adminOnly: true },
   { id: "admin-reports", href: "/dashboard/admin/reports", label: "Revenue Report", permission: "tenant:manage", icon: "bar-chart", section: "Dashboard", groupStart: false, adminOnly: true },

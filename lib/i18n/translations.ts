@@ -785,6 +785,14 @@ export interface Translations {
       inviteHint: string;
       limitTitle: string;
       later: string;
+      yourName: string;
+      passwordLabel: string;
+      confirmPasswordLabel: string;
+      loadingInvitation: string;
+      creatingAccount: string;
+      inviteInvalid: string;
+      passwordMismatch: string;
+      goToLogin: string;
       upgradeToPro: string;
       limitDesc: string;
       role: {
@@ -5006,6 +5014,11 @@ export const translations: Record<Locale, Translations> = {
         yourName: "Nama Anda",
         passwordLabel: "Kata Sandi",
         confirmPasswordLabel: "Konfirmasi Kata Sandi",
+        loadingInvitation: "Memuat undangan...",
+        creatingAccount: "Membuat akun...",
+        inviteInvalid: "Undangan tidak valid atau sudah kedaluwarsa",
+        passwordMismatch: "Kata sandi tidak cocok",
+        goToLogin: "Ke halaman masuk",
         upgradeToPro: "Upgrade ke Pro",
         limitDesc:
           "Paket Anda saat ini memiliki batas jumlah anggota tim. Upgrade untuk menambah lebih banyak kolaborator.",
@@ -9774,6 +9787,11 @@ export const translations: Record<Locale, Translations> = {
         yourName: "Your Name",
         passwordLabel: "Password",
         confirmPasswordLabel: "Confirm Password",
+        loadingInvitation: "Loading invitation...",
+        creatingAccount: "Creating account...",
+        inviteInvalid: "Invitation is invalid or expired",
+        passwordMismatch: "Passwords do not match",
+        goToLogin: "Go to login",
         upgradeToPro: "Upgrade to Pro",
         limitDesc:
           "Your current plan has a limit on the number of team members. Upgrade to add more collaborators.",
