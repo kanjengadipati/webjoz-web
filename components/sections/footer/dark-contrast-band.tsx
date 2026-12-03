@@ -14,7 +14,7 @@ export default function DarkContrastBand({
   const L = footerStrings(language);
   const displayBrand = brand_name || (isEN ? "Our Business" : "Bisnis Kami");
   const displayTagline = footer?.tagline || "";
-  const displayCopyright = footer?.copyright_text || `\u00A9 ${new Date().getFullYear()} ${displayBrand}. All rights reserved.`;
+  const displayCopyright = footer?.copyright_text || `\u00A9 ${new Date().getFullYear()} ${displayBrand}. ${L.copyrightSuffix}`;
   return (
     <footer
       className="text-center py-10 text-xs space-y-1"

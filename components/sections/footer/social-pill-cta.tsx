@@ -38,7 +38,7 @@ export default function SocialPillCta({
   const displayTagline =
     footer?.tagline || (isEn ? "Digital Works & Creative Solutions" : "Karya Digital & Solusi Bisnis Kreatif");
   const displayCopyright =
-    footer?.copyright_text || `© ${new Date().getFullYear()} ${displayBrand}. All rights reserved.`;
+    footer?.copyright_text || `© ${new Date().getFullYear()} ${displayBrand}. ${L.copyrightSuffix}`;
   const defaultCta = isEn ? "Contact Us" : "Hubungi Kami";
   const links = footer?.social_links ?? [];
 

@@ -24,7 +24,7 @@ export default function ColumnsWithSocial({
   const L = footerStrings(language);
   const displayBrand = brand_name || (isEN ? "Our Business" : "Bisnis Kami");
   const displayTagline = footer?.tagline || "";
-  const displayCopyright = footer?.copyright_text || `© ${new Date().getFullYear()} ${displayBrand}. All rights reserved.`;
+  const displayCopyright = footer?.copyright_text || `© ${new Date().getFullYear()} ${displayBrand}. ${L.copyrightSuffix}`;
   const links = footer?.social_links ?? [];
 
   return (

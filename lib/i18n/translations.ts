@@ -629,6 +629,10 @@ export interface Translations {
       publishExampleStats: string;
       publishExamplePartners: string;
       publishExampleMilestones: string;
+      publishExampleWorks: string;
+      publishExampleSkills: string;
+      publishExampleGallery: string;
+      publishExamplePricing: string;
       publishTermsTitle: string;
       publishTermsLink: string;
       publishTermsRequired: string;
@@ -4830,6 +4834,10 @@ export const translations: Record<Locale, Translations> = {
         publishExampleStats: "Statistik / angka pencapaian",
         publishExamplePartners: "Mitra & klien",
         publishExampleMilestones: "Riwayat / tahun berdiri (Tentang)",
+        publishExampleWorks: "Portofolio / proyek",
+        publishExampleSkills: "Toolkit & keahlian",
+        publishExampleGallery: "Galeri (gambar contoh)",
+        publishExamplePricing: "Paket harga",
         publishTermsTitle: "Saya menyetujui",
         publishTermsLink: "Syarat & Ketentuan Webjoz",
         publishTermsRequired:
@@ -9593,6 +9601,10 @@ export const translations: Record<Locale, Translations> = {
         publishExampleStats: "Statistics / achievements",
         publishExamplePartners: "Partners & clients",
         publishExampleMilestones: "History / founding year (About)",
+        publishExampleWorks: "Portfolio / projects",
+        publishExampleSkills: "Toolkit & skills",
+        publishExampleGallery: "Gallery (sample images)",
+        publishExamplePricing: "Pricing plans",
         publishTermsTitle: "I agree to",
         publishTermsLink: "Webjoz's Terms & Conditions",
         publishTermsRequired: "Please check this box to publish the website.",

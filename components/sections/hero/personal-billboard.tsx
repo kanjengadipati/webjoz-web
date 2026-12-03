@@ -59,7 +59,8 @@ export default function HeroPersonalBillboard({
         overflow: "hidden",
       }}
     >
-      {/* Faint billboard backdrop image */}
+      {/* Billboard backdrop image: cukup terlihat sebagai foto (bukan bayangan),
+          dengan scrim dari sisi teks supaya headline tetap terbaca. */}
       {(h.image_url || isEditorMode) && (
         <div style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: isEditorMode ? "auto" : "none" }}>
           <InlineImage
@@ -72,8 +73,18 @@ export default function HeroPersonalBillboard({
             isSelected={isSelected}
             isBackground={true}
             className="w-full h-full"
-            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: (h as any).image_position || "center 20%", opacity: 0.09, mixBlendMode: "luminosity" }}
+            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: (h as any).image_position || "center 20%", opacity: 0.22, mixBlendMode: "luminosity" }}
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+              background:
+                "linear-gradient(90deg, var(--dt-bg) 0%, color-mix(in srgb, var(--dt-bg) 78%, transparent) 42%, transparent 100%)",
+            }}
           />
           <div style={{ position: "absolute", bottom: 4, right: 8, zIndex: 20 }}>
             <PhotoCredit

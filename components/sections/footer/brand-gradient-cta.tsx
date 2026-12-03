@@ -35,7 +35,7 @@ export default function BrandGradientCta({
   const displayTagline =
     footer?.tagline || (isEn ? "Digital Works & Creative Solutions" : "Karya Digital & Solusi Bisnis Kreatif");
   const displayCopyright =
-    footer?.copyright_text || `© ${new Date().getFullYear()} ${displayBrand}. All rights reserved.`;
+    footer?.copyright_text || `© ${new Date().getFullYear()} ${displayBrand}. ${L.copyrightSuffix}`;
   const defaultSlogan = isEn
     ? "Together, let's turn your digital ideas into high-impact reality."
     : "Bersama kami, wujudkan ide digital menjadi solusi nyata.";

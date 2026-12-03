@@ -15,7 +15,7 @@ export default function LocationAndHours({
   const L = footerStrings(language);
   const displayBrand = brand_name || (isEN ? "Our Business" : "Bisnis Kami");
   const displayTagline = footer?.tagline || "";
-  const displayCopyright = footer?.copyright_text || `\u00A9 ${new Date().getFullYear()} ${displayBrand}. All rights reserved.`;
+  const displayCopyright = footer?.copyright_text || `\u00A9 ${new Date().getFullYear()} ${displayBrand}. ${L.copyrightSuffix}`;
   const hasLocation = Boolean(contactAddress) || isEditorMode;
   const hasHours = Boolean(contactOpeningHours) || isEditorMode;
 
