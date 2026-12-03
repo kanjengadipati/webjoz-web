@@ -99,6 +99,7 @@ export default function AdminEmailTemplatesPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<TemplateForm>(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [htmlMode, setHtmlMode] = useState<"code" | "preview">("code");
 
   const limit = 20;
   const canRead = hasPermission("email_template.read") || role === "superadmin" || role === "admin";
@@ -128,6 +129,7 @@ export default function AdminEmailTemplatesPage() {
   const openCreate = () => {
     setEditingId(null);
     setForm({ ...emptyForm });
+    setHtmlMode("code");
     setDialogOpen(true);
   };
 
@@ -144,6 +146,7 @@ export default function AdminEmailTemplatesPage() {
       is_active: t.is_active,
       description: t.description || "",
     });
+    setHtmlMode("code");
     setDialogOpen(true);
   };
 
@@ -356,7 +359,28 @@ export default function AdminEmailTemplatesPage() {
             <Textarea value={form.variables} onChange={(e) => setForm(f => ({ ...f, variables: e.target.value }))} rows={2} className="font-mono text-xs" placeholder='["fromName","link","role","toEmail"]' />
           </FormField>
           <FormField label={isEN ? "HTML Body" : "Body HTML"} required>
-            <Textarea value={form.body_html} onChange={(e) => setForm(f => ({ ...f, body_html: e.target.value }))} rows={14} className="font-mono text-xs" placeholder="<html>..." />
+            <div className="space-y-2">
+              <div className="flex gap-2">
+                <Button type="button" variant={htmlMode === "code" ? "default" : "outline"} size="sm" onClick={() => setHtmlMode("code")}>
+                  {isEN ? "Code" : "Kode"}
+                </Button>
+                <Button type="button" variant={htmlMode === "preview" ? "default" : "outline"} size="sm" onClick={() => setHtmlMode("preview")}>
+                  {isEN ? "Preview" : "Pratinjau"}
+                </Button>
+              </div>
+              {htmlMode === "code" ? (
+                <Textarea value={form.body_html} onChange={(e) => setForm(f => ({ ...f, body_html: e.target.value }))} rows={14} className="font-mono text-xs" placeholder="<html>..." />
+              ) : (
+                <div className="border rounded-lg overflow-hidden bg-white max-h-[420px] overflow-y-auto">
+                  {form.body_html ? (
+                    <div dangerouslySetInnerHTML={{ __html: form.body_html }} />
+                  ) : (
+                    <div className="p-6 text-sm text-muted-foreground text-center">{isEN ? "No HTML content" : "Belum ada konten HTML"}</div>
+                  )}
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">{isEN ? "Use Go template vars like {{.fromName}}, {{.link}}, {{.role}}." : "Gunakan variabel Go template seperti {{.fromName}}, {{.link}}, {{.role}}."}</p>
+            </div>
           </FormField>
           <FormField label={isEN ? "Plain Text Body" : "Body Plain Text"}>
             <Textarea value={form.body_text} onChange={(e) => setForm(f => ({ ...f, body_text: e.target.value }))} rows={6} className="font-mono text-xs" />
