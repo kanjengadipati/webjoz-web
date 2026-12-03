@@ -171,6 +171,12 @@ export default function UsersPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusBadge status={inv.status} />
+                    <Button variant="outline" size="sm" className="rounded-xl h-8" onClick={() => {
+                      navigator.clipboard.writeText(`${window.location.origin}/register-invitations/${inv.token}`);
+                      pushToast(isEN ? "Invite link copied" : "Link undangan disalin", "success");
+                    }}>
+                      {isEN ? "Copy link" : "Salin link"}
+                    </Button>
                     <Button variant="outline" size="sm" className="rounded-xl h-8" onClick={() => void handleRevokeInvite(inv.id)}>
                       {isEN ? "Revoke" : "Batalkan"}
                     </Button>
