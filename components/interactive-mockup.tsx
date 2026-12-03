@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
+import Image from "next/image";
 import { useI18n } from "@/lib/i18n/context";
+import { MOOD_SVG } from "@/components/site-wizard/mood-card";
 import { TEMPLATE_REGISTRY, type DesignToken } from "@/lib/template-registry";
 import { TEMPLATE_DEFAULT_DESIGN_TOKENS } from "@/lib/template-defaults";
 import { SHOWCASE_ITEMS, findShowcaseSample, TEMPLATE_PREFILL_MAP } from "@/lib/landing-showcase-data";
@@ -307,9 +309,11 @@ function RealSitePreviewPanel({
   const TemplateComponent = siteData
     ? TEMPLATE_REGISTRY.find((t) => t.id === siteData.templateId)?.component
     : null;
-  const fallbackTemplate = sample
-    ? TEMPLATE_REGISTRY.find((t) => t.id === sample.templateId)?.component
-    : null;
+  // Fallback chain: sample prop → SHOWCASE_ITEMS[0] — ensures we always have something to render.
+  const fallbackTemplate =
+    (sample ? TEMPLATE_REGISTRY.find((t) => t.id === sample.templateId)?.component : null) ??
+    TEMPLATE_REGISTRY.find((t) => t.id === SHOWCASE_ITEMS[0].templateId)?.component ??
+    null;
   const ActiveComponent = TemplateComponent ?? fallbackTemplate;
   const content = siteData?.content ?? sample?.content;
   const token = siteData?.design_token ?? sampleToken;
@@ -949,18 +953,34 @@ function MobileChatCard({
                 {/* Mood Chips: 3 chips, 1 chip per line (decorative, non-clickable) */}
                 <div className="flex flex-col gap-1.5 pt-1">
                   {displayMoodIndices.map((idx) => {
-                    const chipText = translations.landing.mockupMoodChips[idx] || translations.landing.mockupMoodChips[0];
+                    const chipText = (translations.landing.mockupMoodChips[idx] || translations.landing.mockupMoodChips[0]).replace(/^\p{Emoji}\s*/u, "");
+                    const slug = REAL_MOOD_SLUGS[idx];
+                    const svgSrc = slug ? MOOD_SVG[slug] : undefined;
                     const isSelected = idx === selectedMoodIndex && flowStep >= STEP_PICK_MOOD;
                     return (
                       <div
-                        key={chipText}
-                        className={`w-fit min-w-[165px] whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-semibold select-none transition-all duration-300 flex items-center justify-center gap-1.5 ${
+                        key={idx}
+                        className={`w-fit flex items-center gap-1.5 rounded-lg border px-2 py-1.5 select-none transition-all duration-300 ${
                           isSelected
-                            ? "bg-white text-black shadow-md"
-                            : "bg-white/5 border border-white/10 text-white/80"
+                            ? "border-white/60 bg-white/15 shadow-md"
+                            : "border-white/10 bg-white/5"
                         }`}
                       >
-                        <span>{chipText}</span>
+                        {svgSrc && (
+                          <div className={`w-5 h-5 rounded-md overflow-hidden shrink-0 transition-transform duration-200 ${isSelected ? "scale-105" : ""}`}>
+                            <Image src={svgSrc} alt={chipText} width={20} height={20} className="w-full h-full object-cover" unoptimized priority />
+                          </div>
+                        )}
+                        <span className={`text-[11px] leading-tight whitespace-nowrap ${isSelected ? "font-bold text-white" : "font-medium text-white/80"}`}>
+                          {chipText}
+                        </span>
+                        {isSelected && (
+                          <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white text-black shrink-0">
+                            <svg width="6" height="6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                          </span>
+                        )}
                       </div>
                     );
                   })}
@@ -991,12 +1011,12 @@ function MobileChatCard({
               : "opacity-0 translate-y-3 pointer-events-none z-0"
           }`}
         >
-          {/* Skeleton — visible during initial steps */}
+          {/* Skeleton — visible during initial steps, or while preview isn't ready */}
           <LiveAdaptiveSkeleton
             sample={showcaseItem}
             token={realSiteData?.design_token ?? token}
             flowStep={flowStep}
-            visible={flowStep < STEP_PREVIEW}
+            visible={flowStep < STEP_PREVIEW || (!siteUrl && !TemplateComponent)}
             baseWidth={1200}
             businessName={chatBusinessName}
             categoryIndex={categoryIndex}
@@ -1012,16 +1032,16 @@ function MobileChatCard({
               baseWidth={1200}
               autoScroll={false}
             />
-          ) : TemplateComponent ? (
+          ) : (
             <RealPreviewPanel
-              TemplateComponent={TemplateComponent}
-              content={showcaseItem.content}
-              designToken={token}
+              TemplateComponent={TemplateComponent ?? TEMPLATE_REGISTRY.find((t) => t.id === FALLBACK_HERO.sample.templateId)?.component!}
+              content={showcaseItem.content ?? FALLBACK_HERO.sample.content}
+              designToken={token ?? FALLBACK_HERO.token}
               flowStep={flowStep}
               baseWidth={1200}
               autoScroll={false}
             />
-          ) : null}
+          )}
 
           {/* Scan line on generating */}
           {generating && (
@@ -1274,18 +1294,38 @@ export function InteractiveMockup() {
                     {/* Mood Chips: 3 chips, 1 chip per line (decorative, non-clickable) */}
                     <div className="flex flex-col gap-1.5 pt-1">
                       {displayMoodIndices.map((idx) => {
-                        const chip = translations.landing.mockupMoodChips[idx] || translations.landing.mockupMoodChips[0];
+                        const chip = (translations.landing.mockupMoodChips[idx] || translations.landing.mockupMoodChips[0]).replace(/^\p{Emoji}\s*/u, "");
+                        const slug = REAL_MOOD_SLUGS[idx];
+                        const svgSrc = slug ? MOOD_SVG[slug] : undefined;
                         const sel = idx === selectedMoodIndex && flowStep >= STEP_PICK_MOOD;
                         return (
                           <div
                             key={chip}
-                            className={`w-fit min-w-[165px] rounded-full px-3.5 py-1 text-xs font-semibold border select-none transition-all duration-300 whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                            className={`w-fit flex items-center gap-1.5 rounded-lg border px-2 py-1.5 select-none transition-all duration-300 ${
                               sel
-                                ? "bg-white text-black border-white shadow-md dark:bg-white dark:text-black"
-                                : "bg-card/70 border-border/50 text-muted-foreground dark:bg-white/5 dark:border-white/10 dark:text-white/80"
+                                ? "border-primary/60 bg-primary/10 shadow-md dark:border-white/60 dark:bg-white/15"
+                                : "border-border/50 bg-card/70 dark:border-white/10 dark:bg-white/5"
                             }`}
                           >
-                            <span>{chip}</span>
+                            {svgSrc && (
+                              <div className={`w-5 h-5 rounded-md overflow-hidden shrink-0 transition-transform duration-200 ${sel ? "scale-105" : ""}`}>
+                                <Image src={svgSrc} alt={chip} width={20} height={20} className="w-full h-full object-cover" unoptimized priority />
+                              </div>
+                            )}
+                            <span className={`text-[11px] leading-tight whitespace-nowrap ${
+                              sel
+                                ? "font-bold text-foreground dark:text-white"
+                                : "font-medium text-muted-foreground dark:text-white/80"
+                            }`}>
+                              {chip}
+                            </span>
+                            {sel && (
+                              <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-primary text-primary-foreground dark:bg-white dark:text-black shrink-0">
+                                <svg width="6" height="6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              </span>
+                            )}
                           </div>
                         );
                       })}
@@ -1315,12 +1355,12 @@ export function InteractiveMockup() {
 
             {/* ── Right: Live Preview panel ──────────────────────────── */}
             <div className="relative block overflow-hidden bg-[#0c0c0e] min-h-[360px] sm:min-h-[440px] md:min-h-[480px]">
-              {/* Skeleton — visible during AI chat (steps 0-7) */}
+              {/* Skeleton — visible during AI chat (steps 0-7), or while preview isn't ready yet */}
               <LiveAdaptiveSkeleton
                 sample={activeShowcaseItem}
                 token={realSiteData?.design_token ?? token}
                 flowStep={flowStep}
-                visible={flowStep < STEP_PREVIEW}
+                visible={flowStep < STEP_PREVIEW || (!currentSite && !TemplateComponent)}
                 businessName={chatBusinessName}
                 categoryIndex={categoryIndex}
               />
@@ -1334,11 +1374,11 @@ export function InteractiveMockup() {
                   flowStep={flowStep}
                   autoScroll={false}
                 />
-              ) : TemplateComponent && (
+              ) : (TemplateComponent ?? FALLBACK_HERO.sample) && (
                 <RealPreviewPanel
-                  TemplateComponent={TemplateComponent}
-                  content={showcaseItem.content}
-                  designToken={token}
+                  TemplateComponent={TemplateComponent ?? TEMPLATE_REGISTRY.find((t) => t.id === FALLBACK_HERO.sample.templateId)?.component!}
+                  content={showcaseItem.content ?? FALLBACK_HERO.sample.content}
+                  designToken={token ?? FALLBACK_HERO.token}
                   flowStep={flowStep}
                   autoScroll={false}
                 />
