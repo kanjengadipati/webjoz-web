@@ -110,7 +110,7 @@ export default function AdminEmailTemplatesPage() {
   const canDelete = hasPermission("email_template.delete");
 
   const loadTemplates = useCallback(async () => {
-    if (!token) return;
+    if (!token || !canRead) return;
     setLoading(true);
     try {
       const res = await fetchEmailTemplates(token, { page, limit, search, language: languageFilter });
@@ -122,24 +122,24 @@ export default function AdminEmailTemplatesPage() {
     } finally {
       setLoading(false);
     }
-  }, [token, page, limit, search, languageFilter, pushToast, isEN]);
+  }, [token, canRead, page, limit, search, languageFilter, pushToast, isEN]);
 
   const loadKeys = useCallback(async () => {
-    if (!token) return;
+    if (!token || !canRead) return;
     try {
       const res = await fetchTemplateKeys(token);
       setTemplateKeys(res.data || {});
     } catch {
       // ignore
     }
-  }, [token]);
+  }, [token, canRead]);
 
   useEffect(() => {
-    if (token) {
+    if (token && !permLoading && canRead) {
       loadTemplates();
       loadKeys();
     }
-  }, [loadTemplates, loadKeys, token]);
+  }, [loadTemplates, loadKeys, token, permLoading, canRead]);
 
   const resetForm = () => setForm({ ...formState });
 
@@ -230,9 +230,9 @@ export default function AdminEmailTemplatesPage() {
 
   const getVariables = (key: string) => DEFAULT_VARIABLES[key] || [];
 
-  return (
-    <div className="space-y-6">
-      {!canRead && (
+  if (!permLoading && !canRead) {
+    return (
+      <div className="space-y-6">
         <Card className="border-destructive/30 bg-destructive/5">
           <CardContent className="py-8 text-center">
             <AlertTriangle className="h-12 w-12 mx-auto text-destructive mb-4" />
@@ -242,8 +242,12 @@ export default function AdminEmailTemplatesPage() {
             </p>
           </CardContent>
         </Card>
-      )}
+      </div>
+    );
+  }
 
+  return (
+    <div className="space-y-6">
       <Card>
         <CardHeader className="border-b border-border/60 flex flex-wrap items-center justify-between gap-4">
           <SectionTitle
