@@ -59,6 +59,7 @@ interface TenantItem {
   slug: string;
   plan: string;
   owner_id: number;
+  owner_email: string;
   member_count: number;
   site_count: number;
   created_at: string;
@@ -665,6 +666,8 @@ export default function DashboardOverviewPage() {
                         <p className="font-semibold text-sm text-foreground">{t.name}</p>
                         <p className="text-xs text-muted-foreground flex items-center gap-2">
                           <span className="inline-flex items-center rounded-full border border-border/40 px-2 py-0.5 text-[10px] font-medium capitalize">{t.plan}</span>
+                          <span className="size-1 rounded-full bg-muted-foreground/30" />
+                          <span>{t.owner_email}</span>
                           <span className="size-1 rounded-full bg-muted-foreground/30" />
                           <span className="inline-flex items-center gap-1"><Calendar className="size-3" />{new Date(t.created_at).toLocaleDateString(locale === "id" ? "id-ID" : "en-US", { year: "numeric", month: "short", day: "numeric" })}</span>
                         </p>
