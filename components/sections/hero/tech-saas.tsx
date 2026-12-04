@@ -48,6 +48,13 @@ export default function HeroTechSaaS({
   const dw = h.dashboard_widget;
   const isHidden = dw?.hidden === true;
 
+  // Tab "monitor" berisi angka (uptime/latency/error). Tanpa angka dari pemilik, tab ini
+  // tidak ditampilkan di situs publik supaya angka bawaan tidak terbaca sebagai fakta.
+  const hasMonitorData = ["monitor_uptime_value", "monitor_latency_value", "monitor_errors_value"].some(
+    (k) => typeof (dw as any)?.[k] === "string" && ((dw as any)[k] as string).trim() !== "",
+  );
+  const visibleTabs = TABS.filter((tab) => tab !== "monitor" || hasMonitorData || Boolean(isEditorMode));
+
   const lang: "id" | "en" = language === "en" ? "en" : "id";
   const tabLabels: Record<Tab, string> = {
     analytics: dw?.tab_analytics_label || TAB_LABELS.analytics[lang],
@@ -67,12 +74,12 @@ export default function HeroTechSaaS({
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = setInterval(() => {
       setActiveTab((prev) => {
-        const idx = TABS.indexOf(prev);
-        return TABS[(idx + 1) % TABS.length];
+        const idx = visibleTabs.indexOf(prev);
+        return visibleTabs[(idx + 1) % visibleTabs.length];
       });
     }, 2500);
     return () => clearInterval(interval);
-  }, [isInlineEditing, isEditorMode]);
+  }, [isInlineEditing, isEditorMode, visibleTabs.length]);
 
   return (
     <section
@@ -407,7 +414,7 @@ export default function HeroTechSaaS({
               padding: "0 1rem",
             }}
           >
-            {TABS.map((tab) => {
+            {visibleTabs.map((tab) => {
               const Icon = TAB_ICONS[tab];
               const isActive = activeTab === tab;
               return (

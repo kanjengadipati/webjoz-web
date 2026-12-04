@@ -47,6 +47,9 @@ export default function HeroWorkPreviewStrip({
   const showStrip = (rawStats !== null && rawStats.length > 0) || (Array.isArray(h.stats) && h.stats.length > 0);
   // Tanpa data strip disembunyikan, juga di editor: label tanpa isi hanya membingungkan.
 
+  // Scrim harus sewarna dengan latar section, termasuk pemilik mengganti background_color.
+  const heroBg = h.background_color || "var(--dt-bg)";
+
   return (
     <section
       id="hero"
@@ -56,11 +59,12 @@ export default function HeroWorkPreviewStrip({
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        background: h.background_color || "var(--dt-bg)",
+        background: heroBg,
         overflow: "hidden",
       }}
     >
-      {/* Faint background image */}
+      {/* Background image: terlihat sebagai foto (bukan bayangan), dengan scrim dari
+          sisi teks supaya headline tetap terbaca. */}
       {(h.image_url || isEditorMode) && (
         <div style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: isEditorMode ? "auto" : "none" }}>
           <InlineImage
@@ -73,8 +77,17 @@ export default function HeroWorkPreviewStrip({
             isSelected={isSelected}
             isBackground={true}
             className="w-full h-full"
-            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: (h as any).image_position || "center 20%", opacity: 0.07, mixBlendMode: "luminosity" }}
+            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: (h as any).image_position || "center 20%", opacity: 0.3, mixBlendMode: "luminosity" }}
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+              background: `linear-gradient(90deg, ${heroBg} 0%, color-mix(in srgb, ${heroBg} 78%, transparent) 42%, transparent 100%)`,
+            }}
           />
           <div style={{ position: "absolute", bottom: 4, right: 8, zIndex: 20 }}>
             <PhotoCredit

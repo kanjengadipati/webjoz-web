@@ -40,10 +40,16 @@ export default function HeroBentoHero({
   const photo1 = h.image_url || slides[0]?.src;
   const photo2 = slides[1]?.src || photo1;
 
-  // Ekstraksi data statistik dari hero.stats jika ada, atau gunakan default kontekstual
-  const stat1 = h.stats?.[0] || { value: "100+", label: language === "en" ? "Projects Delivered" : "Proyek Tuntas" };
-  const stat2 = h.stats?.[1] || { value: "98%", label: language === "en" ? "Satisfaction Rate" : "Tingkat Kepuasan" };
-  const stat3 = h.stats?.[2] || { value: "24/7", label: language === "en" ? "Client Support" : "Dukungan Klien" };
+  // Statistik hanya dari hero.stats (data pemilik). Tanpa angka asli, kartu statistik
+  // disembunyikan di situs publik; tidak ada angka bawaan karena akan tampil sebagai fakta.
+  const isRealStat = (st?: { value?: string; label?: string } | null) =>
+    Boolean(st?.value?.trim() && st.value.trim() !== "—");
+  const stat1 = h.stats?.[0] ?? { value: "", label: "" };
+  const stat2 = h.stats?.[1] ?? { value: "", label: "" };
+  const stat3 = h.stats?.[2] ?? { value: "", label: "" };
+  const showStat1 = isRealStat(h.stats?.[0]) || Boolean(isEditorMode);
+  const showStat2 = isRealStat(h.stats?.[1]) || Boolean(isEditorMode);
+  const showStat3 = isRealStat(h.stats?.[2]) || Boolean(isEditorMode);
 
   return (
     <section
@@ -172,7 +178,7 @@ export default function HeroBentoHero({
         </div>
 
         {/* Panel Bento Grid Kontemporer */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 md:grid-flow-dense gap-3 sm:gap-4">
           {/* Panel 1: Foto Utama (md:col-span-5, row-span-2) */}
           <div className="md:col-span-5 md:row-span-2 rounded-2xl overflow-hidden border border-border/50 shadow-md relative min-h-[220px] bg-slate-900">
             {(photo1 || isEditorMode) ? (
@@ -198,6 +204,7 @@ export default function HeroBentoHero({
           </div>
 
           {/* Panel 2: Kartu Statistik Gelap Kontras (md:col-span-4) */}
+          {showStat1 && (
           <div className="md:col-span-4 rounded-2xl p-5 border border-slate-800 bg-slate-950 text-white shadow-md flex flex-col justify-between">
             <div className="text-3xl sm:text-4xl font-extrabold tracking-tight font-mono text-white">
               <InlineText
@@ -244,6 +251,7 @@ export default function HeroBentoHero({
               </div>
             </div>
           </div>
+          )}
 
           {/* Panel 3: Kartu Misi / Nilai (md:col-span-3) */}
           <div
@@ -288,13 +296,15 @@ export default function HeroBentoHero({
           </div>
 
           {/* Panel 4: Kartu Aksen Brand (Warna Primary/Accent) (md:col-span-3) */}
+          {showStat2 && (
           <div
-            className="md:col-span-3 rounded-2xl p-5 shadow-md flex flex-col justify-between text-white"
+            className="md:col-span-3 rounded-2xl p-5 shadow-md flex flex-col justify-between"
             style={{
               background: "var(--dt-primary)",
+              color: "var(--dt-on-primary, #ffffff)",
             }}
           >
-            <div className="text-3xl font-extrabold tracking-tight font-mono text-white">
+            <div className="text-3xl font-extrabold tracking-tight font-mono">
               <InlineText
                 section="hero"
                 fieldKey="stats.1.value"
@@ -309,7 +319,7 @@ export default function HeroBentoHero({
               />
             </div>
             <div className="mt-4">
-              <div className="text-xs font-bold text-white/95">
+              <div className="text-xs font-bold opacity-95">
                 <InlineText
                   section="hero"
                   fieldKey="stats.1.label"
@@ -323,7 +333,7 @@ export default function HeroBentoHero({
                   onEditingStateChange={handleEditingStateChange}
                 />
               </div>
-              <div className="text-[11px] text-white/80 mt-0.5">
+              <div className="text-[11px] opacity-80 mt-0.5">
                 <InlineText
                   section="hero"
                   fieldKey="dashboard_widget.stat2_desc"
@@ -339,8 +349,10 @@ export default function HeroBentoHero({
               </div>
             </div>
           </div>
+          )}
 
           {/* Panel 5: Kartu Stat Tambahan (md:col-span-4) */}
+          {showStat3 && (
           <div
             className="md:col-span-4 rounded-2xl p-5 border shadow-sm flex flex-col justify-between"
             style={{
@@ -394,6 +406,7 @@ export default function HeroBentoHero({
               </div>
             </div>
           </div>
+          )}
 
           {/* Panel 6: Foto Sekunder / Studio (md:col-span-5) */}
           <div className="md:col-span-5 rounded-2xl overflow-hidden border border-border/50 shadow-md relative min-h-[140px] bg-slate-900">
