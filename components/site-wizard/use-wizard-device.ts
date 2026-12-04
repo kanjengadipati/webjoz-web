@@ -32,18 +32,14 @@ export function useWizardDevice() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const setAppHeight = () => {
-      const vv = window.visualViewport;
-      const height = vv?.height || window.innerHeight;
-      const offsetTop = vv?.offsetTop || 0;
+    const isTextInputFocused = () => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+    };
 
-      document.documentElement.style.setProperty("--webjoz-app-height", `${height}px`);
-      document.documentElement.style.setProperty("--webjoz-app-top", `${offsetTop}px`);
-
-      const keyboardOpen = typeof window !== "undefined" && vv ? vv.height < window.innerHeight * 0.85 : false;
-      setIsKeyboardOpen(keyboardOpen);
-
-      // Snap window scroll back to (0, 0) immediately to prevent layout viewport offset
+    const snapScrollTop = () => {
       if (window.scrollY !== 0 || window.scrollX !== 0) {
         window.scrollTo(0, 0);
       }
@@ -55,13 +51,27 @@ export function useWizardDevice() {
       }
     };
 
+    const setAppHeight = () => {
+      const vv = window.visualViewport;
+      const height = vv?.height || window.innerHeight;
+      const offsetTop = vv?.offsetTop || 0;
+
+      document.documentElement.style.setProperty("--webjoz-app-height", `${height}px`);
+      document.documentElement.style.setProperty("--webjoz-app-top", `${offsetTop}px`);
+
+      const keyboardOpen = typeof window !== "undefined" && vv ? vv.height < window.innerHeight * 0.85 : false;
+      setIsKeyboardOpen(keyboardOpen);
+
+      // Hanya snap scroll ke (0, 0) saat keyboard tertutup & tidak ada input aktif.
+      // Memaksa scrollTo(0, 0) saat keyboard iOS Safari muncul memicu scroll-fight (layar bergetar).
+      if (!keyboardOpen && !isTextInputFocused()) {
+        snapScrollTop();
+      }
+    };
+
     const handleWindowScroll = () => {
-      if (window.scrollY !== 0 || window.scrollX !== 0) {
-        window.scrollTo(0, 0);
-      }
-      if (document.body.scrollTop !== 0) {
-        document.body.scrollTop = 0;
-      }
+      if (detectKeyboardOpen() || isTextInputFocused()) return;
+      snapScrollTop();
     };
 
     setAppHeight();

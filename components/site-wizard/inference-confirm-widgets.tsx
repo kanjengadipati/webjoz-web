@@ -641,12 +641,18 @@ export function InferenceConfirmCard({
                       <button
                         type="button"
                         onClick={() => setEditing(editing === "desc" ? null : "desc")}
-                        className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+                        aria-label={editing === "desc" ? t("dashboard.wizard.btnDone") : t("dashboard.wizard.btnEdit")}
+                        title={editing === "desc" ? t("dashboard.wizard.btnDone") : t("dashboard.wizard.btnEdit")}
+                        className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1 shrink-0 p-1 -m-1 rounded-md"
                       >
-                        <Pencil className="w-3.5 h-3.5" />
-                        {editing === "desc"
-                          ? t("dashboard.wizard.btnDone")
-                          : t("dashboard.wizard.btnEdit")}
+                        {editing === "desc" ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" />
+                            <span>{t("dashboard.wizard.btnDone")}</span>
+                          </>
+                        ) : (
+                          <Pencil className="w-3.5 h-3.5" />
+                        )}
                       </button>
                     )}
                   </div>

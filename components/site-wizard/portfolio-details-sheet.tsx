@@ -300,7 +300,7 @@ export function PortfolioDetailsSheet({
       onOpenChange={(open) => {
         if (!open) onDismiss();
       }}
-      className="sm:max-w-xl overflow-hidden flex flex-col"
+      className="sm:max-w-xl max-h-[90dvh] overflow-hidden flex flex-col"
       title={
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-foreground">
@@ -322,7 +322,7 @@ export function PortfolioDetailsSheet({
         </div>
       }
     >
-      <div className="space-y-4 max-h-[calc(90vh-170px)] overflow-y-auto -mx-1.5 px-1.5 py-1">
+      <div className="space-y-4 max-h-[calc(90dvh-170px)] overflow-y-auto -mx-1.5 px-1.5 py-1">
         <p className="text-xs text-muted-foreground leading-relaxed">
           {t(
             "dashboard.wizard.portfolioDetailsHint",
