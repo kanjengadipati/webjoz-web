@@ -13,8 +13,9 @@ import {
   MapPin,
   Pencil,
   ArrowRight,
-  FileUser,
+  FileText,
   Phone,
+  CloudUpload,
 } from "lucide-react";
 import { CustomSelect, SparkleGenAI, Button } from "webjoz-ui";
 import { SUB_TYPE_ICONS } from "./icons-map";
@@ -411,29 +412,34 @@ export function InferenceConfirmCard({
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-400 w-full max-w-lg mx-auto">
       <div className="rounded-3xl border border-white/[0.08] bg-[#121316] p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+        {/* Subtle ambient corner highlight */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full bg-white/[0.025] blur-2xl"
+        />
 
         {/* Header: large circle icon + title inline */}
-        <div className="flex items-center gap-3 mb-5">
-          <div className="shrink-0 w-11 h-11 rounded-full bg-white/[0.08] border border-white/10 flex items-center justify-center">
+        <div className="relative flex items-center gap-3.5 pb-4 mb-2 border-b border-white/[0.08]">
+          <div className="shrink-0 w-12 h-12 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center">
             <Check className="w-5 h-5 text-white stroke-[2.5]" />
           </div>
-          <div>
-            <h3 className="text-base font-bold text-white leading-tight">
+          <div className="min-w-0">
+            <h3 className="text-[17px] font-bold text-white leading-snug tracking-tight">
               {cardTitle}
             </h3>
-            <p className="text-xs text-slate-400 leading-snug mt-0.5">
+            <p className="text-[13px] text-zinc-400 leading-snug mt-0.5">
               {t("dashboard.wizard.capturedInfo")}
             </p>
           </div>
         </div>
 
         {/* Captured Items List */}
-        <div className="space-y-0">
+        <div className="relative space-y-0.5">
           {/* 1. Business / Portfolio Name */}
-          <div className="flex items-center justify-between gap-3 py-3 px-1">
+          <div className="flex items-center justify-between gap-3 py-2.5 px-1">
             <div className="flex items-center gap-3 min-w-0">
-              <NameIcon className="w-5 h-5 text-slate-400 shrink-0" />
-              <span className="text-sm text-slate-300">
+              <NameIcon className="w-[18px] h-[18px] text-zinc-300 shrink-0" />
+              <span className="text-sm text-zinc-400">
                 {cardNameLabel}
               </span>
             </div>
@@ -442,8 +448,8 @@ export function InferenceConfirmCard({
                 type="button"
                 onClick={() => !isLocked && setEditing(editing === "name" ? null : "name")}
                 disabled={isLocked}
-                className={`text-sm text-right font-bold truncate max-w-[55%] transition-colors ${
-                  isLocked ? "text-slate-300 cursor-default" : "text-white hover:text-primary cursor-pointer"
+                className={`text-sm text-right font-semibold truncate max-w-[55%] transition-colors ${
+                  isLocked ? "text-zinc-300 cursor-default" : "text-white hover:text-primary cursor-pointer"
                 }`}
                 title={editing === "name" ? (isEN ? "Close" : "Tutup") : (isEN ? "Click to edit" : "Klik untuk ubah")}
               >
@@ -452,7 +458,7 @@ export function InferenceConfirmCard({
             )}
           </div>
           {(editing === "name" || isEditingAll) && (
-            <div className="pb-2 px-1 pl-9">
+            <div className="pb-2 px-1 pl-8">
               <input
                 autoFocus={editing === "name"}
                 value={draftName}
@@ -468,10 +474,10 @@ export function InferenceConfirmCard({
           )}
 
           {/* 2. Field (Bidang) */}
-          <div className="flex items-center justify-between gap-3 py-3 px-1">
+          <div className="flex items-center justify-between gap-3 py-2.5 px-1">
             <div className="flex items-center gap-3 min-w-0">
-              <FieldIcon className="w-5 h-5 text-slate-400 shrink-0" />
-              <span className="text-sm text-slate-300">
+              <FieldIcon className="w-[18px] h-[18px] text-zinc-300 shrink-0" />
+              <span className="text-sm text-zinc-400">
                 {t("dashboard.wizard.cardBidang")}
               </span>
             </div>
@@ -480,8 +486,8 @@ export function InferenceConfirmCard({
                 type="button"
                 onClick={() => !isLocked && setEditing(editing === "bidang" ? null : "bidang")}
                 disabled={isLocked}
-                className={`text-sm text-right font-bold truncate max-w-[55%] transition-colors ${
-                  isLocked ? "text-slate-300 cursor-default" : "text-white hover:text-primary cursor-pointer"
+                className={`text-sm text-right font-semibold truncate max-w-[55%] transition-colors ${
+                  isLocked ? "text-zinc-300 cursor-default" : "text-white hover:text-primary cursor-pointer"
                 }`}
                 title={editing === "bidang" ? (isEN ? "Close" : "Tutup") : (isEN ? "Click to edit" : "Klik untuk ubah")}
               >
@@ -490,7 +496,7 @@ export function InferenceConfirmCard({
             )}
           </div>
           {(editing === "bidang" || isEditingAll) && taxonomyV2 && (
-            <div className="pb-2 px-1 pl-9">
+            <div className="pb-2 px-1 pl-8">
               <CustomSelect
                 value={
                   draftBidang ||
@@ -515,10 +521,10 @@ export function InferenceConfirmCard({
           )}
 
           {/* 3. Specialty (Spesialisasi) */}
-          <div className="flex items-center justify-between gap-3 py-3 px-1">
+          <div className="flex items-center justify-between gap-3 py-2.5 px-1">
             <div className="flex items-center gap-3 min-w-0">
-              <Star className="w-5 h-5 text-slate-400 shrink-0" />
-              <span className="text-sm text-slate-300">
+              <Star className="w-[18px] h-[18px] text-zinc-300 shrink-0" />
+              <span className="text-sm text-zinc-400">
                 {t("dashboard.wizard.cardSpec")}
               </span>
             </div>
@@ -527,8 +533,8 @@ export function InferenceConfirmCard({
                 type="button"
                 onClick={() => !isLocked && setEditing(editing === "spec" ? null : "spec")}
                 disabled={isLocked}
-                className={`text-sm text-right font-bold truncate max-w-[55%] transition-colors ${
-                  isLocked ? "text-slate-300 cursor-default" : "text-white hover:text-primary cursor-pointer"
+                className={`text-sm text-right font-semibold truncate max-w-[55%] transition-colors ${
+                  isLocked ? "text-zinc-300 cursor-default" : "text-white hover:text-primary cursor-pointer"
                 }`}
                 title={editing === "spec" ? (isEN ? "Close" : "Tutup") : (isEN ? "Click to edit" : "Klik untuk ubah")}
               >
@@ -537,7 +543,7 @@ export function InferenceConfirmCard({
             )}
           </div>
           {(editing === "spec" || isEditingAll) && taxonomyV2 && (
-            <div className="pb-2 px-1 pl-9 space-y-1.5">
+            <div className="pb-2 px-1 pl-8 space-y-1.5">
               <CustomSelect
                 value={draftIndustry || "__other__"}
                 onChange={(val) => {
@@ -582,10 +588,10 @@ export function InferenceConfirmCard({
           )}
 
           {/* 4. Location / Domicile */}
-          <div className="flex items-center justify-between gap-3 py-3 px-1">
+          <div className="flex items-center justify-between gap-3 py-2.5 px-1">
             <div className="flex items-center gap-3 min-w-0">
-              <MapPin className="w-5 h-5 text-slate-400 shrink-0" />
-              <span className="text-sm text-slate-300">
+              <MapPin className="w-[18px] h-[18px] text-zinc-300 shrink-0" />
+              <span className="text-sm text-zinc-400">
                 {t(isPortfolioContext ? "dashboard.wizard.cardPortfolioLocation" : "dashboard.wizard.cardLocation")}
               </span>
             </div>
@@ -594,8 +600,8 @@ export function InferenceConfirmCard({
                 type="button"
                 onClick={() => !isLocked && setEditing(editing === "area" ? null : "area")}
                 disabled={isLocked}
-                className={`text-sm text-right font-bold truncate max-w-[55%] transition-colors ${
-                  isLocked ? "text-slate-300 cursor-default" : "text-white hover:text-primary cursor-pointer"
+                className={`text-sm text-right font-semibold truncate max-w-[55%] transition-colors ${
+                  isLocked ? "text-zinc-300 cursor-default" : "text-white hover:text-primary cursor-pointer"
                 }`}
                 title={editing === "area" ? (isEN ? "Close" : "Tutup") : (isEN ? "Click to edit" : "Klik untuk ubah")}
               >
@@ -604,7 +610,7 @@ export function InferenceConfirmCard({
             )}
           </div>
           {(editing === "area" || isEditingAll) && (
-            <div className="pb-2 px-1 pl-9">
+            <div className="pb-2 px-1 pl-8">
               <input
                 autoFocus={editing === "area"}
                 value={draftArea}
@@ -621,46 +627,49 @@ export function InferenceConfirmCard({
 
           {/* 5. Description — AI Highlight Box */}
           {(hasDescription || isEditingAll || editing === "desc") && (
-            <div className="mt-2 rounded-2xl bg-white/[0.05] p-3.5">
-              {/* Header: SparkleGenAI icon + label + edit button */}
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <div className="flex items-center gap-2">
-                  <SparkleGenAI className="w-4 h-4 text-white shrink-0" />
-                  <span className="text-xs font-bold text-white uppercase tracking-wider">
-                    {t("dashboard.wizard.cardDesc")}
-                  </span>
+            <div className="!mt-3.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
+              <div className="flex items-start gap-3">
+                <div className="shrink-0 w-9 h-9 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center">
+                  <SparkleGenAI className="w-4 h-4 text-white" />
                 </div>
-                {!isLocked && !isEditingAll && (
-                  <button
-                    type="button"
-                    onClick={() => setEditing(editing === "desc" ? null : "desc")}
-                    className="text-xs text-slate-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1 shrink-0"
-                  >
-                    <Pencil className="w-3 h-3" />
-                    {editing === "desc"
-                      ? t("dashboard.wizard.btnDone")
-                      : t("dashboard.wizard.btnEdit")}
-                  </button>
-                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-white leading-snug">
+                      {t("dashboard.wizard.cardDesc")}
+                    </span>
+                    {!isLocked && !isEditingAll && (
+                      <button
+                        type="button"
+                        onClick={() => setEditing(editing === "desc" ? null : "desc")}
+                        className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        {editing === "desc"
+                          ? t("dashboard.wizard.btnDone")
+                          : t("dashboard.wizard.btnEdit")}
+                      </button>
+                    )}
+                  </div>
+                  {editing === "desc" || isEditingAll ? (
+                    <textarea
+                      autoFocus={editing === "desc"}
+                      rows={3}
+                      value={draftDesc}
+                      onChange={(e) => setDraftDesc(e.target.value)}
+                      placeholder={
+                        isEN
+                          ? t("dashboard.wizard.descPlaceholder", "Brief description of your business...")
+                          : t("dashboard.wizard.descPlaceholder", "Deskripsi singkat tentang bisnismu...")
+                      }
+                      className="mt-2 w-full px-3 py-2 rounded-xl text-xs bg-white/[0.06] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors resize-none leading-relaxed"
+                    />
+                  ) : (
+                    <p className="mt-1.5 text-[13px] text-zinc-300 leading-relaxed break-words">
+                      {draftDesc || chat.description}
+                    </p>
+                  )}
+                </div>
               </div>
-              {editing === "desc" || isEditingAll ? (
-                <textarea
-                  autoFocus={editing === "desc"}
-                  rows={3}
-                  value={draftDesc}
-                  onChange={(e) => setDraftDesc(e.target.value)}
-                  placeholder={
-                    isEN
-                      ? t("dashboard.wizard.descPlaceholder", "Brief description of your business...")
-                      : t("dashboard.wizard.descPlaceholder", "Deskripsi singkat tentang bisnismu...")
-                  }
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-white/[0.06] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors resize-none leading-relaxed"
-                />
-              ) : (
-                <p className="text-sm text-slate-300 leading-relaxed break-words">
-                  {draftDesc || chat.description}
-                </p>
-              )}
             </div>
           )}
         </div>
@@ -694,61 +703,67 @@ export function InferenceConfirmCard({
             : (isEN
                 ? "Add your WhatsApp, strengths & proof so AI builds more accurate copy & sections."
                 : "Tambahkan nomor WA, keunggulan, & bukti kepercayaan agar AI menyusun konten dan section yang tepat sasaran.");
-          const DataIcon = isPortfolio ? FileUser : Phone;
+          const DataIcon = isPortfolio ? FileText : Phone;
           return (
-            <div className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 space-y-2.5">
-              <div className="flex items-start gap-2.5">
-                <div className="shrink-0 mt-0.5 flex h-6 w-6 items-center justify-center rounded-lg bg-white/[0.07]">
-                  <DataIcon className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
+            <div className="mt-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 space-y-3.5">
+              <div className="flex items-start gap-3">
+                <div className="shrink-0 flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] border border-white/[0.08]">
+                  <DataIcon className="h-4 w-4 text-zinc-200" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[12px] font-semibold text-white leading-snug">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-semibold text-white leading-snug">
                       {isPortfolio
                         ? t("dashboard.wizard.fillDataPortfolioTitle", "Lengkapi Profil & CV")
                         : t("dashboard.wizard.fillDataBizTitle", "Lengkapi Data Bisnis")}
                     </span>
                     {hasData ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300 ring-1 ring-emerald-500/20">
-                        <Check className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300 ring-1 ring-emerald-500/20">
+                        <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
                         {t("dashboard.wizard.fillDataDone", "Sudah dilengkapi")}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-medium leading-tight text-zinc-200 ring-1 ring-white/15">
-                        <SparkleGenAI className="w-2.5 h-2.5 shrink-0 text-zinc-200" aria-hidden="true" />
+                      <span className="inline-flex items-center rounded-full bg-white/[0.08] border border-white/[0.08] px-2.5 py-0.5 text-[11px] font-medium leading-tight text-zinc-300">
                         {t("dashboard.wizard.fillDataBadge", "Disarankan")}
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[11px] text-slate-400 leading-relaxed">{hintText}</p>
+                  <p className="mt-1.5 text-[13px] text-zinc-400 leading-relaxed">{hintText}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenDataDetails?.()}
-                className="w-full rounded-lg border border-white/15 bg-white/[0.05] py-2 text-[12px] font-semibold text-white hover:bg-white/[0.10] hover:border-white/25 transition-colors cursor-pointer active:scale-[0.99]"
+                className="w-full rounded-full border border-white/[0.12] bg-white/[0.04] py-2.5 px-4 text-[13px] font-semibold text-white hover:bg-white/[0.09] hover:border-white/25 transition-all cursor-pointer active:scale-[0.99] flex items-center justify-center gap-2"
               >
-                {hasData
-                  ? t("dashboard.wizard.fillDataBtnUpdate", "Perbarui Data")
-                  : t("dashboard.wizard.fillDataBtnOpen", "Lengkapi Sekarang")}
+                {hasData ? (
+                  <Check className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                ) : (
+                  <CloudUpload className="w-4 h-4 text-zinc-200 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {hasData
+                    ? t("dashboard.wizard.fillDataBtnUpdate", "Perbarui Data")
+                    : t("dashboard.wizard.fillDataBtnOpen", "Lengkapi Sekarang")}
+                </span>
               </button>
             </div>
           );
         })()}
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3 pt-4 mt-4">
+        <div className="flex items-center gap-3 pt-4 mt-2">
           <Button
             type="button"
             variant="outline"
             onClick={() => setEditing(editing ? null : "all")}
             disabled={isLocked}
-            className={`px-5 py-3 h-auto rounded-full text-sm font-semibold border transition-all flex items-center justify-center gap-2 ${
+            className={`min-w-[116px] sm:min-w-[132px] px-5 py-3 h-auto rounded-full text-sm font-semibold border transition-all flex items-center justify-center gap-2 ${
               isLocked
-                ? "border-white/10 text-slate-500 cursor-not-allowed opacity-50"
+                ? "border-white/10 text-zinc-500 cursor-not-allowed opacity-50"
                 : isEditingAll
                 ? "border-white/30 bg-white/10 text-white hover:bg-white/15 cursor-pointer"
-                : "border-white/20 bg-transparent text-slate-200 hover:text-white hover:border-white/40 hover:bg-white/5 active:scale-95 cursor-pointer"
+                : "border-white/15 bg-white/[0.02] text-white hover:border-white/35 hover:bg-white/[0.07] active:scale-95 cursor-pointer"
             }`}
           >
             {isEditingAll ? <Check className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
@@ -764,8 +779,8 @@ export function InferenceConfirmCard({
             disabled={isLocked}
             className={`flex-1 py-3 px-6 h-auto rounded-full text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-lg ${
               isLocked
-                ? "bg-white/10 text-slate-500 cursor-not-allowed shadow-none"
-                : "bg-white text-slate-900 hover:bg-slate-100 active:scale-95 cursor-pointer"
+                ? "bg-white/10 text-zinc-500 cursor-not-allowed shadow-none"
+                : "bg-white text-zinc-950 hover:bg-zinc-100 active:scale-95 cursor-pointer"
             }`}
           >
             <span>{t("dashboard.wizard.btnContinue")}</span>

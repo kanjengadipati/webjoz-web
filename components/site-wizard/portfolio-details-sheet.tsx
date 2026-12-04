@@ -10,7 +10,7 @@ import {
   AlertCircle,
   Sparkles,
   HardDrive,
-  Info,
+  FileText,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { useAuthToken } from "@/lib/auth-store";
@@ -43,51 +43,6 @@ interface PortfolioDetailsSheetProps {
 }
 
 type CvActionState = "idle" | "uploading" | "parsing" | "success" | "error";
-
-/** Monochrome CV document illustration matching the dropzone card. */
-function CvDocumentIllustration() {
-  return (
-    <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-border/60 bg-background/60">
-      <svg
-        viewBox="0 0 64 64"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="h-14 w-14 text-foreground"
-        aria-hidden="true"
-      >
-        {/* Document body */}
-        <path
-          d="M16 10C16 7.79086 17.7909 6 20 6H38L50 18V50C50 52.2091 48.2091 54 46 54H20C17.7909 54 16 52.2091 16 50V10Z"
-          className="fill-muted stroke-border"
-          strokeWidth="2"
-        />
-        {/* Folded corner */}
-        <path
-          d="M38 6V16C38 17.1046 38.8954 18 40 18H50"
-          className="stroke-border"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        {/* CV label */}
-        <text
-          x="33"
-          y="31"
-          textAnchor="middle"
-          className="fill-foreground text-[12px] font-bold tracking-wider"
-          style={{ fontFamily: "var(--font-sans, sans-serif)" }}
-        >
-          CV
-        </text>
-        {/* Subtle lines */}
-        <line x1="23" y1="38" x2="43" y2="38" className="stroke-muted-foreground/45" strokeWidth="2" strokeLinecap="round" />
-        <line x1="23" y1="44" x2="36" y2="44" className="stroke-muted-foreground/35" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-      <div className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-border bg-foreground text-background shadow-sm">
-        <Upload className="h-3.5 w-3.5" />
-      </div>
-    </div>
-  );
-}
 
 /**
  * Detail profil opsional untuk portofolio perorangan. Semua nilai adalah input
@@ -359,7 +314,7 @@ export function PortfolioDetailsSheet({
           )}
         </p>
 
-        {/* ── Monochrome CV Dropzone Banner ── */}
+        {/* ── Compact Horizontal CV Dropzone ── */}
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -367,10 +322,10 @@ export function PortfolioDetailsSheet({
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`rounded-2xl border border-dashed p-4 sm:p-5 transition-colors ${
+          className={`rounded-xl border border-dashed px-3.5 py-3 transition-colors ${
             isDragging
               ? "border-foreground bg-muted/70"
-              : "border-border/80 bg-muted/30 hover:bg-muted/45"
+              : "border-border/80 bg-muted/25 hover:bg-muted/40"
           }`}
         >
           <input
@@ -380,63 +335,44 @@ export function PortfolioDetailsSheet({
             className="sr-only"
             onChange={handleCvFileChange}
           />
-          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
-            <CvDocumentIllustration />
-            <div className="flex-1 text-center sm:text-left space-y-2">
-              <div>
-                <h3 className="text-sm font-semibold text-foreground">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/70 bg-background/70">
+                <FileText className="h-4 w-4 text-foreground" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-foreground leading-snug">
                   {t("dashboard.wizard.portfolioDetailsCvBannerTitle", "Isi otomatis dari CV Anda")}
                 </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {t(
-                    "dashboard.wizard.portfolioDetailsCvBannerDesc",
-                    "Data peran, pengalaman, keahlian, dan tautan profil akan diambil dari file PDF."
-                  )}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-0.5">
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={isBusy}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="gap-1.5"
-                >
-                  {isBusy ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Upload className="h-3.5 w-3.5" />
-                  )}
-                  <span>
-                    {isBusy
-                      ? cvState === "parsing"
-                        ? t("dashboard.wizard.portfolioDetailsCvParsingBtn", "Membaca CV...")
-                        : t("dashboard.wizard.portfolioDetailsCvUploadingBtn", "Mengupload...")
-                      : t("dashboard.wizard.portfolioDetailsCvChooseBtn", "Pilih File CV")}
-                  </span>
-                </Button>
-                <span className="text-xs text-muted-foreground">
-                  {t("dashboard.wizard.portfolioDetailsCvDragHint", "atau drag & drop")}
-                </span>
-              </div>
-              <p className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                <Info className="h-3 w-3 shrink-0" />
-                <span>
+                <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
                   {isLoggedIn
                     ? t("dashboard.wizard.portfolioDetailsCvLimitAuth", "PDF • Maks. 10 MB")
-                    : t("dashboard.wizard.portfolioDetailsCvLimitGuest", "PDF • Maks. 3.5 MB")}
-                </span>
-              </p>
-              <p className="flex items-start justify-center sm:justify-start gap-1 text-[11px] text-muted-foreground leading-snug">
-                <Sparkles className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>
-                  {t(
-                    "dashboard.wizard.portfolioDetailsCvAiNotice",
-                    "CV dibaca oleh AI, bukan parser manual. Hasil bisa kurang tepat, jadi periksa kembali isiannya sebelum disimpan."
-                  )}
-                </span>
-              </p>
+                    : t("dashboard.wizard.portfolioDetailsCvLimitGuest", "PDF • Maks. 3.5 MB")}{" "}
+                  • Drag &amp; drop
+                </p>
+              </div>
             </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={isBusy}
+              onClick={() => fileInputRef.current?.click()}
+              className="shrink-0 gap-1.5 rounded-full self-start sm:self-center"
+            >
+              {isBusy ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Upload className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {isBusy
+                  ? cvState === "parsing"
+                    ? t("dashboard.wizard.portfolioDetailsCvParsingBtn", "Membaca CV...")
+                    : t("dashboard.wizard.portfolioDetailsCvUploadingBtn", "Mengupload...")
+                  : t("dashboard.wizard.portfolioDetailsCvChooseBtn", "Pilih File CV")}
+              </span>
+            </Button>
           </div>
         </div>
 
@@ -459,11 +395,24 @@ export function PortfolioDetailsSheet({
             <span>{cvMessage}</span>
           </p>
         )}
-        {cvState === "success" && cvMessage && (
-          <p className="flex items-center gap-1 text-[11px] text-foreground/80">
-            <CheckCircle2 className="h-3 w-3 shrink-0" />
-            <span>{cvMessage}</span>
-          </p>
+        {cvState === "success" && (
+          <>
+            {cvMessage && (
+              <p className="flex items-center gap-1 text-[11px] text-foreground/80">
+                <CheckCircle2 className="h-3 w-3 shrink-0" />
+                <span>{cvMessage}</span>
+              </p>
+            )}
+            <p className="flex items-start gap-1 text-[11px] text-muted-foreground leading-snug">
+              <Sparkles className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>
+                {t(
+                  "dashboard.wizard.portfolioDetailsCvAiNotice",
+                  "CV dibaca oleh AI, bukan parser manual. Hasil bisa kurang tepat, jadi periksa kembali isiannya sebelum disimpan."
+                )}
+              </span>
+            </p>
+          </>
         )}
         </div>
 
