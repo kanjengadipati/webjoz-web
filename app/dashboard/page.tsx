@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState, SectionTitle, SkeletonBlock } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
@@ -159,7 +159,7 @@ export default function DashboardOverviewPage() {
   const { pushToast } = useToast();
   const { t, locale } = useI18n();
   const { activeTenantId, activeTenant } = useActiveTenant();
-  const { role } = usePermissions();
+  const { role, loading: roleLoading } = usePermissions();
   const isAdmin = role === "superadmin" || role === "admin";
   const isSales = !isAdmin && (role === "sales");
 
@@ -190,8 +190,11 @@ export default function DashboardOverviewPage() {
   const [codeCopied, setCodeCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
 
+  const fetchIdRef = useRef(0);
+
   const refresh = useCallback(async (showToast = false) => {
     if (!token) return;
+    const myFetchId = ++fetchIdRef.current;
     setState(SectionState.LOADING);
 
     if (isAdmin) {
@@ -203,6 +206,7 @@ export default function DashboardOverviewPage() {
         request<PlanItem[]>("/admin/plans", {}, token),
       ]);
 
+      if (myFetchId !== fetchIdRef.current) return;
       if (profileRes.status === "fulfilled") setProfile(profileRes.value.data);
       if (statsRes.status === "fulfilled") setStats(statsRes.value.data);
       if (healthRes.status === "fulfilled") setHealth(healthRes.value.data);
@@ -223,6 +227,7 @@ export default function DashboardOverviewPage() {
         fetchMyReferralCode(token),
       ]);
 
+      if (myFetchId !== fetchIdRef.current) return;
       if (profileRes.status === "fulfilled") setProfile(profileRes.value.data);
       if (commRes.status === "fulfilled") setCommSummary(commRes.value.data?.summary ?? { total_earned: 0, total_pending: 0, total_voided: 0 });
       if (bonusRes.status === "fulfilled") setBonusSummary(bonusRes.value.data?.summary ?? { total_earned: 0, total_pending: 0, total_voided: 0, total_paid: 0, onboarding_count: 0, milestone_count: 0 });
@@ -252,6 +257,7 @@ export default function DashboardOverviewPage() {
           : Promise.reject(new Error("No tenant")),
       ]);
 
+      if (myFetchId !== fetchIdRef.current) return;
       if (profileRes.status === "fulfilled") setProfile(profileRes.value.data);
       if (sitesRes.status === "fulfilled") setSites(sitesRes.value.data || []);
       if (leadsRes.status === "fulfilled") setLeads(leadsRes.value.data || []);
@@ -260,23 +266,26 @@ export default function DashboardOverviewPage() {
       if (usageRes.status === "fulfilled" && usageRes.value.data) setTenantUsage(usageRes.value.data);
     }
 
+    if (myFetchId !== fetchIdRef.current) return;
     setState(SectionState.SUCCESS);
     if (showToast) pushToast(t("dashboard.refreshed"), "success");
   }, [pushToast, token, activeTenantId, isAdmin, isSales, t]);
 
   useEffect(() => {
-    if (!token || state !== SectionState.IDLE) return;
+    if (!token || roleLoading || state !== SectionState.IDLE) return;
     const timeout = window.setTimeout(() => void refresh(false), 0);
     return () => window.clearTimeout(timeout);
-  }, [refresh, state, token]);
+  }, [refresh, state, token, roleLoading, isAdmin, isSales]);
 
+  const prevKeyRef = useRef<string>("");
   useEffect(() => {
     if (!token) return;
-    // Only reset to IDLE when the key identity / role changes — not while a
-    // fetch is already in-flight (LOADING), to avoid double-fetch races.
-    setState((prev) =>
-      prev === SectionState.LOADING ? prev : SectionState.IDLE
-    );
+    const key = `${isAdmin ? 1 : 0}:${isSales ? 1 : 0}:${activeTenantId ?? ""}`;
+    if (prevKeyRef.current === key) return;
+    prevKeyRef.current = key;
+    // Role/tenant changed — invalidate any in-flight fetch and refetch.
+    fetchIdRef.current += 1;
+    setState(SectionState.IDLE);
   }, [token, isAdmin, isSales, activeTenantId]);
 
   const metrics = useMemo(() => {

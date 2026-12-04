@@ -6,37 +6,32 @@ import { useEffect, useState, useCallback } from "react";
 export function usePermissions() {
   const token = useAuthToken();
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(!!token);
 
   useEffect(() => {
     let active = true;
     if (token) {
-      const timeout = window.setTimeout(() => {
-        setLoading(true);
-        fetchProfile(token)
-          .then((res) => {
-            if (active) setProfile(res.data);
-          })
-          .catch(() => {
-            if (active) setProfile(null);
-          })
-          .finally(() => {
-            if (active) setLoading(false);
-          });
-      }, 0);
+      setLoading(true);
+      fetchProfile(token)
+        .then((res) => {
+          if (active) setProfile(res.data);
+        })
+        .catch(() => {
+          if (active) setProfile(null);
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
       return () => {
         active = false;
-        window.clearTimeout(timeout);
       };
     } else {
-      const timeout = window.setTimeout(() => {
-        setProfile(null);
-      }, 0);
-      return () => {
-        active = false;
-        window.clearTimeout(timeout);
-      };
+      setProfile(null);
+      setLoading(false);
     }
+    return () => {
+      active = false;
+    };
   }, [token]);
 
   const hasPermission = useCallback((permission: string) => {
