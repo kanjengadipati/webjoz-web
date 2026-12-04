@@ -44,7 +44,7 @@ export function isIndividualWizard(args: {
 
 /** Snake_case payload consumed by the API's GenerateSiteRequest. */
 export function portfolioPayload(details: PortfolioOwnerDetails, goal: PortfolioGoal) {
-  const skills = details.ownerSkills.map((s) => s.trim()).filter(Boolean).slice(0, 3);
+  const skills = details.ownerSkills.map((s) => s.trim()).filter(Boolean).slice(0, 8);
   const rawCvUrl = details.cvUrl.trim();
   return {
     portfolio_goal: goal,

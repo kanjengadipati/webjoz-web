@@ -48,7 +48,7 @@ export type PortfolioOwnerDetails = {
   cvLabel: string;
   ownerRole: string;
   ownerExperience: string;
-  ownerSkills: [string, string, string];
+  ownerSkills: string[];
   ownerGithub: string;
   ownerLinkedIn: string;
   ownerInstagram: string;

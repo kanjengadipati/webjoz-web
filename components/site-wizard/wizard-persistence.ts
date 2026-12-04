@@ -76,13 +76,15 @@ function sanitizePortfolioDetails(value: unknown): PortfolioOwnerDetails | undef
   if (!value || typeof value !== "object") return undefined;
   const raw = value as Record<string, unknown>;
   const text = (v: unknown) => (typeof v === "string" ? v : "");
-  const skills = Array.isArray(raw.ownerSkills) ? raw.ownerSkills.slice(0, 3) : [];
+  const skills = Array.isArray(raw.ownerSkills)
+    ? raw.ownerSkills.slice(0, 8).map(text)
+    : ["", "", ""];
   return {
     cvUrl: text(raw.cvUrl),
     cvLabel: text(raw.cvLabel),
     ownerRole: text(raw.ownerRole),
     ownerExperience: text(raw.ownerExperience),
-    ownerSkills: [text(skills[0]), text(skills[1]), text(skills[2])] as [string, string, string],
+    ownerSkills: skills,
     ownerGithub: text(raw.ownerGithub),
     ownerLinkedIn: text(raw.ownerLinkedIn),
     ownerInstagram: text(raw.ownerInstagram),

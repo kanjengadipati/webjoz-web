@@ -1549,7 +1549,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
             : [];
           if (aiRole || aiExp || aiSkills.length > 0) {
             setPortfolioDetails((prev) => {
-              const nextSkills = [...prev.ownerSkills] as [string, string, string];
+              const nextSkills = [...prev.ownerSkills];
               aiSkills.forEach((sk, idx) => {
                 if (!nextSkills[idx]?.trim()) nextSkills[idx] = sk;
               });

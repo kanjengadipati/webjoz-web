@@ -1,16 +1,17 @@
 "use client";
 
 import React from "react";
-import { Dialog, Input, Button } from "webjoz-ui";
+import { Dialog, Input, Button, SparkleGenAI } from "webjoz-ui";
 import {
   UserCheck,
   Upload,
   Loader2,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
   HardDrive,
   FileText,
+  Plus,
+  X,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { useAuthToken } from "@/lib/auth-store";
@@ -42,6 +43,8 @@ interface PortfolioDetailsSheetProps {
   onDismiss: () => void;
 }
 
+const MAX_SKILLS = 8;
+
 type CvActionState = "idle" | "uploading" | "parsing" | "success" | "error";
 
 /**
@@ -69,7 +72,7 @@ export function PortfolioDetailsSheet({
   const [draft, setDraft] = React.useState<PortfolioOwnerDetails>(() => ({
     ...initialDetails,
     ownerRole: initialDetails.ownerRole?.trim() ? initialDetails.ownerRole : (roleHint?.trim() || ""),
-    ownerSkills: [...initialDetails.ownerSkills] as [string, string, string],
+    ownerSkills: initialDetails.ownerSkills.length > 0 ? [...initialDetails.ownerSkills] : [""],
   }));
 
   const [waDraft, setWaDraft] = React.useState(initialWhatsapp);
@@ -118,22 +121,35 @@ export function PortfolioDetailsSheet({
 
   const setSkill = (index: number, value: string) =>
     setDraft((prev) => {
-      const ownerSkills = [...prev.ownerSkills] as [string, string, string];
+      const ownerSkills = [...prev.ownerSkills];
       ownerSkills[index] = value;
       return { ...prev, ownerSkills };
     });
 
+  const addSkill = () =>
+    setDraft((prev) =>
+      prev.ownerSkills.length >= MAX_SKILLS
+        ? prev
+        : { ...prev, ownerSkills: [...prev.ownerSkills, ""] }
+    );
+
+  const removeSkill = (index: number) =>
+    setDraft((prev) => ({
+      ...prev,
+      ownerSkills: prev.ownerSkills.filter((_, i) => i !== index),
+    }));
+
   const applyParsedCv = (parsed: ParseCvResult) => {
     setDraft((prev) => {
-      const nextSkills = [...prev.ownerSkills] as [string, string, string];
-      (parsed.owner_skills || []).slice(0, 3).forEach((sk, idx) => {
+      const nextSkills = [...prev.ownerSkills];
+      (parsed.owner_skills || []).slice(0, MAX_SKILLS).forEach((sk, idx) => {
         if (sk?.trim()) nextSkills[idx] = sk.trim();
       });
       return {
         ...prev,
         ownerRole: parsed.owner_role?.trim() || prev.ownerRole,
         ownerExperience: parsed.owner_experience?.trim() || prev.ownerExperience,
-        ownerSkills: nextSkills,
+        ownerSkills: nextSkills.map((s) => s ?? ""),
         ownerGithub: parsed.owner_github?.trim() || prev.ownerGithub,
         ownerLinkedIn: parsed.owner_linkedin?.trim() || prev.ownerLinkedIn,
         ownerInstagram: parsed.owner_instagram?.trim() || prev.ownerInstagram,
@@ -284,7 +300,7 @@ export function PortfolioDetailsSheet({
       onOpenChange={(open) => {
         if (!open) onDismiss();
       }}
-      className="sm:max-w-xl"
+      className="sm:max-w-xl overflow-hidden flex flex-col"
       title={
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-foreground">
@@ -306,7 +322,7 @@ export function PortfolioDetailsSheet({
         </div>
       }
     >
-      <div className="space-y-4">
+      <div className="space-y-4 max-h-[calc(90vh-170px)] overflow-y-auto -mx-1.5 px-1.5 py-1">
         <p className="text-xs text-muted-foreground leading-relaxed">
           {t(
             "dashboard.wizard.portfolioDetailsHint",
@@ -404,7 +420,7 @@ export function PortfolioDetailsSheet({
               </p>
             )}
             <p className="flex items-start gap-1 text-[11px] text-muted-foreground leading-snug">
-              <Sparkles className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
+              <SparkleGenAI className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
               <span>
                 {t(
                   "dashboard.wizard.portfolioDetailsCvAiNotice",
@@ -422,7 +438,7 @@ export function PortfolioDetailsSheet({
             <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
               {t("dashboard.wizard.portfolioDetailsCvUrl", "Link CV / resume")}
             </label>
-            <div className="flex gap-1.5">
+            <div className="flex gap-2">
               <Input
                 value={draft.cvUrl}
                 onChange={(e) => {
@@ -431,31 +447,41 @@ export function PortfolioDetailsSheet({
                   setField("cvUrl", next);
                 }}
                 placeholder="https://.../cv.pdf"
-                className="flex-1 min-w-0"
+                className="flex-1 min-w-0 placeholder:text-muted-foreground/45"
               />
-              {canParseUrl && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="shrink-0"
-                  disabled={isBusy}
-                  onClick={handleParseFromUrl}
-                  title={t("dashboard.wizard.portfolioDetailsCvParseUrl", "Ambil data dari URL PDF")}
-                >
-                  {cvState === "parsing" ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-4 w-4" />
-                  )}
-                </Button>
-              )}
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!canParseUrl || isBusy}
+                onClick={handleParseFromUrl}
+                title={t("dashboard.wizard.portfolioDetailsCvParseUrl", "Ambil data dari URL PDF")}
+                className="shrink-0 gap-1.5"
+              >
+                {cvState === "parsing" ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <SparkleGenAI className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {cvState === "parsing"
+                    ? t("dashboard.wizard.portfolioDetailsCvParsingBtn", "Membaca CV...")
+                    : t("dashboard.wizard.portfolioDetailsCvParseUrlBtn", isEN ? "Auto-fill" : "Ambil Data")}
+                </span>
+              </Button>
               {cvState === "success" && (
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-foreground">
                   <CheckCircle2 className="h-4 w-4" />
                 </div>
               )}
             </div>
+            <p className="text-[10px] text-muted-foreground">
+              {t(
+                "dashboard.wizard.portfolioDetailsCvUrlHint",
+                isEN
+                  ? "Paste a public PDF link, then click Auto-fill to populate fields"
+                  : "Tempel link PDF publik, lalu klik Ambil Data untuk isi otomatis"
+              )}
+            </p>
           </div>
         )}
 
@@ -474,80 +500,114 @@ export function PortfolioDetailsSheet({
           )}
         </div>
 
-        <div className="space-y-1.5">
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-            {isClientGoal
-              ? t("dashboard.wizard.portfolioDetailsSkillsClient", "Spesialisasi utama")
-              : t("dashboard.wizard.portfolioDetailsSkills", "3 keahlian utama")}
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {[0, 1, 2].map((index) => (
-              <Input
-                key={index}
-                value={draft.ownerSkills[index]}
-                onChange={(e) => setSkill(index, e.target.value)}
-                className="placeholder:text-muted-foreground/45"
-                placeholder={
-                  isEN
-                    ? `e.g. Skill ${index + 1}`
-                    : `Contoh: Keahlian ${index + 1}`
-                }
-                aria-label={
-                  isClientGoal
-                    ? `Spesialisasi ${index + 1}`
-                    : t(`dashboard.wizard.portfolioDetailsSkill${index + 1}`, `Keahlian ${index + 1}`)
-                }
-              />
-            ))}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+              {isClientGoal
+                ? t("dashboard.wizard.portfolioDetailsSkillsClient", "Spesialisasi utama")
+                : t("dashboard.wizard.portfolioDetailsSkillsMain", isEN ? "Main skills" : "Keahlian utama")}
+            </label>
+            {draft.ownerSkills.length < MAX_SKILLS && (
+              <button
+                type="button"
+                onClick={addSkill}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                <Plus className="h-3 w-3" />
+                <span>{isEN ? "Add" : "Tambah"}</span>
+              </button>
+            )}
           </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-            {t("dashboard.wizard.portfolioDetailsWhatsapp", "WhatsApp (opsional)")}
-          </label>
-          <Input
-            type="tel"
-            value={waDraft}
-            onChange={(e) => setWaDraft(e.target.value)}
-            onBlur={() => setWaTouched(true)}
-            aria-invalid={showWaError}
-            placeholder={t("dashboard.wizard.placeholderPhone", "cth. +6281234567890 atau 081234567890")}
-            className="placeholder:text-muted-foreground/45"
-          />
-          {showWaError ? (
-            <p className="text-[10px] text-destructive">
-              {t("dashboard.wizard.waInvalid", "Nomor WhatsApp tidak valid. Contoh: 081234567890 atau +6281234567890")}
-            </p>
+          {draft.ownerSkills.length === 0 ? (
+            <button
+              type="button"
+              onClick={addSkill}
+              className="w-full rounded-xl border border-dashed border-border/80 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-border transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>{isEN ? "Add skill" : "Tambah keahlian"}</span>
+            </button>
           ) : (
-            <p className="text-[10px] text-muted-foreground">
-              {t("dashboard.wizard.waHint", "Langsung jadi tombol chat di hero & footer")}
-            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {draft.ownerSkills.map((skill, index) => (
+                <div key={index} className="relative flex items-center">
+                  <Input
+                    value={skill}
+                    onChange={(e) => setSkill(index, e.target.value)}
+                    className="pr-8 placeholder:text-muted-foreground/45"
+                    placeholder={
+                      isEN
+                        ? `e.g. Skill ${index + 1}`
+                        : `Contoh: Keahlian ${index + 1}`
+                    }
+                    aria-label={
+                      isClientGoal
+                        ? `Spesialisasi ${index + 1}`
+                        : t(`dashboard.wizard.portfolioDetailsSkill${index + 1}`, `Keahlian ${index + 1}`)
+                    }
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeSkill(index)}
+                    aria-label={isEN ? `Remove skill ${index + 1}` : `Hapus keahlian ${index + 1}`}
+                    className="absolute right-2 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
-        <div className="space-y-1.5">
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-            {t("dashboard.wizard.labelEmail", "Email (opsional)")}
-          </label>
-          <Input
-            type="email"
-            value={emailDraft}
-            onChange={(e) => setEmailDraft(e.target.value)}
-            onBlur={() => setEmailTouched(true)}
-            aria-invalid={showEmailError}
-            placeholder={t("dashboard.wizard.placeholderEmail", "cth. nama@domain.com")}
-            className="placeholder:text-muted-foreground/45"
-          />
-          {showEmailError ? (
-            <p className="text-[10px] text-destructive">
-              {t("dashboard.wizard.emailInvalid", "Email tidak valid. Contoh: nama@domain.com")}
-            </p>
-          ) : (
-            <p className="text-[10px] text-muted-foreground">
-              {t("dashboard.wizard.emailHint", "Tampil di bagian kontak website")}
-            </p>
-          )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+              {t("dashboard.wizard.portfolioDetailsWhatsapp", "WhatsApp (opsional)")}
+            </label>
+            <Input
+              type="tel"
+              value={waDraft}
+              onChange={(e) => setWaDraft(e.target.value)}
+              onBlur={() => setWaTouched(true)}
+              aria-invalid={showWaError}
+              placeholder={t("dashboard.wizard.placeholderPhone", "cth. +6281234567890 atau 081234567890")}
+              className="placeholder:text-muted-foreground/45"
+            />
+            {showWaError ? (
+              <p className="text-[10px] text-destructive">
+                {t("dashboard.wizard.waInvalid", "Nomor WhatsApp tidak valid. Contoh: 081234567890 atau +6281234567890")}
+              </p>
+            ) : (
+              <p className="text-[10px] text-muted-foreground">
+                {t("dashboard.wizard.waHint", "Langsung jadi tombol chat di hero & footer")}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+              {t("dashboard.wizard.labelEmail", "Email (opsional)")}
+            </label>
+            <Input
+              type="email"
+              value={emailDraft}
+              onChange={(e) => setEmailDraft(e.target.value)}
+              onBlur={() => setEmailTouched(true)}
+              aria-invalid={showEmailError}
+              placeholder={t("dashboard.wizard.placeholderEmail", "cth. nama@domain.com")}
+              className="placeholder:text-muted-foreground/45"
+            />
+            {showEmailError ? (
+              <p className="text-[10px] text-destructive">
+                {t("dashboard.wizard.emailInvalid", "Email tidak valid. Contoh: nama@domain.com")}
+              </p>
+            ) : (
+              <p className="text-[10px] text-muted-foreground">
+                {t("dashboard.wizard.emailHint", "Tampil di bagian kontak website")}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* ── Social / Portfolio Links conditional per goal ── */}
