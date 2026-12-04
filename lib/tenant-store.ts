@@ -39,13 +39,14 @@ export function getActiveTenantId(): number | null {
   return isNaN(num) ? null : num;
 }
 
-// True for auto-generated placeholder workspaces (e.g. the "Akun Saya" default
+// True for auto-generated placeholder workspaces (e.g. the "Workspace [Name]" default
 // created for users with zero tenants) so save flows rename/replace them instead
 // of silently leaving every new site inside a generic workspace.
 export function isPlaceholderTenant(tenant?: { name: string; slug: string } | null): boolean {
   if (!tenant) return true;
   const name = (tenant.name || "").toLowerCase().trim();
   if (name === "" || name === "akun saya" || name === "my account" || name === "workspace utama") return true;
+  if (name.startsWith("workspace #") || name.startsWith("workspace ")) return true;
   return (tenant.slug || "").startsWith("workspace-");
 }
 
@@ -95,10 +96,12 @@ export function useActiveTenant() {
         const profileRes = await request<Profile>("/auth/profile", {}, token);
         if (profileRes.status === "success" && profileRes.data) {
           const userId = profileRes.data.id;
+          const userName = profileRes.data.name?.trim();
+          const tenantName = userName ? `Workspace ${userName}` : `Workspace #${userId}`;
           const slug = `workspace-${userId}`;
           const createRes = await request<{ id: number }>("/tenants", {
             method: "POST",
-            body: JSON.stringify({ name: "Akun Saya", slug }),
+            body: JSON.stringify({ name: tenantName, slug }),
           }, token);
           
           if (createRes.status === "success" && createRes.data?.id) {
@@ -162,7 +165,7 @@ export function useActiveTenant() {
   /**
    * Resolve the workspace a new site should be created in:
    *  - existing real workspace → reuse it;
-   *  - auto-created placeholder ("Akun Saya"/workspace-*) → rename it to the
+   *  - auto-created placeholder ("Workspace [Name]"/workspace-*) → rename it to the
    *    business name so the workspace no longer shows the generic label;
    *  - no workspace at all → create one named after the business.
    */
@@ -181,7 +184,7 @@ export function useActiveTenant() {
         selectTenant(Number(active.tenant.id));
         return Number(active.tenant.id);
       }
-      // Rename auto-created placeholder ("Akun Saya") to the business name so
+      // Rename auto-created placeholder ("Workspace [Name]") to the business name so
       // the workspace shows the real brand. API route is PATCH /tenants/:id.
       try {
         const upd = await request<{ id: number }>(`/tenants/${active.tenant.id}`, {
