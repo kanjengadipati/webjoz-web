@@ -762,82 +762,131 @@ export default function SiteEditorPage() {
     }
   }, [pendingDiff?.section]);
 
-  const performAutosave = async (currentContent: any, currentDesignToken: any, currentSiteDetails: any) => {
-    if (!token || !activeTenantId || !siteId || !currentContent || !currentSiteDetails) return;
+  const latestRef = useRef<{ content: any; designToken: any; siteDetails: any }>({
+    content: null, designToken: null, siteDetails: null,
+  });
+  latestRef.current = { content, designToken, siteDetails };
+
+  const saveChainRef = useRef<Promise<boolean>>(Promise.resolve(true));
+  const saveDirtyRef = useRef(false);
+  const saveInFlightRef = useRef(false);
+  const retryRef = useRef(0);
+  const RETRY_DELAYS_MS = [2000, 5000, 15000];
+
+  const isDirtyAgainstSaved = (snap: { content: any; designToken: any; siteDetails: any }) =>
+    JSON.stringify(snap) !== JSON.stringify(lastSavedRef.current);
+
+  const performAutosave = async (snap: { content: any; designToken: any; siteDetails: any }): Promise<boolean> => {
+    if (!token || !activeTenantId || !siteId || !snap.content || !snap.siteDetails) return false;
     try {
       setAutosaveStatus("saving");
+      const last = lastSavedRef.current?.siteDetails;
+      const metaChanged =
+        !last ||
+        last.name !== snap.siteDetails.name ||
+        last.template_id !== snap.siteDetails.template_id ||
+        last.subdomain !== snap.siteDetails.subdomain;
+      const headers = { "X-Tenant-ID": activeTenantId.toString() };
 
-      // Save template ID changes
-      const patchPromise = request<any>(`/sites/${siteId}`, {
-        method: "PATCH",
-        headers: { "X-Tenant-ID": activeTenantId.toString() },
-        body: JSON.stringify({
-          name: currentSiteDetails.name,
-          template_id: currentSiteDetails.template_id,
-          subdomain: currentSiteDetails.subdomain,
-        }),
-      }, token);
+      const patchPromise = metaChanged
+        ? request<any>(`/sites/${siteId}`, {
+            method: "PATCH",
+            headers,
+            body: JSON.stringify({
+              name: snap.siteDetails.name,
+              template_id: snap.siteDetails.template_id,
+              subdomain: snap.siteDetails.subdomain,
+            }),
+          }, token)
+        : Promise.resolve(null as any);
 
-      // Save content and design token changes
       const putPromise = request(`/sites/${siteId}/content`, {
         method: "PUT",
-        headers: { "X-Tenant-ID": activeTenantId.toString() },
-        body: JSON.stringify({ content: currentContent, design_token: currentDesignToken ?? undefined })
+        headers,
+        body: JSON.stringify({ content: snap.content, design_token: snap.designToken ?? undefined }),
       }, token);
 
       const [patchRes] = await Promise.all([patchPromise, putPromise]);
+      const nextSiteDetails = patchRes?.data ?? snap.siteDetails;
+      if (patchRes?.data) setSiteDetails(patchRes.data);
 
-      const updatedSiteDetails = patchRes.data || currentSiteDetails;
-      if (patchRes.data) {
-        setSiteDetails(patchRes.data);
-      }
-
-      lastSavedRef.current = {
-        content: currentContent,
-        designToken: currentDesignToken,
-        siteDetails: updatedSiteDetails
-      };
+      lastSavedRef.current = { content: snap.content, designToken: snap.designToken, siteDetails: nextSiteDetails };
+      retryRef.current = 0;
       setAutosaveStatus("saved");
-    } catch (err: any) {
+      return true;
+    } catch (err) {
       console.error("Autosave error:", err);
       setAutosaveStatus("error");
+      return false;
     }
   };
 
+  /** Semua save lewat antrean ini: tidak pernah ada dua request simpan yang berjalan bersamaan. */
+  const requestSave = (): Promise<boolean> => {
+    saveDirtyRef.current = true;
+    saveChainRef.current = saveChainRef.current.then(async () => {
+      if (!saveDirtyRef.current) return true;
+      saveDirtyRef.current = false;
+      const snap = { ...latestRef.current }; // ambil state TERBARU saat giliran tiba
+      if (!isDirtyAgainstSaved(snap)) return true;
+      saveInFlightRef.current = true;
+      const ok = await performAutosave(snap);
+      saveInFlightRef.current = false;
+      if (!ok && retryRef.current < RETRY_DELAYS_MS.length) {
+        saveDirtyRef.current = true;
+        const delay = RETRY_DELAYS_MS[retryRef.current++];
+        if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+        autosaveTimerRef.current = setTimeout(() => void requestSaveRef.current(), delay);
+      }
+      return ok;
+    });
+    return saveChainRef.current;
+  };
+  const requestSaveRef = useRef(requestSave);
+  requestSaveRef.current = requestSave;
+
   useEffect(() => {
     if (loading || !content || !siteDetails) return;
-
     if (!initialLoadedRef.current) {
       initialLoadedRef.current = true;
       return;
     }
+    // Cek murah berbasis referensi. Referensi sama dengan yang tersimpan = tidak ada perubahan.
+    const saved = lastSavedRef.current;
+    if (saved && saved.content === content && saved.designToken === designToken && saved.siteDetails === siteDetails) return;
 
-    // Compare with the last saved state to check if there are actual modifications
-    const currentStr = JSON.stringify({ content, designToken, siteDetails });
-    const lastSavedStr = JSON.stringify(lastSavedRef.current);
-    if (currentStr === lastSavedStr) {
-      return;
-    }
-
-    // Status goes to pending/idle to indicate unsaved changes exist
     setAutosaveStatus("idle");
-
-    // Clear previous timer
-    if (autosaveTimerRef.current) {
-      clearTimeout(autosaveTimerRef.current);
-    }
-
-    // Set 2-second debounce timer
-    autosaveTimerRef.current = setTimeout(() => {
-      void performAutosave(content, designToken, siteDetails);
-    }, 2000);
-
+    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    autosaveTimerRef.current = setTimeout(() => void requestSaveRef.current(), 2000);
     return () => {
-      if (autosaveTimerRef.current) {
-        clearTimeout(autosaveTimerRef.current);
-      }
+      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
     };
   }, [content, designToken, siteDetails, loading]);
+
+  // Flush saat tab disembunyikan/ditutup + peringatan bila masih ada yang belum tersimpan.
+  useEffect(() => {
+    const flush = () => {
+      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+      void requestSaveRef.current();
+    };
+    const onVisibility = () => { if (document.visibilityState === "hidden") flush(); };
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      const snap = latestRef.current;
+      if (saveInFlightRef.current || (snap.content && isDirtyAgainstSaved(snap))) {
+        flush();
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, []);
 
   // Scroll active pill into center view
   useEffect(() => {
@@ -849,47 +898,12 @@ export default function SiteEditorPage() {
 
   const handleSaveContent = async () => {
     if (!token || !activeTenantId || !siteId || !content || !siteDetails) return;
-
-    // Clear any active autosave timer
-    if (autosaveTimerRef.current) {
-      clearTimeout(autosaveTimerRef.current);
-    }
-
+    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
     try {
       setSaving(true);
-      setAutosaveStatus("saving");
-
-      // Save template ID changes
-      const patchPromise = request<any>(`/sites/${siteId}`, {
-        method: "PATCH",
-        headers: { "X-Tenant-ID": activeTenantId.toString() },
-        body: JSON.stringify({
-          name: siteDetails.name,
-          template_id: siteDetails.template_id,
-          subdomain: siteDetails.subdomain,
-        }),
-      }, token);
-
-      // Save content and design token changes
-      const putPromise = request(`/sites/${siteId}/content`, {
-        method: "PUT",
-        headers: { "X-Tenant-ID": activeTenantId.toString() },
-        body: JSON.stringify({ content, design_token: designToken ?? undefined })
-      }, token);
-
-      const [patchRes] = await Promise.all([patchPromise, putPromise]);
-
-      const updatedSiteDetails = patchRes.data || siteDetails;
-      if (patchRes.data) {
-        setSiteDetails(patchRes.data);
-      }
-
-      lastSavedRef.current = { content, designToken, siteDetails: updatedSiteDetails };
-      setAutosaveStatus("saved");
-      pushToast(t("dashboard.sitesEditor.saveSuccess"), "success");
-    } catch (err: any) {
-      setAutosaveStatus("error");
-      pushToast(err.message || t("dashboard.sitesEditor.saveFailed"), "error");
+      const ok = await requestSaveRef.current();
+      if (ok) pushToast(t("dashboard.sitesEditor.saveSuccess"), "success");
+      else pushToast(t("dashboard.sitesEditor.saveFailed"), "error");
     } finally {
       setSaving(false);
     }
