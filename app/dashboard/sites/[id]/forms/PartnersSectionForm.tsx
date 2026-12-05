@@ -4,13 +4,20 @@ import React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { SIDEBAR_FIELD_CLASS } from "./shared";
+import { SidebarField } from "@/components/sidebar-field";
 import type { BaseSectionFormProps } from "./types";
 
 export function PartnersSectionForm({
   content,
   updateField,
+  needsAttention,
+  fieldClass,
+  fieldUndoStacks,
+  undoField,
 }: BaseSectionFormProps) {
   const { t, locale } = useI18n();
+  const undo = (key: string) => (fieldUndoStacks?.[`partners.${key}`]?.length ? () => undoField?.("partners", key) : undefined);
+  const undoCount = (key: string) => fieldUndoStacks?.[`partners.${key}`]?.length ?? 0;
 
   return (
     <div className="space-y-4">
@@ -22,36 +29,42 @@ export function PartnersSectionForm({
       </div>
 
       <div className="space-y-3">
-        <div className="space-y-1">
-          <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">Eyebrow</label>
-          <input
-            type="text"
-            value={content.partners?.eyebrow || ""}
-            onChange={(e) => updateField("partners", "eyebrow", e.target.value)}
-            placeholder={t("dashboard.sitesEditor.phPartnersEyebrow")}
-            className={`${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground`}
-          />
-        </div>
-        <div className="space-y-1">
-          <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">{locale === "en" ? "Section Title" : "Judul Section"}</label>
-          <input
-            type="text"
-            value={content.partners?.title || ""}
-            onChange={(e) => updateField("partners", "title", e.target.value)}
-            placeholder={t("dashboard.sitesEditor.phPartnersSectionTitle")}
-            className={`${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground`}
-          />
-        </div>
-        <div className="space-y-1">
-          <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">{locale === "en" ? "Subtitle (Optional)" : "Subjudul (Opsional)"}</label>
-          <input
-            type="text"
-            value={content.partners?.subtitle || ""}
-            onChange={(e) => updateField("partners", "subtitle", e.target.value)}
-            placeholder={t("dashboard.sitesEditor.phPartnersSubtitle")}
-            className={`${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground`}
-          />
-        </div>
+        <SidebarField
+          section="partners"
+          fieldKey="eyebrow"
+          label="Eyebrow"
+          value={content.partners?.eyebrow || ""}
+          onChange={(v) => updateField("partners", "eyebrow", v)}
+          placeholder={t("dashboard.sitesEditor.phPartnersEyebrow")}
+          needsAttention={needsAttention?.("partners.eyebrow")}
+          inputClassName={fieldClass?.("partners.eyebrow", `${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground`) || `${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground`}
+          undoCount={undoCount("eyebrow")}
+          onUndo={undo("eyebrow")}
+        />
+        <SidebarField
+          section="partners"
+          fieldKey="title"
+          label={locale === "en" ? "Section Title" : "Judul Section"}
+          value={content.partners?.title || ""}
+          onChange={(v) => updateField("partners", "title", v)}
+          placeholder={t("dashboard.sitesEditor.phPartnersSectionTitle")}
+          needsAttention={needsAttention?.("partners.title")}
+          inputClassName={fieldClass?.("partners.title", `${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground`) || `${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground`}
+          undoCount={undoCount("title")}
+          onUndo={undo("title")}
+        />
+        <SidebarField
+          section="partners"
+          fieldKey="subtitle"
+          label={locale === "en" ? "Subtitle (Optional)" : "Subjudul (Opsional)"}
+          value={content.partners?.subtitle || ""}
+          onChange={(v) => updateField("partners", "subtitle", v)}
+          placeholder={t("dashboard.sitesEditor.phPartnersSubtitle")}
+          needsAttention={needsAttention?.("partners.subtitle")}
+          inputClassName={fieldClass?.("partners.subtitle", `${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground`) || `${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground`}
+          undoCount={undoCount("subtitle")}
+          onUndo={undo("subtitle")}
+        />
       </div>
 
       <div className="space-y-3 pt-2">
@@ -137,4 +150,3 @@ export function PartnersSectionForm({
     </div>
   );
 }
-

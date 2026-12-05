@@ -241,7 +241,23 @@ function HeroRealThumb({
   );
 }
 
-// ─── Main dropdown ────────────────────────────────────────────────────────────
+function ColorSwatchStrip({
+  designToken,
+  opt,
+}: {
+  designToken?: DesignToken | null;
+  opt?: LayoutOptionItem;
+}) {
+  const tk = resolveTokens(designToken, opt);
+  const accent = opt?.paletteOverride?.accent ?? designToken?.palette?.accent ?? tk.primary;
+  return (
+    <div className="flex w-[88px] h-[5px] shrink-0 overflow-hidden rounded-b" style={{ borderRadius: `0 0 ${tk.radius} ${tk.radius}` }}>
+      <div className="flex-1" style={{ background: tk.bg }} />
+      <div className="flex-1" style={{ background: tk.primary }} />
+      <div className="flex-1" style={{ background: accent }} />
+    </div>
+  );
+}
 
 const stripEmojis = (str: string) =>
   str.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/\s{2,}/g, " ").trim();
@@ -411,13 +427,16 @@ export function RecommendationDropdown({
                     }`}
                   >
                     {/* Thumbnail */}
-                    <HeroRealThumb
-                      heroStyle={opt.heroStyle}
-                      siteName={siteName}
-                      heroImageUrl={heroImageUrl}
-                      designToken={designToken}
-                      opt={opt}
-                    />
+                    <div className="flex flex-col shrink-0">
+                      <HeroRealThumb
+                        heroStyle={opt.heroStyle}
+                        siteName={siteName}
+                        heroImageUrl={heroImageUrl}
+                        designToken={designToken}
+                        opt={opt}
+                      />
+                      <ColorSwatchStrip designToken={designToken} opt={opt} />
+                    </div>
 
                     {/* Label + desc */}
                     <div className="flex-1 min-w-0">

@@ -1278,6 +1278,8 @@ export default function SectionForms({
           updateField={updateField}
           needsAttention={needsAttention}
           fieldClass={fieldClass}
+          fieldUndoStacks={fieldUndoStacks}
+          undoField={undoField}
         />
       )}
 
@@ -1446,6 +1448,8 @@ export default function SectionForms({
           updateField={updateField}
           needsAttention={needsAttention}
           fieldClass={fieldClass}
+          fieldUndoStacks={fieldUndoStacks}
+          undoField={undoField}
         />
       )}
 

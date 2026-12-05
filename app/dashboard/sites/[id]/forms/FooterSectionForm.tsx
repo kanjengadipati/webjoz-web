@@ -5,40 +5,45 @@ import { Globe } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { SocialPlatformSelect, SOCIAL_PLATFORMS, SocialIcon } from "@/components/sections/social-platforms";
 import { SIDEBAR_FIELD_CLASS } from "./shared";
+import { SidebarField } from "@/components/sidebar-field";
 import type { BaseSectionFormProps } from "./types";
 
 export function FooterSectionForm({
   content,
   updateField,
+  needsAttention,
+  fieldClass,
+  fieldUndoStacks,
+  undoField,
 }: BaseSectionFormProps) {
   const { t } = useI18n();
+  const undo = (key: string) => (fieldUndoStacks?.[`footer.${key}`]?.length ? () => undoField?.("footer", key) : undefined);
+  const undoCount = (key: string) => fieldUndoStacks?.[`footer.${key}`]?.length ?? 0;
 
   return (
     <div className="space-y-3">
-      <div className="space-y-1">
-        <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
-          {t("dashboard.sitesEditor.footerTagline")}
-        </label>
-        <input
-          id="field-footer.tagline"
-          type="text"
-          value={content.footer?.tagline || ""}
-          onChange={(e) => updateField("footer", "tagline", e.target.value)}
-          className={SIDEBAR_FIELD_CLASS}
-        />
-      </div>
-      <div className="space-y-1">
-        <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
-          {t("dashboard.sitesEditor.footerCopyright")}
-        </label>
-        <input
-          id="field-footer.copyright_text"
-          type="text"
-          value={content.footer?.copyright_text || ""}
-          onChange={(e) => updateField("footer", "copyright_text", e.target.value)}
-          className={SIDEBAR_FIELD_CLASS}
-        />
-      </div>
+      <SidebarField
+        section="footer"
+        fieldKey="tagline"
+        label={t("dashboard.sitesEditor.footerTagline")}
+        value={content.footer?.tagline || ""}
+        onChange={(v) => updateField("footer", "tagline", v)}
+        needsAttention={needsAttention?.("footer.tagline")}
+        inputClassName={fieldClass?.("footer.tagline", SIDEBAR_FIELD_CLASS) || SIDEBAR_FIELD_CLASS}
+        undoCount={undoCount("tagline")}
+        onUndo={undo("tagline")}
+      />
+      <SidebarField
+        section="footer"
+        fieldKey="copyright_text"
+        label={t("dashboard.sitesEditor.footerCopyright")}
+        value={content.footer?.copyright_text || ""}
+        onChange={(v) => updateField("footer", "copyright_text", v)}
+        needsAttention={needsAttention?.("footer.copyright_text")}
+        inputClassName={fieldClass?.("footer.copyright_text", SIDEBAR_FIELD_CLASS) || SIDEBAR_FIELD_CLASS}
+        undoCount={undoCount("copyright_text")}
+        onUndo={undo("copyright_text")}
+      />
       <div className="space-y-2">
         <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
           {t("dashboard.sitesEditor.footerSocialLinks")}
@@ -120,4 +125,3 @@ export function FooterSectionForm({
     </div>
   );
 }
-
