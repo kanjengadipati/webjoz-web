@@ -169,6 +169,15 @@ export default function SiteEditorPage() {
   const [sheetCollapsed, setSheetCollapsed] = useState(true);
   const [qualityModalOpen, setQualityModalOpen] = useState(false);
   const [sectionNavCollapsed, setSectionNavCollapsed] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => setIsDesktop(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
   const [navScrollUp, setNavScrollUp] = useState(false);
   const [navScrollDown, setNavScrollDown] = useState(false);
   const sectionNavRef = useRef<HTMLDivElement>(null);
@@ -1908,12 +1917,19 @@ export default function SiteEditorPage() {
                 <div
                   ref={sectionNavRef}
                   onScroll={checkNavScroll}
+                  role="tablist"
+                  aria-label={t("dashboard.sitesEditor.pageSections")}
                   className="flex flex-col overflow-y-auto transition-all duration-300 ease-in-out pr-4.5 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-sidebar-foreground/[0.03] [&::-webkit-scrollbar-thumb]:bg-sidebar-foreground/40 hover:[&::-webkit-scrollbar-thumb]:bg-primary/80 [&::-webkit-scrollbar-thumb]:rounded-full"
                   style={{ maxHeight: sectionNavCollapsed ? 0 : 78, overflow: sectionNavCollapsed ? "hidden" : "auto" }}
                 >
                 {SECTIONS.map(({ key, label, icon: Icon, num }) => (
                   <div
                     key={key}
+                    id={`section-tab-${key}`}
+                    role="tab"
+                    aria-selected={activeTab === key}
+                    aria-controls={`section-panel-${key}`}
+                    tabIndex={activeTab === key ? 0 : -1}
                     draggable={BODY_SECTION_KEYS.includes(key) && !pendingDiff}
                     onDragStart={(event) => {
                       if (!BODY_SECTION_KEYS.includes(key) || pendingDiff) return;
@@ -1936,6 +1952,22 @@ export default function SiteEditorPage() {
                     }}
                     onDragEnd={() => { setDraggingSection(null); setDragOverSection(null); }}
                     onClick={() => { if (!pendingDiff && !draggingSection) selectSection(key, true); }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!pendingDiff) selectSection(key, true); return; }
+                      const tabs = SECTIONS.map((s) => s.key);
+                      const idx = tabs.indexOf(key);
+                      if (idx < 0) return;
+                      let next = idx;
+                      if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (idx + 1) % tabs.length;
+                      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (idx - 1 + tabs.length) % tabs.length;
+                      else if (e.key === "Home") next = 0;
+                      else if (e.key === "End") next = tabs.length - 1;
+                      else return;
+                      e.preventDefault();
+                      const nextKey = tabs[next];
+                      selectSection(nextKey, true);
+                      (document.getElementById(`section-tab-${nextKey}`) as HTMLElement | null)?.focus();
+                    }}
                     className={`group flex items-center gap-1.5 px-2.5 py-1 cursor-pointer transition-colors ${activeTab === key
                       ? "bg-primary/15 text-primary"
                       : dragOverSection === key
@@ -2401,7 +2433,12 @@ export default function SiteEditorPage() {
                     </button>
                   </div>
                 </div>
-                <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 relative">
+                <div
+                  className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 relative"
+                  id={editorTab === "content" ? `section-panel-${activeTab}` : undefined}
+                  role={editorTab === "content" ? "tabpanel" : undefined}
+                  aria-labelledby={editorTab === "content" ? `section-tab-${activeTab}` : undefined}
+                >
                   {pendingDiff ? (
                     <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-sidebar/95 p-6 text-center">
                       <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -2474,6 +2511,7 @@ export default function SiteEditorPage() {
                     t={t}
                   />
 
+                  {isDesktop && (
                   <SectionForms
                     activeTab={activeTab}
                     content={content}
@@ -2493,6 +2531,7 @@ export default function SiteEditorPage() {
                     fieldUndoStacks={fieldUndoStacks}
                     undoField={undoField}
                   />
+                  )}
 
                 </div>
 
@@ -3438,6 +3477,7 @@ export default function SiteEditorPage() {
                     t={t}
                   />
 
+                  {!isDesktop && (
                   <SectionForms
                     activeTab={activeTab}
                     content={content}
@@ -3457,6 +3497,7 @@ export default function SiteEditorPage() {
                     fieldUndoStacks={fieldUndoStacks}
                     undoField={undoField}
                   />
+                  )}
                 </>
               ) : (
                 <div className="space-y-3 pb-2">
