@@ -6,6 +6,7 @@ import PhotoCredit from "../PhotoCredit";
 import { InlineText } from "../../templates/shared";
 import { useImageContext } from "@/components/inline-edit/image-context";
 import { pickStockPhoto } from "@/lib/stock-photo-pool";
+import { ImageCropModal } from "@/components/image-crop-modal";
 import { uploadImageFile } from "@/components/file-upload";
 import { createDeferredImageUrl } from "@/lib/deferred-image";
 import { useToast } from "@/components/toast-provider";
@@ -45,6 +46,7 @@ export function useGalleryUpload({
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const urlInputRef = useRef<HTMLInputElement>(null);
@@ -63,15 +65,12 @@ export function useGalleryUpload({
     fileInputRef.current?.click();
   }, [collapseSheetForInlineEdit]);
 
-  const handleFile = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+  const processUploadFile = useCallback(
+    async (file: File) => {
       try {
         setUploading(true);
         let url: string;
         if (deferUpload) {
-          // Wizard: kompres lokal + blob URL, upload sekali saat "Buat Situs".
           url = await createDeferredImageUrl(file, 1600, 0.8);
         } else {
           url = await uploadImageFile(file);
@@ -82,10 +81,19 @@ export function useGalleryUpload({
         pushToast((err as Error)?.message || t("dashboard.toast.imageProcessingFailed"), "error");
       } finally {
         setUploading(false);
-        if (fileInputRef.current) fileInputRef.current.value = "";
       }
     },
-    [onUrl, deferUpload, pushToast]
+    [onUrl, deferUpload, pushToast, t]
+  );
+
+  const handleFile = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      if (!file) return;
+      setPendingCropFile(file);
+    },
+    []
   );
 
   const random = useCallback(async () => {
@@ -129,9 +137,22 @@ export function useGalleryUpload({
     setShowUrlInput(false);
   }, []);
 
+  const cropModal = (
+    <ImageCropModal
+      file={pendingCropFile}
+      defaultAspect={1}
+      onConfirm={(cropped) => {
+        setPendingCropFile(null);
+        void processUploadFile(cropped);
+      }}
+      onCancel={() => setPendingCropFile(null)}
+    />
+  );
+
   return {
     fileInputRef,
     uploading,
+    cropModal,
     stop,
     openPicker,
     handleFile,
@@ -167,6 +188,7 @@ export function GalleryTileOverlay({
   const isEN = useI18n().locale === "en";
   const {
     fileInputRef,
+    cropModal,
     uploading,
     stop,
     openPicker,
@@ -196,6 +218,7 @@ export function GalleryTileOverlay({
       onTouchStart={stop}
     >
       <input type="file" ref={fileInputRef} accept="image/*" onChange={handleFile} className="hidden" />
+      {cropModal}
 
       {showUrlInput ? (
         <div
@@ -339,6 +362,7 @@ export function GalleryAddTile({
   const isEN = useI18n().locale === "en";
   const {
     fileInputRef,
+    cropModal,
     uploading,
     stop,
     openPicker,
@@ -372,6 +396,7 @@ export function GalleryAddTile({
       onTouchStart={stop}
     >
       <input type="file" ref={fileInputRef} accept="image/*" onChange={handleFile} className="hidden" />
+      {cropModal}
 
       {/* Prominent Plus Icon Circle */}
       <div
@@ -511,6 +536,7 @@ export function GalleryAddButton({
   const isEN = useI18n().locale === "en";
   const {
     fileInputRef,
+    cropModal,
     uploading,
     stop,
     openPicker,
@@ -597,6 +623,7 @@ export function GalleryAddButton({
       onTouchStart={stop}
     >
       <input type="file" ref={fileInputRef} accept="image/*" onChange={handleFile} className="hidden" />
+      {cropModal}
       {uploading ? (
         <Loader2 className="w-4 h-4 animate-spin" />
       ) : (

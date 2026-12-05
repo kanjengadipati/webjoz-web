@@ -6,6 +6,7 @@ import React, { useRef, useState } from "react";
 import { Upload, Loader2, Link2, Check, AlertCircle, X, ImageIcon } from "lucide-react";
 
 import { SIDEBAR_FIELD_CLASS_ICON } from "@/lib/editor-field-class";
+import { ImageCropModal } from "@/components/image-crop-modal";
 
 interface FileUploadProps {
   label: string;
@@ -222,34 +223,38 @@ export default function FileUpload({
 }: FileUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [imgError, setImgError] = useState(false);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const processUploadFile = async (file: File) => {
     setError(null);
     setStatus("idle");
     setImgError(false);
-
+    setUploading(true);
     try {
-      setUploading(true);
-      const secureUrl = await uploadImageFile(file, { maxWidth, maxHeight, quality });
-      onChange(secureUrl);
+      const url = await uploadImageFile(file, { maxWidth, maxHeight, quality });
+      onChange(url);
       setStatus("success");
-      setImgError(false);
-      setTimeout(() => setStatus("idle"), 3000);
     } catch (err: any) {
-      setError(err.message || "Gagal mengunggah file.");
+      setError(err?.message || "Gagal mengupload gambar.");
       setStatus("error");
     } finally {
       setUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (!file) return;
+
+    if (file.type.startsWith("image/") && file.type !== "image/svg+xml" && file.type !== "image/x-icon") {
+      setPendingCropFile(file);
+      return;
+    }
+    void processUploadFile(file);
   };
 
   const triggerSelectFile = () => {
@@ -369,6 +374,15 @@ export default function FileUpload({
           onChange={handleFileChange}
           accept={accept}
           className="hidden"
+        />
+        <ImageCropModal
+          file={pendingCropFile}
+          defaultAspect={1}
+          onConfirm={(cropped) => {
+            setPendingCropFile(null);
+            void processUploadFile(cropped);
+          }}
+          onCancel={() => setPendingCropFile(null)}
         />
 
         <Button

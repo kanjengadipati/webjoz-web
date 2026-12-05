@@ -19,6 +19,7 @@ import { useWizardRegen } from "@/components/sections/wizard-regen-context";
 import { useImageContext } from "./image-context";
 import { pickStockPhoto } from "@/lib/stock-photo-pool";
 import { rememberAutoValue } from "@/lib/sample-content";
+import { ImageCropModal } from "@/components/image-crop-modal";
 import type { StockPhotoOrientation } from "@/lib/api/stock-photos";
 import {
   scrollEditableIntoVisibleViewport,
@@ -733,6 +734,7 @@ export function InlineImage({
   const imageCtx = useImageContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const [isPickingRandom, setIsPickingRandom] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlInput, setUrlInput] = useState("");
@@ -906,21 +908,10 @@ export function InlineImage({
     setUrlInput("");
   };
 
-  // Wizard: defer-to-save — jangan upload ke Cloudinary saat file dipilih.
-  // Kompres lokal, tampilkan sebagai blob URL, dan biarkan upload terjadi
-  // sekali saat situs dibuat ("Buat Situs"). Dashboard: upload langsung.
-  // Blob URL TIDAK boleh dipersistensikan; save path wizard men-sanitize-nya.
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Reset input value so re-selecting the exact same file fires onChange again
-    // (dilakukan di finally, tapi set dulu supaya aman kalau proses gagal)
+  const processUploadFile = async (file: File) => {
     try {
       setUploading(true);
       if (deferUpload) {
-        // Validasi + kompres lokal + blob URL; nilai lama (gambar AI) dicatat
-        // sebagai fallback dan blob lama di-revoke di dalam helper.
         const blobUrl = await createDeferredImageUrl(file, 1600, 0.8, src);
         onUpdateField(section, fieldKey, blobUrl);
       } else {
@@ -935,10 +926,16 @@ export function InlineImage({
       pushToast((err as Error)?.message || t("dashboard.toast.imageProcessingFailed"), "error");
     } finally {
       setUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+    if (!file) return;
+    setPendingCropFile(file);
   };
 
   return (
@@ -1041,6 +1038,15 @@ export function InlineImage({
         onChange={handleFileChange}
         accept="image/*"
         className="hidden"
+      />
+      <ImageCropModal
+        file={pendingCropFile}
+        defaultAspect={orientation === "portrait" ? 3 / 4 : orientation === "landscape" ? 16 / 9 : 1}
+        onConfirm={(cropped) => {
+          setPendingCropFile(null);
+          void processUploadFile(cropped);
+        }}
+        onCancel={() => setPendingCropFile(null)}
       />
 
       {/* Hover overlay or URL input – position/backdrop driven by isBackground/overlayPosition */}
