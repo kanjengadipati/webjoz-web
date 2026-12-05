@@ -13,10 +13,12 @@ export const ARCHETYPE_ORDER = [
   "retail_catalog",
   "booking_service",
   "portfolio_individual",
+  "personal_brand_creator",
   "professional_firm",
   "corporate_org",
   "lodging",
   "institution_org",
+  "nonprofit_cause",
   "destination",
   "software_product",
 ] as const;
@@ -34,10 +36,12 @@ const CHIP_META: Record<string, ChipMeta> = {
   retail_catalog: { emoji: "🛍", id: "Toko & Jualan", en: "Shop & Retail" },
   booking_service: { emoji: "🔧", id: "Jasa & Booking", en: "Services & Booking" },
   portfolio_individual: { emoji: "🎨", id: "Portofolio Pribadi", en: "Personal Portfolio" },
+  personal_brand_creator: { emoji: "🌟", id: "Personal Brand & Kreator", en: "Personal Brand & Creator" },
   professional_firm: { emoji: "💼", id: "Jasa Profesional & Agensi", en: "Professional Firm & Agency" },
   corporate_org: { emoji: "🏢", id: "Perusahaan", en: "Company" },
   lodging: { emoji: "🏨", id: "Penginapan", en: "Lodging" },
   institution_org: { emoji: "🎓", id: "Institusi & Organisasi", en: "Institution & Organisation" },
+  nonprofit_cause: { emoji: "🤲", id: "Nirlaba & Gerakan Sosial", en: "Nonprofit & Social Cause" },
   destination: { emoji: "🏝", id: "Destinasi & Atraksi", en: "Destination & Attraction" },
   software_product: { emoji: "💻", id: "Produk Software", en: "Software Product" },
 };
@@ -133,7 +137,7 @@ export const ARCHETYPE_GROUPS: ArchetypeGroup[] = [
     labelEn: "Creative & Pro",
     shortId: "Kreatif & Pro",
     shortEn: "Creative & Pro",
-    archetypes: ["portfolio_individual", "professional_firm", "software_product"],
+    archetypes: ["portfolio_individual", "personal_brand_creator", "professional_firm", "software_product"],
   },
   {
     key: "bisnis_institusi",
@@ -142,7 +146,7 @@ export const ARCHETYPE_GROUPS: ArchetypeGroup[] = [
     labelEn: "Business & Institution",
     shortId: "Bisnis & Institusi",
     shortEn: "Business",
-    archetypes: ["corporate_org", "institution_org"],
+    archetypes: ["corporate_org", "institution_org", "nonprofit_cause"],
   },
 ];
 
@@ -206,7 +210,9 @@ export function inferArchetypeFromText(text: string): ArchetypeId {
     )
   )
     return "retail_catalog";
-  if (has(/\b(yayasan|sekolah|pesantren|universitas|institut|akademi|masjid|gereja|komunitas|organisasi|koperasi)\b/)) return "institution_org";
+  if (has(/\b(yayasan|ngo|donasi|zakat|wakaf|infaq|sedekah|komunitas sosial|lembaga amal|relawan)\b/)) return "nonprofit_cause";
+  if (has(/\b(masjid|gereja|sekolah|pesantren|universitas|institut|akademi|komunitas|organisasi|koperasi)\b/)) return "institution_org";
+  if (has(/\b(influencer|konten kreator|content creator|youtuber|tiktoker|selebgram|personal brand|coach pribadi|mentor publik)\b/)) return "personal_brand_creator";
   if (has(/\b(portfolio|portofolio|fotografer|photographer|videografer|desainer|designer|ilustrator|developer|dev|freelance|arsitek|penulis|engineer)\b/)) return "portfolio_individual";
   if (has(/\b(agency|agensi|konsultan|consulting|consultant|hukum|law|legal|notaris|akuntan|coach|speaker|studio)\b/)) return "professional_firm";
   if (has(/\b(cv|pt|perusahaan|company|konstruksi|kontraktor|manufaktur|logistik|properti|developer\s*properti|industri)\b/)) return "corporate_org";
