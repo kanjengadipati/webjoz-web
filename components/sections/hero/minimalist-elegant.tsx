@@ -245,6 +245,7 @@ export default function HeroMinimalistElegant({
               onUpdateField={onUpdateField}
               isEditorMode={isEditorMode}
               isSelected={isSelected}
+              positionFieldKey="image_position"
               className="w-full h-full"
               style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: (h as any).image_position || "center 20%", display: "block" }}
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}

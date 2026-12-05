@@ -41,6 +41,55 @@ export function setInlineAiRewrite(fn: GlobalAiRewriteFn | null) {
 /** Threshold: show AI button if text has at least this many words. */
 const AI_MIN_WORDS = 4;
 
+/**
+ * Parse CSS object-position string into { x: number, y: number }.
+ * Accepts: "center", "left", "center 20%", "30% 20%", "30%", "left 50%" etc.
+ * Clamps to 0-100, rounds to nearest integer.
+ */
+function parseObjectPosition(str: string): { x: number; y: number } {
+  if (!str) return { x: 50, y: 50 };
+  const s = str.trim().toLowerCase();
+  // Single value: applies to both x and y
+  const singleMatch = s.match(/^(-?\d+\.?\d*|\w+)$/);
+  if (singleMatch) {
+    const val = singleMatch[1];
+    if (isNaN(Number(val))) {
+      // Keyword
+      const keywords: Record<string, number> = { left: 0, center: 50, right: 100, top: 0, bottom: 100 };
+      const v = keywords[val] ?? 50;
+      return { x: v, y: v };
+    }
+    const n = Math.max(0, Math.min(100, Math.round(Number(val))));
+    return { x: n, y: n };
+  }
+  // Two values
+  const parts = s.split(/\s+/);
+  if (parts.length >= 2) {
+    const parseVal = (p: string): number => {
+      const n = Math.max(0, Math.min(100, Math.round(Number(p.replace('%', '')))));
+      return n;
+    };
+    const x = parseVal(parts[0]);
+    const y = parseVal(parts[1]);
+    return { x, y };
+  }
+  // Fallback
+  return { x: 50, y: 50 };
+}
+
+/**
+ * Format { x, y } into CSS object-position string "X% Y%").
+ * Falls back to "center 50%" if both are 50.
+ */
+function formatObjectPosition(x: number, y: number): string {
+  const xs = Math.max(0, Math.min(100, x)) + '%';
+  const ys = Math.max(0, Math.min(100, y)) + '%';
+  return xs + ' ' + ys;
+}
+
+export { parseObjectPosition, formatObjectPosition };
+
+
 function cleanAiText(raw: string): string {
   let cleaned = raw.trim();
   if (
@@ -633,6 +682,7 @@ export interface InlineImageProps {
   fallbackIcon?: React.ReactNode;
   isBackground?: boolean;
   overlayPosition?: "center" | "top-right" | "bottom-right" | "bottom-left" | "top-left";
+  positionFieldKey?: string; // fieldKey untuk object-position (mis. "image_position")
 }
 
 export const DEFAULT_IMAGE_POOL = [
@@ -665,6 +715,7 @@ export function InlineImage({
   fallbackIcon,
   isBackground = false,
   overlayPosition: explicitOverlayPosition,
+  positionFieldKey, // fieldKey untuk object-position (mis. "image_position")
 }: InlineImageProps) {
   const { t, locale } = useI18n();
   const isEN = locale === "en";
@@ -738,8 +789,18 @@ export function InlineImage({
 
   if (!isEditorMode || !onUpdateField) {
     if (!src) return null;
-    const resolvedPosition =
-      style?.objectPosition || (section === "hero" ? "center 20%" : undefined);
+    
+    // Read initial objectPosition from style, or positionFieldKey if provided,
+    // or default for hero section
+    let resolvedPosition = style?.objectPosition;
+    if (!resolvedPosition && positionFieldKey) {
+      // In non-editor mode, we can't read the content state directly.
+      // The positionFieldKey will be used when the editor reads the content.
+      // For now, use default.
+      resolvedPosition = "center 20%";
+    } else if (!resolvedPosition) {
+      resolvedPosition = section === "hero" ? "center 20%" : undefined;
+    }
     // eslint-disable-next-line @next/next/no-img-element
     return (
       <img

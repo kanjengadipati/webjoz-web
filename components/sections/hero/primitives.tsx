@@ -161,6 +161,8 @@ export interface HeroImageProps extends InlineEditProps {
   fieldKey?: string;
   /** section untuk InlineImage. Default: "hero". */
   section?: string;
+  /** fieldKey untuk object-position di InlineImage. Default: tidak ada (gunakan default "center 20%") */
+  positionFieldKey?: string;
   className?: string;
   style?: React.CSSProperties;
   /** Aktifkan mode background (opacity overlay editor di pojok). */
@@ -211,6 +213,7 @@ export function HeroImage({
   isEditorMode,
   isSelected,
   collapseSheetForInlineEdit,
+  positionFieldKey, // fieldKey untuk object-position di InlineImage
 }: HeroImageProps) {
   const defaultCreditPos: React.CSSProperties = { position: "absolute", bottom: 8, right: 8, zIndex: 20 };
 
@@ -231,6 +234,7 @@ export function HeroImage({
         compact={compact}
         fallbackIcon={fallbackIcon}
         collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+        positionFieldKey={positionFieldKey}
       />
       {(credit || src) && (
         <div style={creditPosition ?? defaultCreditPos}>

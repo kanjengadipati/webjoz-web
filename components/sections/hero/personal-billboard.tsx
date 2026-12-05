@@ -75,6 +75,7 @@ export default function HeroPersonalBillboard({
             isEditorMode={isEditorMode}
             isSelected={isSelected}
             isBackground={true}
+            positionFieldKey="image_position"
             className="w-full h-full"
             style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: (h as any).image_position || "center 20%", opacity: 0.3, mixBlendMode: "luminosity" }}
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}

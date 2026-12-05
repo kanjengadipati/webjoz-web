@@ -188,6 +188,7 @@ export default function HeroBentoHero({
                 credit={h.image_credit}
                 language={language}
                 fieldKey="image_url"
+                positionFieldKey="image_position"
                 onUpdateField={onUpdateField}
                 isEditorMode={isEditorMode}
                 isSelected={isSelected}
@@ -417,6 +418,7 @@ export default function HeroBentoHero({
                 credit={slides[1]?.credit || h.image_credit}
                 language={language}
                 fieldKey="images.1"
+                positionFieldKey="image_position"
                 onUpdateField={onUpdateField}
                 isEditorMode={isEditorMode}
                 isSelected={isSelected}

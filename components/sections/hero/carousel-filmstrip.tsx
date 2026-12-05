@@ -306,6 +306,7 @@ export default function HeroCarouselFilmstrip({
                   isEditorMode={isEditorMode}
                   isSelected={isSelected}
                   className="w-full h-full"
+                  positionFieldKey="image_position"
                   style={{
                     width: "100%",
                     height: "100%",
