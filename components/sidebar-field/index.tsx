@@ -5,6 +5,7 @@ import { SparkleIcon } from "@/components/sparkle-icon";
 import { Loader2, RotateCcw } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { SIDEBAR_FIELD_CLASS } from "@/lib/editor-field-class";
+import { rememberAutoValue } from "@/lib/sample-content";
 
 // ─── Registry AI rewrite (reaktif, dengan kepemilikan) ───────────────────────
 type SidebarAiRewriteFn = (section: string, fieldKey: string, currentValue: string) => Promise<string>;
@@ -112,7 +113,11 @@ export function SidebarField({
     setAiError(null);
     try {
       const result = await rewriteFn(section, fieldKey, liveText);
-      if (typeof result === "string" && result.trim()) onChange(cleanAiText(result));
+      if (typeof result === "string" && result.trim()) {
+        const cleaned = cleanAiText(result);
+        rememberAutoValue(cleaned);
+        onChange(cleaned);
+      }
     } catch (err: any) {
       setAiError(err?.message || (isEN ? "AI could not rewrite this text." : "AI gagal menulis ulang teks."));
     } finally {

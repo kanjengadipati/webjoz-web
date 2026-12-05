@@ -18,6 +18,7 @@ import { useEditorChromeEnabled } from "@/components/sections/editor-chrome-cont
 import { useWizardRegen } from "@/components/sections/wizard-regen-context";
 import { useImageContext } from "./image-context";
 import { pickStockPhoto } from "@/lib/stock-photo-pool";
+import { rememberAutoValue } from "@/lib/sample-content";
 import type { StockPhotoOrientation } from "@/lib/api/stock-photos";
 import {
   scrollEditableIntoVisibleViewport,
@@ -442,6 +443,7 @@ export function InlineText({
       let result = await resolvedOnAiRewrite(liveText);
       if (typeof result === "string" && result.trim()) {
         result = cleanAiText(result);
+        rememberAutoValue(result);
         onUpdateField(section, fieldKey, result);
         triggerJustSaved();
         // Sync DOM immediately

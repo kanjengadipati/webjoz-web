@@ -20,6 +20,8 @@ export interface PublishModalProps {
   };
   /** Hash ID of the site being published (lets the check ignore its own subdomain). */
   siteId?: string;
+  /** Contoh pada konten yang sedang diedit; bila kosong (tidak dikirim) diambil dari server. */
+  sampleSections?: string[];
   /** `contentVerified`: required user declaration that the content is real; responsibility for accuracy lies with the user. */
   onConfirm: (subdomain: string, contentVerified?: boolean) => void;
   onCancel: () => void;
@@ -38,7 +40,7 @@ interface SubdomainAvailabilityResponse {
   reason: "ok" | "invalid" | "reserved" | "taken" | "error";
 }
 
-export default function PublishModal({ site, siteId, onConfirm, onCancel, loading, violations, onAppealSubmit, appealLoading, appealDone }: PublishModalProps) {
+export default function PublishModal({ site, siteId, sampleSections, onConfirm, onCancel, loading, violations, onAppealSubmit, appealLoading, appealDone }: PublishModalProps) {
   const { t, isIndonesian } = useI18n();
   const termsHref = isIndonesian ? "/terms" : "/en/terms";
   const hasModerationBlock = !!violations && violations.length > 0;
@@ -51,9 +53,11 @@ export default function PublishModal({ site, siteId, onConfirm, onCancel, loadin
   const token = useAuthToken();
   const { activeTenantId } = useActiveTenant();
   // Bagian yang masih contoh (tidak ikut tayang) — diambil dari server.
-  const [exampleSections, setExampleSections] = useState<string[]>([]);
+  const [serverSections, setServerSections] = useState<string[]>([]);
+  const exampleSections = sampleSections ?? serverSections;
+  const hasLocalSections = !!sampleSections;
   useEffect(() => {
-    if (!siteId || !token || !activeTenantId) return;
+    if (hasLocalSections || !siteId || !token || !activeTenantId) return;
     let active = true;
     request<{ sections: string[] }>(
       `/sites/${siteId}/example-sections`,
@@ -61,13 +65,13 @@ export default function PublishModal({ site, siteId, onConfirm, onCancel, loadin
       token,
     )
       .then((res) => {
-        if (active) setExampleSections(res.data?.sections ?? []);
+        if (active) setServerSections(res.data?.sections ?? []);
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [siteId, token, activeTenantId]);
+  }, [hasLocalSections, siteId, token, activeTenantId]);
   const exampleLabel = (key: string): string =>
     SAMPLE_LABEL_KEYS[key] ? t(SAMPLE_LABEL_KEYS[key]) : key;
   const [submitAttempted, setSubmitAttempted] = useState(false);

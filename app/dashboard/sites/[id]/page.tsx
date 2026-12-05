@@ -7,6 +7,7 @@ import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { isTenantSuspended } from "@/lib/plan-status";
 import { previewSetByPath } from "@/lib/preview-set-by-path";
+import { carryAutoSample, sampleKeys } from "@/lib/sample-content";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { request } from "@/lib/api/client";
 import {
@@ -500,6 +501,12 @@ export default function SiteEditorPage() {
     }
     try {
       setPublishing(true);
+      // Yang terbit adalah draft di server: simpan dulu perubahan yang masih menunggu autosave.
+      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+      if (!(await requestSaveRef.current())) {
+        pushToast(lastSaveErrorRef.current || t("dashboard.sitesEditor.saveFailed"), "error");
+        return;
+      }
       // 1. Update subdomain
       await request(`/sites/${siteDetails.id}`, {
         method: "PATCH",
@@ -1354,11 +1361,11 @@ export default function SiteEditorPage() {
       }
     }
 
-    if (segs.length > 1) {
-      setContent((prev: any) => ({ ...prev, [section]: previewSetByPath(prev?.[section] ?? {}, segs, val) }));
-    } else {
-      setContent((prev: any) => ({ ...prev, [section]: { ...prev[section], [key]: val } }));
-    }
+    setContent((prev: any) => {
+      const before = prev?.[section] ?? {};
+      const next = segs.length > 1 ? previewSetByPath(before, segs, val) : { ...before, [key]: val };
+      return { ...prev, [section]: carryAutoSample(section, before, next) };
+    });
   };
 
   // Opens the Contact form in the sidebar and brings the maps field into view.
@@ -3831,6 +3838,7 @@ export default function SiteEditorPage() {
           <PublishModal
             site={siteDetails}
             siteId={String(siteDetails.id)}
+            sampleSections={sampleKeys(content)}
             onConfirm={handlePublishWithSubdomain}
             onCancel={() => {
               setPublishModalOpen(false);

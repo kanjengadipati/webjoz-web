@@ -52,7 +52,7 @@ import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, paymentMethodDetailPlaceholder, paymentMethodImageField, paymentMethodTypeLabel } from "@/lib/payment-methods";
 import { Switch, CustomSelect, SiteLoadingScreen, resolvePreloaderConfig } from "webjoz-ui";
-import { stampSample } from "@/lib/sample-content";
+import { rememberAutoValue, stampSample } from "@/lib/sample-content";
 import { SamplePanel } from "./forms/SamplePanel";
 
 const ALL_MAP_TILES = [
@@ -476,6 +476,7 @@ export default function SectionForms({
         : prompt;
       const result = await generateFieldText(String(token), activeTenantId, siteId, section, fieldKey, content, fullPrompt);
       if (result) {
+        if (typeof result === "string") rememberAutoValue(result);
         updateField(section, fieldKey, result);
         onAiSuccess?.();
       }

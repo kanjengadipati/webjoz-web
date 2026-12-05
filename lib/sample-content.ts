@@ -261,3 +261,55 @@ export const SAMPLE_LABEL_KEYS: Record<string, string> = Object.fromEntries(
     "catalog.prices": "CatalogPrices",
   }).map(([key, name]) => [key, `dashboard.sites.publishExample${name}`]),
 );
+
+// ─── Isi otomatis (tulis ulang AI, foto stok acak) ─────────────────────────
+// Mengganti contoh dengan hasil otomatis bukan berarti pemilik mengisinya.
+
+const autoValues = new Set<string>();
+
+/** Catat nilai buatan sistem sebelum diterapkan ke konten. */
+export function rememberAutoValue(value: string): void {
+  if (value.trim()) autoValues.add(value.trim());
+}
+
+const isAutoValue = (v: unknown): boolean => typeof v === "string" && autoValues.has(v.trim());
+
+function changedLeaves(before: any, after: any): unknown[] {
+  if (before === after) return [];
+  if (after && typeof after === "object") {
+    return Object.keys(after)
+      .filter((k) => !k.startsWith("_"))
+      .flatMap((k) => changedLeaves(before?.[k], after[k]));
+  }
+  return [after];
+}
+
+/**
+ * Dipanggil di setiap perubahan konten: unit yang tadinya contoh dan hanya
+ * berubah karena isi otomatis ditandai contoh lagi.
+ */
+export function carryAutoSample(section: string, prev: Obj, next: Obj): Obj {
+  let out = next;
+  for (const entry of listSamples({ [section]: prev })) {
+    const rule = ruleFor(entry);
+    if (rule.kind === "field") {
+      const name = entry.path[0] as string;
+      if (next[name] !== prev[name] && isAutoValue(next[name])) {
+        out = { ...out, [SAMPLE_FIELDS_KEY]: { ...out[SAMPLE_FIELDS_KEY], [name]: fingerprint(next[name]) } };
+      }
+      continue;
+    }
+    const before = entry.path.reduce<any>((node, key) => node?.[key], prev);
+    const after = entry.path.reduce<any>((node, key) => node?.[key], next);
+    if (before === after || !isObj(before) || !isObj(after)) continue;
+    const changed = (rule.hashed ?? []).flatMap((f) => changedLeaves(before[f], after[f]));
+    if (!changed.length || !changed.every(isAutoValue)) continue;
+    const mark = fingerprint(after, rule.hashed);
+    out = entry.path.length
+      ? editAt(out, entry.path, (parent, last) => {
+          parent[last] = { ...parent[last], [SAMPLE_KEY]: mark };
+        })
+      : { ...out, [SAMPLE_KEY]: mark };
+  }
+  return out;
+}

@@ -5,6 +5,7 @@ import {
   type StockPhotoCredit,
   type StockPhotoOrientation,
 } from "./api/stock-photos";
+import { rememberAutoValue } from "./sample-content";
 
 export interface LocalPoolEntry {
   url: string;
@@ -190,6 +191,7 @@ export async function pickStockPhoto(
     queueByContext.set(ctxKey, rest);
     used.add(chosen.url);
     trackStockPhoto(chosen.download_location);
+    rememberAutoValue(chosen.url);
     return {
       url: chosen.url,
       credit: chosen.credit,
@@ -209,6 +211,7 @@ export async function pickStockPhoto(
   const chosen =
     available[Math.floor(Math.random() * available.length)] ?? pool[0];
   used.add(chosen.url);
+  rememberAutoValue(chosen.url);
 
   return {
     url: chosen.url,

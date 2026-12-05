@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   listSamples, sampleKeys, confirmSample, removeSamples, stampSample, isSampleItem,
+  rememberAutoValue, carryAutoSample, fingerprint,
 } from "../lib/sample-content.ts";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/sample_fixtures.json", import.meta.url), "utf8"));
@@ -37,4 +38,26 @@ test("removing a sample price keeps the menu item", () => {
   const item = removeSamples(full.menu, entries).categories[0].items[0];
   assert.equal(item.name, "Nasi");
   assert.equal(item.price, undefined);
+});
+
+test("AI rewrite or random photo keeps a sample a sample; typing does not", () => {
+  const prev = { items: [stampSample("testimonials", { quote: "lama", name: "A", role: "B" })] };
+  const edit = (quote) => ({ items: [{ ...prev.items[0], quote }] });
+  rememberAutoValue("hasil AI");
+  assert.equal(listSamples({ testimonials: carryAutoSample("testimonials", prev, edit("hasil AI")) }).length, 1);
+  assert.equal(listSamples({ testimonials: carryAutoSample("testimonials", prev, edit("ketikan pemilik")) }).length, 0);
+
+  const gallery = { items: [stampSample("gallery", { image_url: "a.jpg", caption: "" })] };
+  rememberAutoValue("stok.jpg");
+  const swapped = { items: [{ ...gallery.items[0], image_url: "stok.jpg", image_credit: { name: "x" } }] };
+  assert.equal(listSamples({ gallery: carryAutoSample("gallery", gallery, swapped) }).length, 1);
+});
+
+test("AI rewrite of a sample field keeps it a sample; a real field stays real", () => {
+  const prev = { badge_text: "Sejak 2010", _sample_fields: { badge_text: "x" } };
+  const marked = { badge_text: "Sejak 2010", _sample_fields: { badge_text: fingerprint("Sejak 2010") } };
+  rememberAutoValue("Berdiri sejak 2010");
+  const next = carryAutoSample("hero", marked, { ...marked, badge_text: "Berdiri sejak 2010" });
+  assert.deepEqual(sampleKeys({ hero: next }), ["hero.badge_text"]);
+  assert.deepEqual(sampleKeys({ hero: carryAutoSample("hero", prev, { ...prev, badge_text: "Berdiri sejak 2010" }) }), []);
 });
