@@ -1397,7 +1397,15 @@ export function SiteWizard({
         proof: chat.proof || undefined,
       },
       preview: preview.previewData
-        ? toResumePreview(preview.previewData, baseToken)
+        ? {
+            ...toResumePreview(preview.previewData, baseToken),
+            ...(preview.layoutAlternatives.length
+              ? {
+                  layoutAlternatives: preview.layoutAlternatives,
+                  layoutBase: preview.getLayoutBase() ?? undefined,
+                }
+              : {}),
+          }
         : undefined,
       theme: !isEmptyOverrides(themeDraft.applied)
         ? { applied: stripHeavyOverrides(themeDraft.applied) }
@@ -1554,7 +1562,14 @@ export function SiteWizard({
       const pool = getTemplatePool(restoredPair.businessType || restoredPair.businessSubType, mood);
       preview.setTemplatePool(pool);
       preview.setTemplatePoolIndex(0);
-      preview.setLayoutAlternatives([], null);
+      if (resumeDraft.preview.layoutAlternatives?.length) {
+        preview.setLayoutAlternatives(
+          resumeDraft.preview.layoutAlternatives,
+          resumeDraft.preview.layoutBase ?? (baseToken as Record<string, any>)?.layout ?? null
+        );
+      } else {
+        preview.setLayoutAlternatives([], null);
+      }
       device.setMobilePreviewOpen(true);
       if (device.isMobileRef.current) {
         device.setMobileScreen("preview");
@@ -2849,7 +2864,7 @@ export function SiteWizard({
                       {t("dashboard.wizard.descriptionHint", "Tak perlu lengkap — nanti AI bantu rapikan.")}
                     </p>
                   )}
-                  {hasSkip && !chat.isInitialTyping && (
+                  {hasSkip && chat.chatStage === "description" && !chat.isInitialTyping && (
                     <div className="flex items-center justify-end gap-2 mt-2.5">
                       <span className="text-[11px] text-slate-400">
                         {t("dashboard.wizard.descriptionSkipHintPersonal", "Belum ada ide? Lewati saja dulu.")}

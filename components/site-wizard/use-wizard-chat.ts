@@ -440,8 +440,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       setIsProcessingAudio(false);
     }
 
-    // Directly submit the spoken description into chat & classification flow
-    processDescriptionSubmission(refinedText || rawTranscript, inferredResult);
+    // Directly submit the spoken description into chat & classification flow:
+    // tampilkan transkrip mentah di bubble chat, gunakan hasil refine untuk ringkasan AI.
+    processDescriptionSubmission(refinedText || rawTranscript, inferredResult, rawTranscript);
   };
 
   const cancelRecording = () => {
@@ -752,17 +753,58 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }, 300);
   };
 
-  /** Inject pesan AI + chip bahasa. Dipanggil dari handleSelectSubType dan handleSelectCustomIndustry. */
+  /** Langsung lanjut ke pemilihan mood dengan default bahasa UI (tanpa step chat bahasa terpisah). */
   const continueToLanguage = () => {
-    setChatStage("language");
+    if (!siteLanguageRef.current) {
+      const defaultLang: "id" | "en" = locale === "en" ? "en" : "id";
+      siteLanguageRef.current = defaultLang;
+      setSiteLanguage(defaultLang);
+    }
+    setChatStage("mood");
     setTimeout(() => {
-      typeMessage(t("dashboard.wizard.selectLanguagePrompt", "Dalam bahasa apa website ini dibuat?"), () => {
+      typeMessage(t("dashboard.wizard.selectMoodPrompt", "Website Anda nanti mau tampil seperti apa?"), () => {
         setMessages((prev) => [
           ...prev,
-          { id: `widget-language-chips-${Date.now()}`, sender: "ai", text: "", widget: "language-chips" as const },
+          { id: `widget-mood-chips-${Date.now()}`, sender: "ai", text: "", widget: "mood-chips" as const },
         ]);
       });
-    }, 500);
+    }, 450);
+  };
+
+  /** Ubah bahasa website secara inline dari InferenceConfirmCard tanpa menambah bubble chat. */
+  const handleSelectSiteLanguageInline = (lang: "id" | "en") => {
+    setSiteLanguage(lang);
+    siteLanguageRef.current = lang;
+    const currentDesc = descriptionRef.current || description;
+    const isAutoDesc = descriptionSource !== "user" || !currentDesc;
+    if (isAutoDesc) {
+      const refreshed = generateDescriptionFromBusinessName(
+        businessNameRef.current || businessName,
+        { subType: businessSubTypeRef.current || businessSubType, type: businessTypeRef.current || businessType },
+        lang
+      );
+      if (refreshed) {
+        descriptionRef.current = refreshed;
+        setDescription(refreshed);
+        setRefinedText("");
+      }
+    } else if (currentDesc.trim()) {
+      const targetName = businessNameRef.current || businessName;
+      processBusinessDescription(currentDesc, targetName, lang, {
+        purpose: sitePurposeRef.current || undefined,
+        entity: entityRef.current || undefined,
+      })
+        .then((aiRes) => {
+          const translated = aiRes?.data?.refined_text?.trim();
+          if (!translated || siteLanguageRef.current !== lang) return;
+          const isMeta = /(?:requesting a json|the user is|the business name is|the raw input is|the refined text|refined text should|should describe|should be classified|under the business name|to sell special|to provide special|classified under|in polished|```json)/i.test(translated);
+          if (isMeta) return;
+          descriptionRef.current = translated;
+          setDescription(translated);
+          setRefinedText(translated);
+        })
+        .catch(() => {});
+    }
   };
 
   const handleSelectLanguage = (
@@ -1046,17 +1088,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     if (confirmed && confirmedType && confirmedSubType) {
       setBusinessType(confirmedType);
       setBusinessSubType(confirmedSubType);
-      setMessages((prev) => [
-        ...prev,
-        { id: `ai-lang-${Date.now()}`, sender: "ai", text: t("dashboard.wizard.selectLanguagePrompt", "Dalam bahasa apa website ini dibuat?") },
-      ]);
-      setChatStage("language");
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          { id: `widget-language-chips-${Date.now()}`, sender: "ai", text: "", widget: "language-chips" as const },
-        ]);
-      }, 500);
+      continueToLanguage();
     } else {
       showManualPicker();
     }
@@ -1314,7 +1346,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
   const processDescriptionSubmission = async (
     rawVal: string,
-    preInferred?: PreInferred | null
+    preInferred?: PreInferred | null,
+    displayTextOverride?: string
   ) => {
     const val = rawVal.trim();
     const isSkip = !val || val.toLowerCase() === DESCRIPTION_SKIP_KEYWORD || val.toLowerCase() === t("dashboard.wizard.descriptionSkipKeyword", "lewat").toLowerCase() || val.toLowerCase() === "skip";
@@ -1416,17 +1449,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
             setTypeWasInferred(true);
             inferenceAutoConfirmRef.current = (subType: string) => {
               if (subType) setBusinessSubType(subType);
-              setMessages((prev) => [
-                ...prev,
-                { id: `ai-lang-${Date.now()}`, sender: "ai", text: t("dashboard.wizard.selectLanguagePrompt", "Dalam bahasa apa website ini dibuat?") },
-              ]);
-              setChatStage("language");
-              setTimeout(() => {
-                setMessages((prev) => [
-                  ...prev,
-                  { id: `widget-language-chips-${Date.now()}`, sender: "ai", text: "", widget: "language-chips" as const },
-                ]);
-              }, 400);
+              continueToLanguage();
             };
             setTimeout(() => {
               setMessages((prev) => [
@@ -1468,7 +1491,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       );
     } else if (!fromAI) {
       setDescriptionMessageId(userMsgId);
-      setMessages((prev) => [...prev, { id: userMsgId, sender: "user", text: val }]);
+      setMessages((prev) => [...prev, { id: userMsgId, sender: "user", text: displayTextOverride?.trim() || val }]);
     }
     setDescription(val);
     descriptionRef.current = val;
@@ -1681,18 +1704,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       setTypeWasInferred(true);
 
       const doInjectLanguage = (subType: string) => {
-        setBusinessSubType(subType);
-        setMessages((prev) => [
-          ...prev,
-          { id: `ai-lang-${Date.now()}`, sender: "ai", text: t("dashboard.wizard.selectLanguagePrompt", "Dalam bahasa apa website ini dibuat?") },
-        ]);
-        setChatStage("language");
-        setTimeout(() => {
-          setMessages((prev) => [
-            ...prev,
-            { id: `widget-language-chips-${Date.now()}`, sender: "ai", text: "", widget: "language-chips" as const },
-          ]);
-        }, 400);
+        if (subType) setBusinessSubType(subType);
+        continueToLanguage();
       };
 
       // Expose callback via ref supaya chip widget bisa override subtype sebelum language inject
@@ -2156,6 +2169,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     showInferenceConfirmCard,
     continueToLanguage,
     handleSelectLanguage,
+    handleSelectSiteLanguageInline,
     handleSelectMood,
     handleConfirmInference,
     handleConfirmName,

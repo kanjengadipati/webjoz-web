@@ -604,6 +604,8 @@ export function useWizardPreview() {
     templatePoolIndex,
     setTemplatePoolIndex,
     setLayoutAlternatives,
+    layoutAlternatives,
+    getLayoutBase: () => layoutBaseRef.current,
     layoutOptions,
     layoutOptionCount,
     layoutOptionIndex,

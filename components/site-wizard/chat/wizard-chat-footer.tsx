@@ -31,7 +31,7 @@ export function WizardChatFooter({
   const isEN = locale === "en";
   return (
     <>
-    <div className="px-5 py-1.5 shrink-0 flex items-center justify-between">
+    <div className="px-5 pt-0.5 pb-1.5 shrink-0 flex items-center justify-between">
       <span className="text-[11px] text-slate-500 flex items-center gap-1.5">
         <div
           className={`w-2 h-2 rounded-full shrink-0 transition-all duration-500 ${

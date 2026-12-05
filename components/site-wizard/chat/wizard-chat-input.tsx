@@ -314,25 +314,19 @@ export function WizardChatInput({
     descriptionPlaceholderVariants[placeholderIndex % descriptionPlaceholderVariants.length] ||
     getDynamicDescriptionPlaceholder(locale);
 
-  if (
+  const isSelectionStage =
     chat.chatStage === "purpose" ||
     chat.chatStage === "personal-subgoal" ||
     chat.chatStage === "type" ||
     chat.chatStage === "language" ||
     chat.chatStage === "mood" ||
     chat.chatStage === "portfolio-goal" ||
-    chat.chatStage === "done"
-  ) {
-    return null;
-  }
+    chat.chatStage === "done";
 
   const isBrandLogoStage = chat.chatStage === "brand-logo";
   const hasActiveConfirmCard = chat.messages.some(
     (m) => m.widget === "inference-confirm-card"
   );
-  if (hasActiveConfirmCard) {
-    return null;
-  }
   const isMultilineDesc = chat.chatStage === "description" && Boolean(chat.inputValue);
   const isInputDisabled =
     chat.isAiTyping ||
@@ -340,12 +334,13 @@ export function WizardChatInput({
     chat.isProcessingAudio ||
     chat.awaitingNameConfirm ||
     hasActiveConfirmCard ||
-    isBrandLogoStage;
+    isBrandLogoStage ||
+    isSelectionStage;
 
   return (
     <div
-      className={`shrink-0 px-4 pt-2 md:pt-2.5 md:pb-2 relative transition-all duration-150 ${
-        isKeyboardOpen ? "pb-1.5" : "pb-2"
+      className={`shrink-0 px-4 pt-2 md:pt-2.5 md:pb-0.5 relative transition-all duration-150 ${
+        isKeyboardOpen ? "pb-0.5" : "pb-0.5"
       }`}
     >
       {chat.isRecording || chat.isMicConnecting ? (
@@ -534,8 +529,12 @@ export function WizardChatInput({
                         }, 120);
                       }
                 }
-                value={isBrandLogoStage ? "" : chat.inputValue}
-                onChange={isBrandLogoStage ? undefined : (e) => chat.setInputValue(e.target.value)}
+                value={isBrandLogoStage || isSelectionStage || hasActiveConfirmCard ? "" : chat.inputValue}
+                onChange={
+                  isBrandLogoStage || isSelectionStage || hasActiveConfirmCard
+                    ? undefined
+                    : (e) => chat.setInputValue(e.target.value)
+                }
                 placeholder={
                   chat.isRecording
                     ? t("dashboard.wizard.sttListening", "Mendengarkan...")
@@ -546,12 +545,24 @@ export function WizardChatInput({
                         "dashboard.wizard.inputDisabledBrandLogo",
                         "Klik 'Buat website saya' di atas untuk melanjutkan..."
                       )
+                    : chat.chatStage === "done"
+                    ? t(
+                        "dashboard.wizard.inputDisabledDone",
+                        locale === "en" ? "Your website is ready!" : "Website Anda sudah siap!"
+                      )
+                    : isSelectionStage || hasActiveConfirmCard
+                    ? t(
+                        "dashboard.wizard.inputDisabledSelectOption",
+                        locale === "en"
+                          ? "Choose an option above to continue..."
+                          : "Pilih opsi di atas untuk melanjutkan..."
+                      )
                     : currentNamePlaceholder
                 }
-                autoFocus={!isBrandLogoStage}
+                autoFocus={!isInputDisabled}
                 disabled={isInputDisabled}
                 className={`flex-1 bg-transparent border-none py-1.5 text-base md:text-sm text-slate-200 placeholder-slate-500 focus:outline-none disabled:opacity-50 min-w-0 ${
-                  isBrandLogoStage ? "cursor-not-allowed select-none" : ""
+                  isInputDisabled ? "cursor-not-allowed select-none" : ""
                 }`}
                 style={{ textOverflow: "ellipsis" }}
               />

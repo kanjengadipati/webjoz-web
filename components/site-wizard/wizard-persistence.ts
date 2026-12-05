@@ -1,5 +1,6 @@
 import type { ChatStage, InferenceResult, Message, PortfolioGoal, PortfolioOwnerDetails, PreviewData, SitePurpose } from "./types";
 import type { ThemeOverrides } from "@/lib/theme-overrides";
+import type { LayoutAlternative } from "@/hooks/use-generate-stream";
 import { sanitizeContentMedia } from "@/lib/materialize-content-media";
 
 export const WIZARD_RESUME_KEY = "webjoz_wizard_resume_v1";
@@ -52,6 +53,11 @@ export interface WizardResumePreview {
   content: Record<string, any>;
   designToken: Record<string, any>;
   baseDesignToken?: Record<string, any>;
+  layoutAlternatives?: LayoutAlternative[];
+  layoutBase?: {
+    hero_style?: string;
+    section_variants: Record<string, any>;
+  } | null;
 }
 
 export interface WizardResumeTheme {
