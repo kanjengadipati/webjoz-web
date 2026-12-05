@@ -220,7 +220,60 @@ function HeroRealThumb({
     );
   }
 
-  // Default / split / editorial / carousel: left text, right photo
+  // carousel: foto penuh dengan strip indikator dots di bawah
+  if (layout === "carousel") {
+    return (
+      <div
+        className="w-[88px] h-[72px] shrink-0 overflow-hidden relative flex items-end border border-white/10"
+        style={{ borderRadius: tk.radius }}
+      >
+        {hasImg ? (
+          <Image src={heroImageUrl!} alt="" fill sizes="88px" className="object-cover" unoptimized />
+        ) : (
+          <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${tk.primary}80, ${tk.bg})` }} />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+        <div className="relative w-full p-1.5 flex flex-col gap-1">
+          <span className="text-[7px] font-bold leading-tight text-white line-clamp-1">{name}</span>
+          {/* dots indicator */}
+          <div className="flex items-center gap-0.5">
+            <div className="w-3 h-[2px] rounded-full" style={{ background: tk.primary }} />
+            <div className="w-1 h-[2px] rounded-full bg-white/40" />
+            <div className="w-1 h-[2px] rounded-full bg-white/40" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // editorial: asimetris — teks besar kiri, panel foto kanan lebih lebar
+  if (layout === "editorial") {
+    return (
+      <div
+        className="w-[88px] h-[72px] shrink-0 overflow-hidden flex border border-white/10"
+        style={{ background: tk.bg, borderRadius: tk.radius }}
+      >
+        <div className="w-[42px] flex flex-col justify-between p-1.5">
+          <span
+            className="text-[8px] font-black leading-tight block"
+            style={{ color: tk.text, letterSpacing: "-0.02em" }}
+          >
+            {name}
+          </span>
+          {accentBar}
+        </div>
+        <div className="relative flex-1 overflow-hidden" style={{ borderRadius: `0 ${tk.radius} ${tk.radius} 0` }}>
+          {hasImg ? (
+            <Image src={heroImageUrl!} alt="" fill sizes="46px" className="object-cover" unoptimized />
+          ) : (
+            <div className="w-full h-full" style={{ background: `color-mix(in srgb, ${tk.primary} 25%, ${tk.bg})` }} />
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Default / split: left text, right photo
   return (
     <div
       className="w-[88px] h-[72px] shrink-0 overflow-hidden flex border border-white/10"
