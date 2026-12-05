@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { SidebarField } from "@/components/sidebar-field";
 import { IconPicker } from "./shared";
 import type { BaseSectionFormProps } from "./types";
+import { stampSample } from "@/lib/sample-content";
 
 export function StatsSectionForm({
   content,
@@ -67,7 +68,7 @@ export function StatsSectionForm({
             onClick={() => {
               const items = [
                 ...(content.stats?.items || []),
-                { value: "100+", label: "Metrik Baru", description: "", icon: "TrendingUp" },
+                stampSample("stats", { value: "100+", label: "Metrik Baru", description: "", icon: "TrendingUp" }),
               ];
               updateField("stats", "items", items);
             }}

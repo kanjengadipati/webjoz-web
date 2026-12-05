@@ -7,6 +7,7 @@ import { SidebarField } from "@/components/sidebar-field";
 import FileUpload from "@/components/file-upload";
 import { CollapsibleGroup, AiImageButton, CvUrlField, SIDEBAR_FIELD_CLASS } from "./shared";
 import type { BaseSectionFormProps } from "./types";
+import { stampSample } from "@/lib/sample-content";
 
 export function AboutSectionForm({
   content,
@@ -247,7 +248,7 @@ export function AboutSectionForm({
           onClick={() =>
             updateField("about", "milestones", [
               ...(content.about?.milestones || []),
-              { year: new Date().getFullYear().toString(), title: "Milestone Baru", description: "" },
+              stampSample("about.milestones", { year: new Date().getFullYear().toString(), title: "Milestone Baru", description: "" }),
             ])
           }
           className="flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-primary/80 hover:text-primary cursor-pointer"
@@ -319,7 +320,7 @@ export function AboutSectionForm({
           onClick={() =>
             updateField("about", "team_members", [
               ...(content.about?.team_members || []),
-              { name: "Nama Anggota", role: "Jabatan", photo_url: "" },
+              stampSample("about.team_members", { name: "Nama Anggota", role: "Jabatan", photo_url: "" }),
             ])
           }
           className="flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-primary/80 hover:text-primary cursor-pointer"

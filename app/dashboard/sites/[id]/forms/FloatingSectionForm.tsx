@@ -99,7 +99,7 @@ export function FloatingSectionForm({
             inputMode="tel"
             value={content?.contact?.phone || ""}
             onChange={(e) => {
-              const val = e.target.value.replace(/[^\d+\s-]/g, "");
+              const val = e.target.value.replace(/[^\d+\s().-]/g, "");
               updateField("contact", "phone", val);
               const waUrl = buildWaUrl(val);
               if (waUrl) {

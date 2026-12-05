@@ -4,6 +4,7 @@ import type { DesignToken, TemplateProps } from "../../templates/types";
 
 import { resolveVariant } from "../variant-meta";
 import { BENEFITS_VARIANTS } from "./variants";
+import { stampSample } from "@/lib/sample-content";
 
 export type BenefitVariantProps = {
   benefits: TemplateProps["content"]["benefits"];
@@ -61,14 +62,14 @@ export default function BenefitsSection({
     if (variant === "big-statistics") {
       const items = [...(benefits?.items ?? [])];
       const itemNumber = items.length + 1;
-      items.push({
+      items.push(stampSample("benefits.stats", {
         title: isEN ? `Key Metric ${itemNumber}` : `Metrik Pencapaian ${itemNumber}`,
         description: isEN
           ? "Measurable impact and positive outcomes for clients."
           : "Dampak terukur dan hasil positif bagi pelanggan.",
         stat: "100%",
         stat_label: isEN ? "Success Rate" : "Tingkat Keberhasilan",
-      });
+      }));
       onUpdateField("benefits", "items", items);
       return;
     }

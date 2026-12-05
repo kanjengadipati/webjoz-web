@@ -635,6 +635,24 @@ export interface Translations {
       publishExamplePricing: string;
       publishExamplePayments: string;
       publishExampleTrustSignal: string;
+      publishExampleTeamMembers: string;
+      publishExampleHighlightStats: string;
+      publishExampleHeroStats: string;
+      publishExampleHeroAccessory: string;
+      publishExampleHeroBadge: string;
+      publishExampleHeroHours: string;
+      publishExampleContactHours: string;
+      publishExampleBenefitStats: string;
+      publishExampleMenuPrices: string;
+      publishExampleCatalogPrices: string;
+      samplePanelTitle: string;
+      samplePanelDesc: string;
+      sampleFill: string;
+      sampleConfirm: string;
+      sampleConfirmAll: string;
+      sampleRemove: string;
+      sampleOtherSections: string;
+      sampleBadge: string;
       publishTermsTitle: string;
       publishTermsLink: string;
       publishTermsRequired: string;
@@ -4839,8 +4857,8 @@ export const translations: Record<Locale, Translations> = {
         launchWebsite: "Luncurkan Website",
         publishContentVerified: "Data pada website ini sudah asli, bukan data contoh",
         publishContentVerifiedDesc: "Mis. tahun berdiri, nama tim, statistik, testimoni, dan foto. Isi yang dibuat otomatis bisa berupa contoh; kebenaran konten menjadi tanggung jawab Anda.",
-        publishExamplesTitle: "Bagian contoh ini tidak akan tayang",
-        publishExamplesDesc: "Bagian berikut masih berupa contoh buatan sistem, bukan data asli Anda, jadi tidak ikut dipublikasikan. Edit dan isi dengan data asli agar tayang.",
+        publishExamplesTitle: "Isi contoh ini tidak akan tayang",
+        publishExamplesDesc: "Isi berikut masih contoh buatan sistem, bukan data asli Anda, jadi tidak ikut dipublikasikan. Ubah, atau tandai \"Sudah benar\" di editor agar tayang.",
         publishExampleTestimonials: "Testimoni",
         publishExampleStats: "Statistik / angka pencapaian",
         publishExamplePartners: "Mitra & klien",
@@ -4851,6 +4869,24 @@ export const translations: Record<Locale, Translations> = {
         publishExamplePricing: "Paket harga",
         publishExamplePayments: "Metode bayar, ongkir & kebijakan retur",
         publishExampleTrustSignal: "Janji di bagian ajakan (CTA)",
+        publishExampleTeamMembers: "Anggota tim",
+        publishExampleHighlightStats: "Angka sorotan (Tentang)",
+        publishExampleHeroStats: "Angka sorotan (Hero)",
+        publishExampleHeroAccessory: "Kartu harga / rating di Hero",
+        publishExampleHeroBadge: "Label badge Hero",
+        publishExampleHeroHours: "Jam buka (Hero)",
+        publishExampleContactHours: "Jam buka (Kontak)",
+        publishExampleBenefitStats: "Angka di bagian keunggulan",
+        publishExampleMenuPrices: "Harga menu (nama menu tetap tayang)",
+        publishExampleCatalogPrices: "Harga katalog (nama produk tetap tayang)",
+        samplePanelTitle: "{count} isi contoh perlu dicek",
+        samplePanelDesc: "Belum ikut tayang sampai Anda ubah atau nyatakan sudah benar.",
+        sampleFill: "Isi",
+        sampleConfirm: "Sudah benar",
+        sampleConfirmAll: "Harga ini sudah benar semua",
+        sampleRemove: "Hapus",
+        sampleOtherSections: "Di bagian lain",
+        sampleBadge: "Contoh",
         publishTermsTitle: "Saya menyetujui",
         publishTermsLink: "Syarat & Ketentuan Webjoz",
         publishTermsRequired:
@@ -9624,8 +9660,8 @@ export const translations: Record<Locale, Translations> = {
         launchWebsite: "Launch Website",
         publishContentVerified: "The data on this website is real, not sample data",
         publishContentVerifiedDesc: "E.g. founding year, team names, statistics, testimonials and photos. Auto-generated content may be sample data; you are responsible for its accuracy.",
-        publishExamplesTitle: "These sample sections will not go live",
-        publishExamplesDesc: "The sections below are still system-generated samples, not your real data, so they are left out when publishing. Edit them with real data to publish them.",
+        publishExamplesTitle: "This sample content will not go live",
+        publishExamplesDesc: "The content below is still system-generated sample data, not your real data, so it is left out when publishing. Edit it, or mark it as correct in the editor, to publish it.",
         publishExampleTestimonials: "Testimonials",
         publishExampleStats: "Statistics / achievements",
         publishExamplePartners: "Partners & clients",
@@ -9636,6 +9672,24 @@ export const translations: Record<Locale, Translations> = {
         publishExamplePricing: "Pricing plans",
         publishExamplePayments: "Payment methods, shipping & return policy",
         publishExampleTrustSignal: "Promise line in the call-to-action (CTA)",
+        publishExampleTeamMembers: "Team members",
+        publishExampleHighlightStats: "Highlight numbers (About)",
+        publishExampleHeroStats: "Highlight numbers (Hero)",
+        publishExampleHeroAccessory: "Price / rating card in Hero",
+        publishExampleHeroBadge: "Hero badge label",
+        publishExampleHeroHours: "Opening hours (Hero)",
+        publishExampleContactHours: "Opening hours (Contact)",
+        publishExampleBenefitStats: "Numbers in the benefits section",
+        publishExampleMenuPrices: "Menu prices (item names stay live)",
+        publishExampleCatalogPrices: "Catalog prices (product names stay live)",
+        samplePanelTitle: "{count} sample items to check",
+        samplePanelDesc: "These stay unpublished until you edit them or mark them correct.",
+        sampleFill: "Fill in",
+        sampleConfirm: "It is correct",
+        sampleConfirmAll: "All these prices are correct",
+        sampleRemove: "Remove",
+        sampleOtherSections: "In other sections",
+        sampleBadge: "Sample",
         publishTermsTitle: "I agree to",
         publishTermsLink: "Webjoz's Terms & Conditions",
         publishTermsRequired: "Please check this box to publish the website.",

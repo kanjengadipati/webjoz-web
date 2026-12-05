@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { SidebarField } from "@/components/sidebar-field";
 import { SIDEBAR_FIELD_CLASS } from "./shared";
 import type { BaseSectionFormProps } from "./types";
+import { stampSample } from "@/lib/sample-content";
 
 export function TestimonialsSectionForm({
   content,
@@ -222,7 +223,7 @@ export function TestimonialsSectionForm({
           const current = testimonials.items || [];
           updateField("testimonials", "items", [
             ...current,
-            {
+            stampSample("testimonials", {
               quote: "Pelayanan sangat memuaskan, ramah, dan hasilnya melebihi ekspektasi!",
               name: "Nama Pelanggan",
               role: "Pelanggan",
@@ -230,7 +231,7 @@ export function TestimonialsSectionForm({
               avatar_color: "var(--primary)",
               company: "",
               logo_url: "",
-            },
+            }),
           ]);
         }}
         className="w-full text-[12px] py-2 border border-dashed border-border rounded-xl text-sidebar-subtle-foreground hover:bg-sidebar-muted hover:text-sidebar-foreground flex items-center justify-center gap-1.5 cursor-pointer transition-colors"

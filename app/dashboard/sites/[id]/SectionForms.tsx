@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from "react";
 import { SidebarField, registerSidebarAiRewrite } from "@/components/sidebar-field";
 import { HeaderSectionForm } from "./forms/HeaderSectionForm";
@@ -17,16 +19,13 @@ import { PartnersSectionForm } from "./forms/PartnersSectionForm";
 import { PricingSectionForm } from "./forms/PricingSectionForm";
 import { FloatingSectionForm } from "./forms/FloatingSectionForm";
 import { PreloaderSectionForm } from "./forms/PreloaderSectionForm";
-import { AiFieldButton, EMOJI_GROUPS, MCF_INPUT_BASE as inputBase_mcf, MCF_INPUT_LABEL as inputLabel_mcf, normStr, MenuCatalogForm } from "@/components/menu-catalog-form";
+import { AiFieldButton, MenuCatalogForm } from "@/components/menu-catalog-form";
 import { Plus, Trash2, ChevronDown, ChevronUp, GripVertical, RefreshCw, Loader2, Star, Zap, Shield, Award, Heart, CheckCircle, Clock, Globe, Users, TrendingUp, Leaf, Flame, Lightbulb, Target, Truck, ThumbsUp, Lock, Phone, Mail, MapPin, Camera, Utensils, Coffee, ShoppingBag, Wrench, Stethoscope, BookOpen, Home, Building2, Briefcase, Search, Check, RotateCcw, BarChart2, Eye, EyeOff, X, CreditCard } from "lucide-react";
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
 import FileUpload from "@/components/file-upload";
 import { SIDEBAR_FIELD_CLASS, SIDEBAR_FIELD_CLASS_ICON } from "@/lib/editor-field-class";
 import { LinkTypeInput } from "./forms/shared";
-import { buildWaUrl, extractWaDigits, isWhatsAppUrl, MIN_WA_DIGITS, normalizeWaDigits, waDigitsToDisplay } from "@/lib/wa-phone";
-import LocationPicker from "@/components/location-picker";
-import LocationMapPreview from "@/components/location-map-preview";
-import { GoogleSnippetPreview } from "@/components/google-snippet-preview";
+import { extractWaDigits, MIN_WA_DIGITS, waDigitsToDisplay } from "@/lib/wa-phone";
 import { isPlaceholderValue, getAiSuggestions } from "./editor-utils";
 import {
   getHeroStyle,
@@ -53,6 +52,8 @@ import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, paymentMethodDetailPlaceholder, paymentMethodImageField, paymentMethodTypeLabel } from "@/lib/payment-methods";
 import { Switch, CustomSelect, SiteLoadingScreen, resolvePreloaderConfig } from "webjoz-ui";
+import { stampSample } from "@/lib/sample-content";
+import { SamplePanel } from "./forms/SamplePanel";
 
 const ALL_MAP_TILES = [
   { key: "default", label: "OSM" },
@@ -88,6 +89,7 @@ export interface SectionFormsProps {
   language?: string;
   fieldUndoStacks?: Record<string, string[]>;
   undoField?: (section: string, key: string) => void;
+  onSelectSection?: (section: string) => void;
 }
 
 // ─── Icon Picker ──────────────────────────────────────────────────────────────
@@ -261,11 +263,6 @@ function toAiError(res: any, fallback: string) {
   return e;
 }
 
-const langRule = (lang?: string) =>
-  (lang || "").toLowerCase().startsWith("en")
-    ? " Write the result in English."
-    : " Tulis hasil dalam Bahasa Indonesia.";
-
 // Calls the section regenerate endpoint but only applies the specific field
 async function generateFieldText(
   token: string,
@@ -339,6 +336,7 @@ export default function SectionForms({
   language,
   fieldUndoStacks,
   undoField,
+  onSelectSection,
 }: SectionFormsProps) {
   const { pushToast } = useToast();
   const { t, locale } = useI18n();
@@ -373,6 +371,10 @@ export default function SectionForms({
   } | null>(null);
   const [fieldPromptInput, setFieldPromptInput] = React.useState("");
   const fieldPromptRef = React.useRef<HTMLTextAreaElement | null>(null);
+  const promptModalRef = React.useRef<typeof fieldPromptModal>(null);
+  promptModalRef.current = fieldPromptModal;
+
+  React.useEffect(() => () => { promptModalRef.current?.resolve(null); }, []);
 
   const closeFieldPrompt = (value: string | null) => {
     fieldPromptModal?.resolve(value);
@@ -400,36 +402,31 @@ export default function SectionForms({
     return registerSidebarAiRewrite(async (section: string, fieldKey: string, currentValue: string) => {
       const ctx = aiCtxRef.current;
       try {
-        const currentVariant = ctx.designToken?.layout?.section_variants?.[section];
-        const res = await request<any>("/ai/regenerate-section", {
+        const res = await request<{ value: string }>("/ai/rewrite-field", {
           method: "POST",
           body: JSON.stringify({
             site_id: siteId,
-            section,
-            instructions:
-              `Fokus tulis ulang hanya untuk field "${fieldKey}" agar lebih menarik, alami, dan profesional. ` +
-              `Teks saat ini: ${JSON.stringify(currentValue)}. Pertahankan panjang kalimat yang proporsional dan makna bisnisnya. ` +
-              `Jaga field lain tetap sama persis.`,
             tenant_id: activeTenantId,
-            section_variant: currentVariant || "",
+            section,
+            field_path: fieldKey,
+            current_value: currentValue,
+            instruction: "Buat lebih menarik, alami, dan profesional.",
           }),
         }, String(token));
 
-        const updated = res.data?.section !== undefined ? res.data.section : res.data;
-        let result: any = updated;
-        for (const k of fieldKey.split(".")) {
-          if (result == null) break;
-          result = result[k];
-        }
-        if (typeof result === "string" && result.trim()) {
+        const value = res.data?.value;
+        if (typeof value === "string" && value.trim()) {
           ctx.onAiSuccess?.();
-          return result;
+          return value;
         }
         throw new Error(ctx.t("dashboard.sitesEditor.aiProcessFailed"));
       } catch (err: any) {
         if (err?.code === "ERR_PLAN_LIMIT" || err?.code === "ERR_USAGE_LIMIT") {
           ctx.onUpgradeRequired?.();
           throw new Error(ctx.t("dashboard.sitesEditor.upgradeRegenTitle"));
+        }
+        if (err?.code === "ERR_AI_UNAVAILABLE") {
+          throw new Error(ctx.t("dashboard.sitesEditor.aiUnavailable") || "AI sedang tidak tersedia.");
         }
         throw err;
       }
@@ -464,6 +461,7 @@ export default function SectionForms({
   const handleAiText = async (section: string, fieldKey: string, prompt: string, label: string) => {
     if (!token || !activeTenantId || !siteId) return;
 
+    promptModalRef.current?.resolve(null);
     const customPrompt = await new Promise<string | null>((resolve) => {
       setFieldPromptInput("");
       setFieldPromptModal({ section, fieldKey, label, resolve });
@@ -487,7 +485,6 @@ export default function SectionForms({
       } else {
         pushToast?.(err.message || "AI gagal meregenerasi teks field ini.", "error");
       }
-      throw err;
     } finally {
       setAiLoadingField(null);
     }
@@ -496,6 +493,7 @@ export default function SectionForms({
   const handleAiItemDescription = async (catIdx: number, itemIdx: number, itemName: string, catName: string, imageUrl?: string) => {
     if (!token || !activeTenantId || !siteId) return;
 
+    promptModalRef.current?.resolve(null);
     const customPrompt = await new Promise<string | null>((resolve) => {
       setFieldPromptInput("");
       setFieldPromptModal({
@@ -511,38 +509,31 @@ export default function SectionForms({
     const loadKey = `${catIdx}_${itemIdx}`;
     setAiLoadingDesc(loadKey);
     try {
-      const imageContext = imageUrl ? ` Gambar item tersedia di: ${imageUrl} — gunakan URL ini sebagai konteks visual untuk menulis deskripsi yang akurat dan menggugah selera.` : "";
-      const instructions = `Fokus hanya pada deskripsi item "${itemName}" di kategori "${catName}" (index kategori=${catIdx}, index item=${itemIdx}). Buat deskripsi yang menarik dan informatif, 1-3 kalimat. Jaga field lain tetap sama.${imageContext}${customPrompt.trim() ? ` Instruksi tambahan: "${customPrompt}"` : ""}`;
-      const res = await request<any>("/ai/regenerate-section", {
+      const instruction = `Tulis deskripsi menarik dan informatif (1-3 kalimat) untuk item "${itemName}" di kategori "${catName}".${customPrompt.trim() ? ` Instruksi tambahan: "${customPrompt}"` : ""}`;
+      const res = await request<{ value: string }>("/ai/rewrite-field", {
         method: "POST",
         body: JSON.stringify({
           site_id: siteId,
-          section: activeTab,
-          instructions,
           tenant_id: activeTenantId,
+          section: activeTab,
+          field_path: `categories.${catIdx}.items.${itemIdx}.description`,
+          instruction,
           image_url: imageUrl || undefined,
         }),
       }, String(token));
-      if (res.status === "success" && res.data?.section) {
-        const updated = res.data.section;
-        const cats = updated?.categories ?? [];
-        const targetCat = cats[catIdx];
-        if (targetCat) {
-          const targetItems = targetCat.items ?? [];
-          const targetItem = targetItems[itemIdx];
-          if (targetItem?.description) {
-            updateField(activeTab, "categories", cats);
-            onAiSuccess?.();
-          }
-        }
+      const text = res.data?.value;
+      if (typeof text !== "string" || !text.trim()) {
+        pushToast?.(t("dashboard.sitesEditor.aiProcessFailed"), "error");
+        return;
       }
+      updateField(activeTab, `categories.${catIdx}.items.${itemIdx}.description`, text.trim());
+      onAiSuccess?.();
     } catch (err: any) {
       if (err?.code === "ERR_PLAN_LIMIT" || err?.code === "ERR_USAGE_LIMIT") {
         onUpgradeRequired?.();
       } else {
         pushToast?.(err.message || "AI gagal meregenerasi deskripsi item.", "error");
       }
-      throw err;
     } finally {
       setAiLoadingDesc(null);
     }
@@ -719,7 +710,13 @@ export default function SectionForms({
 
   return (
     <>
-      {/* HEADER FORM */}
+      <SamplePanel
+        content={content}
+        activeTab={activeTab}
+        updateField={updateField}
+        onSelectSection={onSelectSection}
+      />
+
       {/* HEADER FORM */}
       {activeTab === "header" && (
         <HeaderSectionForm
@@ -1497,6 +1494,9 @@ export default function SectionForms({
           onClick={() => { fieldPromptModal.resolve(null); setFieldPromptModal(null); }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="field-prompt-title"
             className="w-full max-w-md rounded-2xl border border-border bg-sidebar text-sidebar-foreground shadow-2xl p-6 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1506,7 +1506,7 @@ export default function SectionForms({
                 <SparkleGenAI className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <h3 className="text-[14px] font-bold text-sidebar-foreground leading-tight">
+                <h3 id="field-prompt-title" className="text-[14px] font-bold text-sidebar-foreground leading-tight">
                   {t("dashboard.sitesEditor.fieldAiTitle", undefined, { label: fieldPromptModal.label })}
                 </h3>
                 <p className="text-[11px] text-sidebar-muted-foreground mt-0.5">
@@ -1522,7 +1522,7 @@ export default function SectionForms({
               value={fieldPromptInput}
               onChange={(e) => setFieldPromptInput(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") { fieldPromptModal.resolve(fieldPromptInput.trim()); setFieldPromptModal(null); }
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) { fieldPromptModal.resolve(fieldPromptInput.trim()); setFieldPromptModal(null); }
                 if (e.key === "Escape") { fieldPromptModal.resolve(null); setFieldPromptModal(null); }
               }}
               placeholder={t("dashboard.sitesEditor.fieldAiPlaceholder")}
@@ -1547,7 +1547,7 @@ export default function SectionForms({
             {/* Quick suggestions */}
             {getAiSuggestions(locale, fieldPromptModal.section).length > 0 && (
               <div className="flex flex-wrap gap-1.5">
-                {getAiSuggestions(locale, fieldPromptModal.section).slice(0, 3).map((chip) => (
+                {getAiSuggestions(locale, fieldPromptModal.section).slice(0, 5).map((chip) => (
                   <button
                     key={chip}
                     type="button"
@@ -1611,7 +1611,7 @@ function HeroStatsEditor({
   const setItem = (i: number, patch: { value?: string; label?: string }) =>
     onChange(items.map((s, idx) => (idx === i ? { ...s, ...patch } : s)));
   const removeItem = (i: number) => onChange(items.filter((_, idx) => idx !== i));
-  const addItem = () => onChange([...items, { value: "100+", label: "Klien" }]);
+  const addItem = () => onChange([...items, stampSample("hero.stats", { value: "100+", label: "Klien" })]);
   return (
     <div className="space-y-2 rounded-lg border border-border/60 p-2.5 bg-sidebar-muted/50">
       <label className="flex items-center justify-between text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">

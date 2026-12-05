@@ -1,0 +1,235 @@
+[
+  {
+    "input": {
+      "hero": {
+        "headline": "H"
+      },
+      "testimonials": {
+        "_is_example": true,
+        "items": [
+          {
+            "name": "Rina",
+            "quote": "Enak  sekali — 100%",
+            "rating": 5,
+            "role": "Pelanggan"
+          }
+        ],
+        "title": "T"
+      }
+    },
+    "keys": [
+      "testimonials"
+    ],
+    "name": "legacy section flag",
+    "publish": {
+      "hero": {
+        "headline": "H"
+      }
+    }
+  },
+  {
+    "input": {
+      "about": {
+        "_example_fields": [
+          "milestones"
+        ],
+        "milestones": [
+          {
+            "title": "Mulai",
+            "year": "2022"
+          }
+        ],
+        "title": "A"
+      },
+      "cta": {
+        "_example_fields": [
+          "trust_signal"
+        ],
+        "headline": "H",
+        "trust_signal": "Gratis ☕ konsultasi"
+      }
+    },
+    "keys": [
+      "about.milestones",
+      "cta.trust_signal"
+    ],
+    "name": "legacy example fields",
+    "publish": {
+      "about": {
+        "title": "A"
+      },
+      "cta": {
+        "headline": "H"
+      }
+    }
+  },
+  {
+    "input": {
+      "stats": {
+        "items": [
+          {
+            "_sample": "f6990877",
+            "label": "Porsi",
+            "value": "25K+"
+          },
+          {
+            "label": "Cabang",
+            "value": "3"
+          }
+        ]
+      }
+    },
+    "keys": [
+      "stats"
+    ],
+    "name": "fingerprint list item matches",
+    "publish": {
+      "stats": {
+        "items": [
+          {
+            "label": "Cabang",
+            "value": "3"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "input": {
+      "stats": {
+        "items": [
+          {
+            "_sample": "f6990877",
+            "label": "Porsi",
+            "value": "12"
+          }
+        ]
+      }
+    },
+    "keys": [],
+    "name": "edited item ignores stale mark",
+    "publish": {
+      "stats": {
+        "items": [
+          {
+            "label": "Porsi",
+            "value": "12"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "input": {
+      "cta": {
+        "_sample_fields": {
+          "trust_signal": "c8f02773"
+        },
+        "headline": "H",
+        "trust_signal": "Gratis ongkir"
+      },
+      "menu": {
+        "categories": [
+          {
+            "items": [
+              {
+                "_sample": "e12818c5",
+                "badge": "Favorit",
+                "name": "Nasi",
+                "price": "Rp 20.000",
+                "price_amount": 20000
+              },
+              {
+                "name": "Teh",
+                "price": "Rp 5.000"
+              }
+            ],
+            "name": "Utama"
+          }
+        ]
+      },
+      "payments": {
+        "_sample": "5b792b1b",
+        "methods": [
+          {
+            "detail": "",
+            "label": "QRIS",
+            "type": "qris"
+          }
+        ],
+        "shipping_note": "1-3 hari",
+        "title": "Bayar"
+      },
+      "pricing": {
+        "plans": [
+          {
+            "_sample": "2c994548",
+            "features": [
+              "A",
+              "B"
+            ],
+            "name": "Pro",
+            "price": "Rp 1.000"
+          }
+        ]
+      },
+      "skills": {
+        "groups": [
+          {
+            "_sample": "003aec0a",
+            "items": [
+              {
+                "icon": null,
+                "id": "x1",
+                "label": "AWS",
+                "level": "expert"
+              }
+            ],
+            "name": "Cloud"
+          }
+        ]
+      },
+      "testimonials": {
+        "items": [
+          {
+            "_sample": "892910b3",
+            "name": "Rina",
+            "quote": "Rasanya  mantap — 100% ☕ 😀",
+            "rating": 5,
+            "role": "Pelanggan"
+          }
+        ]
+      }
+    },
+    "keys": [
+      "testimonials",
+      "pricing",
+      "skills",
+      "payments",
+      "cta.trust_signal",
+      "menu.prices"
+    ],
+    "name": "unicode, arrays, nested menu",
+    "publish": {
+      "cta": {
+        "headline": "H"
+      },
+      "menu": {
+        "categories": [
+          {
+            "items": [
+              {
+                "name": "Nasi"
+              },
+              {
+                "name": "Teh",
+                "price": "Rp 5.000"
+              }
+            ],
+            "name": "Utama"
+          }
+        ]
+      }
+    }
+  }
+]

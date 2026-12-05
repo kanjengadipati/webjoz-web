@@ -223,7 +223,9 @@ export default function SiteEditorPage() {
   } | null>(null);
 
   // Autosave states & refs
-  const [autosaveStatus, setAutosaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [autosaveStatus, setAutosaveStatus] = useState<"idle" | "saving" | "saved" | "error" | "conflict">("idle");
+  const [conflictOpen, setConflictOpen] = useState(false);
+  const contentVersionRef = useRef<number | null>(null);
   const autosaveTimerRef = useRef<any>(null);
   const lastSavedRef = useRef<{ content: any; designToken: any; siteDetails: any } | null>(null);
   const initialLoadedRef = useRef(false);
@@ -350,6 +352,7 @@ export default function SiteEditorPage() {
       // Fallback empty content scaffold if empty
       const data = stripRegeneratedMarkers(contentRes.data?.content || {});
       const fetchedDesignToken = contentRes.data?.design_token || null;
+      contentVersionRef.current = typeof contentRes.data?.content_version === "number" ? contentRes.data.content_version : null;
       const defaultTileStyle = (() => {
         if (!fetchedDesignToken) return "default";
         const mood = (fetchedDesignToken.mood || "").toLowerCase();
@@ -383,6 +386,9 @@ export default function SiteEditorPage() {
       };
 
       const siteName: string = siteRes.data?.name || "Bisnis Kami";
+      // Teks cadangan ini bisa ikut tayang, jadi tidak boleh memuat klaim
+      // (pengalaman, jumlah pelanggan, jam layanan, dan semacamnya).
+      const siteIsEnglish = String(siteRes.data?.language || "").toLowerCase().startsWith("en");
       const finalContent = {
         ...fallback,
         ...data,
@@ -392,7 +398,9 @@ export default function SiteEditorPage() {
           ...fallback.about,
           ...data.about,
           // Defensive: ensure body is never blank after DB load
-          body: data.about?.body || `${siteName} hadir untuk memberikan layanan terbaik bagi Anda. Kami berkomitmen menghadirkan pengalaman yang memuaskan dan terpercaya bagi setiap pelanggan.`,
+          body: data.about?.body || (siteIsEnglish
+            ? `Welcome to ${siteName}. Contact us for more information.`
+            : `Selamat datang di ${siteName}. Hubungi kami untuk informasi lebih lanjut.`),
         },
         benefits: {
           ...fallback.benefits,
@@ -400,11 +408,17 @@ export default function SiteEditorPage() {
           // Defensive: ensure benefit cards are never empty after DB load
           items: (data.benefits?.items && data.benefits.items.length > 0)
             ? data.benefits.items
-            : [
-              { title: "Layanan Terpercaya", description: `${siteName} mengutamakan kepuasan pelanggan dalam setiap langkah pelayanan.`, icon: "shield" },
-              { title: "Pengalaman Teruji", description: "Sudah melayani banyak pelanggan dengan hasil yang konsisten dan memuaskan.", icon: "star" },
-              { title: "Mudah Dihubungi", description: "Tim kami siap membantu Anda kapan saja melalui berbagai saluran komunikasi.", icon: "message-circle" },
-            ],
+            : siteIsEnglish
+              ? [
+                { title: "Our Services", description: `Ask about the services and options available at ${siteName}.`, icon: "shield" },
+                { title: "Consultation", description: "Tell us what you need and we will point you in the right direction.", icon: "star" },
+                { title: "Get in Touch", description: "Reach us through the contact details on this page.", icon: "message-circle" },
+              ]
+              : [
+                { title: "Layanan Kami", description: `Tanyakan layanan dan pilihan yang tersedia di ${siteName}.`, icon: "shield" },
+                { title: "Konsultasi", description: "Sampaikan kebutuhan Anda, kami bantu arahkan.", icon: "star" },
+                { title: "Hubungi Kami", description: "Gunakan kontak yang tersedia di halaman ini.", icon: "message-circle" },
+              ],
         },
         // Preserve optional sections as-is (only include when present in fetched data)
         ...(data.faq ? { faq: { title: "", items: [], ...data.faq } } : {}),
@@ -413,7 +427,7 @@ export default function SiteEditorPage() {
         footer: {
           ...fallback.footer,
           ...data.footer,
-          tagline: data.footer?.tagline || `Layanan terbaik dari ${siteName} untuk Anda.`,
+          tagline: data.footer?.tagline || (siteIsEnglish ? `Welcome to ${siteName}.` : `Selamat datang di ${siteName}.`),
         },
         seo: { ...fallback.seo, ...data.seo },
         // Preserve optional sections as-is
@@ -774,6 +788,7 @@ export default function SiteEditorPage() {
   const saveDirtyRef = useRef(false);
   const saveInFlightRef = useRef(false);
   const retryRef = useRef(0);
+  const lastSaveErrorRef = useRef<string | null>(null);
   const RETRY_DELAYS_MS = [2000, 5000, 15000];
 
   const isDirtyAgainstSaved = (snap: { content: any; designToken: any; siteDetails: any }) =>
@@ -803,22 +818,37 @@ export default function SiteEditorPage() {
           }, token)
         : Promise.resolve(null as any);
 
-      const putPromise = request(`/sites/${siteId}/content`, {
+      const putPromise = request<any>(`/sites/${siteId}/content`, {
         method: "PUT",
         headers,
-        body: JSON.stringify({ content: snap.content, design_token: snap.designToken ?? undefined }),
+        body: JSON.stringify({
+          content: snap.content,
+          design_token: snap.designToken ?? undefined,
+          base_version: contentVersionRef.current ?? undefined,
+        }),
       }, token);
 
-      const [patchRes] = await Promise.all([patchPromise, putPromise]);
+      const [patchRes, putRes] = await Promise.all([patchPromise, putPromise]);
+      if (typeof putRes?.data?.content_version === "number") {
+        contentVersionRef.current = putRes.data.content_version;
+      }
       const nextSiteDetails = patchRes?.data ?? snap.siteDetails;
       if (patchRes?.data) setSiteDetails(patchRes.data);
 
       lastSavedRef.current = { content: snap.content, designToken: snap.designToken, siteDetails: nextSiteDetails };
+      lastSaveErrorRef.current = null;
       retryRef.current = 0;
       setAutosaveStatus("saved");
       return true;
     } catch (err) {
+      if ((err as any)?.code === "ERR_CONTENT_CONFLICT") {
+        retryRef.current = RETRY_DELAYS_MS.length;
+        setAutosaveStatus("conflict");
+        setConflictOpen(true);
+        return false;
+      }
       console.error("Autosave error:", err);
+      lastSaveErrorRef.current = (err as any)?.message ?? null;
       setAutosaveStatus("error");
       return false;
     }
@@ -858,6 +888,7 @@ export default function SiteEditorPage() {
     const saved = lastSavedRef.current;
     if (saved && saved.content === content && saved.designToken === designToken && saved.siteDetails === siteDetails) return;
 
+    retryRef.current = 0; // edit baru = siklus retry baru
     setAutosaveStatus("idle");
     if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
     autosaveTimerRef.current = setTimeout(() => void requestSaveRef.current(), 2000);
@@ -906,7 +937,7 @@ export default function SiteEditorPage() {
       setSaving(true);
       const ok = await requestSaveRef.current();
       if (ok) pushToast(t("dashboard.sitesEditor.saveSuccess"), "success");
-      else pushToast(t("dashboard.sitesEditor.saveFailed"), "error");
+      else pushToast(lastSaveErrorRef.current || t("dashboard.sitesEditor.saveFailed"), "error");
     } finally {
       setSaving(false);
     }
@@ -1016,6 +1047,46 @@ export default function SiteEditorPage() {
       // silently fail — usage meter is non-critical
     }
   }, [token, activeTenantId]);
+
+  const onSectionTabKeyDown = (key: string) => (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (pendingDiff) return;
+
+    const tabs = SECTIONS.map((s) => s.key);
+    const idx = tabs.indexOf(key);
+    if (idx < 0) return;
+
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      selectSection(key, true);
+      return;
+    }
+
+    if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      if (!BODY_SECTION_KEYS.includes(key)) return;
+      e.preventDefault();
+      const bodyKeys = tabs.filter((k) => BODY_SECTION_KEYS.includes(k));
+      const i = bodyKeys.indexOf(key);
+      const target = bodyKeys[e.key === "ArrowUp" ? i - 1 : i + 1];
+      if (target) {
+        handleReorderSection(key, target);
+        requestAnimationFrame(() =>
+          (document.getElementById(`section-tab-${key}`) as HTMLElement | null)?.focus());
+      }
+      return;
+    }
+
+    let next = idx;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (idx + 1) % tabs.length;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (idx - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = tabs.length - 1;
+    else return;
+    e.preventDefault();
+    const nextKey = tabs[next];
+    selectSection(nextKey, true);
+    (document.getElementById(`section-tab-${nextKey}`) as HTMLElement | null)?.focus();
+  };
 
   const toggleSectionVisibility = (key: string) => {
     // header, footer, seo cannot be hidden
@@ -1332,6 +1403,7 @@ export default function SiteEditorPage() {
     globalUndoLastPushRef.current = now;
     const snapContent = scope !== "design" && contentRef.current ? cloneData(contentRef.current) : null;
     const snapDesign = scope !== "content" && designTokenRef.current ? cloneData(designTokenRef.current) : null;
+    if (snapContent === null && snapDesign === null) return;
     setGlobalUndo((prev) => [{ content: snapContent, designToken: snapDesign }, ...prev].slice(0, 10));
   };
 
@@ -1913,16 +1985,12 @@ export default function SiteEditorPage() {
                   role="tablist"
                   aria-label={t("dashboard.sitesEditor.pageSections")}
                   className="flex flex-col overflow-y-auto transition-all duration-300 ease-in-out pr-4.5 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-sidebar-foreground/[0.03] [&::-webkit-scrollbar-thumb]:bg-sidebar-foreground/40 hover:[&::-webkit-scrollbar-thumb]:bg-primary/80 [&::-webkit-scrollbar-thumb]:rounded-full"
-                  style={{ maxHeight: sectionNavCollapsed ? 0 : 78, overflow: sectionNavCollapsed ? "hidden" : "auto" }}
+                  style={{ maxHeight: sectionNavCollapsed ? 0 : "min(40vh, 220px)", overflow: sectionNavCollapsed ? "hidden" : "auto" }}
                 >
                 {SECTIONS.map(({ key, label, icon: Icon, num }) => (
                   <div
                     key={key}
-                    id={`section-tab-${key}`}
-                    role="tab"
-                    aria-selected={activeTab === key}
-                    aria-controls={`section-panel-${key}`}
-                    tabIndex={activeTab === key ? 0 : -1}
+                    role="presentation"
                     draggable={BODY_SECTION_KEYS.includes(key) && !pendingDiff}
                     onDragStart={(event) => {
                       if (!BODY_SECTION_KEYS.includes(key) || pendingDiff) return;
@@ -1944,23 +2012,6 @@ export default function SiteEditorPage() {
                       setDragOverSection(null);
                     }}
                     onDragEnd={() => { setDraggingSection(null); setDragOverSection(null); }}
-                    onClick={() => { if (!pendingDiff && !draggingSection) selectSection(key, true); }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!pendingDiff) selectSection(key, true); return; }
-                      const tabs = SECTIONS.map((s) => s.key);
-                      const idx = tabs.indexOf(key);
-                      if (idx < 0) return;
-                      let next = idx;
-                      if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (idx + 1) % tabs.length;
-                      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (idx - 1 + tabs.length) % tabs.length;
-                      else if (e.key === "Home") next = 0;
-                      else if (e.key === "End") next = tabs.length - 1;
-                      else return;
-                      e.preventDefault();
-                      const nextKey = tabs[next];
-                      selectSection(nextKey, true);
-                      (document.getElementById(`section-tab-${nextKey}`) as HTMLElement | null)?.focus();
-                    }}
                     className={`group flex items-center gap-1.5 px-2.5 py-1 cursor-pointer transition-colors ${activeTab === key
                       ? "bg-primary/15 text-primary"
                       : dragOverSection === key
@@ -1972,12 +2023,20 @@ export default function SiteEditorPage() {
                             : "hover:bg-sidebar-muted"
                       }`}
                   >
+                    <div
+                      id={`section-tab-${key}`}
+                      role="tab"
+                      aria-selected={activeTab === key}
+                      tabIndex={activeTab === key ? 0 : -1}
+                      onClick={() => { if (!pendingDiff && !draggingSection) selectSection(key, true); }}
+                      onKeyDown={onSectionTabKeyDown(key)}
+                      className="flex min-w-0 flex-1 items-center gap-1.5"
+                    >
                     <GripVertical className={`h-2.5 w-2.5 shrink-0 ${BODY_SECTION_KEYS.includes(key) ? "text-sidebar-muted-foreground group-hover:text-sidebar-foreground" : "text-sidebar-foreground"}`} />
                     <Icon className={`w-3 h-3 shrink-0 ${activeTab === key ? "text-primary" : "text-sidebar-muted-foreground group-hover:text-sidebar-foreground"}`} />
                     {(() => {
                       const sectionStatus: SectionStatus = BODY_SECTION_KEYS.includes(key) ? getSectionStatus(key, designToken, content) : "visible";
                       const isNotInPlan = sectionStatus === "not-in-plan";
-                      const isHiddenEmpty = sectionStatus === "hidden-empty";
                       const isHidden = hiddenSections.includes(key);
                       const STATUS_BADGE: Partial<Record<SectionStatus, { key: string; fallback: string; cls: string }>> = {
                         "hidden-empty": { key: "dashboard.sitesEditor.statusEmpty", fallback: "Kosong", cls: "bg-amber-500/15 text-amber-500" },
@@ -2004,33 +2063,37 @@ export default function SiteEditorPage() {
                               Pro
                             </span>
                           )}
-                          {!["header", "footer", "seo"].includes(key) && (
-                            isNotInPlan ? (
-                              <button
-                                type="button"
-                                onClick={(e) => { e.stopPropagation(); addSectionToPlan(key); }}
-                                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); addSectionToPlan(key); } }}
-                                title={t("dashboard.sitesEditor.addToPage")}
-                                className="p-0.5 rounded transition-colors cursor-pointer shrink-0 text-sky-400 hover:text-sky-300"
-                              >
-                                <Plus className="w-2.5 h-2.5" />
-                              </button>
-                            ) : (
-                              <div
-                                role="button" tabIndex={0}
-                                onClick={(e) => { e.stopPropagation(); toggleSectionVisibility(key); }}
-                                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); toggleSectionVisibility(key); } }}
-                                title={isHidden ? t("dashboard.sitesEditor.show") : t("dashboard.sitesEditor.hide")}
-                                className="p-0.5 rounded transition-colors cursor-pointer shrink-0"
-                              >
-                                {isHidden
-                                  ? <EyeOff className="w-2.5 h-2.5 text-sidebar-muted-foreground" />
-                                  : <Eye className="w-2.5 h-2.5 text-sidebar-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                                }
-                              </div>
-                            )
-                          )}
                         </>
+                      );
+                    })()}
+                    </div>
+                    {!["header", "footer", "seo"].includes(key) && (() => {
+                      const sectionStatus: SectionStatus = BODY_SECTION_KEYS.includes(key) ? getSectionStatus(key, designToken, content) : "visible";
+                      const isNotInPlan = sectionStatus === "not-in-plan";
+                      const isHidden = hiddenSections.includes(key);
+                      return isNotInPlan ? (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); addSectionToPlan(key); }}
+                          aria-label={t("dashboard.sitesEditor.addToPage")}
+                          title={t("dashboard.sitesEditor.addToPage")}
+                          className="p-0.5 rounded transition-colors cursor-pointer shrink-0 text-sky-400 hover:text-sky-300"
+                        >
+                          <Plus className="w-2.5 h-2.5" />
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); toggleSectionVisibility(key); }}
+                          aria-label={isHidden ? t("dashboard.sitesEditor.show") : t("dashboard.sitesEditor.hide")}
+                          title={isHidden ? t("dashboard.sitesEditor.show") : t("dashboard.sitesEditor.hide")}
+                          className="p-0.5 rounded transition-colors cursor-pointer shrink-0"
+                        >
+                          {isHidden
+                            ? <EyeOff className="w-2.5 h-2.5 text-sidebar-muted-foreground" />
+                            : <Eye className="w-2.5 h-2.5 text-sidebar-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                          }
+                        </button>
                       );
                     })()}
                     <div className="flex items-center gap-1 shrink-0">
@@ -2428,9 +2491,8 @@ export default function SiteEditorPage() {
                 </div>
                 <div
                   className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 relative"
-                  id={editorTab === "content" ? `section-panel-${activeTab}` : undefined}
-                  role={editorTab === "content" ? "tabpanel" : undefined}
-                  aria-labelledby={editorTab === "content" ? `section-tab-${activeTab}` : undefined}
+                  role={editorTab === "content" ? "region" : undefined}
+                  aria-label={editorTab === "content" ? t("dashboard.sitesEditor.pageSections") : undefined}
                 >
                   {pendingDiff ? (
                     <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-sidebar/95 p-6 text-center">
@@ -2523,6 +2585,7 @@ export default function SiteEditorPage() {
                     language={siteDetails?.language}
                     fieldUndoStacks={fieldUndoStacks}
                     undoField={undoField}
+                    onSelectSection={selectSection}
                   />
                   )}
 
@@ -3489,6 +3552,7 @@ export default function SiteEditorPage() {
                     language={siteDetails?.language}
                     fieldUndoStacks={fieldUndoStacks}
                     undoField={undoField}
+                    onSelectSection={selectSection}
                   />
                   )}
                 </>
@@ -4009,6 +4073,66 @@ export default function SiteEditorPage() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </Dialog>
+
+        {/* ── Content Version Conflict Dialog ── */}
+        <Dialog
+          open={conflictOpen}
+          onOpenChange={setConflictOpen}
+          title={locale === "en" ? "Content changed elsewhere" : "Konten diubah di sesi lain"}
+        >
+          <div className="space-y-4">
+            <p className="text-xs text-muted-foreground">
+              {locale === "en"
+                ? "This site was updated in another tab or by another user. Choose whether to load the latest version or overwrite it with your current edits."
+                : "Situs ini telah diperbarui di tab lain atau oleh pengguna lain. Pilih untuk memuat versi terbaru atau menimpanya dengan perubahan Anda saat ini."}
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={async () => {
+                  if (!token || !activeTenantId || !siteId) return;
+                  try {
+                    const res = await request<any>(`/sites/${siteId}/content`, {
+                      headers: { "X-Tenant-ID": activeTenantId.toString() },
+                    }, token);
+                    const nextContent = stripRegeneratedMarkers(res.data?.content || {});
+                    const nextDesignToken = res.data?.design_token || null;
+                    contentVersionRef.current = typeof res.data?.content_version === "number" ? res.data.content_version : null;
+                    setContent(nextContent);
+                    if (nextDesignToken) setDesignToken(nextDesignToken);
+                    lastSavedRef.current = { content: nextContent, designToken: nextDesignToken, siteDetails };
+                    setGlobalUndo([]);
+                    setAutosaveStatus("saved");
+                    setConflictOpen(false);
+                  } catch {
+                    pushToast(t("dashboard.sitesEditor.saveFailed"), "error");
+                  }
+                }}
+              >
+                {locale === "en" ? "Load latest version" : "Muat versi terbaru"}
+              </Button>
+              <Button
+                type="button"
+                onClick={async () => {
+                  if (!token || !activeTenantId || !siteId) return;
+                  try {
+                    const res = await request<any>(`/sites/${siteId}/content`, {
+                      headers: { "X-Tenant-ID": activeTenantId.toString() },
+                    }, token);
+                    contentVersionRef.current = typeof res.data?.content_version === "number" ? res.data.content_version : null;
+                    setConflictOpen(false);
+                    await requestSaveRef.current();
+                  } catch {
+                    pushToast(t("dashboard.sitesEditor.saveFailed"), "error");
+                  }
+                }}
+              >
+                {locale === "en" ? "Overwrite with mine" : "Timpa dengan versi saya"}
+              </Button>
             </div>
           </div>
         </Dialog>

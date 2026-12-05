@@ -11,6 +11,7 @@ import { useActiveTenant } from "@/lib/tenant-store";
 import { isReservedSubdomain } from "@/lib/subdomain";
 import { BASE_DOMAIN } from "@/lib/site-config";
 import ModerationBlock, { type ModerationViolation } from "@/components/moderation-block";
+import { SAMPLE_LABEL_KEYS } from "@/lib/sample-content";
 
 export interface PublishModalProps {
   site: {
@@ -67,32 +68,8 @@ export default function PublishModal({ site, siteId, onConfirm, onCancel, loadin
       active = false;
     };
   }, [siteId, token, activeTenantId]);
-  const exampleLabel = (key: string): string => {
-    switch (key) {
-      case "testimonials":
-        return t("dashboard.sites.publishExampleTestimonials");
-      case "stats":
-        return t("dashboard.sites.publishExampleStats");
-      case "partners":
-        return t("dashboard.sites.publishExamplePartners");
-      case "about.milestones":
-        return t("dashboard.sites.publishExampleMilestones");
-      case "works":
-        return t("dashboard.sites.publishExampleWorks");
-      case "skills":
-        return t("dashboard.sites.publishExampleSkills");
-      case "gallery":
-        return t("dashboard.sites.publishExampleGallery");
-      case "pricing":
-        return t("dashboard.sites.publishExamplePricing");
-      case "payments":
-        return t("dashboard.sites.publishExamplePayments");
-      case "cta.trust_signal":
-        return t("dashboard.sites.publishExampleTrustSignal");
-      default:
-        return key;
-    }
-  };
+  const exampleLabel = (key: string): string =>
+    SAMPLE_LABEL_KEYS[key] ? t(SAMPLE_LABEL_KEYS[key]) : key;
   const [submitAttempted, setSubmitAttempted] = useState(false);
   // Hasil lookup server, disimpan bersama subdomain yang diperiksa agar hasil
   // lama tidak dipakai untuk input baru.

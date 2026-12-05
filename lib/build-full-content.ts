@@ -198,10 +198,11 @@ export function buildFullContent(
     about: {
       ...c.about,
       title: c.about?.title || `Tentang ${businessName}`,
-      // Fallback chain: AI body → user description → generic placeholder
+      // Fallback chain: AI body → user description → neutral line (no claims:
+      // fallback text can be published, so it must not invent experience or reputation)
       // Prevents blank paragraphs when AI returned empty string and user skipped description
       body: c.about?.body || description ||
-        `${businessName} hadir untuk memberikan layanan terbaik bagi Anda. Kami berkomitmen menghadirkan pengalaman yang memuaskan dan terpercaya bagi setiap pelanggan.`,
+        `Selamat datang di ${businessName}. Hubungi kami untuk informasi lebih lanjut.`,
       image_url: c.about?.image_url || "",
     },
     benefits: {
@@ -212,9 +213,9 @@ export function buildFullContent(
       items: (c.benefits?.items && c.benefits.items.length > 0)
         ? c.benefits.items
         : [
-          { title: "Layanan Terpercaya", description: `${businessName} mengutamakan kepuasan pelanggan dalam setiap langkah pelayanan.`, icon: "shield" },
-          { title: "Pengalaman Teruji", description: "Sudah melayani banyak pelanggan dengan hasil yang konsisten dan memuaskan.", icon: "star" },
-          { title: "Mudah Dihubungi", description: "Tim kami siap membantu Anda kapan saja melalui berbagai saluran komunikasi.", icon: "message-circle" },
+          { title: "Layanan Kami", description: `Tanyakan layanan dan pilihan yang tersedia di ${businessName}.`, icon: "shield" },
+          { title: "Konsultasi", description: "Sampaikan kebutuhan Anda, kami bantu arahkan.", icon: "star" },
+          { title: "Hubungi Kami", description: "Gunakan kontak yang tersedia di halaman ini.", icon: "message-circle" },
         ],
     },
     testimonials: {
@@ -244,7 +245,7 @@ export function buildFullContent(
     footer: {
       ...c.footer,
       brand_name: businessName,
-      tagline: c.footer?.tagline || description || `Layanan terbaik dari ${businessName} untuk Anda.`,
+      tagline: c.footer?.tagline || description || `Selamat datang di ${businessName}.`,
       copyright_text: c.footer?.copyright_text
         ? c.footer.copyright_text.replace(/\b20[12][0-9]\b/g, (y: string) => {
             const yr = parseInt(y, 10);

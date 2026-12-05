@@ -5,6 +5,7 @@ import type { AboutVariantProps } from "./classic";
 import { resolveVariant } from "../variant-meta";
 import { ABOUT_VARIANTS } from "./variants";
 import { ExampleBadgeWrap } from "../example-badge";
+import { stampSample } from "@/lib/sample-content";
 
 export default function AboutSection({
   about,
@@ -23,21 +24,21 @@ export default function AboutSection({
     if (!onUpdateField) return;
     if (variant === "timeline" || variant === "milestone-showcase") {
       const milestones = [...(about?.milestones || [])];
-      milestones.push({
+      milestones.push(stampSample("about.milestones", {
         year: String(new Date().getFullYear()),
         title: "Pencapaian Baru",
         description: "Deskripsi pencapaian atau momen penting.",
-      });
+      }));
       onUpdateField("about", "milestones", milestones);
       return;
     }
     if (variant === "team-grid") {
       const members = [...(about?.team_members || [])];
-      members.push({
+      members.push(stampSample("about.team_members", {
         name: "Nama Anggota",
         role: "Spesialis / Posisi",
         photo_url: null,
-      });
+      }));
       onUpdateField("about", "team_members", members);
       return;
     }

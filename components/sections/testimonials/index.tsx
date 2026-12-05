@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { resolveVariant } from "../variant-meta";
 import { testimonialsStrings } from "./testimonials-strings";
 import { TESTIMONIALS_VARIANTS } from "./variants";
+import { stampSample } from "@/lib/sample-content";
 
 export type TestimonialVariantProps = {
   testimonials: TemplateProps["content"]["testimonials"];
@@ -55,7 +56,7 @@ export default function TestimonialsSection({
     if (!onUpdateField) return;
     const isEN = effectiveLang.toLowerCase().startsWith("en");
     const items = [...(testimonials?.items ?? [])];
-    items.push({
+    items.push(stampSample("testimonials", {
       quote: isEN
         ? "Very friendly and professional service, the results exceeded our expectations!"
         : "Pelayanan sangat ramah, profesional, dan hasil yang diberikan sangat memuaskan!",
@@ -63,7 +64,7 @@ export default function TestimonialsSection({
       role: L.client,
       avatar_initials: L.avatarInitials,
       avatar_color: "var(--dt-primary)",
-    });
+    }));
     onUpdateField("testimonials", "items", items);
   }, [testimonials?.items, onUpdateField, effectiveLang]);
 

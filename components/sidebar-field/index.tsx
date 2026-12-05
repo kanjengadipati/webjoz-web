@@ -117,7 +117,10 @@ export function SidebarField({
       setAiError(err?.message || (isEN ? "AI could not rewrite this text." : "AI gagal menulis ulang teks."));
     } finally {
       setAiWriting(false);
-      inputRef.current?.focus();
+      const active = document.activeElement;
+      if (!active || active === document.body || active === (e.currentTarget as Element)) {
+        inputRef.current?.focus({ preventScroll: true });
+      }
     }
   };
 

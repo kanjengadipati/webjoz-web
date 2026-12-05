@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { SIDEBAR_FIELD_CLASS } from "./shared";
 import { SidebarField } from "@/components/sidebar-field";
 import type { BaseSectionFormProps } from "./types";
+import { stampSample } from "@/lib/sample-content";
 
 export function PartnersSectionForm({
   content,
@@ -75,7 +76,7 @@ export function PartnersSectionForm({
             onClick={() => {
               const items = [
                 ...(content.partners?.items || []),
-                { name: "Nama Brand", category: "", url: null, logo_url: null },
+                stampSample("partners", { name: "Nama Brand", category: "", url: null, logo_url: null }),
               ];
               updateField("partners", "items", items);
             }}

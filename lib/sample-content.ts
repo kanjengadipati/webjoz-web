@@ -1,0 +1,263 @@
+// Konten contoh: klaim yang ditulis sistem/AI dan belum tentu benar. Tampil di
+// editor, tidak ikut terbit sampai pemilik mengubahnya atau menyatakannya benar.
+//
+// Cermin dari api: internal/modules/site/sample_content.go (di sana publish
+// benar-benar ditegakkan). Aturan, urutan, dan sidik jari WAJIB identik;
+// dijaga oleh scripts/sample-content.test.mjs memakai fixtures yang sama.
+//
+// Tanda = sidik jari isi, jadi mengedit isi otomatis membuatnya bukan contoh.
+
+export const SAMPLE_KEY = "_sample";
+export const SAMPLE_FIELDS_KEY = "_sample_fields";
+
+type Kind = "list" | "object" | "field";
+
+interface SampleRule {
+  key: string;
+  section: string;
+  kind: Kind;
+  path: string[];
+  hashed?: string[];
+  /** Bila diisi, hanya field ini yang tidak terbit; item tetap tayang. */
+  strip?: string[];
+}
+
+const PRICE_FIELDS = ["price", "price_amount", "price_display", "price_label", "price_note",
+  "promo_price", "promo_price_amount", "promo_price_display", "discount_label", "badge", "variant_groups"];
+
+const list = (key: string, section: string, path: string[], hashed: string[], strip?: string[]): SampleRule =>
+  ({ key, section, kind: "list", path, hashed, strip });
+const object = (key: string, section: string, path: string[], hashed: string[]): SampleRule =>
+  ({ key, section, kind: "object", path, hashed });
+const field = (key: string, section: string, name: string): SampleRule =>
+  ({ key, section, kind: "field", path: [name] });
+
+export const SAMPLE_RULES: SampleRule[] = [
+  list("testimonials", "testimonials", ["items"], ["quote", "name", "role"]),
+  list("stats", "stats", ["items"], ["value", "label"]),
+  list("partners", "partners", ["items"], ["name", "category"]),
+  list("pricing", "pricing", ["plans"], ["name", "price", "description", "features"]),
+  list("works", "works", ["items"], ["title", "description", "image_url"]),
+  list("skills", "skills", ["groups"], ["name", "items"]),
+  list("gallery", "gallery", ["items"], ["image_url", "caption"]),
+  object("payments", "payments", [], ["title", "methods", "shipping_note", "return_policy"]),
+  list("about.milestones", "about", ["milestones"], ["year", "title", "description"]),
+  list("about.team_members", "about", ["team_members"], ["name", "role"]),
+  object("about.highlight_stats", "about", ["highlight_stat_1"], ["value", "label"]),
+  object("about.highlight_stats", "about", ["highlight_stat_2"], ["value", "label"]),
+  object("about.highlight_stats", "about", ["highlight_stat_3"], ["value", "label"]),
+  field("cta.trust_signal", "cta", "trust_signal"),
+  list("hero.stats", "hero", ["stats"], ["value", "label"]),
+  object("hero.accessory", "hero", ["accessory"], ["type", "label", "value"]),
+  field("hero.badge_text", "hero", "badge_text"),
+  field("hero.opening_hours", "hero", "opening_hours"),
+  field("contact.opening_hours", "contact", "opening_hours"),
+  list("benefits.stats", "benefits", ["items"], ["stat", "stat_label"], ["stat", "stat_label"]),
+  list("menu.prices", "menu", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS),
+  list("catalog.prices", "catalog", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS),
+];
+
+type Obj = Record<string, any>;
+const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
+
+// Daftar whitespace sama dengan strings.Fields di Go.
+const SPACES = /[\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/;
+
+function canonical(v: unknown): string {
+  if (typeof v === "string") return v.split(SPACES).filter(Boolean).join(" ");
+  if (Array.isArray(v)) return v.map(canonical).filter(Boolean).join("\x1f");
+  if (isObj(v)) {
+    return Object.keys(v)
+      .filter((k) => k !== "id" && !k.startsWith("_"))
+      .sort()
+      .map((k) => [k, canonical(v[k])])
+      .filter(([, c]) => c)
+      .map(([k, c]) => `${k}\x1e${c}`)
+      .join("\x1d");
+  }
+  return "";
+}
+
+/** FNV-1a 32-bit atas byte UTF-8; "" bila tidak ada isi yang bisa disidik. */
+export function fingerprint(value: unknown, hashed?: string[]): string {
+  let target = value;
+  if (hashed) {
+    if (!isObj(value)) return "";
+    const sub: Obj = {};
+    for (const f of hashed) sub[f] = value[f];
+    if (canonical(sub)) target = sub;
+  }
+  const c = canonical(target);
+  if (!c) return "";
+  let h = 0x811c9dc5;
+  for (const byte of new TextEncoder().encode(c)) {
+    h = Math.imul(h ^ byte, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, "0");
+}
+
+const isSampleUnit = (rule: SampleRule, unit: unknown): boolean =>
+  isObj(unit) && !!unit[SAMPLE_KEY] && unit[SAMPLE_KEY] === fingerprint(unit, rule.hashed);
+
+const isSampleFieldValue = (section: Obj, name: string): boolean => {
+  const mark = section[SAMPLE_FIELDS_KEY]?.[name];
+  return !!mark && mark === fingerprint(section[name]);
+};
+
+/** true bila item daftar milik aturan `key` masih berupa contoh. */
+export function isSampleItem(key: string, item: unknown): boolean {
+  return SAMPLE_RULES.some((r) => r.key === key && isSampleUnit(r, item));
+}
+
+/** Tandai item bawaan editor (mis. "+ Tambah") sebagai contoh. */
+export function stampSample<T extends object>(key: string, item: T): T {
+  const rule = SAMPLE_RULES.find((r) => r.key === key);
+  const mark = rule ? fingerprint(item, rule.hashed) : "";
+  return mark ? { ...item, [SAMPLE_KEY]: mark } : item;
+}
+
+export interface SampleEntry {
+  id: string;
+  key: string;
+  section: string;
+  /** Lokasi unit di dalam section ([] = section itu sendiri). */
+  path: (string | number)[];
+  preview: string;
+}
+
+function previewOf(rule: SampleRule, unit: unknown): string {
+  if (typeof unit === "string") return unit;
+  if (!isObj(unit)) return "";
+  if (rule.strip) {
+    return [unit.name ?? unit.title, rule.key === "benefits.stats" ? unit.stat : unit.price].filter(Boolean).join(" · ");
+  }
+  const pick = ["quote", "value", "name", "title", "caption", "label", "year", "shipping_note"]
+    .map((k) => unit[k])
+    .filter((v) => typeof v === "string" && v.trim());
+  return pick.slice(0, 2).join(" · ");
+}
+
+export function listSamples(content: Obj | null | undefined): SampleEntry[] {
+  const out: SampleEntry[] = [];
+  for (const rule of SAMPLE_RULES) {
+    const sec = content?.[rule.section];
+    if (!isObj(sec)) continue;
+    const add = (path: (string | number)[], unit: unknown) =>
+      out.push({
+        id: `${rule.key}:${path.join(".")}`,
+        key: rule.key,
+        section: rule.section,
+        path,
+        preview: previewOf(rule, unit),
+      });
+
+    if (rule.kind === "field") {
+      if (isSampleFieldValue(sec, rule.path[0])) add([rule.path[0]], sec[rule.path[0]]);
+    } else if (rule.kind === "object") {
+      const unit = rule.path.length ? sec[rule.path[0]] : sec;
+      if (isSampleUnit(rule, unit)) add([...rule.path], unit);
+    } else if (rule.path.length === 1) {
+      (Array.isArray(sec[rule.path[0]]) ? sec[rule.path[0]] : []).forEach((item: unknown, i: number) => {
+        if (isSampleUnit(rule, item)) add([rule.path[0], i], item);
+      });
+    } else {
+      const [outer, , inner] = rule.path;
+      (Array.isArray(sec[outer]) ? sec[outer] : []).forEach((cat: Obj, c: number) => {
+        (Array.isArray(cat?.[inner]) ? cat[inner] : []).forEach((item: unknown, i: number) => {
+          if (isSampleUnit(rule, item)) add([outer, c, inner, i], item);
+        });
+      });
+    }
+  }
+  return out;
+}
+
+export function sampleKeys(content: Obj | null | undefined): string[] {
+  return [...new Set(listSamples(content).map((e) => e.key))];
+}
+
+/** Salin sepanjang path lalu jalankan `change` pada induk elemen terakhir. */
+function editAt(root: any, path: (string | number)[], change: (parent: any, last: any) => void): any {
+  const copy = Array.isArray(root) ? [...root] : { ...root };
+  if (path.length === 1) change(copy, path[0]);
+  else copy[path[0] as any] = editAt(copy[path[0] as any], path.slice(1), change);
+  return copy;
+}
+
+const ruleFor = (entry: SampleEntry) =>
+  SAMPLE_RULES.find((r) => r.key === entry.key && (r.kind !== "object" || r.path[0] === entry.path[0]))!;
+
+/** "Sudah benar": lepas tanda, isi tidak berubah. Mengembalikan section baru. */
+export function confirmSample(section: Obj, entry: SampleEntry): Obj {
+  if (ruleFor(entry).kind === "field") {
+    const marks = { ...section[SAMPLE_FIELDS_KEY] };
+    delete marks[entry.path[0]];
+    return { ...section, [SAMPLE_FIELDS_KEY]: Object.keys(marks).length ? marks : undefined };
+  }
+  if (!entry.path.length) return { ...section, [SAMPLE_KEY]: undefined };
+  return editAt(section, entry.path, (parent, last) => {
+    const unit = { ...parent[last] };
+    delete unit[SAMPLE_KEY];
+    parent[last] = unit;
+  });
+}
+
+/**
+ * Hapus isi contoh. Untuk beberapa entri sekaligus gunakan removeSamples agar
+ * indeks daftar tidak bergeser.
+ */
+function removeSample(section: Obj, entry: SampleEntry): Obj {
+  const rule = ruleFor(entry);
+  // Tanda sengaja dibiarkan: bila pemilik undo, isinya tetap dikenali contoh.
+  if (rule.kind === "field") {
+    return { ...section, [entry.path[0]]: "" };
+  }
+  if (!entry.path.length) {
+    const next: Obj = { ...section, [SAMPLE_KEY]: undefined };
+    for (const f of rule.hashed ?? []) next[f] = undefined;
+    return next;
+  }
+  return editAt(section, entry.path, (parent, last) => {
+    if (rule.strip) {
+      const unit = { ...parent[last] };
+      delete unit[SAMPLE_KEY];
+      for (const f of rule.strip) delete unit[f];
+      parent[last] = unit;
+    } else if (Array.isArray(parent)) {
+      parent.splice(last as number, 1);
+    } else {
+      parent[last] = null;
+    }
+  });
+}
+
+export function removeSamples(section: Obj, entries: SampleEntry[]): Obj {
+  // Dari belakang: menghapus indeks besar dulu tidak menggeser indeks lain.
+  return [...entries].reverse().reduce(removeSample, section);
+}
+
+/** Kunci terjemahan nama tiap jenis contoh (dipakai panel editor & modal publish). */
+export const SAMPLE_LABEL_KEYS: Record<string, string> = Object.fromEntries(
+  Object.entries({
+    testimonials: "Testimonials",
+    stats: "Stats",
+    partners: "Partners",
+    pricing: "Pricing",
+    works: "Works",
+    skills: "Skills",
+    gallery: "Gallery",
+    payments: "Payments",
+    "about.milestones": "Milestones",
+    "about.team_members": "TeamMembers",
+    "about.highlight_stats": "HighlightStats",
+    "cta.trust_signal": "TrustSignal",
+    "hero.stats": "HeroStats",
+    "hero.accessory": "HeroAccessory",
+    "hero.badge_text": "HeroBadge",
+    "hero.opening_hours": "HeroHours",
+    "contact.opening_hours": "ContactHours",
+    "benefits.stats": "BenefitStats",
+    "menu.prices": "MenuPrices",
+    "catalog.prices": "CatalogPrices",
+  }).map(([key, name]) => [key, `dashboard.sites.publishExample${name}`]),
+);

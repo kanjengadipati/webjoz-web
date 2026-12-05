@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { SidebarField } from "@/components/sidebar-field";
 import type { BaseSectionFormProps } from "./types";
+import { stampSample } from "@/lib/sample-content";
 
 export function PricingSectionForm({
   content,
@@ -66,7 +67,7 @@ export function PricingSectionForm({
             onClick={() => {
               const plans = [
                 ...(content.pricing?.plans || []),
-                {
+                stampSample("pricing", {
                   name: "Paket Baru",
                   price: "Rp 1.000.000",
                   period: "/proyek",
@@ -76,7 +77,7 @@ export function PricingSectionForm({
                   cta_url: "#contact",
                   is_featured: false,
                   badge: null,
-                },
+                }),
               ];
               updateField("pricing", "plans", plans);
             }}
