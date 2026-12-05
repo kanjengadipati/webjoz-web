@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { SidebarField, setSidebarAiRewrite } from "@/components/sidebar-field";
+import { SidebarField, registerSidebarAiRewrite } from "@/components/sidebar-field";
 import { HeaderSectionForm } from "./forms/HeaderSectionForm";
 import { ContactSectionForm } from "./forms/ContactSectionForm";
 import { SEOSectionForm } from "./forms/SEOSectionForm";
@@ -22,6 +22,7 @@ import { Plus, Trash2, ChevronDown, ChevronUp, GripVertical, RefreshCw, Loader2,
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
 import FileUpload from "@/components/file-upload";
 import { SIDEBAR_FIELD_CLASS, SIDEBAR_FIELD_CLASS_ICON } from "@/lib/editor-field-class";
+import { LinkTypeInput } from "./forms/shared";
 import { buildWaUrl, extractWaDigits, isWhatsAppUrl, MIN_WA_DIGITS, normalizeWaDigits, waDigitsToDisplay } from "@/lib/wa-phone";
 import LocationPicker from "@/components/location-picker";
 import LocationMapPreview from "@/components/location-map-preview";
@@ -254,6 +255,17 @@ function AiImageButton({ businessType, onSelect }: AiImageButtonProps) {
 }
 
 // ─── Inline AI text generation via regenerate-section ─────────────────────────
+function toAiError(res: any, fallback: string) {
+  const e: any = new Error(res?.message || fallback);
+  e.code = res?.code;
+  return e;
+}
+
+const langRule = (lang?: string) =>
+  (lang || "").toLowerCase().startsWith("en")
+    ? " Write the result in English."
+    : " Tulis hasil dalam Bahasa Indonesia.";
+
 // Calls the section regenerate endpoint but only applies the specific field
 async function generateFieldText(
   token: string,
@@ -282,204 +294,7 @@ async function generateFieldText(
   return updated[fieldKey] ?? null;
 }
 
-interface LinkTypeInputProps {
-  urlValue: string;
-  updateUrl: (val: string) => void;
-  needsAttention: boolean;
-  fieldClass: (path: string, base: string) => string;
-  path: string;
-  label: string;
-  defaultWaNumber?: string;
-  suggestedHash?: string;
-}
 
-function LinkTypeInput({
-  urlValue,
-  updateUrl,
-  needsAttention,
-  fieldClass,
-  path,
-  label,
-  defaultWaNumber,
-  suggestedHash,
-}: LinkTypeInputProps) {
-  const { t, locale } = useI18n();
-  const isEN = locale === "en";
-  const isWa = /wa\.me|whatsapp\.com|whatsapp:\/\//i.test(urlValue);
-  const [linkType, setLinkType] = React.useState<"whatsapp" | "custom">(isWa ? "whatsapp" : "custom");
-
-  // Keep state in sync with external value
-  React.useEffect(() => {
-    const isCurrentlyWa = /wa\.me|whatsapp\.com|whatsapp:\/\//i.test(urlValue);
-    if (isCurrentlyWa && linkType !== "whatsapp") {
-      setLinkType("whatsapp");
-    } else if (!isCurrentlyWa && linkType === "whatsapp" && urlValue !== "") {
-      setLinkType("custom");
-    }
-  }, [urlValue]);
-
-  // Extract WA number
-  const getWaNumber = (url: string): string => {
-    if (!url) return "";
-    const cleaned = url.replace(/\s+/g, "");
-    const match = cleaned.match(/(?:wa\.me\/|phone=)([0-9]+)/i);
-    return match ? match[1] : "";
-  };
-
-  const [waInput, setWaInput] = React.useState(() => {
-    if (isWa) {
-      return getWaNumber(urlValue);
-    }
-    if (defaultWaNumber) {
-      return defaultWaNumber.replace(/\D/g, "");
-    }
-    return "";
-  });
-
-  React.useEffect(() => {
-    if (isWa) {
-      setWaInput(getWaNumber(urlValue));
-    } else if (defaultWaNumber && !urlValue) {
-      setWaInput(defaultWaNumber.replace(/\D/g, ""));
-    }
-  }, [urlValue, isWa, defaultWaNumber]);
-
-  const handleWaChange = (val: string) => {
-    const digitsOnly = val.replace(/\D/g, "");
-    setWaInput(digitsOnly);
-
-    let formattedDigits = digitsOnly;
-    if (formattedDigits.startsWith("0")) {
-      formattedDigits = "62" + formattedDigits.slice(1);
-    }
-
-    if (formattedDigits) {
-      updateUrl(`https://wa.me/${formattedDigits}`);
-    } else {
-      updateUrl("");
-    }
-  };
-
-  const handleTypeChange = (type: "whatsapp" | "custom") => {
-    setLinkType(type);
-    if (type === "whatsapp") {
-      let digits = waInput;
-      if (!digits && defaultWaNumber) {
-        digits = defaultWaNumber.replace(/\D/g, "");
-        setWaInput(digits);
-      }
-
-      let formattedDigits = digits;
-      if (formattedDigits.startsWith("0")) {
-        formattedDigits = "62" + formattedDigits.slice(1);
-      }
-      updateUrl(formattedDigits ? `https://wa.me/${formattedDigits}` : "https://wa.me/");
-    } else {
-      updateUrl(suggestedHash || "#contact");
-    }
-  };
-
-  const anchorPresets = [
-    { label: isEN ? "Catalog" : "Katalog", hash: "#catalog" },
-    { label: "Menu", hash: "#menu" },
-    { label: isEN ? "Contact" : "Kontak", hash: "#contact" },
-    { label: isEN ? "About" : "Tentang", hash: "#about" },
-    { label: isEN ? "Services" : "Layanan", hash: "#services" },
-  ];
-
-  return (
-    <div className="space-y-2 pt-2 border-t border-border/50 mt-2">
-      <div className="flex items-center justify-between">
-        <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
-          {isEN ? "Button Action Type" : "Tipe Aksi Tombol"}
-        </label>
-        <div className="flex p-0.5 rounded bg-muted/50 border border-border/50">
-          <button
-            type="button"
-            onClick={() => handleTypeChange("whatsapp")}
-            className={`px-2 py-0.5 text-[10px] font-medium rounded transition cursor-pointer ${
-              linkType === "whatsapp"
-                ? "bg-primary text-primary-foreground font-bold"
-                : "text-sidebar-muted-foreground hover:text-sidebar-foreground"
-            }`}
-          >
-            WhatsApp
-          </button>
-          <button
-            type="button"
-            onClick={() => handleTypeChange("custom")}
-            className={`px-2 py-0.5 text-[10px] font-medium rounded transition cursor-pointer ${
-              linkType === "custom"
-                ? "bg-primary text-primary-foreground font-bold"
-                : "text-sidebar-muted-foreground hover:text-sidebar-foreground"
-            }`}
-          >
-            {isEN ? "Custom Link" : "Link Kustom"}
-          </button>
-        </div>
-      </div>
-
-      {linkType === "whatsapp" ? (
-        <div className="space-y-1">
-          <label className="flex items-center gap-1 text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
-            {isEN ? "WhatsApp Number" : "Nomor WhatsApp"} {needsAttention && <span className="text-amber-300">⚠️</span>}
-          </label>
-          <div className="relative flex items-center">
-            <span className="absolute left-2.5 text-xs text-sidebar-subtle-foreground font-semibold select-none">+</span>
-            <input
-              id={`field-${path}`}
-              type="text"
-              inputMode="tel"
-              value={waInput}
-              onChange={(e) => handleWaChange(e.target.value)}
-              placeholder="628123456789"
-              className={fieldClass(path, SIDEBAR_FIELD_CLASS_ICON)}
-
-            />
-          </div>
-          <p className="text-[10px] text-sidebar-subtle-foreground leading-normal">
-            {isEN
-              ? "Enter phone number with country code (e.g. 628123456789 or +1...)."
-              : "Masukkan nomor dengan kode negara (cth. 628123456789 atau 08123456789)."}
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-1.5">
-          <label className="flex items-center gap-1 text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
-            {label} {needsAttention && <span className="text-amber-300">⚠️</span>}
-          </label>
-          <input
-            id={`field-${path}`}
-            type="text"
-            value={urlValue}
-            onChange={(e) => updateUrl(e.target.value)}
-            className={fieldClass(path, SIDEBAR_FIELD_CLASS)}
-            placeholder={isEN ? "#catalog, #contact, or https://..." : "#catalog, #contact, atau https://..."}
-          />
-          <div className="flex flex-wrap items-center gap-1 pt-0.5">
-            <span className="text-[10px] text-sidebar-subtle-foreground mr-0.5">
-              {isEN ? "Quick anchors:" : "Pintasan section:"}
-            </span>
-            {anchorPresets.map((preset) => (
-              <button
-                key={preset.hash}
-                type="button"
-                onClick={() => updateUrl(preset.hash)}
-                className={`px-1.5 py-0.5 text-[10px] rounded transition cursor-pointer ${
-                  urlValue === preset.hash
-                    ? "bg-primary/20 text-primary font-bold border border-primary/40 shadow-xs"
-                    : "bg-muted/40 hover:bg-muted text-sidebar-muted-foreground hover:text-sidebar-foreground border border-border/40"
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
 
 // ─── HeroSlideRow — sortable drag row untuk sidebar carousel ─────────────────
 function HeroSlideRow({ id, children }: { id: string; children: React.ReactNode }) {
@@ -557,69 +372,69 @@ export default function SectionForms({
     resolve: (val: string | null) => void;
   } | null>(null);
   const [fieldPromptInput, setFieldPromptInput] = React.useState("");
+  const fieldPromptRef = React.useRef<HTMLTextAreaElement | null>(null);
 
+  const closeFieldPrompt = (value: string | null) => {
+    fieldPromptModal?.resolve(value);
+    setFieldPromptModal(null);
+  };
 
-  // Register global AI rewrite handler for SidebarField inputs
   React.useEffect(() => {
-    if (!token || !activeTenantId || !siteId) {
-      setSidebarAiRewrite(null);
-      return;
-    }
+    if (!fieldPromptModal) return;
+    const prev = document.activeElement as HTMLElement | null;
+    // Fokus tanpa scroll-jump (hindari scrollIntoView preventScroll bug di browser lama).
+    requestAnimationFrame(() => fieldPromptRef.current?.focus({ preventScroll: true }));
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeFieldPrompt(null); };
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); prev?.focus?.(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fieldPromptModal]);
 
-    setSidebarAiRewrite(async (section: string, fieldKey: string, currentValue: string) => {
-      try {
-        const currentVariant = designToken?.layout?.section_variants?.[section];
-        const res = await request<any>(
-          "/ai/regenerate-section",
-          {
-            method: "POST",
-            body: JSON.stringify({
-              site_id: siteId,
-              section,
-              instructions: `Fokus tulis ulang hanya untuk field "${fieldKey}" agar lebih menarik, alami, dan profesional. Teks saat ini: "${currentValue}". Pertahankan panjang kalimat yang proporsional dan makna bisnisnya. Jaga field lain tetap sama persis.`,
-              tenant_id: activeTenantId,
-              section_variant: currentVariant || "",
-            }),
-          },
-          String(token)
-        );
 
-        if (res.status !== "success") {
-          throw new Error(res.message || t("dashboard.sitesEditor.aiProcessFailed") || "AI gagal memproses.");
+  // Register global AI rewrite handler for SidebarField inputs (sekali per site/tenant/token).
+  const aiCtxRef = React.useRef({ designToken, onAiSuccess, onUpgradeRequired, language, t });
+  aiCtxRef.current = { designToken, onAiSuccess, onUpgradeRequired, language, t };
+
+  React.useEffect(() => {
+    if (!token || !activeTenantId || !siteId) return;
+    return registerSidebarAiRewrite(async (section: string, fieldKey: string, currentValue: string) => {
+      const ctx = aiCtxRef.current;
+      const currentVariant = ctx.designToken?.layout?.section_variants?.[section];
+      const res = await request<any>("/ai/regenerate-section", {
+        method: "POST",
+        body: JSON.stringify({
+          site_id: siteId,
+          section,
+          instructions:
+            `Fokus tulis ulang hanya untuk field "${fieldKey}" agar lebih menarik, alami, dan profesional. ` +
+            `Teks saat ini: ${JSON.stringify(currentValue)}. Pertahankan panjang kalimat yang proporsional dan makna bisnisnya. ` +
+            `Jaga field lain tetap sama persis.${langRule(ctx.language)}`,
+          tenant_id: activeTenantId,
+          section_variant: currentVariant || "",
+        }),
+      }, String(token));
+
+      if (res.status !== "success") {
+        const errCode = (res as any).code;
+        if (errCode === "ERR_PLAN_LIMIT" || errCode === "ERR_USAGE_LIMIT") {
+          ctx.onUpgradeRequired?.();
+          throw new Error(ctx.t("dashboard.sitesEditor.upgradeRegenTitle") || "Batas AI tercapai. Silakan upgrade paket.");
         }
-
-        const updated = res.data?.section !== undefined ? res.data.section : res.data;
-        if (!updated) {
-          throw new Error("Tidak ada hasil dari AI.");
-        }
-
-        const keys = fieldKey.split(".");
-        let result: any = updated;
-        for (const k of keys) {
-          if (result == null) break;
-          result = result[k];
-        }
-
-        if (typeof result !== "string" || !result.trim()) {
-          throw new Error("Field tidak ditemukan dalam hasil AI.");
-        }
-
-        onAiSuccess?.();
-        return result;
-      } catch (err: any) {
-        if (err?.code === "ERR_PLAN_LIMIT" || err?.code === "ERR_USAGE_LIMIT") {
-          onUpgradeRequired?.();
-          throw new Error(t("dashboard.sitesEditor.upgradeRegenTitle") || "Batas AI tercapai. Silakan upgrade paket.");
-        }
-        throw err;
+        throw toAiError(res, ctx.t("dashboard.sitesEditor.aiProcessFailed") || "AI gagal memproses.");
       }
+      const updated = res.data?.section !== undefined ? res.data.section : res.data;
+      let result: any = updated;
+      for (const k of fieldKey.split(".")) {
+        if (result == null) break;
+        result = result[k];
+      }
+      if (typeof result === "string" && result.trim()) {
+        ctx.onAiSuccess?.();
+        return result;
+      }
+      throw new Error(ctx.t("dashboard.sitesEditor.aiProcessFailed") || "Field tidak ditemukan dalam hasil AI.");
     });
-
-    return () => {
-      setSidebarAiRewrite(null);
-    };
-  }, [token, activeTenantId, siteId, designToken, onAiSuccess, onUpgradeRequired, t]);
-
+  }, [token, activeTenantId, siteId]);
 
   const businessType = content?.header?.brand_name ? "" : "";
   // Extract business type from seo title or brand context as best-effort
@@ -1745,14 +1560,14 @@ export default function SectionForms({
             <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => { fieldPromptModal.resolve(null); setFieldPromptModal(null); }}
+                onClick={() => closeFieldPrompt(null)}
                 className="flex-1 h-10 rounded-xl border border-border text-[13px] font-semibold text-sidebar-muted-foreground hover:bg-sidebar-muted hover:text-sidebar-foreground transition-all cursor-pointer"
               >
-                Batal
+                {t("common.cancel")}
               </button>
               <button
                 type="button"
-                onClick={() => { fieldPromptModal.resolve(fieldPromptInput.trim()); setFieldPromptModal(null); }}
+                onClick={() => closeFieldPrompt(fieldPromptInput.trim())}
                 className="flex-1 h-10 rounded-xl bg-primary text-primary-foreground text-[13px] font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <SparkleGenAI className="h-4 w-4" />
