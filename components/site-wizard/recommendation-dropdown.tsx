@@ -62,7 +62,7 @@ function HeroRealThumb({
 }) {
   const tk = resolveTokens(designToken, opt);
   const meta = getHeroMeta(heroStyle);
-  const layout = heroStyle === "carousel" ? "full-bleed" : (meta?.wireframeLayout || "split");
+  const layout = meta?.wireframeLayout || "split";
   const name = siteName || "Site";
   const hasImg = !!heroImageUrl;
 
@@ -169,8 +169,8 @@ function HeroRealThumb({
     );
   }
 
-  // bento / mosaic: 2-col grid
-  if (layout === "bento" || layout === "mosaic") {
+  // bento: 2-col grid rata — panel info kiri + foto kanan
+  if (layout === "bento") {
     return (
       <div
         className="w-[88px] h-[72px] shrink-0 overflow-hidden grid grid-cols-2 gap-0.5 p-0.5 border border-white/10"
@@ -186,6 +186,38 @@ function HeroRealThumb({
           ) : (
             <div className="w-full h-full" style={{ background: `color-mix(in srgb, ${tk.primary} 30%, ${tk.bg})` }} />
           )}
+        </div>
+      </div>
+    );
+  }
+
+  // mosaic: 1 panel besar atas + 2 panel kecil bawah (asimetris)
+  if (layout === "mosaic") {
+    return (
+      <div
+        className="w-[88px] h-[72px] shrink-0 overflow-hidden flex flex-col gap-0.5 p-0.5 border border-white/10"
+        style={{ background: tk.bg, borderRadius: tk.radius }}
+      >
+        {/* panel besar atas */}
+        <div className="relative flex-1 overflow-hidden" style={{ borderRadius: tk.radius }}>
+          {hasImg ? (
+            <Image src={heroImageUrl!} alt="" fill sizes="88px" className="object-cover" unoptimized />
+          ) : (
+            <div className="w-full h-full" style={{ background: `color-mix(in srgb, ${tk.primary} 30%, ${tk.bg})` }} />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+          <div className="absolute bottom-0.5 left-1">
+            <span className="text-[6px] font-bold text-white line-clamp-1">{name}</span>
+          </div>
+        </div>
+        {/* dua panel kecil bawah */}
+        <div className="flex gap-0.5 h-[22px]">
+          <div className="relative flex-1 overflow-hidden" style={{ borderRadius: tk.radius, background: `color-mix(in srgb, ${tk.primary} 20%, ${tk.bg})` }}>
+            {hasImg && <Image src={heroImageUrl!} alt="" fill sizes="40px" className="object-cover opacity-70" unoptimized />}
+          </div>
+          <div className="relative w-[28px] overflow-hidden" style={{ borderRadius: tk.radius, background: `color-mix(in srgb, ${tk.primary} 40%, ${tk.bg})` }}>
+            <div className="w-full h-full" style={{ background: `color-mix(in srgb, ${tk.primary} 15%, ${tk.bg})` }} />
+          </div>
         </div>
       </div>
     );
