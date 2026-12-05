@@ -3,7 +3,9 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { X, ChevronLeft, ChevronRight, Play, Camera, Link2, Loader2, Plus, Trash2, Check } from "lucide-react";
 import type { GalleryItem, DesignToken } from "@/components/templates/types";
 import PhotoCredit from "../PhotoCredit";
-import { InlineText, DEFAULT_IMAGE_POOL } from "../../templates/shared";
+import { InlineText } from "../../templates/shared";
+import { useImageContext } from "@/components/inline-edit/image-context";
+import { pickStockPhoto } from "@/lib/stock-photo-pool";
 import { uploadImageFile } from "@/components/file-upload";
 import { createDeferredImageUrl } from "@/lib/deferred-image";
 import { useToast } from "@/components/toast-provider";
@@ -47,6 +49,8 @@ export function useGalleryUpload({
   const [urlInput, setUrlInput] = useState("");
   const urlInputRef = useRef<HTMLInputElement>(null);
   const deferUpload = !useEditorChromeEnabled();
+  const imageCtx = useImageContext();
+  const [isPickingRandom, setIsPickingRandom] = useState(false);
   const { pushToast } = useToast();
   const { t } = useI18n();
 
@@ -84,11 +88,22 @@ export function useGalleryUpload({
     [onUrl, deferUpload, pushToast]
   );
 
-  const random = useCallback(() => {
+  const random = useCallback(async () => {
+    if (isPickingRandom) return;
     collapseSheetForInlineEdit?.();
-    const chosen = DEFAULT_IMAGE_POOL[Math.floor(Math.random() * DEFAULT_IMAGE_POOL.length)];
-    onUrl(chosen);
-  }, [collapseSheetForInlineEdit, onUrl]);
+    setIsPickingRandom(true);
+    try {
+      const picked = await pickStockPhoto({
+        siteId: imageCtx.siteId,
+        archetype: imageCtx.archetype,
+        section: "gallery",
+        field: "items",
+      });
+      onUrl(picked.url);
+    } finally {
+      setIsPickingRandom(false);
+    }
+  }, [collapseSheetForInlineEdit, onUrl, isPickingRandom, imageCtx.siteId, imageCtx.archetype]);
 
   const openUrlInput = useCallback((currentUrl?: string) => {
     collapseSheetForInlineEdit?.();

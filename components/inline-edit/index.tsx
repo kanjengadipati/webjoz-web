@@ -4,6 +4,8 @@ export { EditableActionLink } from "./editable-action-link";
 export type { EditableActionLinkProps } from "./editable-action-link";
 export { EditableControlButton } from "./editable-control-button";
 export type { EditableControlButtonProps } from "./editable-control-button";
+export { ImageContextProvider, useImageContext } from "./image-context";
+export type { ImageContextValue } from "./image-context";
 
 import React, { useState, useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n/context";
@@ -14,6 +16,9 @@ import { createDeferredImageUrl } from "@/lib/deferred-image";
 import { useToast } from "@/components/toast-provider";
 import { useEditorChromeEnabled } from "@/components/sections/editor-chrome-context";
 import { useWizardRegen } from "@/components/sections/wizard-regen-context";
+import { useImageContext } from "./image-context";
+import { pickStockPhoto } from "@/lib/stock-photo-pool";
+import type { StockPhotoOrientation } from "@/lib/api/stock-photos";
 import {
   scrollEditableIntoVisibleViewport,
   watchKeyboardWhileEditing,
@@ -683,6 +688,8 @@ export interface InlineImageProps {
   isBackground?: boolean;
   overlayPosition?: "center" | "top-right" | "bottom-right" | "bottom-left" | "top-left";
   positionFieldKey?: string; // fieldKey untuk object-position (mis. "image_position")
+  creditFieldKey?: string; // fieldKey untuk kredit fotografer (mis. "image_credit")
+  orientation?: StockPhotoOrientation;
 }
 
 export const DEFAULT_IMAGE_POOL = [
@@ -716,11 +723,15 @@ export function InlineImage({
   isBackground = false,
   overlayPosition: explicitOverlayPosition,
   positionFieldKey, // fieldKey untuk object-position (mis. "image_position")
+  creditFieldKey,
+  orientation,
 }: InlineImageProps) {
   const { t, locale } = useI18n();
   const isEN = locale === "en";
+  const imageCtx = useImageContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [isPickingRandom, setIsPickingRandom] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const urlInputRef = useRef<HTMLInputElement>(null);
@@ -822,16 +833,28 @@ export function InlineImage({
     fileInputRef.current?.click();
   };
 
-  const handleRandomPhoto = (e: React.MouseEvent | React.TouchEvent) => {
+  const handleRandomPhoto = async (e: React.MouseEvent | React.TouchEvent) => {
     e.stopPropagation();
     e.preventDefault();
+    if (isPickingRandom) return;
     collapseSheetForInlineEdit?.();
-    const currentSrc = src || "";
-    const available = DEFAULT_IMAGE_POOL.filter((u) => u !== currentSrc);
-    const chosen =
-      available[Math.floor(Math.random() * available.length)] ||
-      DEFAULT_IMAGE_POOL[0];
-    onUpdateField(section, fieldKey, chosen);
+    setIsPickingRandom(true);
+    try {
+      const picked = await pickStockPhoto({
+        siteId: imageCtx.siteId,
+        archetype: imageCtx.archetype,
+        section,
+        field: fieldKey,
+        orientation,
+        currentUrl: src ?? undefined,
+      });
+      onUpdateField(section, fieldKey, picked.url);
+      if (creditFieldKey) {
+        onUpdateField(section, creditFieldKey, picked.credit);
+      }
+    } finally {
+      setIsPickingRandom(false);
+    }
   };
 
   const handleOpenUrlInput = (e: React.MouseEvent | React.TouchEvent) => {
@@ -852,6 +875,9 @@ export function InlineImage({
     const trimmed = urlInput.trim();
     if (trimmed) {
       onUpdateField(section, fieldKey, trimmed);
+      if (creditFieldKey) {
+        onUpdateField(section, creditFieldKey, null);
+      }
     }
     setShowUrlInput(false);
   };
@@ -883,6 +909,9 @@ export function InlineImage({
       } else {
         const secureUrl = await uploadImageFile(file);
         onUpdateField(section, fieldKey, secureUrl);
+      }
+      if (creditFieldKey) {
+        onUpdateField(section, creditFieldKey, null);
       }
     } catch (err) {
       console.error("Upload image error:", err);
@@ -961,10 +990,16 @@ export function InlineImage({
             <button
               type="button"
               onClick={handleRandomPhoto}
-              title={isEN ? "Random photo (Unsplash)" : "Foto acak (Unsplash)"}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-background/80 hover:bg-background border border-border shadow-xs text-foreground transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              disabled={isPickingRandom}
+              aria-busy={isPickingRandom}
+              title={isEN ? "Random stock photo" : "Foto stok acak"}
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-background/80 hover:bg-background border border-border shadow-xs text-foreground transition-all hover:scale-105 active:scale-95 cursor-pointer disabled:opacity-50"
             >
-              <SparkleGenAI className="w-3 h-3 text-foreground" />
+              {isPickingRandom ? (
+                <Loader2 className="w-3 h-3 text-foreground animate-spin" />
+              ) : (
+                <SparkleGenAI className="w-3 h-3 text-foreground" />
+              )}
               <span>{isEN ? "Random" : "Acak"}</span>
             </button>
             <button
@@ -1102,11 +1137,16 @@ export function InlineImage({
                 onClick={handleRandomPhoto}
                 onPointerDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
-                disabled={uploading}
-                title={isEN ? "Change random photo (Unsplash)" : "Ganti foto acak (Unsplash)"}
+                disabled={uploading || isPickingRandom}
+                aria-busy={isPickingRandom}
+                title={isEN ? "Change random stock photo" : "Ganti foto stok acak"}
                 className="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900/90 text-slate-300 hover:text-white shadow-xl border border-white/20 hover:bg-slate-950 hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50 backdrop-blur-md"
               >
-                <SparkleGenAI className="w-3.5 h-3.5 text-slate-300" />
+                {isPickingRandom ? (
+                  <Loader2 className="w-3.5 h-3.5 text-slate-300 animate-spin" />
+                ) : (
+                  <SparkleGenAI className="w-3.5 h-3.5 text-slate-300" />
+                )}
               </button>
 
               {/* Quick URL Input Button */}
