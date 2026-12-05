@@ -8,6 +8,7 @@ import LocationMapPreview from "@/components/location-map-preview";
 import { getEnabledMapTiles } from "@/lib/design-assets-config";
 import { request } from "@/lib/api/client";
 import { SIDEBAR_FIELD_CLASS } from "./shared";
+import { buildWaUrl, isWhatsAppUrl } from "@/lib/wa-phone";
 import type { BaseSectionFormProps } from "./types";
 
 const ALL_MAP_TILES = [
@@ -101,21 +102,18 @@ export function ContactSectionForm({
         <input
           id="field-contact.phone"
           type="text"
+          inputMode="tel"
           value={content.contact.phone || ""}
           onChange={(e) => {
-            const val = e.target.value;
+            const val = e.target.value.replace(/[^\d+\s-]/g, "");
             updateField("contact", "phone", val);
-            const digits = val.replace(/\D/g, "");
-            if (digits) {
-              let formattedDigits = digits;
-              if (formattedDigits.startsWith("0")) {
-                formattedDigits = "62" + formattedDigits.slice(1);
+            const waUrl = buildWaUrl(val);
+            if (waUrl) {
+              if (isWhatsAppUrl(content.hero?.cta_url || "")) {
+                updateField("hero", "cta_url", waUrl);
               }
-              if (/wa\.me|whatsapp\.com/i.test(content.hero?.cta_url || "")) {
-                updateField("hero", "cta_url", `https://wa.me/${formattedDigits}`);
-              }
-              if (/wa\.me|whatsapp\.com/i.test(content.cta?.button_url || "")) {
-                updateField("cta", "button_url", `https://wa.me/${formattedDigits}`);
+              if (isWhatsAppUrl(content.cta?.button_url || "")) {
+                updateField("cta", "button_url", waUrl);
               }
             }
           }}
@@ -362,4 +360,3 @@ export function ContactSectionForm({
     </div>
   );
 }
-

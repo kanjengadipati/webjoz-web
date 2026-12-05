@@ -1672,7 +1672,7 @@ export default function SiteEditorPage() {
     }));
 
   const pageOrderSections = SECTIONS;
-  const quality = collectQualityIssues(content);
+  const quality = collectQualityIssues(content, locale);
   const issuePaths = new Set(quality.issues.map((issue) => issue.path));
   const activeSuggestions = getAiSuggestions(locale, activeTab);
   const aiPlaceholder = activeSuggestions[0] || t("dashboard.sitesEditor.aiPlaceholder");

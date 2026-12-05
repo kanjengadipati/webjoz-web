@@ -22,6 +22,7 @@ import { Plus, Trash2, ChevronDown, ChevronUp, GripVertical, RefreshCw, Loader2,
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
 import FileUpload from "@/components/file-upload";
 import { SIDEBAR_FIELD_CLASS, SIDEBAR_FIELD_CLASS_ICON } from "@/lib/editor-field-class";
+import { buildWaUrl, extractWaDigits, isWhatsAppUrl, MIN_WA_DIGITS, normalizeWaDigits, waDigitsToDisplay } from "@/lib/wa-phone";
 import LocationPicker from "@/components/location-picker";
 import LocationMapPreview from "@/components/location-map-preview";
 import { GoogleSnippetPreview } from "@/components/google-snippet-preview";
@@ -1247,12 +1248,14 @@ export default function SectionForms({
             />
           </div>
           <LinkTypeInput
-            urlValue={content.hero.cta_url || ""}
+            urlValue={content.hero?.cta_url || ""}
             updateUrl={(val) => {
               updateField("hero", "cta_url", val);
-              const waNumber = val.replace(/\s+/g, "").match(/(?:wa\.me\/|phone=)([0-9]+)/i)?.[1] || "";
-              if (waNumber && (!content.contact?.phone || isPlaceholderValue(content.contact.phone, "phone"))) {
-                updateField("contact", "phone", "0" + waNumber.slice(2));
+              const digits = extractWaDigits(val);
+              const phone = content.contact?.phone;
+              // Isi nomor kontak hanya jika nomor sudah lengkap dan kontak masih kosong/placeholder.
+              if (digits.length >= MIN_WA_DIGITS && (!phone || isPlaceholderValue(phone, "phone"))) {
+                updateField("contact", "phone", waDigitsToDisplay(digits));
               }
             }}
             needsAttention={needsAttention("hero.cta_url")}

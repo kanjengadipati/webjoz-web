@@ -76,6 +76,7 @@ export const AI_SUGGESTIONS: Record<string, string[]> = {
   "hero-effect":["Buat efek visual lebih dramatis", "Tambahkan parallax halus pada latar", "Percepat transisi antar elemen visual"],
   blog:         ["Buat judul artikel lebih irresistible", "Tulis opening yang langsung menahan perhatian", "Ringkas isi agar mudah dipindai"],
   floating:     ["Buat label tombol aksi lebih jelas", "Tambahkan kata urgency agar lebih sering diklik", "Sesuaikan warna tombol dengan brand"],
+  preloader:    ["Buat teks loading lebih ramah", "Selaraskan preloader dengan identitas brand", "Persingkat durasi agar tidak mengganggu pengunjung"],
 };
 
 export const AI_SUGGESTIONS_EN: Record<string, string[]> = {
@@ -100,6 +101,7 @@ export const AI_SUGGESTIONS_EN: Record<string, string[]> = {
   "hero-effect":["Make the visual effect more dramatic", "Add a subtle parallax to the background", "Speed up the transition between visual elements"],
   blog:         ["Make the article title more irresistible", "Write an opening that holds attention right away", "Tighten the body so it is easy to skim"],
   floating:     ["Make the action button label clearer", "Add urgency so it gets more clicks", "Match the button colour to the brand"],
+  preloader:    ["Make the loading text friendlier", "Match the preloader to the brand identity", "Shorten the duration so it doesn't annoy visitors"],
 };
 
 export const getSectionLabel = (section: string, locale?: string): string => {
@@ -111,7 +113,7 @@ export const getSectionLabel = (section: string, locale?: string): string => {
 export const getAiSuggestions = (locale: string | undefined, section: string): string[] => {
   const isEn = locale?.toLowerCase() === "en";
   const map = isEn ? AI_SUGGESTIONS_EN : AI_SUGGESTIONS;
-  return map[section] ?? map.hero;
+  return map[section] ?? [];
 };
 
 export const getOrderedSections = (designToken: any, content?: any, hiddenByAdmin: string[] = []) => {
@@ -134,125 +136,103 @@ export const getOrderedSections = (designToken: any, content?: any, hiddenByAdmi
 
 export const cloneData = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 
+const PLACEHOLDER_SUBSTRINGS = [
+  "placeholder", "lorem", "loremflickr.com", "picsum.photos",
+  "email@domain.com", "you@mail.com", "08xx", "08123456789", "https://...",
+];
+// Kata generik: hanya placeholder bila isi field *hanya* kata itu / diawali penanda contoh.
+const PLACEHOLDER_EXACT = new Set(["contoh", "cth.", "alamat", "address", "example"]);
+const PLACEHOLDER_PREFIX_RE = /^(contoh|cth\.?|example|e\.g\.)(\s|:|$)/i;
+const URL_KEYS = ["cta_url", "button_url"];
+const VALID_URL_RE = /^(https?:\/\/|\/|#|mailto:|tel:|whatsapp:)/i; // "/kontak" relatif kini valid
+
 export const isPlaceholderValue = (value: any, key = "") => {
   if (typeof value !== "string") return false;
-  const normalized = value.trim().toLowerCase();
+  const raw = value.trim();
+  const normalized = raw.toLowerCase();
   if (!normalized) return true;
-  if (["cta_url", "button_url"].includes(key) && !/^https?:\/\/|^#|^mailto:|^tel:|^whatsapp:/i.test(value.trim())) return true;
-  return [
-    "placeholder",
-    "lorem",
-    "loremflickr.com",
-    "picsum.photos",
-    "contoh",
-    "cth.",
-    "email@domain.com",
-    "you@mail.com",
-    "08xx",
-    "08123456789",
-    "alamat",
-    "https://...",
-  ].some((needle) => normalized.includes(needle));
+  if (URL_KEYS.includes(key) && !VALID_URL_RE.test(raw)) return true;
+  if (PLACEHOLDER_EXACT.has(normalized)) return true;
+  if (PLACEHOLDER_PREFIX_RE.test(raw)) return true;
+  return PLACEHOLDER_SUBSTRINGS.some((needle) => normalized.includes(needle));
 };
 
-export const collectQualityIssues = (content: any) => {
-  const fields: Array<{ path: string; label: string; value: any; required?: boolean }> = [
-    { path: "header.brand_name", label: "Nama brand", value: content?.header?.brand_name, required: true },
-    { path: "header.nav_cta_text", label: "CTA navigasi", value: content?.header?.nav_cta_text, required: true },
-    { path: "hero.headline", label: "Headline hero", value: content?.hero?.headline, required: true },
-    { path: "hero.subheadline", label: "Subheadline hero", value: content?.hero?.subheadline, required: true },
-    { path: "hero.cta_text", label: "Teks CTA hero", value: content?.hero?.cta_text, required: true },
-    { path: "hero.cta_url", label: "URL CTA hero", value: content?.hero?.cta_url, required: true },
-    { path: "about.title", label: "Judul tentang", value: content?.about?.title, required: true },
-    { path: "about.body", label: "Deskripsi tentang", value: content?.about?.body, required: true },
-    { path: "benefits.title", label: "Judul benefit", value: content?.benefits?.title, required: true },
-    { path: "cta.headline", label: "Headline CTA", value: content?.cta?.headline, required: true },
-    { path: "cta.button_text", label: "Teks tombol CTA", value: content?.cta?.button_text, required: true },
-    { path: "cta.button_url", label: "URL tombol CTA", value: content?.cta?.button_url, required: true },
-    { path: "contact.title", label: "Judul kontak", value: content?.contact?.title, required: true },
-    { path: "contact.phone", label: "Nomor WhatsApp", value: content?.contact?.phone },
+export type QualityField = { path: string; label: string; value: any; required?: boolean };
+
+export const buildQualityFields = (content: any, locale?: string): QualityField[] => {
+  const en = (locale || "").toLowerCase().startsWith("en");
+  const L = (id: string, enText: string) => (en ? enText : id);
+  const fields: QualityField[] = [
+    { path: "header.brand_name", label: L("Nama brand", "Brand name"), value: content?.header?.brand_name, required: true },
+    { path: "header.nav_cta_text", label: L("CTA navigasi", "Nav CTA"), value: content?.header?.nav_cta_text, required: true },
+    { path: "hero.headline", label: L("Headline hero", "Hero headline"), value: content?.hero?.headline, required: true },
+    { path: "hero.subheadline", label: L("Subheadline hero", "Hero subheadline"), value: content?.hero?.subheadline, required: true },
+    { path: "hero.cta_text", label: L("Teks CTA hero", "Hero CTA text"), value: content?.hero?.cta_text, required: true },
+    { path: "hero.cta_url", label: L("URL CTA hero", "Hero CTA URL"), value: content?.hero?.cta_url, required: true },
+    { path: "about.title", label: L("Judul tentang", "About title"), value: content?.about?.title, required: true },
+    { path: "about.body", label: L("Deskripsi tentang", "About description"), value: content?.about?.body, required: true },
+    { path: "benefits.title", label: L("Judul benefit", "Benefits title"), value: content?.benefits?.title, required: true },
+    { path: "cta.headline", label: L("Headline CTA", "CTA headline"), value: content?.cta?.headline, required: true },
+    { path: "cta.button_text", label: L("Teks tombol CTA", "CTA button text"), value: content?.cta?.button_text, required: true },
+    { path: "cta.button_url", label: L("URL tombol CTA", "CTA button URL"), value: content?.cta?.button_url, required: true },
+    { path: "contact.title", label: L("Judul kontak", "Contact title"), value: content?.contact?.title, required: true },
+    { path: "contact.phone", label: L("Nomor WhatsApp", "WhatsApp number"), value: content?.contact?.phone },
     // address and email are optional — never flag them
     { path: "seo.title", label: "SEO title", value: content?.seo?.title },
     { path: "seo.description", label: "SEO description", value: content?.seo?.description },
   ];
 
   (content?.benefits?.items || []).forEach((item: any, idx: number) => {
-    fields.push({ path: `benefits.items.${idx}.title`, label: `Benefit #${idx + 1}`, value: item?.title, required: true });
-    fields.push({ path: `benefits.items.${idx}.description`, label: `Deskripsi benefit #${idx + 1}`, value: item?.description, required: true });
+    fields.push({ path: `benefits.items.${idx}.title`, label: `${L("Benefit", "Benefit")} #${idx + 1}`, value: item?.title, required: true });
+    fields.push({ path: `benefits.items.${idx}.description`, label: L(`Deskripsi benefit #${idx + 1}`, `Benefit description #${idx + 1}`), value: item?.description, required: true });
   });
   (content?.faq?.items || []).forEach((item: any, idx: number) => {
-    fields.push({ path: `faq.items.${idx}.question`, label: `Pertanyaan FAQ #${idx + 1}`, value: item?.question, required: true });
-    fields.push({ path: `faq.items.${idx}.answer`, label: `Jawaban FAQ #${idx + 1}`, value: item?.answer, required: true });
+    fields.push({ path: `faq.items.${idx}.question`, label: L(`Pertanyaan FAQ #${idx + 1}`, `FAQ question #${idx + 1}`), value: item?.question, required: true });
+    fields.push({ path: `faq.items.${idx}.answer`, label: L(`Jawaban FAQ #${idx + 1}`, `FAQ answer #${idx + 1}`), value: item?.answer, required: true });
   });
   (content?.works?.items || []).forEach((item: any, idx: number) => {
-    fields.push({ path: `works.items.${idx}.title`, label: `Proyek #${idx + 1}`, value: item?.title, required: true });
-    fields.push({ path: `works.items.${idx}.description`, label: `Deskripsi proyek #${idx + 1}`, value: item?.description });
-    fields.push({ path: `works.items.${idx}.image_url`, label: `Gambar proyek #${idx + 1}`, value: item?.image_url });
+    fields.push({ path: `works.items.${idx}.title`, label: L(`Proyek #${idx + 1}`, `Project #${idx + 1}`), value: item?.title, required: true });
+    fields.push({ path: `works.items.${idx}.description`, label: L(`Deskripsi proyek #${idx + 1}`, `Project description #${idx + 1}`), value: item?.description });
+    fields.push({ path: `works.items.${idx}.image_url`, label: L(`Gambar proyek #${idx + 1}`, `Project image #${idx + 1}`), value: item?.image_url });
   });
+  return fields;
+};
 
-  // Only flag required fields OR non-empty optional fields that contain placeholder text
-  const issues = fields.filter((field) => {
-    if (!field.required && (!field.value || field.value === "")) return false;
-    if (!field.required && typeof field.value !== "string") return false;
-    const parts = field.path.split(".");
-    return isPlaceholderValue(field.value, parts[parts.length - 1]);
-  });
+const isBadQualityField = (field: QualityField) => {
+  if (!field.required && (!field.value || field.value === "")) return false;
+  if (!field.required && typeof field.value !== "string") return false;
+  const parts = field.path.split(".");
+  return isPlaceholderValue(field.value, parts[parts.length - 1]);
+};
+
+export const collectQualityIssues = (content: any, locale?: string) => {
+  const fields = buildQualityFields(content, locale);
+  const issues = fields.filter(isBadQualityField);
   const score = fields.length ? Math.max(0, Math.round(((fields.length - issues.length) / fields.length) * 100)) : 100;
   return { score, issues };
 };
 
 /** Returns issues that belong to a specific section (e.g. "hero", "about"). */
-export const getSectionQualityIssues = (content: any, section: string) => {
-  const { issues } = collectQualityIssues(content);
-  return issues.filter((issue) => issue.path.startsWith(section + "."));
-};
+export const getSectionQualityIssues = (content: any, section: string, locale?: string) =>
+  collectQualityIssues(content, locale).issues.filter((issue) => issue.path.startsWith(section + "."));
 
 /** Returns quality score (0-100) for a specific section only. */
 export const getSectionScore = (content: any, section: string): number => {
-  const sectionIssues = getSectionQualityIssues(content, section);
-  const sectionFields = collectQualityIssues(content).issues.filter(() => true);
-
-  // Count how many fields belong to this section
-  const allFields: Array<{ path: string }> = [
-    { path: "header.brand_name" }, { path: "header.nav_cta_text" },
-    { path: "hero.headline" }, { path: "hero.subheadline" }, { path: "hero.cta_text" }, { path: "hero.cta_url" },
-    { path: "about.title" }, { path: "about.body" },
-    { path: "benefits.title" },
-    { path: "cta.headline" }, { path: "cta.button_text" }, { path: "cta.button_url" },
-    { path: "contact.title" }, { path: "contact.phone" },
-    { path: "seo.title" }, { path: "seo.description" },
-  ];
-
-  // Add dynamic fields
-  (content?.benefits?.items || []).forEach((_: any, idx: number) => {
-    allFields.push({ path: `benefits.items.${idx}.title` });
-    allFields.push({ path: `benefits.items.${idx}.description` });
-  });
-  (content?.faq?.items || []).forEach((_: any, idx: number) => {
-    allFields.push({ path: `faq.items.${idx}.question` });
-    allFields.push({ path: `faq.items.${idx}.answer` });
-  });
-  (content?.works?.items || []).forEach((_: any, idx: number) => {
-    allFields.push({ path: `works.items.${idx}.title` });
-    allFields.push({ path: `works.items.${idx}.description` });
-    allFields.push({ path: `works.items.${idx}.image_url` });
-  });
-
-  const relevantFields = allFields.filter((f) => f.path.startsWith(section + "."));
-  const relevantIssuePaths = new Set(sectionIssues.map((i) => i.path));
-  const bad = relevantFields.filter((f) => relevantIssuePaths.has(f.path)).length;
-  const total = relevantFields.length;
-  return total ? Math.max(0, Math.round(((total - bad) / total) * 100)) : 100;
+  const fields = buildQualityFields(content).filter((f) => f.path.startsWith(section + "."));
+  if (!fields.length) return 100;
+  const bad = fields.filter(isBadQualityField).length;
+  return Math.max(0, Math.round(((fields.length - bad) / fields.length) * 100));
 };
 
 export const summarizeDiff = (before: any, after: any) => {
   const rows: Array<{ label: string; before: string; after: string }> = [];
+  const isPrimitive = (v: any) => v == null || ["string", "number", "boolean"].includes(typeof v);
   const walk = (oldVal: any, newVal: any, path: string[] = []) => {
     if (rows.length >= 8) return;
-    if (typeof oldVal === "string" || typeof newVal === "string") {
-      if ((oldVal || "") !== (newVal || "")) {
-        rows.push({ label: path.join(" > "), before: oldVal || "", after: newVal || "" });
-      }
+    if (isPrimitive(oldVal) && isPrimitive(newVal)) {
+      const beforeStr = String(oldVal ?? "");
+      const afterStr = String(newVal ?? "");
+      if (beforeStr !== afterStr) rows.push({ label: path.join(" > "), before: beforeStr, after: afterStr });
       return;
     }
     if (Array.isArray(oldVal) || Array.isArray(newVal)) {

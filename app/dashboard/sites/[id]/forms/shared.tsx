@@ -9,8 +9,9 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { CV_UPLOAD_EXTS, uploadCvFile } from "@/components/file-upload";
-export { SIDEBAR_FIELD_CLASS, SIDEBAR_FIELD_CLASS_ICON } from "@/lib/editor-field-class";
 import { SIDEBAR_FIELD_CLASS, SIDEBAR_FIELD_CLASS_ICON } from "@/lib/editor-field-class";
+export { SIDEBAR_FIELD_CLASS, SIDEBAR_FIELD_CLASS_ICON };
+import { buildWaUrl, extractWaDigits, isWhatsAppUrl, normalizeWaDigits } from "@/lib/wa-phone";
 
 export interface LinkTypeInputProps {
   urlValue: string;
@@ -35,11 +36,11 @@ export function LinkTypeInput({
 }: LinkTypeInputProps) {
   const { t, locale } = useI18n();
   const isEN = locale === "en";
-  const isWa = /wa\.me|whatsapp\.com|whatsapp:\/\//i.test(urlValue);
+  const isWa = isWhatsAppUrl(urlValue);
   const [linkType, setLinkType] = React.useState<"whatsapp" | "custom">(isWa ? "whatsapp" : "custom");
 
   React.useEffect(() => {
-    const isCurrentlyWa = /wa\.me|whatsapp\.com|whatsapp:\/\//i.test(urlValue);
+    const isCurrentlyWa = isWhatsAppUrl(urlValue);
     if (isCurrentlyWa && linkType !== "whatsapp") {
       setLinkType("whatsapp");
     } else if (!isCurrentlyWa && linkType === "whatsapp" && urlValue !== "") {
@@ -47,61 +48,36 @@ export function LinkTypeInput({
     }
   }, [urlValue, linkType]);
 
-  const getWaNumber = (url: string): string => {
-    if (!url) return "";
-    const cleaned = url.replace(/\s+/g, "");
-    const match = cleaned.match(/(?:wa\.me\/|phone=)([0-9]+)/i);
-    return match ? match[1] : "";
-  };
-
   const [waInput, setWaInput] = React.useState(() => {
-    if (isWa) {
-      return getWaNumber(urlValue);
-    }
-    if (defaultWaNumber) {
-      return defaultWaNumber.replace(/\D/g, "");
-    }
+    if (isWa) return extractWaDigits(urlValue);
+    if (defaultWaNumber) return normalizeWaDigits(defaultWaNumber);
     return "";
   });
 
+  // Sinkronkan hanya bila nilai berubah dari LUAR (mis. nomor di form Kontak diubah).
+  // Jangan menimpa ketikan: selama nomor belum lengkap urlValue memang "".
   React.useEffect(() => {
-    if (isWa) {
-      setWaInput(getWaNumber(urlValue));
-    } else if (defaultWaNumber && !urlValue) {
-      setWaInput(defaultWaNumber.replace(/\D/g, ""));
-    }
-  }, [urlValue, isWa, defaultWaNumber]);
+    if (!isWa) return;
+    const external = extractWaDigits(urlValue);
+    if (external && external !== normalizeWaDigits(waInput)) setWaInput(external);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlValue, isWa]);
 
   const handleWaChange = (val: string) => {
-    const digitsOnly = val.replace(/\D/g, "");
-    setWaInput(digitsOnly);
-
-    let formattedDigits = digitsOnly;
-    if (formattedDigits.startsWith("0")) {
-      formattedDigits = "62" + formattedDigits.slice(1);
-    }
-
-    if (formattedDigits) {
-      updateUrl(`https://wa.me/${formattedDigits}`);
-    } else {
-      updateUrl("");
-    }
+    const cleaned = val.replace(/[^\d+]/g, ""); // simpan "+" agar nomor non-ID tidak dipaksa 62
+    setWaInput(cleaned);
+    updateUrl(buildWaUrl(cleaned)); // tulis hanya saat nomor lengkap
   };
 
   const handleTypeChange = (type: "whatsapp" | "custom") => {
     setLinkType(type);
     if (type === "whatsapp") {
-      let digits = waInput;
-      if (!digits && defaultWaNumber) {
-        digits = defaultWaNumber.replace(/\D/g, "");
-        setWaInput(digits);
+      let raw = waInput;
+      if (!raw && defaultWaNumber) {
+        raw = defaultWaNumber;
+        setWaInput(raw.replace(/[^\d+]/g, ""));
       }
-
-      let formattedDigits = digits;
-      if (formattedDigits.startsWith("0")) {
-        formattedDigits = "62" + formattedDigits.slice(1);
-      }
-      updateUrl(formattedDigits ? `https://wa.me/${formattedDigits}` : "https://wa.me/");
+      updateUrl(buildWaUrl(raw)); // kosong -> "", bukan "https://wa.me/"
     } else {
       updateUrl(suggestedHash || "#contact");
     }
@@ -152,22 +128,19 @@ export function LinkTypeInput({
           <label className="flex items-center gap-1 text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
             {isEN ? "WhatsApp Number" : "Nomor WhatsApp"} {needsAttention && <span className="text-amber-300">⚠️</span>}
           </label>
-          <div className="relative flex items-center">
-            <span className="absolute left-2.5 text-xs text-sidebar-subtle-foreground font-semibold select-none">+</span>
-            <input
-              id={`field-${path}`}
-              type="text"
-              inputMode="tel"
-              value={waInput}
-              onChange={(e) => handleWaChange(e.target.value)}
-              placeholder="628123456789"
-              className={fieldClass(path, SIDEBAR_FIELD_CLASS_ICON)}
-            />
-          </div>
+          <input
+            id={`field-${path}`}
+            type="tel"
+            inputMode="tel"
+            value={waInput}
+            onChange={(e) => handleWaChange(e.target.value)}
+            placeholder="+62 812 3456 789"
+            className={fieldClass(path, SIDEBAR_FIELD_CLASS)}
+          />
           <p className="text-[10px] text-sidebar-subtle-foreground leading-normal">
             {isEN
-              ? "Enter phone number with country code (e.g. 628123456789 or +1...)."
-              : "Masukkan nomor dengan kode negara (cth. 628123456789 atau 08123456789)."}
+              ? "Enter phone number with country code (e.g. +628123456789 or 08123456789)."
+              : "Masukkan nomor dengan kode negara (cth. +628123456789 atau 08123456789)."}
           </p>
         </div>
       ) : (

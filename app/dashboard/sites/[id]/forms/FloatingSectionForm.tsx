@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { useI18n } from "@/lib/i18n/context";
 import { SIDEBAR_FIELD_CLASS } from "./shared";
+import { buildWaUrl, isWhatsAppUrl } from "@/lib/wa-phone";
 import type { BaseSectionFormProps } from "./types";
 
 export function FloatingSectionForm({
@@ -98,16 +99,15 @@ export function FloatingSectionForm({
             inputMode="tel"
             value={content?.contact?.phone || ""}
             onChange={(e) => {
-              const val = e.target.value;
+              const val = e.target.value.replace(/[^\d+\s-]/g, "");
               updateField("contact", "phone", val);
-              const digits = val.replace(/\D/g, "");
-              if (digits) {
-                const fmt = digits.startsWith("0") ? "62" + digits.slice(1) : digits;
-                if (/wa\.me|whatsapp\.com/i.test(content?.hero?.cta_url || "")) {
-                  updateField("hero", "cta_url", `https://wa.me/${fmt}`);
+              const waUrl = buildWaUrl(val);
+              if (waUrl) {
+                if (isWhatsAppUrl(content?.hero?.cta_url || "")) {
+                  updateField("hero", "cta_url", waUrl);
                 }
-                if (/wa\.me|whatsapp\.com/i.test(content?.cta?.button_url || "")) {
-                  updateField("cta", "button_url", `https://wa.me/${fmt}`);
+                if (isWhatsAppUrl(content?.cta?.button_url || "")) {
+                  updateField("cta", "button_url", waUrl);
                 }
               }
             }}
