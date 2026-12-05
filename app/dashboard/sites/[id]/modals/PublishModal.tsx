@@ -85,6 +85,10 @@ export default function PublishModal({ site, siteId, onConfirm, onCancel, loadin
         return t("dashboard.sites.publishExampleGallery");
       case "pricing":
         return t("dashboard.sites.publishExamplePricing");
+      case "payments":
+        return t("dashboard.sites.publishExamplePayments");
+      case "cta.trust_signal":
+        return t("dashboard.sites.publishExampleTrustSignal");
       default:
         return key;
     }
