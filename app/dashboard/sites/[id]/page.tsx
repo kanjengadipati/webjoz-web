@@ -43,6 +43,7 @@ import {
   summarizeDiff,
   isDesignTokenEqual,
   getAutoHiddenSections,
+  deepEqual,
   getSectionScore
 } from "./editor-utils";
 import TemplateThumbnail from "./TemplateThumbnail";
@@ -990,7 +991,7 @@ export default function SiteEditorPage() {
     const currentOrder = getOrderedSections(designToken, content, getHiddenSections()).filter((key) => BODY_SECTION_KEYS.includes(key));
     const nextOrder = moveSection(currentOrder, source, target);
     if (!nextOrder) return;
-    pushGlobalUndo({ force: true });
+    pushGlobalUndo({ force: true, scope: "design" });
     setDesignToken({
       ...(designToken || {}),
       layout: {
@@ -1018,7 +1019,7 @@ export default function SiteEditorPage() {
     // header, footer, seo cannot be hidden
     if (["header", "footer", "seo"].includes(key)) return;
     if (pendingDiff) return;
-    pushGlobalUndo({ force: true });
+    pushGlobalUndo({ force: true, scope: "design" });
     const current: string[] = designToken?.layout?.hidden_sections ?? [];
     const showing = current.includes(key);
     const next = showing ? current.filter((k) => k !== key) : [...current, key];
@@ -1163,7 +1164,7 @@ export default function SiteEditorPage() {
         });
 
         // Snapshot before applying AI result
-        pushGlobalUndo({ force: true });
+        pushGlobalUndo({ force: true, scope: "design" });
         pushDesignUndo();
 
         // Temporarily apply the design token in preview
@@ -1189,6 +1190,30 @@ export default function SiteEditorPage() {
 
   // Helper updates for form fields
   const lastFieldUndoPushRef = useRef<Record<string, { val: string; time: number }>>({});
+
+  /** Hapus stack undo field untuk semua path di bawah prefix (indeks array sudah tidak valid). */
+  const clearFieldUndoUnder = (prefix: string) => {
+    setFieldUndoStacks((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const k of Object.keys(next)) {
+        if (k.startsWith(prefix)) { delete next[k]; changed = true; }
+      }
+      return changed ? next : prev;
+    });
+    for (const k of Object.keys(lastFieldUndoPushRef.current)) {
+      if (k.startsWith(prefix)) delete lastFieldUndoPushRef.current[k];
+    }
+  };
+
+  const readContentPath = (section: string, segs: string[]) => {
+    let node: any = contentRef.current?.[section];
+    for (const seg of segs) {
+      if (node == null) return undefined;
+      node = node[seg];
+    }
+    return node;
+  };
 
   const pushFieldUndo = (section: string, key: string, currentVal: string) => {
     const fieldPath = `${section}.${key}`;
@@ -1238,47 +1263,29 @@ export default function SiteEditorPage() {
   };
 
   const updateField = (section: string, key: string, val: any) => {
-    // Nested path support: any dotted path of object properties or array indices,
-    // e.g. "items.0.quote", "categories.2.name", "nav_labels.benefits"
-    if (key.includes(".")) {
-      const segs = key.split(".");
-      const currentVal = (() => {
-        try {
-          let node: any = contentRef.current?.[section];
-          for (const seg of segs) {
-            if (node == null) return "";
-            node = node[seg];
-          }
-          return typeof node === "string" ? node : "";
-        } catch {
-          return "";
-        }
-      })();
-      if (typeof val === "string" && val !== currentVal) {
-        pushFieldUndo(section, key, currentVal);
-        pushGlobalUndo();
+    const segs = key.split(".");
+    const prevVal = readContentPath(section, segs);
+
+    if (typeof val === "string") {
+      const prevStr = typeof prevVal === "string" ? prevVal : "";
+      if (val !== prevStr) {
+        pushFieldUndo(section, key, prevStr);
+        pushGlobalUndo({ scope: "content" });
       }
-      setContent((prev: any) => {
-        const root = previewSetByPath(prev?.[section] ?? {}, segs, val);
-        return {
-          ...prev,
-          [section]: root
-        };
-      });
-      return;
-    }
-    const currentVal = contentRef.current?.[section]?.[key] || "";
-    if (typeof val === "string" && val !== currentVal) {
-      pushFieldUndo(section, key, currentVal);
-      pushGlobalUndo();
-    }
-    setContent((prev: any) => ({
-      ...prev,
-      [section]: {
-        ...prev[section],
-        [key]: val
+    } else if (!deepEqual(prevVal, val)) {
+      // boolean/angka/objek/array: hapus item, reorder, toggle, dsb.
+      pushGlobalUndo({ force: true, scope: "content" });
+      const lenChanged = Array.isArray(prevVal) && Array.isArray(val) && prevVal.length !== val.length;
+      if (lenChanged || (Array.isArray(prevVal) !== Array.isArray(val))) {
+        clearFieldUndoUnder(`${section}.${key}.`);
       }
-    }));
+    }
+
+    if (segs.length > 1) {
+      setContent((prev: any) => ({ ...prev, [section]: previewSetByPath(prev?.[section] ?? {}, segs, val) }));
+    } else {
+      setContent((prev: any) => ({ ...prev, [section]: { ...prev[section], [key]: val } }));
+    }
   };
 
   // Opens the Contact form in the sidebar and brings the maps field into view.
@@ -1310,24 +1317,27 @@ export default function SiteEditorPage() {
     }, 150);
   }, [selectSection]);
 
+  type UndoScope = "content" | "design" | "both";
   const globalUndoLastPushRef = useRef<number>(0);
   const designUndoLastPushRef = useRef<number>(0);
 
-  const pushGlobalUndo = (opts?: { force?: boolean }) => {
-    if (!designTokenRef.current) return;
+  const pushGlobalUndo = (opts?: { force?: boolean; scope?: UndoScope }) => {
+    const scope = opts?.scope ?? "both";
+    if (scope !== "content" && !designTokenRef.current) return;
     const now = Date.now();
+    if (now - globalUndoLastPushRef.current < 50) return; // satu aksi = satu snapshot
     if (!opts?.force && now - globalUndoLastPushRef.current < 1500) return;
     globalUndoLastPushRef.current = now;
-    const snapContent = contentRef.current ? JSON.parse(JSON.stringify(contentRef.current)) : null;
-    const snapDesign = JSON.parse(JSON.stringify(designTokenRef.current));
-    setGlobalUndo(prev => [{ content: snapContent, designToken: snapDesign }, ...prev].slice(0, 3));
+    const snapContent = scope !== "design" && contentRef.current ? cloneData(contentRef.current) : null;
+    const snapDesign = scope !== "content" && designTokenRef.current ? cloneData(designTokenRef.current) : null;
+    setGlobalUndo((prev) => [{ content: snapContent, designToken: snapDesign }, ...prev].slice(0, 10));
   };
 
   const handleGlobalUndo = () => {
     if (!globalUndo.length) return;
     const [prev, ...rest] = globalUndo;
     if (prev.content !== null) setContent(prev.content);
-    setDesignToken(prev.designToken);
+    if (prev.designToken !== null) setDesignToken(prev.designToken);
     setGlobalUndo(rest);
   };
 
@@ -1347,7 +1357,7 @@ export default function SiteEditorPage() {
   };
 
   const updateDesignTokenField = (group: "palette" | "typography" | "layout", key: string, value: any) => {
-    pushGlobalUndo();
+    pushGlobalUndo({ scope: "design" });
     pushDesignUndo();
     setDesignToken((prev: any) => {
       let next = { ...(prev || {}) };
@@ -2158,7 +2168,7 @@ export default function SiteEditorPage() {
                       onApply={applyColorPattern}
                       onRestoreAi={() => {
                         if (!latestAiDesignToken?.palette) return;
-                        pushGlobalUndo({ force: true });
+                        pushGlobalUndo({ force: true, scope: "design" });
                         pushDesignUndo();
                         setDesignToken((prev: any) => {
                           const next = { ...(prev || {}) };
