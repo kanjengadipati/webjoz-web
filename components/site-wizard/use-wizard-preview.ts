@@ -357,8 +357,10 @@ export function useWizardPreview() {
       const tplDefault = TEMPLATE_DEFAULT_DESIGN_TOKENS[tplId];
       const baseTok = poolBaseRef.current;
       const layoutTok = previewData?.design_token?.layout as Record<string, any> | undefined;
+      const liveHero = layoutTok?.section_variants?.hero || layoutTok?.hero_style;
+      const baseHero = baseTok?.hero || (baseTok as Record<string, any> | null)?.section_variants?.hero || baseTok?.hero_style;
       const heroStyle = idx === 0
-        ? (baseTok?.hero || (baseTok as Record<string, any> | null)?.section_variants?.hero || baseTok?.hero_style || layoutTok?.section_variants?.hero || layoutTok?.hero_style || "split")
+        ? (templatePoolIndex === 0 ? (liveHero || baseHero || "split") : (baseHero || liveHero || "split"))
         : (tplDefault?.layout?.hero_style || "split");
       // Samakan dengan yang dirender preview (selectLayoutOption): palet template ditimpa di atas
       // palet asli, bukan menggantikannya. Tanpa merge, thumbnail bisa beda warna dari hasil klik.
