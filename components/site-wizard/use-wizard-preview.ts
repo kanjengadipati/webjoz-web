@@ -358,7 +358,7 @@ export function useWizardPreview() {
       const baseTok = poolBaseRef.current;
       const layoutTok = previewData?.design_token?.layout as Record<string, any> | undefined;
       const heroStyle = idx === 0
-        ? (baseTok?.hero || baseTok?.hero_style || (baseTok as Record<string, any> | null)?.section_variants?.hero || layoutTok?.hero_style || layoutTok?.section_variants?.hero || "split")
+        ? (baseTok?.hero || (baseTok as Record<string, any> | null)?.section_variants?.hero || baseTok?.hero_style || layoutTok?.section_variants?.hero || layoutTok?.hero_style || "split")
         : (tplDefault?.layout?.hero_style || "split");
       // Samakan dengan yang dirender preview (selectLayoutOption): palet template ditimpa di atas
       // palet asli, bukan menggantikannya. Tanpa merge, thumbnail bisa beda warna dari hasil klik.
@@ -384,6 +384,7 @@ export function useWizardPreview() {
     templatePool,
     templatePoolIndex,
     previewData?.design_token?.layout?.hero_style,
+    (previewData?.design_token?.layout as Record<string, any> | undefined)?.section_variants?.hero,
     previewData?.design_token?.palette,
     previewData?.design_token?.theme_mode,
   ]);
