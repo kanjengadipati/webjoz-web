@@ -1587,7 +1587,10 @@ export default function SectionForms({
   );
 }
 
-const HERO_ACCESSORY_TYPES: ReadonlyArray<{ value: string; labelKey: string; label: string }> = [
+// Hero accessory types — digunakan di HeroStatsEditor dan HeroAccessoryEditor.
+// Setiap item memiliki value (key internal), labelKey (i18n key), dan label (teks tampilan).
+// Urutan ini menentukan urutan tampilan di UI hero.
+export const HERO_ACCESSORY_TYPES: ReadonlyArray<{ value: string; labelKey: string; label: string }> = [
   { value: "price",          labelKey: "heroAccessoryPrice",         label: "Harga (toko online/produk)" },
   { value: "availability",   labelKey: "heroAccessoryAvailability",  label: "Ketersediaan (jasa/service)" },
   { value: "skill_tags",     labelKey: "heroAccessorySkillTags",     label: "Keahlian (portfolio/kreator)" },
