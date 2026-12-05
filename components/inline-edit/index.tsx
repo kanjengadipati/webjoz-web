@@ -738,6 +738,21 @@ export function InlineImage({
   // Touch device: tap to reveal overlay, auto-dismiss after 2.5s
   const [isTouched, setIsTouched] = useState(false);
   const touchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const positionFieldKeyRef = useRef(positionFieldKey);
+
+  // Reset object-position ketika gambar diganti (skip pada mount awal)
+  useEffect(() => {
+    // Effect akan berjalan kembali saat src berubah
+    const handleSrcChange = () => {
+      // Jika src baru muncul (bukan mount awal) dan positionFieldKey sudah diisi,
+      // reset ke default (empty string = center 20%)
+      if (src && positionFieldKeyRef.current && positionFieldKeyRef.current !== "") {
+        positionFieldKeyRef.current = "";
+      }
+    };
+    const timer = setTimeout(handleSrcChange, 100);
+    return () => clearTimeout(timer);
+  }, [src, positionFieldKeyRef]);
 
   // opacity/blend/filter dimensi FOTO saja. Bila dipasang di wrapper root, tombol
   // editor (Ganti Foto, URL) di dalamnya ikut pudar, mis. hero dengan foto samar.
