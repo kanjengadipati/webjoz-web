@@ -62,7 +62,7 @@ function HeroRealThumb({
 }) {
   const tk = resolveTokens(designToken, opt);
   const meta = getHeroMeta(heroStyle);
-  const layout = meta?.wireframeLayout || "split";
+  const layout = heroStyle === "carousel" ? "full-bleed" : (meta?.wireframeLayout || "split");
   const name = siteName || "Site";
   const hasImg = !!heroImageUrl;
 
