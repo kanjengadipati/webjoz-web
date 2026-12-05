@@ -399,40 +399,40 @@ export default function SectionForms({
     if (!token || !activeTenantId || !siteId) return;
     return registerSidebarAiRewrite(async (section: string, fieldKey: string, currentValue: string) => {
       const ctx = aiCtxRef.current;
-      const currentVariant = ctx.designToken?.layout?.section_variants?.[section];
-      const res = await request<any>("/ai/regenerate-section", {
-        method: "POST",
-        body: JSON.stringify({
-          site_id: siteId,
-          section,
-          instructions:
-            `Fokus tulis ulang hanya untuk field "${fieldKey}" agar lebih menarik, alami, dan profesional. ` +
-            `Teks saat ini: ${JSON.stringify(currentValue)}. Pertahankan panjang kalimat yang proporsional dan makna bisnisnya. ` +
-            `Jaga field lain tetap sama persis.${langRule(ctx.language)}`,
-          tenant_id: activeTenantId,
-          section_variant: currentVariant || "",
-        }),
-      }, String(token));
+      try {
+        const currentVariant = ctx.designToken?.layout?.section_variants?.[section];
+        const res = await request<any>("/ai/regenerate-section", {
+          method: "POST",
+          body: JSON.stringify({
+            site_id: siteId,
+            section,
+            instructions:
+              `Fokus tulis ulang hanya untuk field "${fieldKey}" agar lebih menarik, alami, dan profesional. ` +
+              `Teks saat ini: ${JSON.stringify(currentValue)}. Pertahankan panjang kalimat yang proporsional dan makna bisnisnya. ` +
+              `Jaga field lain tetap sama persis.`,
+            tenant_id: activeTenantId,
+            section_variant: currentVariant || "",
+          }),
+        }, String(token));
 
-      if (res.status !== "success") {
-        const errCode = (res as any).code;
-        if (errCode === "ERR_PLAN_LIMIT" || errCode === "ERR_USAGE_LIMIT") {
-          ctx.onUpgradeRequired?.();
-          throw new Error(ctx.t("dashboard.sitesEditor.upgradeRegenTitle") || "Batas AI tercapai. Silakan upgrade paket.");
+        const updated = res.data?.section !== undefined ? res.data.section : res.data;
+        let result: any = updated;
+        for (const k of fieldKey.split(".")) {
+          if (result == null) break;
+          result = result[k];
         }
-        throw toAiError(res, ctx.t("dashboard.sitesEditor.aiProcessFailed") || "AI gagal memproses.");
+        if (typeof result === "string" && result.trim()) {
+          ctx.onAiSuccess?.();
+          return result;
+        }
+        throw new Error(ctx.t("dashboard.sitesEditor.aiProcessFailed"));
+      } catch (err: any) {
+        if (err?.code === "ERR_PLAN_LIMIT" || err?.code === "ERR_USAGE_LIMIT") {
+          ctx.onUpgradeRequired?.();
+          throw new Error(ctx.t("dashboard.sitesEditor.upgradeRegenTitle"));
+        }
+        throw err;
       }
-      const updated = res.data?.section !== undefined ? res.data.section : res.data;
-      let result: any = updated;
-      for (const k of fieldKey.split(".")) {
-        if (result == null) break;
-        result = result[k];
-      }
-      if (typeof result === "string" && result.trim()) {
-        ctx.onAiSuccess?.();
-        return result;
-      }
-      throw new Error(ctx.t("dashboard.sitesEditor.aiProcessFailed") || "Field tidak ditemukan dalam hasil AI.");
     });
   }, [token, activeTenantId, siteId]);
 

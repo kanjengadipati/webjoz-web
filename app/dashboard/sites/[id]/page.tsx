@@ -7,6 +7,7 @@ import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { isTenantSuspended } from "@/lib/plan-status";
 import { previewSetByPath } from "@/lib/preview-set-by-path";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { request } from "@/lib/api/client";
 import {
   Save, Loader2, Zap, Database,
@@ -169,15 +170,7 @@ export default function SiteEditorPage() {
   const [sheetCollapsed, setSheetCollapsed] = useState(true);
   const [qualityModalOpen, setQualityModalOpen] = useState(false);
   const [sectionNavCollapsed, setSectionNavCollapsed] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const onChange = () => setIsDesktop(mq.matches);
-    onChange();
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
+  const isDesktop = useMediaQuery("(min-width: 768px)");
   const [navScrollUp, setNavScrollUp] = useState(false);
   const [navScrollDown, setNavScrollDown] = useState(false);
   const sectionNavRef = useRef<HTMLDivElement>(null);
