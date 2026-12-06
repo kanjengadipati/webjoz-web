@@ -141,7 +141,7 @@ export default function AboutMilestoneShowcase({
                     className="hidden md:block absolute top-[28px] h-[2px] pointer-events-none z-0"
                     style={{
                       left: "1.5rem",
-                      right: `calc(-${(itemsInThisRow - 1) * 100}% - ${(itemsInThisRow - 1) * 2}rem + 1.5rem)`,
+                      width: `calc((100% + 2rem) * ${itemsInThisRow - 1} - 1.5rem)`,
                       background:
                         "linear-gradient(90deg, var(--dt-primary) 0%, color-mix(in srgb, var(--dt-primary) 30%, transparent) 100%)",
                     }}
