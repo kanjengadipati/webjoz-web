@@ -66,24 +66,24 @@ export function InlineAddTile({
         onPointerDown={stop}
         onTouchStart={stop}
         onKeyDown={handleKey}
-        className={`group flex flex-col items-center justify-center gap-3 border-2 border-dashed transition-all duration-200 cursor-pointer p-6 select-none hover:shadow-md min-h-[240px] rounded-2xl w-full ${className ?? ""}`}
+        className={`group flex flex-col items-center justify-center gap-2.5 border border-dashed transition-all duration-200 cursor-pointer p-5 select-none opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:!opacity-100 focus:opacity-100 h-full min-h-[160px] rounded-2xl w-full ${className ?? ""}`}
         style={{
-          borderColor: "color-mix(in srgb, var(--dt-primary, #6366f1) 45%, rgba(100, 116, 139, 0.35))",
-          background: "color-mix(in srgb, var(--dt-primary, #6366f1) 6%, rgba(100, 116, 139, 0.04))",
+          borderColor: "color-mix(in srgb, var(--dt-text, #64748b) 22%, transparent)",
+          background: "transparent",
           color: "var(--dt-text, currentColor)",
           ...style,
         }}
       >
-        {/* Prominent Plus Icon Circle (matches Gallery style) */}
+        {/* Subtle Ghost Plus Icon Circle */}
         <div
-          className="flex items-center justify-center w-12 h-12 rounded-full transition-transform duration-200 group-hover:scale-110 shadow-sm"
+          className="flex items-center justify-center w-9 h-9 rounded-full transition-transform duration-200 group-hover:scale-110"
           style={{
-            background: "color-mix(in srgb, var(--dt-primary, #6366f1) 18%, rgba(100, 116, 139, 0.12))",
-            color: "var(--dt-primary, #6366f1)",
-            border: "1px solid color-mix(in srgb, var(--dt-primary, #6366f1) 30%, transparent)",
+            background: "color-mix(in srgb, var(--dt-text, #64748b) 6%, transparent)",
+            color: "var(--dt-text-muted, currentColor)",
+            border: "1px solid color-mix(in srgb, var(--dt-text, #64748b) 18%, transparent)",
           }}
         >
-          <Plus className="w-6 h-6 stroke-[2.5]" />
+          <Plus className="w-4 h-4 stroke-[2]" />
         </div>
 
         {/* Label */}
@@ -110,26 +110,26 @@ export function InlineAddTile({
       onPointerDown={stop}
       onTouchStart={stop}
       onKeyDown={handleKey}
-      className={`group flex items-center justify-center gap-2.5 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200 select-none hover:shadow-2xs ${
-        compact ? "" : "min-h-[3.25rem]"
+      className={`group flex items-center justify-center gap-2 border border-dashed rounded-xl cursor-pointer transition-all duration-200 select-none opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:!opacity-100 focus:opacity-100 ${
+        compact ? "" : "min-h-[2.75rem]"
       } ${className ?? ""}`}
       style={{
-        padding: compact ? "0.5rem 0.875rem" : "0.75rem 1.25rem",
-        borderColor: "color-mix(in srgb, var(--dt-primary, #6366f1) 45%, rgba(100, 116, 139, 0.35))",
-        background: "color-mix(in srgb, var(--dt-primary, #6366f1) 6%, rgba(100, 116, 139, 0.04))",
+        padding: compact ? "0.4rem 0.75rem" : "0.6rem 1rem",
+        borderColor: "color-mix(in srgb, var(--dt-text, #64748b) 22%, transparent)",
+        background: "transparent",
         color: "var(--dt-text, currentColor)",
         ...style,
       }}
     >
       <span
-        className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 shadow-2xs"
+        className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110"
         style={{
-          background: "color-mix(in srgb, var(--dt-primary, #6366f1) 18%, rgba(100, 116, 139, 0.12))",
-          color: "var(--dt-primary, #6366f1)",
-          border: "1px solid color-mix(in srgb, var(--dt-primary, #6366f1) 30%, transparent)",
+          background: "color-mix(in srgb, var(--dt-text, #64748b) 6%, transparent)",
+          color: "var(--dt-text-muted, currentColor)",
+          border: "1px solid color-mix(in srgb, var(--dt-text, #64748b) 18%, transparent)",
         }}
       >
-        <Plus className="w-4 h-4 stroke-[2.5]" />
+        <Plus className="w-3.5 h-3.5 stroke-[2]" />
       </span>
       <span
         className="text-xs font-bold tracking-wide"

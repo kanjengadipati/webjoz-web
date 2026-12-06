@@ -11,6 +11,7 @@
     "check:hero": "node scripts/check-hero-catalog.mjs",
     "check:variants": "node scripts/check-variant-parity.mjs",
     "check:editability": "node scripts/check-editability.mjs",
+    "check:sortable-items": "node scripts/check-section-sortable-items.mjs",
     "check:localization": "node scripts/check-section-localization.mjs",
     "sync:variants": "node scripts/sync-variant-pools.mjs",
     "check": "npm run check:hero && npm run check:variants && npm run check:editability && npm run check:localization",

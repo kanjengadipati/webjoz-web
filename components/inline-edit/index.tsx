@@ -10,6 +10,10 @@ export { InlineItemList, InlineSortableItem, arrayMove, useRepeaterItemActions }
 export type { InlineItemListProps, InlineSortableItemProps } from "./inline-item-toolbar";
 export { InlineIcon } from "./inline-icon";
 export type { InlineIconProps } from "./inline-icon";
+export { InlineSocialLinks } from "./inline-social-links";
+export type { InlineSocialLinksProps, SocialLinkItem } from "./inline-social-links";
+export { InlineEmbed } from "./inline-embed";
+export type { InlineEmbedProps } from "./inline-embed";
 
 import React, { useState, useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n/context";
