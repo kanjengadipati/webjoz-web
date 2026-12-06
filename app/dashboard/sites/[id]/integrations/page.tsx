@@ -11,6 +11,7 @@ import { Loader2, Save, Code } from "lucide-react";
 import { SiteSubNav } from "@/components/site-sub-nav";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId } from "@/lib/sqids";
+import { PaymentGatewayCard } from "@/components/payment-gateway-card";
 
 export default function IntegrationsPage() {
   const { id } = useParams();
@@ -111,6 +112,8 @@ export default function IntegrationsPage() {
           </p>
         </CardContent>
       </Card>
+
+      <PaymentGatewayCard siteId={siteId} />
 
       <Button onClick={handleSave} disabled={saving}>
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
