@@ -119,19 +119,12 @@ export default function AboutMilestoneShowcase({
 
       {/* Horizontal Milestone Strip */}
       <div className="relative">
-        {/* Continuous horizontal track line (visible on md+) */}
-        <div
-          aria-hidden="true"
-          className="hidden md:block absolute top-[28px] left-6 right-6 h-[2px]"
-          style={{
-            background:
-              "linear-gradient(90deg, var(--dt-primary) 0%, color-mix(in srgb, var(--dt-primary) 30%, transparent) 100%)",
-          }}
-        />
-
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 relative z-10">
           {milestones.map((m, idx) => {
             const Icon = milestoneIcons[idx % milestoneIcons.length] ?? Sparkles;
+            const cols = 4;
+            const isFirstInRow = idx % cols === 0;
+            const isLastInRow = idx % cols === cols - 1 || idx === milestones.length - 1;
             return (
               <div
                 key={idx}
@@ -141,6 +134,30 @@ export default function AboutMilestoneShowcase({
                   border: "1px solid var(--dt-card-border, rgba(0,0,0,0.06))",
                 }}
               >
+                {/* Row connector line spanning from icon center to right edge of card (except last in row) */}
+                {!isLastInRow && (
+                  <div
+                    aria-hidden="true"
+                    className="hidden md:block absolute top-[28px] h-[2px] pointer-events-none z-0"
+                    style={{
+                      left: "3rem",
+                      right: "-2rem",
+                      background: "linear-gradient(90deg, color-mix(in srgb, var(--dt-primary) 60%, transparent) 0%, color-mix(in srgb, var(--dt-primary) 30%, transparent) 100%)",
+                    }}
+                  />
+                )}
+                {/* Left connector from previous item (except first in row) */}
+                {!isFirstInRow && (
+                  <div
+                    aria-hidden="true"
+                    className="hidden md:block absolute top-[28px] h-[2px] pointer-events-none z-0"
+                    style={{
+                      left: "-2rem",
+                      width: "2rem",
+                      background: "linear-gradient(90deg, color-mix(in srgb, var(--dt-primary) 30%, transparent) 0%, color-mix(in srgb, var(--dt-primary) 60%, transparent) 100%)",
+                    }}
+                  />
+                )}
                 {/* Node icon & dot */}
                 <div className="flex items-center gap-3">
                   <div
