@@ -1,0 +1,140 @@
+"use client";
+
+import React, { useState, useRef, useEffect } from "react";
+import {
+  Star, Zap, Shield, Award, Heart, CheckCircle, Clock, Globe, Users, TrendingUp,
+  Leaf, Flame, Lightbulb, Target, Truck, ThumbsUp, Lock, Phone, Mail, MapPin,
+  Camera, Utensils, Coffee, ShoppingBag, Wrench, Stethoscope, BookOpen, Home,
+  Building2, Briefcase, Sparkles, Compass, Layers, Palette, Code2, Smile,
+  Gift, Music, Dumbbell, Scissors, Car, Plane, Search, X,
+} from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
+
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  Star, Zap, Shield, Award, Heart, CheckCircle, Clock, Globe, Users, TrendingUp,
+  Leaf, Flame, Lightbulb, Target, Truck, ThumbsUp, Lock, Phone, Mail, MapPin,
+  Camera, Utensils, Coffee, ShoppingBag, Wrench, Stethoscope, BookOpen, Home,
+  Building2, Briefcase, Sparkles, Compass, Layers, Palette, Code2, Smile,
+  Gift, Music, Dumbbell, Scissors, Car, Plane,
+};
+
+const ICON_NAMES = Object.keys(ICON_MAP);
+
+export interface InlineIconProps {
+  section: string;
+  fieldKey: string;
+  iconName?: string | null;
+  onUpdateField?: (section: string, key: string, value: any) => void;
+  isEditorMode?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}
+
+export function InlineIcon({
+  section,
+  fieldKey,
+  iconName,
+  onUpdateField,
+  isEditorMode = false,
+  className = "",
+  children,
+}: InlineIconProps) {
+  const { locale } = useI18n();
+  const isEN = locale === "en";
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  if (!isEditorMode || !onUpdateField) {
+    return <>{children}</>;
+  }
+
+  const filtered = query.trim()
+    ? ICON_NAMES.filter((n) => n.toLowerCase().includes(query.trim().toLowerCase()))
+    : ICON_NAMES;
+
+  return (
+    <div ref={containerRef} className={`relative inline-flex ${className}`} onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
+        title={isEN ? "Change icon" : "Ganti ikon"}
+        aria-label={isEN ? "Change icon" : "Ganti ikon"}
+        className="inline-flex items-center justify-center rounded-lg transition-all cursor-pointer hover:ring-2 hover:ring-primary/60 focus:outline-none focus:ring-2 focus:ring-primary"
+      >
+        {children}
+      </button>
+
+      {open && (
+        <div
+          className="absolute left-0 top-full mt-2 z-50 w-64 rounded-xl border border-border bg-popover text-popover-foreground shadow-xl p-2.5 space-y-2"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-2 py-1">
+            <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={isEN ? "Search icon..." : "Cari ikon..."}
+              className="w-full bg-transparent text-xs outline-none placeholder:text-muted-foreground"
+              autoFocus
+            />
+            {query && (
+              <button type="button" onClick={() => setQuery("")} className="text-muted-foreground hover:text-foreground">
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-6 gap-1 max-h-44 overflow-y-auto">
+            {filtered.map((name) => {
+              const IconComp = ICON_MAP[name];
+              const active = iconName?.toLowerCase() === name.toLowerCase();
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  title={name}
+                  onClick={() => {
+                    onUpdateField(section, fieldKey, name);
+                    setOpen(false);
+                    setQuery("");
+                  }}
+                  className={`flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "hover:bg-muted text-foreground"
+                  }`}
+                >
+                  <IconComp className="w-4 h-4" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
