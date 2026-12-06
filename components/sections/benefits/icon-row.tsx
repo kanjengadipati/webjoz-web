@@ -2,6 +2,7 @@
 import React from "react";
 import { Star } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
+import { InlineIcon } from "@/components/inline-edit";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings } from "./benefits-strings";
 import type { TemplateProps, DesignToken } from "../../templates/types";
@@ -167,7 +168,9 @@ export default function BenefitsIconRow({
                 }}
               >
                 <span style={{ color: "var(--dt-primary)", display: "contents" }}>
-                  <DynamicIcon name={item.icon} defaultIcon={Star} className="w-6 h-6" />
+                  <InlineIcon section="benefits" fieldKey={`items.${idx}.icon`} iconName={item.icon} onUpdateField={onUpdateField} isEditorMode={isEditorMode}>
+                    <DynamicIcon name={item.icon} defaultIcon={Star} className="w-6 h-6" />
+                  </InlineIcon>
                 </span>
               </div>
 

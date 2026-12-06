@@ -2,6 +2,7 @@
 import React from "react";
 import { Star } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
+import { InlineIcon } from "@/components/inline-edit";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings, type BenefitsStaticStrings } from "./benefits-strings";
 import type { TemplateProps, DesignToken } from "../../templates/types";
@@ -148,7 +149,9 @@ function BentoCard({
             }}
           >
             <span style={{ color: "var(--dt-primary)", display: "contents" }}>
-              <DynamicIcon name={item.icon} defaultIcon={Star} className={highlight ? "w-6 h-6" : "w-5 h-5"} />
+              <InlineIcon section="benefits" fieldKey={`items.${idx}.icon`} iconName={item.icon} onUpdateField={onUpdateField} isEditorMode={isEditorMode}>
+                <DynamicIcon name={item.icon} defaultIcon={Star} className={highlight ? "w-6 h-6" : "w-5 h-5"} />
+              </InlineIcon>
             </span>
           </div>
         )}

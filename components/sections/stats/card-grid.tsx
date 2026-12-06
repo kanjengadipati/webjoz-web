@@ -2,6 +2,7 @@
 import React from "react";
 import { TrendingUp, Users, Award, Shield, CheckCircle2, Zap } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
+import { InlineIcon } from "@/components/inline-edit";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { StatsVariantProps } from "./index";
 
@@ -161,7 +162,9 @@ export default function StatsCardGrid({
                     color: brandPrimary,
                   }}
                 >
-                  <DynamicIcon name={item.icon} defaultIcon={Zap} className="w-6 h-6" />
+                  <InlineIcon section="stats" fieldKey={`items.${idx}.icon`} iconName={item.icon} onUpdateField={onUpdateField} isEditorMode={isEditorMode}>
+                    <DynamicIcon name={item.icon} defaultIcon={Zap} className="w-6 h-6" />
+                  </InlineIcon>
                 </div>
                 <div
                   className="w-2 h-2 rounded-full"
