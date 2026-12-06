@@ -102,9 +102,10 @@ export function SidebarField({
     setIsFocused(false);
   };
 
-  const handleAiRewrite = async (e: React.MouseEvent) => {
+  const handleAiRewrite = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     e.preventDefault();
+    const btn = e.currentTarget;
     aiButtonPressedRef.current = false; // selalu reset, apa pun jalur keluarnya
     if (!rewriteFn || aiWriting || disabled) return;
 
@@ -123,7 +124,7 @@ export function SidebarField({
     } finally {
       setAiWriting(false);
       const active = document.activeElement;
-      if (!active || active === document.body || active === (e.currentTarget as Element)) {
+      if (!active || active === document.body || active === btn) {
         inputRef.current?.focus({ preventScroll: true });
       }
     }

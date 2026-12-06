@@ -851,6 +851,7 @@ export default function SiteEditorPage() {
     } catch (err) {
       if ((err as any)?.code === "ERR_CONTENT_CONFLICT") {
         retryRef.current = RETRY_DELAYS_MS.length;
+        lastSaveErrorRef.current = null;
         setAutosaveStatus("conflict");
         setConflictOpen(true);
         return false;
@@ -4109,11 +4110,11 @@ export default function SiteEditorPage() {
                       headers: { "X-Tenant-ID": activeTenantId.toString() },
                     }, token);
                     const nextContent = stripRegeneratedMarkers(res.data?.content || {});
-                    const nextDesignToken = res.data?.design_token || null;
+                    const nextDesignToken = res.data?.design_token ?? designTokenRef.current;
                     contentVersionRef.current = typeof res.data?.content_version === "number" ? res.data.content_version : null;
                     setContent(nextContent);
-                    if (nextDesignToken) setDesignToken(nextDesignToken);
-                    lastSavedRef.current = { content: nextContent, designToken: nextDesignToken, siteDetails };
+                    if (res.data?.design_token) setDesignToken(res.data.design_token);
+                    lastSavedRef.current = { content: nextContent, designToken: nextDesignToken, siteDetails: latestRef.current.siteDetails };
                     setGlobalUndo([]);
                     setAutosaveStatus("saved");
                     setConflictOpen(false);
