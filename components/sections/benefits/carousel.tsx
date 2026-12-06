@@ -2,6 +2,7 @@
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { Star, ChevronLeft, ChevronRight } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
+import { InlineIcon } from "@/components/inline-edit";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings } from "./benefits-strings";
 import type { TemplateProps, DesignToken } from "../../templates/types";
@@ -320,7 +321,9 @@ export default function BenefitsCarousel({
                     }}
                   >
                     <span style={{ color: "var(--dt-primary)", display: "contents" }}>
-                      <DynamicIcon name={item.icon} defaultIcon={Star} className="w-5 h-5" />
+                      <InlineIcon section="benefits" fieldKey={`items.${idx}.icon`} iconName={item.icon} onUpdateField={onUpdateField} isEditorMode={isEditorMode}>
+                        <DynamicIcon name={item.icon} defaultIcon={Star} className="w-5 h-5" />
+                      </InlineIcon>
                     </span>
                   </div>
                 )}

@@ -2,6 +2,7 @@
 import React from "react";
 import { Award, FileText } from "lucide-react";
 import { DynamicIcon, InlineText, InlineImage } from "../../templates/shared";
+import { InlineIcon } from "@/components/inline-edit";
 import PhotoCredit from "../PhotoCredit";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 
@@ -91,7 +92,11 @@ export default function AboutClassic({
           <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: "1rem", padding: "2rem", textAlign: "center", background: "linear-gradient(135deg, color-mix(in srgb, var(--dt-primary) 12%, transparent), color-mix(in srgb, var(--dt-accent) 25%, transparent))", position: "absolute", inset: 0 }}>
             <div style={{ position: "absolute", inset: 0, opacity: 0.1, backgroundImage: `radial-gradient(var(--dt-primary) 1px, transparent 1px)`, backgroundSize: "16px 16px" }} />
             <div style={{ background: "var(--dt-surface)", width: "5rem", height: "5rem", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 10px 30px color-mix(in srgb, var(--dt-primary) 20%, transparent)", position: "relative", zIndex: 1 }}>
-              <span style={{ color: "var(--dt-primary)" }}><DynamicIcon name={a.icon} defaultIcon={Award} className="w-8 h-8" /></span>
+              <span style={{ color: "var(--dt-primary)" }}>
+                <InlineIcon section="about" fieldKey="icon" iconName={a.icon} onUpdateField={onUpdateField} isEditorMode={isEditorMode}>
+                  <DynamicIcon name={a.icon} defaultIcon={Award} className="w-8 h-8" />
+                </InlineIcon>
+              </span>
             </div>
             <div style={{ position: "relative", zIndex: 1, maxWidth: "260px" }}>
               <p style={{ color: "var(--dt-text)", fontWeight: 700, fontSize: "1.1rem", margin: "0 0 0.25rem 0", fontFamily: "var(--dt-heading-font)" }}>
