@@ -149,7 +149,7 @@ function BentoCard({
             }}
           >
             <span style={{ color: "var(--dt-primary)", display: "contents" }}>
-              <InlineIcon section="benefits" fieldKey={`items.${idx}.icon`} iconName={item.icon} onUpdateField={onUpdateField} isEditorMode={isEditorMode}>
+              <InlineIcon section="benefits" fieldKey={`items.${itemIndex}.icon`} iconName={item.icon} onUpdateField={onUpdateField} isEditorMode={isEditorMode}>
                 <DynamicIcon name={item.icon} defaultIcon={Star} className={highlight ? "w-6 h-6" : "w-5 h-5"} />
               </InlineIcon>
             </span>

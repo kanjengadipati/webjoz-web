@@ -562,7 +562,17 @@ export interface TemplateProps {
     payments?: PaymentConfig;
   };
   design_token?: DesignToken | null;
-  onSubmitLead?: (data: { name: string; email: string; phone: string; message: string }) => Promise<string | void>;
+  onSubmitLead?: (data: {
+    name: string;
+    email: string;
+    phone: string;
+    message: string;
+    shipping_address?: string;
+    notes?: string;
+    type?: string;
+    total_amount?: number | null;
+    payload?: string;
+  }) => Promise<string | void>;
   leadSubmitting?: boolean;
   leadSuccess?: boolean;
   leadError?: string | null;

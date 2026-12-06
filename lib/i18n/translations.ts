@@ -725,6 +725,7 @@ export interface Translations {
       linkEditor: string;
       linkCatalog: string;
       linkMenu: string;
+      linkOrders: string;
       linkSeo: string;
       linkIntegrations: string;
       linkTestimonials: string;
@@ -4968,6 +4969,7 @@ export const translations: Record<Locale, Translations> = {
         linkEditor: "Editor",
         linkCatalog: "Katalog",
         linkMenu: "Menu",
+        linkOrders: "Pesanan",
         linkSeo: "SEO",
         linkIntegrations: "Integrasi",
         linkTestimonials: "Testimoni",
@@ -9773,6 +9775,7 @@ export const translations: Record<Locale, Translations> = {
         linkEditor: "Editor",
         linkCatalog: "Catalog",
         linkMenu: "Menu",
+        linkOrders: "Orders",
         linkSeo: "SEO",
         linkIntegrations: "Integrations",
         linkTestimonials: "Testimonials",

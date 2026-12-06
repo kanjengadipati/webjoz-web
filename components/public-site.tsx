@@ -432,6 +432,8 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     email: string;
     phone: string;
     message: string;
+    shipping_address?: string;
+    notes?: string;
     type?: string;
     total_amount?: number | null;
     payload?: string;
@@ -450,6 +452,8 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
           email: data.email,
           phone: data.phone,
           message: data.message,
+          shipping_address: data.shipping_address || "",
+          notes: data.notes || "",
           type: data.type || "contact",
           total_amount: data.total_amount ?? null,
           payload: data.payload || null,

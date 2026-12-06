@@ -11,7 +11,7 @@ import { SparkleGenAI } from "@/components/sparkle-icon";
 import { PageLoading, Spinner, Switch } from "webjoz-ui";
 import Link from "next/link";
 import {
-  ChevronLeft, Save, Check, ShoppingBag,
+  ChevronLeft, Save, Check, ShoppingBag, ClipboardList,
   Utensils, CreditCard, Truck, RotateCcw, Plus, X,
 } from "lucide-react";
 import { SparkleIcon } from "@/components/sparkle-icon";
@@ -360,8 +360,14 @@ export default function KatalogManagerPage() {
           </div>
         </div>
 
-        {/* Save status & manual save button */}
+        {/* Orders shortcut, save status & manual save button */}
         <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
+          <Link
+            href={`/dashboard/sites/${siteId}/orders`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-border bg-background hover:bg-muted transition-colors"
+          >
+            <ClipboardList className="w-3.5 h-3.5" /> {t("dashboard.sitesKatalog.viewOrders", "Lihat Pesanan")}
+          </Link>
           {saving ? (
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
               <Spinner size="xs" variant="current" /> {t("dashboard.sitesKatalog.saving", "Menyimpan...")}

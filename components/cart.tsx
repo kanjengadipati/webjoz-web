@@ -174,6 +174,8 @@ interface CartProviderProps {
     email: string;
     phone: string;
     message: string;
+    shipping_address?: string;
+    notes?: string;
     type?: string;
     total_amount?: number | null;
     payload?: string;
@@ -864,6 +866,8 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
     email: string;
     phone: string;
     message: string;
+    shipping_address?: string;
+    notes?: string;
     type?: string;
     total_amount?: number | null;
     payload?: string;
@@ -877,6 +881,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
   const [showForm, setShowForm] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [customerAddress, setCustomerAddress] = useState("");
   const [customerNotes, setCustomerNotes] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderNo, setOrderNo] = useState<string>("");
@@ -888,6 +893,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
       setShowForm(false);
       setCustomerName("");
       setCustomerPhone("");
+      setCustomerAddress("");
       setCustomerNotes("");
       setIsSuccess(false);
       setOrderNo("");
@@ -911,94 +917,86 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
     if (e) e.preventDefault();
     if (items.length === 0) return;
 
-    if (isWaEmpty) {
-      if (!showForm) {
-        setShowForm(true);
-        return;
-      }
-
-      if (!customerName.trim() || !customerPhone.trim()) {
-        return;
-      }
-
-      setLeadLoading(true);
-      setOrderError(null);
-      try {
-        const cartMessage = buildWAMessage(items, brandName);
-        const fullMessage = `${cartMessage}\n\n*Catatan/Alamat Tambahan:*\n${customerNotes.trim() || "-"}`;
-
-        if (onSubmitLead) {
-          const { total } = computeSubtotal(items);
-          const orderNoFromServer = await onSubmitLead({
-            name: customerName,
-            email: "",
-            phone: customerPhone,
-            message: fullMessage,
-            type: "order",
-            total_amount: total > 0 ? total : null,
-            payload: JSON.stringify(items),
-          });
-          if (typeof orderNoFromServer === "string" && orderNoFromServer) {
-            setOrderNo(orderNoFromServer);
-          }
-        } else {
-          // Simulate submission for preview modes (e.g. site wizard preview)
-          await new Promise((resolve) => setTimeout(resolve, 800));
-        }
-
-        setIsSuccess(true);
-        clear();
-      } catch (err) {
-        console.error("Failed to submit order lead:", err);
-        setOrderError(err instanceof Error ? err.message : (isEN ? "Failed to send order. Please try again." : "Gagal mengirim pesanan. Silakan coba lagi."));
-      } finally {
-        setLeadLoading(false);
-      }
+    // Always collect the buyer's own identity first. This lets us save a real
+    // order (and prefill WhatsApp) instead of attributing the order to the
+    // seller's own WhatsApp number.
+    if (!showForm) {
+      setShowForm(true);
       return;
     }
 
-    // WhatsApp Checkout: Also auto-record order snapshot if onSubmitLead is provided
-    const phone = normalizePhone(waPhone);
+    if (!customerName.trim() || !customerPhone.trim()) {
+      return;
+    }
+
+    const buyerName = customerName.trim();
+    const buyerPhone = customerPhone.trim();
+    const shippingAddress = customerAddress.trim();
+    const notes = customerNotes.trim();
 
     setLeadLoading(true);
     setOrderError(null);
     try {
-      let orderNoFromServer: string | void;
-      let message = buildWAMessage(items, brandName);
+      const cartMessage = buildWAMessage(items, brandName);
+      let orderNoFromServer: string | void = undefined;
 
       if (onSubmitLead) {
         const { total } = computeSubtotal(items);
         orderNoFromServer = await onSubmitLead({
-          name: "Pelanggan via WhatsApp",
+          name: buyerName,
           email: "",
-          phone,
-          message,
+          phone: buyerPhone,
+          message: cartMessage,
+          shipping_address: shippingAddress,
+          notes,
           type: "order",
           total_amount: total > 0 ? total : null,
           payload: JSON.stringify(items),
         });
-        if (typeof orderNoFromServer === "string" && orderNoFromServer) {
-          setOrderNo(orderNoFromServer);
-          message = `${message}\n\n*No. Pesanan: ${orderNoFromServer}*`;
-        }
       } else {
-        // Simulate order creation for preview modes
+        // Simulate submission for preview modes (e.g. site wizard preview)
         await new Promise((resolve) => setTimeout(resolve, 800));
       }
 
-      const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-      setOpen(false);
+      const resolvedOrderNo =
+        typeof orderNoFromServer === "string" && orderNoFromServer ? orderNoFromServer : "";
+
+      if (!isWaEmpty) {
+        const phone = normalizePhone(waPhone);
+        const waLines = [cartMessage, "", `*Nama:* ${buyerName}`, `*No. WhatsApp:* ${buyerPhone}`];
+        if (shippingAddress) waLines.push(`*Alamat Pengiriman:*\n${shippingAddress}`);
+        if (notes) waLines.push(`*Catatan:*\n${notes}`);
+        if (resolvedOrderNo) waLines.push(`*No. Pesanan: ${resolvedOrderNo}*`);
+
+        const url = `https://wa.me/${phone}?text=${encodeURIComponent(waLines.join("\n"))}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+        clear();
+        setOpen(false);
+        return;
+      }
+
+      if (resolvedOrderNo) setOrderNo(resolvedOrderNo);
+      setIsSuccess(true);
+      clear();
     } catch (err) {
       const code = (err as { code?: string })?.code;
       if (code === "ERR_VARIANT_INVALID") {
         setOrderError(err instanceof Error ? err.message : "Pesanan tidak valid. Periksa kembali pilihan Anda.");
         return;
       }
-      console.error("Failed to auto-record WhatsApp order snapshot:", err);
-      const url = `https://wa.me/${phone}?text=${encodeURIComponent(buildWAMessage(items, brandName))}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-      setOpen(false);
+      console.error("Failed to submit order:", err);
+      setOrderError(err instanceof Error ? err.message : (isEN ? "Failed to send order. Please try again." : "Gagal mengirim pesanan. Silakan coba lagi."));
+
+      // Even when saving fails, the buyer can still reach the seller on
+      // WhatsApp with their real identity attached.
+      if (!isWaEmpty) {
+        const phone = normalizePhone(waPhone);
+        const waLines = [buildWAMessage(items, brandName), "", `*Nama:* ${buyerName}`, `*No. WhatsApp:* ${buyerPhone}`];
+        if (shippingAddress) waLines.push(`*Alamat Pengiriman:*\n${shippingAddress}`);
+        if (notes) waLines.push(`*Catatan:*\n${notes}`);
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(waLines.join("\n"))}`, "_blank", "noopener,noreferrer");
+        setOpen(false);
+      }
     } finally {
       setLeadLoading(false);
     }
@@ -1130,12 +1128,27 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wide mb-1 opacity-75">{isEN ? "Address / Additional Notes" : "Alamat / Catatan Tambahan"}</label>
+              <label className="block text-[11px] font-bold uppercase tracking-wide mb-1 opacity-75">{isEN ? "Shipping Address" : "Alamat Pengiriman"}</label>
               <textarea
-                placeholder={isEN ? "Write your shipping address or special notes here..." : "Tulis alamat pengiriman atau catatan khusus di sini..."}
+                placeholder={isEN ? "Street, number, city, postal code..." : "Jalan, nomor, kota, kode pos..."}
+                value={customerAddress}
+                onChange={(e) => setCustomerAddress(e.target.value)}
+                rows={2}
+                className="w-full px-3 py-2 text-xs rounded-lg border outline-none resize-none transition-all focus:ring-1 focus:ring-offset-0"
+                style={{
+                  background: "color-mix(in srgb, var(--dt-bg, #fff) 97%, var(--dt-text, #1e293b) 3%)",
+                  borderColor: "color-mix(in srgb, var(--dt-text, #1e293b) 15%, transparent)",
+                  color: "var(--dt-text, #1e293b)",
+                }}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wide mb-1 opacity-75">{isEN ? "Notes" : "Catatan"}</label>
+              <textarea
+                placeholder={isEN ? "Special requests, preferred delivery time..." : "Permintaan khusus, waktu pengiriman..."}
                 value={customerNotes}
                 onChange={(e) => setCustomerNotes(e.target.value)}
-                rows={3}
+                rows={2}
                 className="w-full px-3 py-2 text-xs rounded-lg border outline-none resize-none transition-all focus:ring-1 focus:ring-offset-0"
                 style={{
                   background: "color-mix(in srgb, var(--dt-bg, #fff) 97%, var(--dt-text, #1e293b) 3%)",
@@ -1171,7 +1184,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
               ) : (
                 <MessageSquare className="w-4 h-4" />
               )}
-              <span>{leadLoading ? (isEN ? "Sending..." : "Mengirim...") : (isEN ? "Send Order" : "Kirim Pesanan")}</span>
+              <span>{leadLoading ? (isEN ? "Sending..." : "Mengirim...") : !isWaEmpty ? (isEN ? "Continue via WhatsApp" : "Lanjut via WhatsApp") : (isEN ? "Send Order" : "Kirim Pesanan")}</span>
             </button>
           </div>
         </form>
