@@ -2,6 +2,7 @@
 import React from "react";
 import { TrendingUp } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
+import { InlineIcon } from "@/components/inline-edit";
 import type { StatsVariantProps } from "./index";
 
 export default function StatsBigNumberSpotlight({
@@ -89,7 +90,9 @@ export default function StatsBigNumberSpotlight({
           {hero.icon && (
             <div style={{ display: "flex", justifyContent: "center", marginBottom: "1rem" }}>
               <span style={{ color: "var(--dt-primary)" }}>
-                <DynamicIcon name={hero.icon} defaultIcon={TrendingUp} className="w-8 h-8" />
+                <InlineIcon section="stats" fieldKey="items.0.icon" iconName={hero.icon} onUpdateField={onUpdateField} isEditorMode={isEditorMode}>
+                  <DynamicIcon name={hero.icon} defaultIcon={TrendingUp} className="w-8 h-8" />
+                </InlineIcon>
               </span>
             </div>
           )}

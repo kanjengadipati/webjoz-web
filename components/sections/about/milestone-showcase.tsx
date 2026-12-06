@@ -1,7 +1,8 @@
 "use client";
 import React from "react";
 import { Flag, Award, Users, Rocket, Sparkles, Plus, Trash2 } from "lucide-react";
-import { InlineText } from "../../templates/shared";
+import { InlineText, DynamicIcon } from "../../templates/shared";
+import { InlineIcon } from "@/components/inline-edit";
 import { InlineAddTile } from "../inline-add";
 import type { AboutVariantProps } from "./classic";
 
@@ -164,7 +165,19 @@ export default function AboutMilestoneShowcase({
                               color: "var(--dt-primary)",
                             }}
                           >
-                            <Icon className="w-5 h-5" />
+                            <InlineIcon
+                              section="about"
+                              fieldKey={`milestones.${idx}.icon`}
+                              iconName={(m as any).icon}
+                              onUpdateField={onUpdateField}
+                              isEditorMode={isEditorMode}
+                            >
+                              {(m as any).icon ? (
+                                <DynamicIcon name={(m as any).icon} defaultIcon={Icon} className="w-5 h-5" />
+                              ) : (
+                                <Icon className="w-5 h-5" />
+                              )}
+                            </InlineIcon>
                           </div>
                           <span
                             style={{

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   Star, Zap, Shield, Award, Heart, CheckCircle, Clock, Globe, Users, TrendingUp,
   Leaf, Flame, Lightbulb, Target, Truck, ThumbsUp, Lock, Phone, Mail, MapPin,
@@ -43,12 +44,25 @@ export function InlineIcon({
   const isEN = locale === "en";
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (rect) {
+      const left = Math.min(rect.left, window.innerWidth - 272);
+      const top = Math.min(rect.bottom + 8, window.innerHeight - 260);
+      setPos({ top: Math.max(8, top), left: Math.max(8, left) });
+    }
     const onDown = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(target) &&
+        (!popoverRef.current || !popoverRef.current.contains(target))
+      ) {
         setOpen(false);
       }
     };
@@ -86,9 +100,11 @@ export function InlineIcon({
         {children}
       </button>
 
-      {open && (
+      {open && typeof document !== "undefined" && createPortal(
         <div
-          className="absolute left-0 top-full mt-2 z-50 w-64 rounded-xl border border-border bg-popover text-popover-foreground shadow-xl p-2.5 space-y-2"
+          ref={popoverRef}
+          style={{ top: pos.top, left: pos.left }}
+          className="fixed z-[9999] w-64 rounded-xl border border-border bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl p-2.5 space-y-2"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-2 py-1">
@@ -133,7 +149,8 @@ export function InlineIcon({
               );
             })}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

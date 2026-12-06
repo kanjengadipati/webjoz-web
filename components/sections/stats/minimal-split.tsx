@@ -2,6 +2,7 @@
 import React from "react";
 import { TrendingUp, Users, Award, Shield, CheckCircle2, Flame } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
+import { InlineIcon } from "@/components/inline-edit";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { StatsVariantProps } from "./index";
 
@@ -147,7 +148,9 @@ export default function StatsMinimalSplit({
                       color: brandPrimary,
                     }}
                   >
-                    <DynamicIcon name={item.icon} defaultIcon={Award} className="w-5 h-5" />
+                    <InlineIcon section="stats" fieldKey={`items.${idx}.icon`} iconName={item.icon} onUpdateField={onUpdateField} isEditorMode={isEditorMode}>
+                      <DynamicIcon name={item.icon} defaultIcon={Award} className="w-5 h-5" />
+                    </InlineIcon>
                   </div>
                 )}
                 <div
