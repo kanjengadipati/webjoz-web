@@ -124,7 +124,7 @@ export default function AboutMilestoneShowcase({
             const Icon = milestoneIcons[idx % milestoneIcons.length] ?? Sparkles;
             const cols = 4;
             const isFirstInRow = idx % cols === 0;
-            const isLastInRow = idx % cols === cols - 1 || idx === milestones.length - 1;
+            const itemsInThisRow = Math.min(cols, milestones.length - Math.floor(idx / cols) * cols);
             return (
               <div
                 key={idx}
@@ -134,27 +134,16 @@ export default function AboutMilestoneShowcase({
                   border: "1px solid var(--dt-card-border, rgba(0,0,0,0.06))",
                 }}
               >
-                {/* Row connector line spanning from icon center to right edge of card (except last in row) */}
-                {!isLastInRow && (
+                {/* One connector line per row, anchored to the first item of that row */}
+                {isFirstInRow && itemsInThisRow > 1 && (
                   <div
                     aria-hidden="true"
                     className="hidden md:block absolute top-[28px] h-[2px] pointer-events-none z-0"
                     style={{
-                      left: "3rem",
-                      right: "-2rem",
-                      background: "linear-gradient(90deg, color-mix(in srgb, var(--dt-primary) 60%, transparent) 0%, color-mix(in srgb, var(--dt-primary) 30%, transparent) 100%)",
-                    }}
-                  />
-                )}
-                {/* Left connector from previous item (except first in row) */}
-                {!isFirstInRow && (
-                  <div
-                    aria-hidden="true"
-                    className="hidden md:block absolute top-[28px] h-[2px] pointer-events-none z-0"
-                    style={{
-                      left: "-2rem",
-                      width: "2rem",
-                      background: "linear-gradient(90deg, color-mix(in srgb, var(--dt-primary) 30%, transparent) 0%, color-mix(in srgb, var(--dt-primary) 60%, transparent) 100%)",
+                      left: "1.5rem",
+                      right: `calc(-${(itemsInThisRow - 1) * 100}% - ${(itemsInThisRow - 1) * 2}rem + 1.5rem)`,
+                      background:
+                        "linear-gradient(90deg, var(--dt-primary) 0%, color-mix(in srgb, var(--dt-primary) 30%, transparent) 100%)",
                     }}
                   />
                 )}
