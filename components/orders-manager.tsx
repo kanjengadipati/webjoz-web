@@ -34,6 +34,9 @@ interface Order {
   notes?: string;
   courier?: string;
   tracking_number?: string;
+  payment_status?: string;
+  payment_ref?: string;
+  paid_at?: string | null;
   items: OrderItem[];
   subtotal?: number | null;
   status: string;
@@ -115,6 +118,81 @@ function ShippingEditor({
   );
 }
 
+const PAYMENT_META: Record<string, { id: string; en: string }> = {
+  unpaid: { id: "Belum dibayar", en: "Unpaid" },
+  proof_submitted: { id: "Menunggu verifikasi", en: "Awaiting verification" },
+  paid: { id: "Lunas", en: "Paid" },
+  refunded: { id: "Dikembalikan", en: "Refunded" },
+};
+
+function PaymentEditor({
+  order,
+  locale,
+  saving,
+  onSave,
+}: {
+  order: Order;
+  locale: string;
+  saving: boolean;
+  onSave: (status: string, ref: string) => void;
+}) {
+  const current = order.payment_status || "unpaid";
+  const [ref, setRef] = useState(order.payment_ref ?? "");
+  const label = (s: string) => (PAYMENT_META[s] ? (locale === "en" ? PAYMENT_META[s].en : PAYMENT_META[s].id) : s);
+  const paidAt = order.paid_at ? new Date(order.paid_at).toLocaleString(locale === "en" ? "en-US" : "id-ID") : null;
+
+  return (
+    <div className="rounded-xl border border-border/70 p-3 text-sm">
+      <div className="text-xs opacity-50 mb-2">{locale === "en" ? "Payment" : "Pembayaran"}</div>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${current === "paid" ? "border-emerald-300 bg-emerald-50 text-emerald-700" : current === "proof_submitted" ? "border-amber-300 bg-amber-50 text-amber-700" : "border-border"}`}>
+          {label(current)}
+        </span>
+        {paidAt && <span className="text-xs opacity-60">{paidAt}</span>}
+      </div>
+      <input
+        value={ref}
+        onChange={(e) => setRef(e.target.value)}
+        maxLength={200}
+        placeholder={locale === "en" ? "Transfer reference / payer name" : "Referensi transfer / nama pengirim"}
+        className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs"
+      />
+      <div className="mt-2 flex flex-wrap gap-2">
+        {current !== "paid" && (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => onSave("paid", ref)}
+            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
+          >
+            {locale === "en" ? "Mark as paid" : "Tandai lunas"}
+          </button>
+        )}
+        {current !== "unpaid" && (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => onSave("unpaid", ref)}
+            className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+          >
+            {locale === "en" ? "Reset to unpaid" : "Kembalikan ke belum dibayar"}
+          </button>
+        )}
+        {current === "paid" && (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => onSave("refunded", ref)}
+            className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+          >
+            {locale === "en" ? "Mark refunded" : "Tandai dikembalikan"}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export interface OrdersManagerProps {
   /** When set, only this website's orders are shown (per-site dashboard). */
   siteId?: number;
@@ -149,6 +227,7 @@ export function OrdersManager({
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [shippingSaving, setShippingSaving] = useState(false);
+  const [paymentSaving, setPaymentSaving] = useState(false);
 
   const fetchData = async () => {
     if (!token || !activeTenantId) return;
@@ -254,6 +333,26 @@ export function OrdersManager({
       pushToast(t("dashboard.toast.statusUpdated") + ": " + STATUS_META[status].label, "success");
     } catch (err) {
       pushToast(errorMessage(err, t("dashboard.toast.statusUpdateFailed")), "error");
+    }
+  };
+
+  const savePayment = async (o: Order, paymentStatus: string, ref: string) => {
+    if (!token || !activeTenantId) return;
+    try {
+      setPaymentSaving(true);
+      const res = await request<Order>(`/orders/${o.id}/payment`, {
+        method: "PATCH",
+        headers: { "X-Tenant-ID": activeTenantId.toString() },
+        body: JSON.stringify({ payment_status: paymentStatus, payment_ref: ref.trim() }),
+      }, token);
+      const updated = res.data;
+      setOrders((prev) => prev.map((x) => (x.id === o.id ? updated : x)));
+      if (activeOrder?.id === o.id) setActiveOrder(updated);
+      pushToast(locale === "en" ? "Payment updated" : "Pembayaran diperbarui", "success");
+    } catch (err) {
+      pushToast(errorMessage(err, locale === "en" ? "Failed to update payment" : "Gagal memperbarui pembayaran"), "error");
+    } finally {
+      setPaymentSaving(false);
     }
   };
 
@@ -378,6 +477,13 @@ export function OrdersManager({
               <p className="whitespace-pre-wrap">{o.message}</p>
             </div>
           )}
+          <PaymentEditor
+            key={`pay-${o.id}-${o.payment_status ?? ""}`}
+            order={o}
+            locale={locale}
+            saving={paymentSaving}
+            onSave={(status, ref) => savePayment(o, status, ref)}
+          />
           <ShippingEditor
             key={o.id}
             order={o}

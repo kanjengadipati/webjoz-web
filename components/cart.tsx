@@ -1039,6 +1039,16 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
                 {isEN ? "Order No." : "No. Pesanan"}: {orderNo}
               </div>
             )}
+            {orderNo && (
+              <a
+                href={`${process.env.NEXT_PUBLIC_SITE_URL || ""}/track/${encodeURIComponent(orderNo)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-xs font-semibold underline underline-offset-2"
+              >
+                {isEN ? "Track this order" : "Lacak pesanan ini"}
+              </a>
+            )}
             <p className="text-xs opacity-70 leading-relaxed">
               {isEN ? "Thank you, your order has been saved. The business owner will contact you shortly." : "Terima kasih, pesanan Anda telah tersimpan. Pemilik bisnis akan menghubungi Anda segera."}
             </p>

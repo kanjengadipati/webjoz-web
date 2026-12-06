@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { API_BASE_URL, tenantSiteUrl } from "@/lib/site-config";
+import { collectProducts } from "@/lib/product-page";
 
 const xmlEscape = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -73,6 +74,21 @@ export async function GET(
     }
   } catch {
     // fall back to the minimal entry set
+  }
+
+  // One entry per catalog item that has a stable id (see lib/product-page.ts).
+  try {
+    if (site && typeof site === "object") {
+      for (const ref of collectProducts(site.content)) {
+        entries.push({
+          loc: `${siteUrl}/p/${ref.slug}`,
+          lastmod: new Date().toISOString().split("T")[0],
+          priority: "0.7",
+        });
+      }
+    }
+  } catch {
+    // product entries are best-effort
   }
 
   const urlset = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries
