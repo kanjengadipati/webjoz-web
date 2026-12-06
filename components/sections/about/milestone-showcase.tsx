@@ -117,133 +117,144 @@ export default function AboutMilestoneShowcase({
         </div>
       </div>
 
-      {/* Horizontal Milestone Strip */}
-      <div className="relative">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 relative z-10">
-          {milestones.map((m, idx) => {
-            const Icon = milestoneIcons[idx % milestoneIcons.length] ?? Sparkles;
-            const cols = 4;
-            const isFirstInRow = idx % cols === 0;
-            const itemsInThisRow = Math.min(cols, milestones.length - Math.floor(idx / cols) * cols);
-            return (
-              <div
-                key={idx}
-                className="flex flex-col gap-3 group/item relative p-5 md:p-0 md:bg-transparent rounded-xl"
-                style={{
-                  background: "var(--dt-surface, #ffffff)",
-                  border: "1px solid var(--dt-card-border, rgba(0,0,0,0.06))",
-                }}
-              >
-                {/* One connector line per row, anchored to the first item of that row */}
-                {isFirstInRow && itemsInThisRow > 1 && (
-                  <div
-                    aria-hidden="true"
-                    className="hidden md:block absolute top-[28px] h-[2px] pointer-events-none z-0"
-                    style={{
-                      left: "1.5rem",
-                      width: `calc((100% + 2rem) * ${itemsInThisRow - 1} - 1.5rem)`,
-                      background:
-                        "linear-gradient(90deg, var(--dt-primary) 0%, color-mix(in srgb, var(--dt-primary) 30%, transparent) 100%)",
-                    }}
-                  />
-                )}
-                {/* Node icon & dot */}
-                <div className="flex items-center gap-3">
-                  <div
-                    className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover/item:scale-110 shadow-sm"
-                    style={{
-                      background: "var(--dt-surface, #ffffff)",
-                      border: "2px solid var(--dt-primary)",
-                      color: "var(--dt-primary)",
-                    }}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <span
-                    style={{
-                      fontFamily: "var(--dt-heading-font)",
-                      fontWeight: 800,
-                      fontSize: "1.35rem",
-                      color: "var(--dt-primary)",
-                    }}
-                  >
-                    <InlineText
-                      section="about"
-                      fieldKey={`milestones.${idx}.year`}
-                      value={m.year}
-                      placeholder={isEN ? "Year..." : "Tahun..."}
-                      onUpdateField={onUpdateField}
-                      isEditorMode={isEditorMode}
-                      isSelected={isSelected}
-                      as="span"
-                      collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                      onEditingStateChange={onEditingStateChange}
-                    />
-                  </span>
-                </div>
+      {/* Horizontal Milestone Strip — dibagi per baris agar garis penghubung tepat */}
+      {(() => {
+        const rows: (typeof milestones)[] = [];
+        // md = 4 col, sm = 2 col, xs = 1 col
+        // Kita render rows berdasarkan md (4), sm connector diatur via CSS hidden/block
+        const mdCols = 4;
+        for (let i = 0; i < milestones.length; i += mdCols) {
+          rows.push(milestones.slice(i, i + mdCols));
+        }
+        const globalIdx = { current: 0 };
+        return (
+          <div className="flex flex-col gap-8">
+            {rows.map((row, rowIdx) => (
+              <div key={rowIdx} className="relative">
+                {/* Garis penghubung horizontal — md: melewati semua item di baris, sm: 2 item */}
+                <div
+                  aria-hidden="true"
+                  className="hidden sm:block absolute top-[28px] left-6 h-[2px] pointer-events-none z-0"
+                  style={{
+                    right: row.length < mdCols ? `calc(${(mdCols - row.length) * 25}% + 1.5rem)` : "1.5rem",
+                    background:
+                      "linear-gradient(90deg, var(--dt-primary) 0%, color-mix(in srgb, var(--dt-primary) 30%, transparent) 100%)",
+                  }}
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 relative z-10">
+                  {row.map((m) => {
+                    const idx = globalIdx.current++;
+                    const Icon = milestoneIcons[idx % milestoneIcons.length] ?? Sparkles;
+                    return (
+                      <div
+                        key={idx}
+                        className="flex flex-col gap-3 group/item relative p-5 md:p-0 md:bg-transparent rounded-xl"
+                        style={{
+                          background: "var(--dt-surface, #ffffff)",
+                          border: "1px solid var(--dt-card-border, rgba(0,0,0,0.06))",
+                        }}
+                      >
+                        {/* Node icon & year */}
+                        <div className="flex items-center gap-3">
+                          <div
+                            className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover/item:scale-110 shadow-sm"
+                            style={{
+                              background: "var(--dt-surface, #ffffff)",
+                              border: "2px solid var(--dt-primary)",
+                              color: "var(--dt-primary)",
+                            }}
+                          >
+                            <Icon className="w-5 h-5" />
+                          </div>
+                          <span
+                            style={{
+                              fontFamily: "var(--dt-heading-font)",
+                              fontWeight: 800,
+                              fontSize: "1.35rem",
+                              color: "var(--dt-primary)",
+                            }}
+                          >
+                            <InlineText
+                              section="about"
+                              fieldKey={`milestones.${idx}.year`}
+                              value={m.year}
+                              placeholder={isEN ? "Year..." : "Tahun..."}
+                              onUpdateField={onUpdateField}
+                              isEditorMode={isEditorMode}
+                              isSelected={isSelected}
+                              as="span"
+                              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                              onEditingStateChange={onEditingStateChange}
+                            />
+                          </span>
+                        </div>
 
-                {/* Milestone Title & Description */}
-                <div className="flex flex-col gap-1 mt-1">
-                  <h3
-                    style={{
-                      fontFamily: "var(--dt-heading-font)",
-                      fontWeight: 700,
-                      fontSize: "1.1rem",
-                      color: "var(--dt-text)",
-                      margin: 0,
-                    }}
-                  >
-                    <InlineText
-                      section="about"
-                      fieldKey={`milestones.${idx}.title`}
-                      value={m.title}
-                      placeholder={isEN ? "Milestone title..." : "Judul pencapaian..."}
-                      onUpdateField={onUpdateField}
-                      isEditorMode={isEditorMode}
-                      isSelected={isSelected}
-                      as="span"
-                      collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                      onEditingStateChange={onEditingStateChange}
-                    />
-                  </h3>
-                  {(m.description || isEditorMode) && (
-                    <p
-                      style={{
-                        fontSize: "0.85rem",
-                        color: "var(--dt-text-muted)",
-                        lineHeight: 1.5,
-                        margin: 0,
-                      }}
-                    >
-                      <InlineText
-                        section="about"
-                        fieldKey={`milestones.${idx}.description`}
-                        value={m.description || ""}
-                        placeholder={isEN ? "Milestone description..." : "Deskripsi pencapaian..."}
-                        onUpdateField={onUpdateField}
-                        isEditorMode={isEditorMode}
-                        isSelected={isSelected}
-                        as="span"
-                        collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                        onEditingStateChange={onEditingStateChange}
-                      />
-                    </p>
-                  )}
+                        {/* Milestone Title & Description */}
+                        <div className="flex flex-col gap-1 mt-1">
+                          <h3
+                            style={{
+                              fontFamily: "var(--dt-heading-font)",
+                              fontWeight: 700,
+                              fontSize: "1.1rem",
+                              color: "var(--dt-text)",
+                              margin: 0,
+                            }}
+                          >
+                            <InlineText
+                              section="about"
+                              fieldKey={`milestones.${idx}.title`}
+                              value={m.title}
+                              placeholder={isEN ? "Milestone title..." : "Judul pencapaian..."}
+                              onUpdateField={onUpdateField}
+                              isEditorMode={isEditorMode}
+                              isSelected={isSelected}
+                              as="span"
+                              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                              onEditingStateChange={onEditingStateChange}
+                            />
+                          </h3>
+                          {(m.description || isEditorMode) && (
+                            <p
+                              style={{
+                                fontSize: "0.85rem",
+                                color: "var(--dt-text-muted)",
+                                lineHeight: 1.5,
+                                margin: 0,
+                              }}
+                            >
+                              <InlineText
+                                section="about"
+                                fieldKey={`milestones.${idx}.description`}
+                                value={m.description || ""}
+                                placeholder={isEN ? "Milestone description..." : "Deskripsi pencapaian..."}
+                                onUpdateField={onUpdateField}
+                                isEditorMode={isEditorMode}
+                                isSelected={isSelected}
+                                as="span"
+                                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                                onEditingStateChange={onEditingStateChange}
+                              />
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            );
-          })}
-        </div>
-        {isEditorMode && onAddItem && (
-          <div className="mt-8 flex justify-center">
-            <InlineAddTile
-              label={isEN ? "Add Milestone" : "Tambah Milestone"}
-              onClick={onAddItem}
-              style={{ borderRadius: "var(--dt-radius)", maxWidth: "24rem" }}
-            />
+            ))}
+            {isEditorMode && onAddItem && (
+              <div className="flex justify-center">
+                <InlineAddTile
+                  label={isEN ? "Add Milestone" : "Tambah Milestone"}
+                  onClick={onAddItem}
+                  style={{ borderRadius: "var(--dt-radius)", maxWidth: "24rem" }}
+                />
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        );
+      })()}
       </div>
     </section>
   );
