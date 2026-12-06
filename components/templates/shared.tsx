@@ -5,6 +5,7 @@ import { KIND_CONFIG, useProductKind } from "../sections/product/kind-config";
 import React, { useId, useState, useEffect, useRef } from "react";
 import { headingVars, avatarTextColor, minVariantPriceAmount } from "./helpers";
 import { formatPriceWithAmount } from "@/lib/utils";
+import { productSlug } from "@/lib/product-page";
 import {
   Check, ArrowRight, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Star, Menu, X, Send,
   MapPin, Phone, Mail, Globe, Pencil, Upload, Loader2, Camera, Link2, ImagePlus, Trash2,
@@ -2890,6 +2891,17 @@ function ProductQuickViewInner({
             ) : item.description ? (
               <p className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: "var(--dt-text-muted, #475569)" }}>{item.description}</p>
             ) : null}
+
+            {/* Link to the shareable product page (only for items with a stable id) */}
+            {!isEditorMode && productSlug(item) && (
+              <a
+                href={`${typeof window !== "undefined" ? (window.location.pathname.match(/^\/s\/[^/]+/)?.[0] ?? "") : ""}/p/${productSlug(item)}`}
+                className="inline-block text-xs font-semibold underline underline-offset-2"
+                style={{ color: "var(--dt-primary, var(--primary, #4F46E5))" }}
+              >
+                {t("common.productPage", "Buka halaman produk")}
+              </a>
+            )}
 
             {/* Features */}
             {item.features && item.features.length > 0 && (

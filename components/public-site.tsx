@@ -2,6 +2,7 @@
 
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "@/lib/config";
+import { ProductLinks } from "@/components/product-links";
 import { applyStockToContent, fetchPublicStock, type StockMap } from "@/lib/stock";
 import type { PublicSiteInitial } from "@/lib/public-site-data";
 import { Loader2, AlertCircle, ExternalLink } from "lucide-react";
@@ -647,6 +648,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     <>
       {themeFlashGuard}
       {renderedTemplate}
+      {!previewToken && <ProductLinks content={content} isEN={isEN} />}
       {themeToggleButton}
     </>
   );

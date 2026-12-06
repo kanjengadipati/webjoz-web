@@ -656,13 +656,16 @@ function SortableItemRow({
 
   const isAvailable = item.is_available !== false;
   const stockCtx = useStock();
-  const trackedQty: number | undefined = stockCtx && item.id ? stockCtx.stock[item.id] : undefined;
+  // Stock is keyed by item id, so only items with a durable id (server-assigned,
+  // alphanumeric) can have it. Positional ids like "item-3" would shift on reorder.
+  const hasStableId = typeof item.id === "string" && /^[A-Za-z0-9]{6,32}$/.test(item.id);
+  const trackedQty: number | undefined = stockCtx && hasStableId ? stockCtx.stock[item.id] : undefined;
   const [stockInput, setStockInput] = useState<string>(trackedQty === undefined ? "" : String(trackedQty));
   useEffect(() => {
     setStockInput(trackedQty === undefined ? "" : String(trackedQty));
   }, [trackedQty]);
   const commitStock = () => {
-    if (!stockCtx || !item.id) return;
+    if (!stockCtx || !hasStableId) return;
     const raw = stockInput.trim();
     if (raw === "") {
       if (trackedQty !== undefined) void stockCtx.setItemStock(item.id, null);
@@ -710,7 +713,7 @@ function SortableItemRow({
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {/* Stock quantity: empty = unlimited. Only shown on the katalog page. */}
-          {stockCtx && item.id && (
+          {stockCtx && hasStableId && (
             <label className="flex items-center gap-1 text-[10px] sm:text-xs font-bold text-muted-foreground" title={isEN ? "Stock (empty = unlimited)" : "Stok (kosong = tanpa batas)"}>
               <span>{isEN ? "Stock" : "Stok"}</span>
               <input
