@@ -645,6 +645,9 @@ export interface Translations {
       publishExampleBenefitStats: string;
       publishExampleMenuPrices: string;
       publishExampleCatalogPrices: string;
+      publishExampleGalleryPhotos: string;
+      publishExampleWorksPhotos: string;
+      publishExampleTeamPhotos: string;
       samplePanelTitle: string;
       samplePanelDesc: string;
       sampleFill: string;
@@ -4879,6 +4882,9 @@ export const translations: Record<Locale, Translations> = {
         publishExampleBenefitStats: "Angka di bagian keunggulan",
         publishExampleMenuPrices: "Harga menu (nama menu tetap tayang)",
         publishExampleCatalogPrices: "Harga katalog (nama produk tetap tayang)",
+        publishExampleGalleryPhotos: "Foto stok di galeri",
+        publishExampleWorksPhotos: "Item portofolio berfoto stok",
+        publishExampleTeamPhotos: "Foto stok anggota tim (nama tetap tayang)",
         samplePanelTitle: "{count} isi contoh perlu dicek",
         samplePanelDesc: "Belum ikut tayang sampai Anda ubah atau nyatakan sudah benar.",
         sampleFill: "Isi",
@@ -9682,6 +9688,9 @@ export const translations: Record<Locale, Translations> = {
         publishExampleBenefitStats: "Numbers in the benefits section",
         publishExampleMenuPrices: "Menu prices (item names stay live)",
         publishExampleCatalogPrices: "Catalog prices (product names stay live)",
+        publishExampleGalleryPhotos: "Stock photos in the gallery",
+        publishExampleWorksPhotos: "Portfolio items with a stock photo",
+        publishExampleTeamPhotos: "Stock photos of team members (names stay live)",
         samplePanelTitle: "{count} sample items to check",
         samplePanelDesc: "These stay unpublished until you edit them or mark them correct.",
         sampleFill: "Fill in",

@@ -33,7 +33,7 @@ test("confirm keeps the value, remove drops it", () => {
 });
 
 test("removing a sample price keeps the menu item", () => {
-  const full = fixtures.at(-1).input;
+  const full = fixtures.find((f) => f.name === "unicode, arrays, nested menu").input;
   const entries = listSamples(full).filter((e) => e.section === "menu");
   const item = removeSamples(full.menu, entries).categories[0].items[0];
   assert.equal(item.name, "Nasi");
@@ -50,7 +50,8 @@ test("AI rewrite or random photo keeps a sample a sample; typing does not", () =
   const gallery = { items: [stampSample("gallery", { image_url: "a.jpg", caption: "" })] };
   rememberAutoValue("stok.jpg");
   const swapped = { items: [{ ...gallery.items[0], image_url: "stok.jpg", image_credit: { name: "x" } }] };
-  assert.equal(listSamples({ gallery: carryAutoSample("gallery", gallery, swapped) }).length, 1);
+  // Dua pertanyaan terpisah: item contohnya, dan foto stoknya.
+  assert.deepEqual(sampleKeys({ gallery: carryAutoSample("gallery", gallery, swapped) }), ["gallery", "gallery.photos"]);
 });
 
 test("AI rewrite of a sample field keeps it a sample; a real field stays real", () => {
@@ -60,4 +61,31 @@ test("AI rewrite of a sample field keeps it a sample; a real field stays real", 
   const next = carryAutoSample("hero", marked, { ...marked, badge_text: "Berdiri sejak 2010" });
   assert.deepEqual(sampleKeys({ hero: next }), ["hero.badge_text"]);
   assert.deepEqual(sampleKeys({ hero: carryAutoSample("hero", prev, { ...prev, badge_text: "Berdiri sejak 2010" }) }), []);
+});
+
+test("stock photo: new items are marked, caption edits keep it, confirm sticks", () => {
+  rememberAutoValue("https://x/pool.jpg");
+  const added = carryAutoSample("gallery", { items: [] }, { items: [{ image_url: "https://x/pool.jpg", caption: "" }] });
+  assert.deepEqual(sampleKeys({ gallery: added }), ["gallery.photos"]);
+
+  const captioned = carryAutoSample("gallery", added, { items: [{ ...added.items[0], caption: "Toko" }] });
+  assert.deepEqual(sampleKeys({ gallery: captioned }), ["gallery.photos"]);
+
+  const [entry] = listSamples({ gallery: captioned });
+  const confirmed = confirmSample(captioned, entry);
+  assert.deepEqual(sampleKeys({ gallery: carryAutoSample("gallery", captioned, confirmed) }), []);
+
+  const own = { items: [{ ...added.items[0], image_url: "https://x/punyaku.jpg" }] };
+  assert.deepEqual(sampleKeys({ gallery: carryAutoSample("gallery", added, own) }), []);
+});
+
+test("stock team photo hides only the photo", () => {
+  rememberAutoValue("https://x/wajah-stok.jpg");
+  const prev = { team_members: [{ name: "Rina", role: "Chef" }] };
+  const next = carryAutoSample("about", prev, { team_members: [{ ...prev.team_members[0], photo_url: "https://x/wajah-stok.jpg" }] });
+  const entries = listSamples({ about: next });
+  assert.deepEqual(entries.map((e) => e.key), ["about.team_photos"]);
+  const removed = removeSamples(next, entries).team_members[0];
+  assert.equal(removed.name, "Rina");
+  assert.equal(removed.photo_url, undefined);
 });

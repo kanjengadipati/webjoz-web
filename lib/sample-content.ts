@@ -9,6 +9,8 @@
 
 export const SAMPLE_KEY = "_sample";
 export const SAMPLE_FIELDS_KEY = "_sample_fields";
+/** Foto stok pada item; hanya menyidik fotonya, bukan nama/caption. */
+export const SAMPLE_PHOTO_KEY = "_sample_photo";
 
 type Kind = "list" | "object" | "field";
 
@@ -20,6 +22,8 @@ interface SampleRule {
   hashed?: string[];
   /** Bila diisi, hanya field ini yang tidak terbit; item tetap tayang. */
   strip?: string[];
+  /** Aturan foto stok; hashed[0] adalah field URL fotonya. */
+  photo?: boolean;
 }
 
 const PRICE_FIELDS = ["price", "price_amount", "price_display", "price_label", "price_note",
@@ -55,6 +59,9 @@ export const SAMPLE_RULES: SampleRule[] = [
   list("benefits.stats", "benefits", ["items"], ["stat", "stat_label"], ["stat", "stat_label"]),
   list("menu.prices", "menu", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS),
   list("catalog.prices", "catalog", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS),
+  { ...list("gallery.photos", "gallery", ["items"], ["image_url"]), photo: true },
+  { ...list("works.photos", "works", ["items"], ["image_url"]), photo: true },
+  { ...list("about.team_photos", "about", ["team_members"], ["photo_url"], ["photo_url", "photo_credit"]), photo: true },
 ];
 
 type Obj = Record<string, any>;
@@ -96,8 +103,13 @@ export function fingerprint(value: unknown, hashed?: string[]): string {
   return h.toString(16).padStart(8, "0");
 }
 
+const markKey = (rule: SampleRule) => (rule.photo ? SAMPLE_PHOTO_KEY : SAMPLE_KEY);
+
+const unitPrint = (rule: SampleRule, unit: Obj) =>
+  rule.photo ? fingerprint(unit[rule.hashed![0]]) : fingerprint(unit, rule.hashed);
+
 const isSampleUnit = (rule: SampleRule, unit: unknown): boolean =>
-  isObj(unit) && !!unit[SAMPLE_KEY] && unit[SAMPLE_KEY] === fingerprint(unit, rule.hashed);
+  isObj(unit) && !!unit[markKey(rule)] && unit[markKey(rule)] === unitPrint(rule, unit);
 
 const isSampleFieldValue = (section: Obj, name: string): boolean => {
   const mark = section[SAMPLE_FIELDS_KEY]?.[name];
@@ -112,8 +124,8 @@ export function isSampleItem(key: string, item: unknown): boolean {
 /** Tandai item bawaan editor (mis. "+ Tambah") sebagai contoh. */
 export function stampSample<T extends object>(key: string, item: T): T {
   const rule = SAMPLE_RULES.find((r) => r.key === key);
-  const mark = rule ? fingerprint(item, rule.hashed) : "";
-  return mark ? { ...item, [SAMPLE_KEY]: mark } : item;
+  const mark = rule ? unitPrint(rule, item as Obj) : "";
+  return rule && mark ? { ...item, [markKey(rule)]: mark } : item;
 }
 
 export interface SampleEntry {
@@ -128,7 +140,7 @@ export interface SampleEntry {
 function previewOf(rule: SampleRule, unit: unknown): string {
   if (typeof unit === "string") return unit;
   if (!isObj(unit)) return "";
-  if (rule.strip) {
+  if (rule.strip && !rule.photo) {
     return [unit.name ?? unit.title, rule.key === "benefits.stats" ? unit.stat : unit.price].filter(Boolean).join(" · ");
   }
   const pick = ["quote", "value", "name", "title", "caption", "label", "year", "shipping_note"]
@@ -197,7 +209,7 @@ export function confirmSample(section: Obj, entry: SampleEntry): Obj {
   if (!entry.path.length) return { ...section, [SAMPLE_KEY]: undefined };
   return editAt(section, entry.path, (parent, last) => {
     const unit = { ...parent[last] };
-    delete unit[SAMPLE_KEY];
+    delete unit[markKey(ruleFor(entry))];
     parent[last] = unit;
   });
 }
@@ -220,7 +232,7 @@ function removeSample(section: Obj, entry: SampleEntry): Obj {
   return editAt(section, entry.path, (parent, last) => {
     if (rule.strip) {
       const unit = { ...parent[last] };
-      delete unit[SAMPLE_KEY];
+      delete unit[markKey(rule)];
       for (const f of rule.strip) delete unit[f];
       parent[last] = unit;
     } else if (Array.isArray(parent)) {
@@ -259,6 +271,9 @@ export const SAMPLE_LABEL_KEYS: Record<string, string> = Object.fromEntries(
     "benefits.stats": "BenefitStats",
     "menu.prices": "MenuPrices",
     "catalog.prices": "CatalogPrices",
+    "gallery.photos": "GalleryPhotos",
+    "works.photos": "WorksPhotos",
+    "about.team_photos": "TeamPhotos",
   }).map(([key, name]) => [key, `dashboard.sites.publishExample${name}`]),
 );
 
@@ -304,12 +319,33 @@ export function carryAutoSample(section: string, prev: Obj, next: Obj): Obj {
     if (before === after || !isObj(before) || !isObj(after)) continue;
     const changed = (rule.hashed ?? []).flatMap((f) => changedLeaves(before[f], after[f]));
     if (!changed.length || !changed.every(isAutoValue)) continue;
-    const mark = fingerprint(after, rule.hashed);
+    const mark = unitPrint(rule, after);
     out = entry.path.length
       ? editAt(out, entry.path, (parent, last) => {
-          parent[last] = { ...parent[last], [SAMPLE_KEY]: mark };
+          parent[last] = { ...parent[last], [markKey(rule)]: mark };
         })
       : { ...out, [SAMPLE_KEY]: mark };
+  }
+  return markStockPhotos(section, prev, out);
+}
+
+/** Foto yang baru berubah menjadi foto stok ditandai, di item baru maupun lama. */
+function markStockPhotos(section: string, prev: Obj, next: Obj): Obj {
+  let out = next;
+  for (const rule of SAMPLE_RULES) {
+    if (!rule.photo || rule.section !== section) continue;
+    const [listName] = rule.path as string[];
+    const url = rule.hashed![0];
+    const items = out[listName];
+    if (!Array.isArray(items)) continue;
+    // URL yang sudah ada sebelumnya tidak dinilai lagi, sehingga "Sudah benar" bertahan.
+    const known = new Set((Array.isArray(prev[listName]) ? prev[listName] : []).map((i: Obj) => i?.[url]));
+    const marked = items.map((item: Obj) =>
+      isObj(item) && !known.has(item[url]) && isAutoValue(item[url])
+        ? { ...item, [SAMPLE_PHOTO_KEY]: fingerprint(item[url]) }
+        : item,
+    );
+    if (marked.some((item: Obj, i: number) => item !== items[i])) out = { ...out, [listName]: marked };
   }
   return out;
 }

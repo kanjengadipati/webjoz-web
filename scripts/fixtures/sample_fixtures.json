@@ -231,5 +231,70 @@
         ]
       }
     }
+  },
+  {
+    "input": {
+      "about": {
+        "team_members": [
+          {
+            "_sample_photo": "58e33a6b",
+            "name": "Rina",
+            "photo_credit": {
+              "name": "n"
+            },
+            "photo_url": "https://x/wajah.jpg",
+            "role": "Chef"
+          }
+        ],
+        "title": "T"
+      },
+      "gallery": {
+        "items": [
+          {
+            "_sample_photo": "0590d543",
+            "caption": "Toko",
+            "image_url": "https://x/stok.jpg"
+          },
+          {
+            "caption": "",
+            "image_url": "https://x/asli.jpg"
+          }
+        ]
+      },
+      "works": {
+        "items": [
+          {
+            "_sample_photo": "5b90a80d",
+            "image_url": "https://x/stok2.jpg",
+            "title": "Proyek 1"
+          }
+        ]
+      }
+    },
+    "keys": [
+      "gallery.photos",
+      "works.photos",
+      "about.team_photos"
+    ],
+    "name": "stock photos",
+    "publish": {
+      "about": {
+        "team_members": [
+          {
+            "name": "Rina",
+            "role": "Chef"
+          }
+        ],
+        "title": "T"
+      },
+      "gallery": {
+        "items": [
+          {
+            "caption": "",
+            "image_url": "https://x/asli.jpg"
+          }
+        ]
+      }
+    }
   }
 ]

@@ -8,6 +8,7 @@ import { useActiveTenant } from "@/lib/tenant-store";
 import { isTenantSuspended } from "@/lib/plan-status";
 import { previewSetByPath } from "@/lib/preview-set-by-path";
 import { carryAutoSample, sampleKeys } from "@/lib/sample-content";
+import { mergeInboxTestimonials } from "@/lib/merge-testimonials";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { request } from "@/lib/api/client";
 import {
@@ -4094,8 +4095,8 @@ export default function SiteEditorPage() {
           <div className="space-y-4">
             <p className="text-xs text-muted-foreground">
               {locale === "en"
-                ? "This site was updated in another tab or by another user. Choose whether to load the latest version or overwrite it with your current edits."
-                : "Situs ini telah diperbarui di tab lain atau oleh pengguna lain. Pilih untuk memuat versi terbaru atau menimpanya dengan perubahan Anda saat ini."}
+                ? "This site was updated in another tab or by another user. Choose whether to load the latest version or overwrite it with your current edits. Newly received testimonials are kept."
+                : "Situs ini telah diperbarui di tab lain atau oleh pengguna lain. Pilih untuk memuat versi terbaru atau menimpanya dengan perubahan Anda saat ini. Testimoni yang baru masuk tetap dipertahankan."}
             </p>
             <div className="flex items-center justify-end gap-2">
               <Button
@@ -4131,6 +4132,16 @@ export default function SiteEditorPage() {
                     const res = await request<any>(`/sites/${siteId}/content`, {
                       headers: { "X-Tenant-ID": activeTenantId.toString() },
                     }, token);
+                    // Testimoni yang masuk sejak sinkron terakhir ikut dipertahankan.
+                    const mine = latestRef.current.content;
+                    const merged = mergeInboxTestimonials(lastSavedRef.current?.content, mine, res.data?.content || {});
+                    if (merged !== mine) {
+                      // latestRef diisi langsung: penyimpanan di bawah bisa jalan sebelum render ulang.
+                      latestRef.current = { ...latestRef.current, content: merged };
+                      contentRef.current = merged;
+                      setContent(merged);
+                      setGlobalUndo([]);
+                    }
                     contentVersionRef.current = typeof res.data?.content_version === "number" ? res.data.content_version : null;
                     setConflictOpen(false);
                     await requestSaveRef.current();
