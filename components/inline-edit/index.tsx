@@ -6,6 +6,8 @@ export { EditableControlButton } from "./editable-control-button";
 export type { EditableControlButtonProps } from "./editable-control-button";
 export { ImageContextProvider, useImageContext } from "./image-context";
 export type { ImageContextValue } from "./image-context";
+export { InlineItemList, InlineSortableItem, arrayMove, useRepeaterItemActions } from "./inline-item-toolbar";
+export type { InlineItemListProps, InlineSortableItemProps } from "./inline-item-toolbar";
 
 import React, { useState, useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n/context";

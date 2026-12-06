@@ -2,6 +2,7 @@
 import React from "react";
 import { WorksCard, WorksAddTile } from "./shared";
 import type { WorksRackProps } from "./shared";
+import { InlineItemList, InlineSortableItem } from "@/components/inline-edit";
 
 export default function WorksGrid({
   items,
@@ -17,11 +18,26 @@ export default function WorksGrid({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: WorksRackProps) {
+  const ids = items.map((_, i) => `works-grid-${i}`);
+  const handleMove = (from: number, to: number) => {
+    if (!onMoveItem || to < 0 || to >= items.length || from === to) return;
+    onMoveItem(from, (to > from ? 1 : -1) as -1 | 1);
+  };
+
   return (
+    <InlineItemList ids={ids} onReorder={handleMove} disabled={!isEditorMode}>
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
       {items.map((item, idx) => (
+        <InlineSortableItem
+          key={ids[idx]}
+          id={ids[idx]}
+          index={idx}
+          total={items.length}
+          isEditorMode={isEditorMode}
+          onMove={handleMove}
+          onDelete={onRemoveItem ? () => onRemoveItem(idx) : undefined}
+        >
         <WorksCard
-          key={idx}
           item={item}
           idx={idx}
           total={items.length}
@@ -36,6 +52,7 @@ export default function WorksGrid({
           collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           onEditingStateChange={onEditingStateChange}
         />
+        </InlineSortableItem>
       ))}
       {isEditorMode && onAddItem && items.length > 0 && (
         <WorksAddTile
@@ -46,5 +63,6 @@ export default function WorksGrid({
         />
       )}
     </div>
+    </InlineItemList>
   );
 }

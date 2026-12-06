@@ -2,7 +2,8 @@
 import React from "react";
 import { Star } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
-import { InlineAddTile, InlineDeleteButton } from "../inline-add";
+import { InlineAddTile } from "../inline-add";
+import { InlineItemList, InlineSortableItem, useRepeaterItemActions } from "@/components/inline-edit";
 import { benefitsStrings } from "./benefits-strings";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 
@@ -127,11 +128,25 @@ export default function BenefitsClassic({
         </div>
 
         {/* Equal-Height Cards Grid */}
+        {(() => {
+          const { ids, onMove, onDuplicate, onDelete } = useRepeaterItemActions("benefits", "items", items, onUpdateField);
+          return (
+        <InlineItemList ids={ids} onReorder={onMove} disabled={!isEditorMode}>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
           {items.map((item, idx) => (
+            <InlineSortableItem
+              key={ids[idx]}
+              id={ids[idx]}
+              index={idx}
+              total={items.length}
+              isEditorMode={isEditorMode}
+              onMove={onMove}
+              onDuplicate={onDuplicate}
+              onDelete={onDelete}
+              className="h-full"
+            >
             <div
-              key={idx}
-              className="group relative flex flex-col justify-between overflow-hidden transition-all duration-200"
+              className="group relative flex flex-col justify-between overflow-hidden transition-all duration-200 h-full"
               style={{
                 background: `linear-gradient(145deg, color-mix(in srgb, var(--dt-surface) 92%, var(--dt-primary) 8%) 0%, var(--dt-surface) 100%)`,
                 border: `1px solid color-mix(in srgb, var(--dt-primary) 18%, transparent)`,
@@ -258,17 +273,8 @@ export default function BenefitsClassic({
                 />
               </div>
 
-              {/* Inline Delete Button for Editor Mode */}
-              {isEditorMode && (
-                <div className="absolute top-3 right-3">
-                  <InlineDeleteButton
-                    compact
-                    onDelete={() => handleDeleteItem(idx)}
-                    title={L.deleteItemTitle}
-                  />
-                </div>
-              )}
             </div>
+            </InlineSortableItem>
           ))}
 
           {isEditorMode && onAddItem && (
@@ -281,6 +287,9 @@ export default function BenefitsClassic({
             </div>
           )}
         </div>
+        </InlineItemList>
+          );
+        })()}
       </div>
     </section>
   );

@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Utensils, Image as ImageIcon } from "lucide-react";
 import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
+import { InlineItemList, InlineSortableItem, useRepeaterItemActions } from "@/components/inline-edit";
 import { SectionHeader } from "../section-header";
 import { AddToCartButton } from "@/components/cart";
 import { useProductKind } from "../product/kind-config";
@@ -129,8 +130,18 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
             </div>
 
             {/* Asymmetrical Editorial Grid */}
+            {(() => {
+              const catItems = category.items || [];
+              const { ids, onMove, onDuplicate, onDelete } = useRepeaterItemActions(
+                "catalog",
+                `categories.${catIdx}.items`,
+                catItems,
+                onUpdateField,
+              );
+              return (
+            <InlineItemList ids={ids} onReorder={onMove} disabled={!isEditorMode}>
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-              {category.items?.map((item, index) => {
+              {catItems.map((item, index) => {
                 // Editorial layout patterning based on item index to create magazine-feel rhythm
                 let colSpanClass = "md:col-span-4";
                 let aspectClass = "aspect-[3/4]";
@@ -156,8 +167,18 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                 }
 
                 return (
+                  <InlineSortableItem
+                    key={ids[index]}
+                    id={ids[index]}
+                    index={index}
+                    total={catItems.length}
+                    isEditorMode={isEditorMode}
+                    onMove={onMove}
+                    onDuplicate={onDuplicate}
+                    onDelete={onDelete}
+                    className={colSpanClass}
+                  >
                   <div
-                    key={index}
                     className={`${colSpanClass} flex flex-col group relative cursor-pointer`}
                     onClick={() => setQuickView({ catIdx, itemIdx: index })}
                   >
@@ -382,10 +403,8 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                         />
                       </div>
                     </div>
-                  {isEditorMode && onDeleteItem && (
-                    <InlineDeleteButton onDelete={() => onDeleteItem(catIdx, index)} className="absolute top-2 right-2 z-40" />
-                  )}
                   </div>
+                  </InlineSortableItem>
                 );
               })}
               {isEditorMode && onAddItem && (
@@ -397,6 +416,9 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                 />
               )}
             </div>
+            </InlineItemList>
+              );
+            })()}
           </div>
         ))}
       {isEditorMode && onAddCategory && (

@@ -4,6 +4,7 @@ import { ChevronDown, MessageCircleQuestion } from "lucide-react";
 import type { FaqItem, TemplateProps, DesignToken } from "../../templates/types";
 import { InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
+import { InlineItemList, InlineSortableItem, useRepeaterItemActions } from "@/components/inline-edit";
 import { faqStrings } from "./faq-strings";
 
 const DynamicFaqAccordion: React.FC<{
@@ -180,21 +181,35 @@ export default function FaqClassic({
             ) : (faq.title || L.defaultTitle)}
           </h2>
         </div>
+        {(() => {
+          const faqItems = faq.items || [];
+          const { ids, onMove, onDuplicate, onDelete } = useRepeaterItemActions("faq", "items", faqItems, onUpdateField);
+          return (
+        <InlineItemList ids={ids} onReorder={onMove} disabled={!isEditorMode}>
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-          {faq.items?.map((item, idx) => (
+          {faqItems.map((item, idx) => (
+            <InlineSortableItem
+              key={ids[idx]}
+              id={ids[idx]}
+              index={idx}
+              total={faqItems.length}
+              isEditorMode={isEditorMode}
+              onMove={onMove}
+              onDuplicate={onDuplicate}
+              onDelete={onDelete}
+            >
             <DynamicFaqAccordion
-              key={idx}
               item={item}
               index={idx}
               defaultOpen={idx === 0}
               onUpdateItem={handleUpdateItem}
-              onDelete={onDeleteItem ? () => onDeleteItem(idx) : undefined}
               section="faq"
               isEditorMode={isEditorMode}
               isSelected={isSelected}
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
               onEditingStateChange={onEditingStateChange}
             />
+            </InlineSortableItem>
           ))}
           {isEditorMode && onAddItem && (
             <InlineAddTile
@@ -206,6 +221,9 @@ export default function FaqClassic({
             />
           )}
         </div>
+        </InlineItemList>
+          );
+        })()}
 
         {/* Secondary Support CTA */}
         <div

@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Utensils, Image as ImageIcon } from "lucide-react";
 import { MenuCatalogCard, InlineText, CatalogMenuFilterBar, type MenuCatalogCardStyles } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
+import { InlineItemList, InlineSortableItem, useRepeaterItemActions } from "@/components/inline-edit";
 import { useCatalogFilter } from "../use-catalog-filter";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
@@ -119,9 +120,19 @@ export default function ProductCards({
                 )}
               </div>
 
+              {(() => {
+                const { ids, onMove, onDuplicate, onDelete } = useRepeaterItemActions(
+                  section,
+                  `categories.${cat.originalCatIdx}.items`,
+                  cat.items ?? [],
+                  onUpdateField,
+                );
+                return (
+              <InlineItemList ids={ids} onReorder={onMove} disabled={!isEditorMode}>
               <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${isMenu ? 320 : 280}px, 1fr))`, gap: "1.5rem", ...(isMenu ? { alignItems: "stretch" } : {}) }}>
                 {cat.filteredItems.map(({ item, originalCatIdx, originalItemIdx }) => {
                   const cardKey = item.id || `${section}-cards-${originalCatIdx}-${originalItemIdx}`;
+                  const itemId = ids[originalItemIdx] ?? cardKey;
                   const cardEl = (
                     <MenuCatalogCard
                       item={{
@@ -154,12 +165,23 @@ export default function ProductCards({
                       isSelected={isSelected}
                       collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                       onEditingStateChange={onEditingStateChange}
-                      onDelete={isEditorMode && onDeleteItem ? () => onDeleteItem(originalCatIdx, originalItemIdx) : undefined}
                     />
                   );
-                  return isMenu
-                    ? <div key={cardKey} className="flex flex-col h-full">{cardEl}</div>
-                    : <React.Fragment key={cardKey}>{cardEl}</React.Fragment>;
+                  return (
+                    <InlineSortableItem
+                      key={itemId}
+                      id={itemId}
+                      index={originalItemIdx}
+                      total={(cat.items ?? []).length}
+                      isEditorMode={isEditorMode}
+                      onMove={onMove}
+                      onDuplicate={onDuplicate}
+                      onDelete={onDelete}
+                      className={isMenu ? "flex flex-col h-full" : ""}
+                    >
+                      {cardEl}
+                    </InlineSortableItem>
+                  );
                 })}
                 {isEditorMode && onAddItem && (
                   <InlineAddTile
@@ -170,6 +192,9 @@ export default function ProductCards({
                   />
                 )}
               </div>
+              </InlineItemList>
+                );
+              })()}
             </div>
           ))
         )}

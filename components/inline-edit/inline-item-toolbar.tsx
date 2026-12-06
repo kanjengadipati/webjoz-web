@@ -1,0 +1,211 @@
+"use client";
+
+import React from "react";
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  useSortable,
+  rectSortingStrategy,
+  arrayMove,
+  sortableKeyboardCoordinates,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { GripVertical, ChevronUp, ChevronDown, Copy, Trash2 } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
+
+export interface InlineItemListProps {
+  ids: string[];
+  onReorder: (fromIndex: number, toIndex: number) => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}
+
+export function InlineItemList({ ids, onReorder, disabled = false, children }: InlineItemListProps) {
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  if (disabled) {
+    return <>{children}</>;
+  }
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = ids.indexOf(String(active.id));
+    const newIndex = ids.indexOf(String(over.id));
+    if (oldIndex !== -1 && newIndex !== -1) {
+      onReorder(oldIndex, newIndex);
+    }
+  };
+
+  return (
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <SortableContext items={ids} strategy={rectSortingStrategy}>
+        {children}
+      </SortableContext>
+    </DndContext>
+  );
+}
+
+export interface InlineSortableItemProps {
+  id: string;
+  index: number;
+  total: number;
+  isEditorMode?: boolean;
+  onMove?: (fromIndex: number, toIndex: number) => void;
+  onDuplicate?: (index: number) => void;
+  onDelete?: (index: number) => void;
+  className?: string;
+  children: React.ReactNode;
+}
+
+export function InlineSortableItem({
+  id,
+  index,
+  total,
+  isEditorMode = false,
+  onMove,
+  onDuplicate,
+  onDelete,
+  className = "",
+  children,
+}: InlineSortableItemProps) {
+  const { locale } = useI18n();
+  const isEN = locale === "en";
+
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    disabled: !isEditorMode,
+  });
+
+  if (!isEditorMode) {
+    return <div className={className}>{children}</div>;
+  }
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.55 : 1,
+    zIndex: isDragging ? 30 : undefined,
+  };
+
+  const stop = (e: React.MouseEvent | React.PointerEvent) => {
+    e.stopPropagation();
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} className={`group/item relative ${className}`}>
+      {children}
+
+      {/* Floating mini toolbar */}
+      <div
+        onClick={stop}
+        onPointerDown={stop}
+        className="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-full bg-slate-900/90 text-slate-200 border border-white/15 px-1.5 py-0.5 shadow-lg backdrop-blur-md opacity-0 group-hover/item:opacity-100 focus-within:opacity-100 transition-opacity"
+      >
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          title={isEN ? "Drag to reorder" : "Geser untuk mengurutkan"}
+          aria-label={isEN ? "Drag to reorder" : "Geser untuk mengurutkan"}
+          className="p-1 rounded-full hover:bg-white/15 cursor-grab active:cursor-grabbing"
+        >
+          <GripVertical className="w-3 h-3" />
+        </button>
+
+        {onMove && (
+          <>
+            <button
+              type="button"
+              disabled={index <= 0}
+              onClick={() => onMove(index, index - 1)}
+              title={isEN ? "Move up" : "Pindah ke atas"}
+              aria-label={isEN ? "Move up" : "Pindah ke atas"}
+              className="p-1 rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
+            >
+              <ChevronUp className="w-3 h-3" />
+            </button>
+            <button
+              type="button"
+              disabled={index >= total - 1}
+              onClick={() => onMove(index, index + 1)}
+              title={isEN ? "Move down" : "Pindah ke bawah"}
+              aria-label={isEN ? "Move down" : "Pindah ke bawah"}
+              className="p-1 rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
+            >
+              <ChevronDown className="w-3 h-3" />
+            </button>
+          </>
+        )}
+
+        {onDuplicate && (
+          <button
+            type="button"
+            onClick={() => onDuplicate(index)}
+            title={isEN ? "Duplicate item" : "Duplikat item"}
+            aria-label={isEN ? "Duplicate item" : "Duplikat item"}
+            className="p-1 rounded-full hover:bg-white/15 cursor-pointer"
+          >
+            <Copy className="w-3 h-3" />
+          </button>
+        )}
+
+        {onDelete && total > 1 && (
+          <button
+            type="button"
+            onClick={() => onDelete(index)}
+            title={isEN ? "Delete item" : "Hapus item"}
+            aria-label={isEN ? "Delete item" : "Hapus item"}
+            className="p-1 rounded-full hover:bg-red-500/80 hover:text-white cursor-pointer"
+          >
+            <Trash2 className="w-3 h-3" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export { arrayMove };
+
+export function useRepeaterItemActions<T>(
+  section: string,
+  fieldKey: string,
+  items: T[],
+  onUpdateField?: (section: string, key: string, value: any) => void,
+) {
+  const ids = items.map((_, i) => `${section}-${fieldKey}-${i}`);
+  const onMove = (from: number, to: number) => {
+    if (!onUpdateField || to < 0 || to >= items.length || from === to) return;
+    onUpdateField(section, fieldKey, arrayMove(items, from, to));
+  };
+  const onDuplicate = (index: number) => {
+    if (!onUpdateField || index < 0 || index >= items.length) return;
+    const copy =
+      typeof structuredClone === "function"
+        ? structuredClone(items[index])
+        : JSON.parse(JSON.stringify(items[index]));
+    const next = [...items.slice(0, index + 1), copy, ...items.slice(index + 1)];
+    onUpdateField(section, fieldKey, next);
+  };
+  const onDelete = (index: number) => {
+    if (!onUpdateField || items.length <= 1) return;
+    onUpdateField(
+      section,
+      fieldKey,
+      items.filter((_, i) => i !== index),
+    );
+  };
+  return { ids, onMove, onDuplicate, onDelete };
+}

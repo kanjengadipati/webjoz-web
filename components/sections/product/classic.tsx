@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Utensils, Image as ImageIcon } from "lucide-react";
 import { MenuCatalogCard, InlineText, CatalogMenuFilterBar, type MenuCatalogCardStyles } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
+import { InlineItemList, InlineSortableItem, useRepeaterItemActions } from "@/components/inline-edit";
 import { useCatalogFilter } from "../use-catalog-filter";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
@@ -121,13 +122,33 @@ export default function ProductClassic({
                 <span style={{ width: 6, height: 6, borderRadius: "50%", background: brandPrimary, flexShrink: 0 }} />
                 <span style={{ flex: 1, height: 1, background: `color-mix(in srgb, ${brandPrimary} 18%, transparent)` }} />
               </div>
+              {(() => {
+                const { ids, onMove, onDuplicate, onDelete } = useRepeaterItemActions(
+                  section,
+                  `categories.${cat.originalCatIdx}.items`,
+                  cat.items ?? [],
+                  onUpdateField,
+                );
+                return (
+              <InlineItemList ids={ids} onReorder={onMove} disabled={!isEditorMode}>
               <div
                 className={isMenu ? undefined : "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4"}
                 style={isMenu ? { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1.25rem" } : undefined}
               >
-                {cat.filteredItems.map(({ item, originalCatIdx, originalItemIdx }) => (
+                {cat.filteredItems.map(({ item, originalCatIdx, originalItemIdx }) => {
+                  const itemId = ids[originalItemIdx] ?? (item.id || `${section}-classic-${originalCatIdx}-${originalItemIdx}`);
+                  return (
+                  <InlineSortableItem
+                    key={itemId}
+                    id={itemId}
+                    index={originalItemIdx}
+                    total={(cat.items ?? []).length}
+                    isEditorMode={isEditorMode}
+                    onMove={onMove}
+                    onDuplicate={onDuplicate}
+                    onDelete={onDelete}
+                  >
                   <MenuCatalogCard
-                    key={item.id || `${section}-classic-${originalCatIdx}-${originalItemIdx}`}
                     item={{
                       id: item.id || `${section}-classic-${originalCatIdx}-${originalItemIdx}`,
                       name: item.name,
@@ -158,9 +179,10 @@ export default function ProductClassic({
                     isSelected={isSelected}
                     collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                     onEditingStateChange={onEditingStateChange}
-                    onDelete={isEditorMode && onDeleteItem ? () => onDeleteItem(originalCatIdx, originalItemIdx) : undefined}
                   />
-                ))}
+                  </InlineSortableItem>
+                  );
+                })}
                 {isEditorMode && onAddItem && (
                   <InlineAddTile
                     label={isEN ? (isMenu ? "Add Menu" : "Add Item") : (isMenu ? "Tambah Menu" : "Tambah Item")}
@@ -170,6 +192,9 @@ export default function ProductClassic({
                   />
                 )}
               </div>
+              </InlineItemList>
+                );
+              })()}
             </div>
           ))
         )}
