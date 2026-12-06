@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   Plus, Trash2, ChevronDown, ChevronUp, GripVertical, Loader2,
   RotateCcw, X, Link as LinkIcon, Image as ImageIcon, Layers,
@@ -12,6 +12,7 @@ import { ProductQuickView } from "@/components/templates/shared";
 import { SidebarField } from "@/components/sidebar-field";
 import { useI18n } from "@/lib/i18n/context";
 import { formatIdNumber } from "@/lib/utils";
+import { useStock } from "@/components/stock-context";
 import {
   DndContext,
   closestCenter,
@@ -654,6 +655,26 @@ function SortableItemRow({
   };
 
   const isAvailable = item.is_available !== false;
+  const stockCtx = useStock();
+  const trackedQty: number | undefined = stockCtx && item.id ? stockCtx.stock[item.id] : undefined;
+  const [stockInput, setStockInput] = useState<string>(trackedQty === undefined ? "" : String(trackedQty));
+  useEffect(() => {
+    setStockInput(trackedQty === undefined ? "" : String(trackedQty));
+  }, [trackedQty]);
+  const commitStock = () => {
+    if (!stockCtx || !item.id) return;
+    const raw = stockInput.trim();
+    if (raw === "") {
+      if (trackedQty !== undefined) void stockCtx.setItemStock(item.id, null);
+      return;
+    }
+    const n = Math.floor(Number(raw));
+    if (!Number.isFinite(n) || n < 0 || n > 1_000_000) {
+      setStockInput(trackedQty === undefined ? "" : String(trackedQty));
+      return;
+    }
+    if (n !== trackedQty) void stockCtx.setItemStock(item.id, n);
+  };
   const tags: string[] = item.tags ?? [];
   const deliveryPlatforms: { name: string; url: string }[] = item.delivery_platforms ?? [];
   const isPageMode = mode === "page";
@@ -688,6 +709,26 @@ function SortableItemRow({
           </button>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
+          {/* Stock quantity: empty = unlimited. Only shown on the katalog page. */}
+          {stockCtx && item.id && (
+            <label className="flex items-center gap-1 text-[10px] sm:text-xs font-bold text-muted-foreground" title={isEN ? "Stock (empty = unlimited)" : "Stok (kosong = tanpa batas)"}>
+              <span>{isEN ? "Stock" : "Stok"}</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={1000000}
+                value={stockInput}
+                placeholder="∞"
+                onChange={(e) => setStockInput(e.target.value)}
+                onBlur={commitStock}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                }}
+                className={`w-16 rounded-lg border bg-background px-2 py-1 text-xs ${trackedQty === 0 ? "border-red-500/50 text-red-500" : "border-border"}`}
+              />
+            </label>
+          )}
           {/* is_available toggle */}
           <button
             type="button"

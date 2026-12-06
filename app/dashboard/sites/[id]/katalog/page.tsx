@@ -19,6 +19,8 @@ import { useI18n } from "@/lib/i18n/context";
 import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, paymentMethodDetailPlaceholder, paymentMethodImageField, paymentMethodTypeLabel } from "@/lib/payment-methods";
 import { decodeSiteId } from "@/lib/sqids";
 import { MenuCatalogForm } from "@/components/menu-catalog-form";
+import { StockContext } from "@/components/stock-context";
+import type { StockMap } from "@/lib/stock";
 import { setSidebarAiRewrite } from "@/components/sidebar-field";
 import FileUpload from "@/components/file-upload";
 import type { PaymentConfig, PaymentMethod } from "@/components/templates/types";
@@ -60,6 +62,47 @@ export default function KatalogManagerPage() {
   } | null>(null);
   const [aiPromptInput, setAiPromptInput] = useState("");
   const [upgradePromptOpen, setUpgradePromptOpen] = useState(false);
+
+  // Per-item stock (seller side). Missing id = unlimited.
+  const [stock, setStock] = useState<StockMap>({});
+  const loadStock = useCallback(async () => {
+    if (!token || !activeTenantId) return;
+    try {
+      const res = await request<Array<{ item_id: string; qty: number }>>(`/sites/${siteId}/stock`, { headers: tenantHeaders }, token);
+      const map: StockMap = {};
+      for (const row of res.data ?? []) map[row.item_id] = row.qty;
+      setStock(map);
+    } catch {
+      // Stock is optional; the catalog still works without it.
+    }
+  }, [token, activeTenantId, siteId, tenantHeaders]);
+  useEffect(() => {
+    void loadStock();
+  }, [loadStock]);
+  const setItemStock = useCallback(
+    async (itemId: string, qty: number | null) => {
+      if (!token) return;
+      try {
+        const path = `/sites/${siteId}/stock/${encodeURIComponent(itemId)}`;
+        if (qty === null) {
+          await request(path, { method: "DELETE", headers: tenantHeaders }, token);
+        } else {
+          await request(path, { method: "PUT", headers: tenantHeaders, body: JSON.stringify({ qty }) }, token);
+        }
+        setStock((prev) => {
+          const next = { ...prev };
+          if (qty === null) delete next[itemId];
+          else next[itemId] = qty;
+          return next;
+        });
+      } catch (err) {
+        pushToast(err instanceof Error ? err.message : "Gagal menyimpan stok", "error");
+        void loadStock();
+      }
+    },
+    [token, siteId, tenantHeaders, pushToast, loadStock],
+  );
+  const stockCtxValue = useMemo(() => ({ stock, setItemStock }), [stock, setItemStock]);
 
   const fetchContent = useCallback(async () => {
     if (!token || !activeTenantId) return;
@@ -413,6 +456,7 @@ export default function KatalogManagerPage() {
       </div>
 
       {/* Reused MenuCatalogForm in Page Mode */}
+      <StockContext.Provider value={stockCtxValue}>
       <MenuCatalogForm
         sectionKey={sectionKey}
         sectionTitle={sectionTitle}
@@ -427,6 +471,7 @@ export default function KatalogManagerPage() {
         onUpgradeRequired={() => setUpgradePromptOpen(true)}
         mode="page"
       />
+      </StockContext.Provider>
 
       {/* Payment & Shipping config — display block in the cart drawer */}
       <div className="p-5 rounded-3xl border border-border/80 bg-card shadow-xs space-y-4">

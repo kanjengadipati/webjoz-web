@@ -2,6 +2,7 @@
 
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "@/lib/config";
+import { applyStockToContent, fetchPublicStock, type StockMap } from "@/lib/stock";
 import type { PublicSiteInitial } from "@/lib/public-site-data";
 import { Loader2, AlertCircle, ExternalLink } from "lucide-react";
 import { ColorModeFloatingToggle } from "@/components/color-mode-floating-toggle";
@@ -241,6 +242,20 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
   const [locked, setLocked] = useState<SiteLockedPayload | null>(
     initial?.kind === "locked" ? initial.payload : null
   );
+
+  // Per-item stock (only items the seller tracks appear here).
+  const [stockMap, setStockMap] = useState<StockMap>({});
+  const stockSiteId = siteData?.site?.id;
+  useEffect(() => {
+    if (!stockSiteId) return;
+    let cancelled = false;
+    fetchPublicStock(stockSiteId).then((m) => {
+      if (!cancelled) setStockMap(m);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [stockSiteId]);
 
   // Lead states
   const [leadSubmitting, setLeadSubmitting] = useState(false);
@@ -543,7 +558,8 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     );
   }
 
-  const { content, template_id, is_premium } = siteData;
+  const { content: rawContent, template_id, is_premium } = siteData;
+  const content = applyStockToContent(rawContent, stockMap);
   const siteInfo = siteData.site;
   const isEN = siteInfo?.language === "en";
 

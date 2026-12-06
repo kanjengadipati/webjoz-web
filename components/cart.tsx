@@ -980,7 +980,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
       clear();
     } catch (err) {
       const code = (err as { code?: string })?.code;
-      if (code === "ERR_VARIANT_INVALID") {
+      if (code === "ERR_VARIANT_INVALID" || code === "ERR_OUT_OF_STOCK") {
         setOrderError(err instanceof Error ? err.message : "Pesanan tidak valid. Periksa kembali pilihan Anda.");
         return;
       }
