@@ -675,7 +675,7 @@ export const PreviewSectionWrapper: React.FC<{
           if (target.closest('nav, [data-nav-menu="true"]')) return;
           onSelectSection?.(section);
         }}
-        className={`group relative transition-all duration-150 scroll-mt-20 ${isSource ? "opacity-60" : ""} ${
+        className={`group/section relative transition-all duration-150 scroll-mt-20 ${isSource ? "opacity-60" : ""} ${
           isHidden ? "[&>*:not([data-section-ui])]:opacity-40 [&>*:not([data-section-ui])]:grayscale [&>*:not([data-section-ui])]:pointer-events-none" : ""
         } ${
           isGalleryOpen ? "z-[80]" : section === "header" ? (isSelected ? "z-40" : "z-30") : (isSelected ? "z-20" : "z-10")
@@ -700,7 +700,7 @@ export const PreviewSectionWrapper: React.FC<{
                 : "top-2 left-1/2 -translate-x-1/2"
               : "top-2 left-2.5"
           } ${isGalleryOpen ? "z-[90]" : "z-[70]"} transition-all duration-150 ${
-            isGalleryOpen ? "opacity-100 pointer-events-auto" : `opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto has-[:focus-visible]:opacity-100 has-[:focus-visible]:pointer-events-auto${isSelected ? " pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto" : ""}`
+            isGalleryOpen ? "opacity-100 pointer-events-auto" : `opacity-0 pointer-events-none group-hover/section:opacity-100 group-hover/section:pointer-events-auto has-[:focus-visible]:opacity-100 has-[:focus-visible]:pointer-events-auto${isSelected ? " pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto" : ""}`
           }`}
         >
           {/* Relative wrapper lives OUTSIDE the pill so the gallery panel is not clipped */}
@@ -842,7 +842,7 @@ export const PreviewSectionWrapper: React.FC<{
           className={`absolute ${
             section === "hero" && hasHeaderOverlay ? "top-24 right-2.5" : "top-2 right-2.5"
           } z-[70] h-6 inline-flex items-center gap-1.5 bg-slate-900/90 backdrop-blur-md text-slate-200 border border-white/20 hover:bg-white hover:text-slate-950 hover:border-white text-[9px] font-bold px-2.5 rounded-full cursor-pointer transition-all active:scale-95 duration-150 focus:outline-none focus:ring-1 focus:ring-white shadow-sm ${
-            `opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto${isSelected ? " pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto" : ""}`
+            `opacity-0 pointer-events-none group-hover/section:opacity-100 group-hover/section:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto${isSelected ? " pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto" : ""}`
           }`}
         >
           <SparkleGenAI className="w-3 h-3 shrink-0" />

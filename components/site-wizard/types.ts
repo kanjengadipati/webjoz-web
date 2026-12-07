@@ -106,3 +106,7 @@ export type MoodItem = {
   suitableFor?: string;
   dark?: boolean;
 };
+
+// Batas input wizard (samakan dengan binding di API).
+export const WIZARD_MAX_DESCRIPTION = 2000;
+export const WIZARD_MAX_SHORT_TEXT = 120;
