@@ -5,6 +5,7 @@ import type { DesignToken, TemplateProps } from "../../templates/types";
 import { resolveVariant } from "../variant-meta";
 import { STATS_VARIANTS } from "./variants";
 import { ExampleBadgeWrap } from "../example-badge";
+import { useShowEditorOnly } from "../editor-chrome-context";
 
 export interface StatsVariantProps {
   stats: NonNullable<TemplateProps["content"]["stats"]>;
@@ -27,11 +28,12 @@ export default function StatsSection(props: {
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
 }) {
+  const showEditorOnly = useShowEditorOnly(props.isEditorMode);
   if (!props.stats?.items?.length) return null;
   const variant = props.design_token?.layout?.section_variants?.stats ?? "counter-row";
   const Renderer = resolveVariant<StatsVariantProps>(STATS_VARIANTS, variant, "counter-row");
   const isExample = props.stats._is_example === true;
-  if (isExample && !props.isEditorMode) return null; // sample numbers never show publicly
+  if (isExample && !showEditorOnly) return null; // sample numbers never show publicly
   return (
     <ExampleBadgeWrap show={isExample} language={props.language}>
       <Renderer {...props} stats={props.stats} />

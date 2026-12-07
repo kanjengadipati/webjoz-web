@@ -5,6 +5,7 @@ import type { AboutVariantProps } from "./classic";
 import { resolveVariant } from "../variant-meta";
 import { ABOUT_VARIANTS } from "./variants";
 import { ExampleBadgeWrap } from "../example-badge";
+import { useShowEditorOnly } from "../editor-chrome-context";
 import { stampSample } from "@/lib/sample-content";
 
 export default function AboutSection({
@@ -17,6 +18,7 @@ export default function AboutSection({
   onEditingStateChange,
   language,
 }: AboutVariantProps) {
+  const showEditorOnly = useShowEditorOnly(isEditorMode);
   const variant = design_token?.layout?.section_variants?.about ?? "classic";
   const Renderer = resolveVariant<AboutVariantProps>(ABOUT_VARIANTS, variant, "classic");
 
@@ -50,7 +52,7 @@ export default function AboutSection({
     about._example_fields.includes("milestones") &&
     (about?.milestones?.length ?? 0) > 0;
   const showsMilestones = variant === "timeline" || variant === "milestone-showcase";
-  const effectiveAbout = milestonesExample && !isEditorMode ? { ...about, milestones: undefined } : about;
+  const effectiveAbout = milestonesExample && !showEditorOnly ? { ...about, milestones: undefined } : about;
 
   return (
     <ExampleBadgeWrap show={milestonesExample && showsMilestones && !!isEditorMode} language={language}>

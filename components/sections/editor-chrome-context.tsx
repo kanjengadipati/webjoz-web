@@ -47,3 +47,14 @@ export function useEditCapabilities(): EditCapabilities {
     [chrome],
   );
 }
+
+/**
+ * True only on surfaces that show full editor chrome (dashboard editor).
+ * Use for "show example/empty placeholders only while editing": the wizard
+ * passes isEditorMode=true but must behave like the public view here, so
+ * system-written example sections stay hidden and match filterEmptySections.
+ */
+export function useShowEditorOnly(isEditorMode?: boolean): boolean {
+  const chrome = useEditorChromeEnabled();
+  return !!isEditorMode && chrome;
+}

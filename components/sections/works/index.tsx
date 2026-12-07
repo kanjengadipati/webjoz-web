@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import type { WorksItem, WorksLayout } from "@/components/templates/types";
 import { WorksSectionHeader, WorksAddTile, getRadius } from "./shared";
 import { ExampleBadgeWrap } from "../example-badge";
+import { useShowEditorOnly } from "../editor-chrome-context";
 import type { WorksVariantProps } from "./shared";
 
 const WorksGrid = dynamic(() => import("./grid"));
@@ -27,6 +28,7 @@ export default function WorksSection({
   onEditingStateChange,
   language,
 }: WorksVariantProps) {
+  const showEditorOnly = useShowEditorOnly(isEditorMode);
   const dt = design_token;
   const radius = getRadius(dt);
 
@@ -91,12 +93,12 @@ export default function WorksSection({
     [works.items, onUpdateItems]
   );
 
-  if ((!works.items || works.items.length === 0) && !isEditorMode) {
+  if ((!works.items || works.items.length === 0) && !showEditorOnly) {
     return null;
   }
   // Kerangka portofolio (placeholder sistem) tidak pernah tampil di publik.
   const isExample = works._is_example === true;
-  if (isExample && !isEditorMode) return null;
+  if (isExample && !showEditorOnly) return null;
 
   const isEmpty = !works.items || works.items.length === 0;
 

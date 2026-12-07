@@ -7,6 +7,7 @@ import type { SkillsVariantProps } from "./shared";
 import { resolveVariant } from "../variant-meta";
 import { SKILLS_VARIANTS } from "./variants";
 import { ExampleBadgeWrap } from "../example-badge";
+import { useShowEditorOnly } from "../editor-chrome-context";
 
 export default function SkillsSection(props: {
   skills?: TemplateProps["content"]["skills"];
@@ -18,11 +19,12 @@ export default function SkillsSection(props: {
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
 }) {
-  if (!props.skills?.groups?.length && !props.isEditorMode) return null;
+  const showEditorOnly = useShowEditorOnly(props.isEditorMode);
+  if (!props.skills?.groups?.length && !showEditorOnly) return null;
   const variant = props.design_token?.layout?.section_variants?.skills ?? "chips";
   const Renderer = resolveVariant<SkillsVariantProps>(SKILLS_VARIANTS, variant, "chips");
   const isExample = props.skills?._is_example === true;
-  if (isExample && !props.isEditorMode) return null; // placeholder sistem tidak tayang publik
+  if (isExample && !showEditorOnly) return null; // placeholder sistem tidak tayang publik
   return (
     <ExampleBadgeWrap show={isExample} language={props.language}>
       <Renderer {...props} skills={props.skills ?? { groups: [] }} />
