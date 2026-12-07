@@ -12,6 +12,7 @@ import { useWizardChat } from "./use-wizard-chat";
 import { useWizardPreview } from "./use-wizard-preview";
 import { useWizardDevice } from "./use-wizard-device";
 import { useI18n } from "@/lib/i18n/context";
+import { useToast } from "@/components/toast-provider";
 import type { useThemeDraft } from "./use-theme-draft";
 import { EditorChromeProvider } from "@/components/sections/editor-chrome-context";
 import { WizardRegenProvider } from "@/components/sections/wizard-regen-context";
@@ -28,11 +29,33 @@ interface PreviewCanvasProps {
 }
 
 export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onRegenRequest, onEditingStateChange }: PreviewCanvasProps) {
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
+  const { pushToast } = useToast();
 
   const handleInlineRegen = React.useCallback(() => {
     onRegenRequest?.();
   }, [onRegenRequest]);
+
+  // Edit inline: catat riwayat, dan tawarkan Undo saat item dihapus.
+  const { updateField, undoEdit, previewData: currentPreviewData } = preview;
+  const handleInlineUpdate = React.useCallback(
+    (section: string, key: string, value: unknown) => {
+      const prevVal = (
+        currentPreviewData?.content as Record<string, Record<string, unknown> | undefined> | undefined
+      )?.[section]?.[key.split(".")[0]];
+      const removedItem =
+        Array.isArray(prevVal) && Array.isArray(value) && value.length < prevVal.length;
+      updateField(section, key, value);
+      if (removedItem) {
+        pushToast(t("dashboard.wizard.inlineItemRemoved", "Item dihapus"), "info", {
+          durationMs: 5000,
+          actionLabel: t("dashboard.wizard.undo", "Urungkan"),
+          onAction: () => undoEdit(),
+        });
+      }
+    },
+    [currentPreviewData, updateField, undoEdit, pushToast, t],
+  );
 
   const {
     previewState,
@@ -99,7 +122,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
 
   const templatePreview = TemplateComponent ? (
     <PreviewErrorBoundary resetKey={`${liveTemplateId}-${regenCount}-${historyIndex}`}>
-    <EditorChromeProvider value={false}>
+    <EditorChromeProvider value={previewState === "result"}>
     <WizardRegenProvider value={{ onRegen: handleInlineRegen }}>
     {/* eslint-disable-next-line react-hooks/static-components */}
     <TemplateComponent
@@ -110,8 +133,8 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
       language={(chat.siteLanguage || "id") as any}
       viewMode="wizard"
       isEditorMode={previewState === "result"}
-      editorChrome={false}
-      onUpdateField={previewState === "result" ? preview.updateField : undefined}
+      editorChrome={previewState === "result"}
+      onUpdateField={previewState === "result" ? handleInlineUpdate : undefined}
       onRegenSection={previewState === "result" ? handleInlineRegen : undefined}
       onEditingStateChange={onEditingStateChange}
       arrivedSections={isStreamingLive ? arrivedSections : undefined}
