@@ -15,7 +15,6 @@ import { useI18n } from "@/lib/i18n/context";
 import { useToast } from "@/components/toast-provider";
 import type { useThemeDraft } from "./use-theme-draft";
 import { EditorChromeProvider } from "@/components/sections/editor-chrome-context";
-import { WizardRegenProvider } from "@/components/sections/wizard-regen-context";
 
 interface PreviewCanvasProps {
   chat: ReturnType<typeof useWizardChat>;
@@ -123,8 +122,6 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
   const templatePreview = TemplateComponent ? (
     <PreviewErrorBoundary resetKey={`${liveTemplateId}-${regenCount}-${historyIndex}`}>
     <EditorChromeProvider value={previewState === "result"}>
-    {/* Per-text refresh icon disabled: regenerate is a single toolbar action in the wizard. */}
-    <WizardRegenProvider value={{ onRegen: null }}>
     {/* eslint-disable-next-line react-hooks/static-components */}
     <TemplateComponent
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -140,7 +137,6 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
       arrivedSections={isStreamingLive ? arrivedSections : undefined}
       onSubmitLead={async () => { }}
     />
-    </WizardRegenProvider>
     </EditorChromeProvider>
     </PreviewErrorBoundary>
   ) : (

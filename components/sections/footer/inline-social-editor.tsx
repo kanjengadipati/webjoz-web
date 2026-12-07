@@ -66,11 +66,12 @@ export default function InlineSocialEditor({
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
+    const doc = popoverRef.current?.ownerDocument ?? document;
+    doc.addEventListener("mousedown", handleClickOutside);
+    doc.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
+      doc.removeEventListener("mousedown", handleClickOutside);
+      doc.removeEventListener("keydown", handleKeyDown);
     };
   }, [activeIndex, isAddingNew]);
 
@@ -80,7 +81,8 @@ export default function InlineSocialEditor({
   useEffect(() => {
     if (showPopover && popoverRef.current) {
       const rect = popoverRef.current.getBoundingClientRect();
-      if (rect.right > window.innerWidth - 16) {
+      const win = popoverRef.current.ownerDocument?.defaultView ?? window;
+      if (rect.right > win.innerWidth - 16) {
         popoverRef.current.style.left = "auto";
         popoverRef.current.style.right = "0px";
       }

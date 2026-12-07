@@ -3618,6 +3618,9 @@ export interface Translations {
       floatingContactLinkDescLong: string;
     };
     wizard: {
+      btnRegenAi: string;
+      sampleChip: string;
+      sampleChipHint: string;
       initialMessage: string;
       nameAckVariants: string[];
       nameConfirmVariants: string[];
@@ -8218,6 +8221,9 @@ export const translations: Record<Locale, Translations> = {
           "Tombol scroll ke section Kontak. Tidak membutuhkan nomor WA.",
       },
       wizard: {
+        btnRegenAi: "Regenerate dengan AI",
+        sampleChip: "{count} bagian berisi contoh",
+        sampleChipHint: "Contoh dari AI, tidak ikut terbit sampai kamu ubah",
         initialMessage:
           "Mari buat website Anda. Apa nama yang akan jadi judul website ini?",
         nameAckVariants: ["Siap!", "Baik!", "Oke!", "Mantap!", "Keren!"],
@@ -13010,6 +13016,9 @@ export const translations: Record<Locale, Translations> = {
           "Button that scrolls to the Contact section. No WA number required.",
       },
       wizard: {
+        btnRegenAi: "Regenerate with AI",
+        sampleChip: "{count} sections with sample content",
+        sampleChipHint: "AI-written sample, not published until you edit it",
         initialMessage:
           "Let's build your website. What's the name for this website?",
         nameAckVariants: [

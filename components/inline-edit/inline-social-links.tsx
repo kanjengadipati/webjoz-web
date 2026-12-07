@@ -57,11 +57,13 @@ export function InlineSocialLinks({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
+    const doc = containerRef.current?.ownerDocument ?? document;
+    const win = doc.defaultView ?? window;
+    doc.addEventListener("mousedown", onDown);
+    win.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
+      doc.removeEventListener("mousedown", onDown);
+      win.removeEventListener("keydown", onKey);
     };
   }, [open]);
 

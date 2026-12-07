@@ -23,7 +23,6 @@ import { uploadImageFile } from "@/components/file-upload";
 import { createDeferredImageUrl } from "@/lib/deferred-image";
 import { useToast } from "@/components/toast-provider";
 import { useEditorChromeEnabled } from "@/components/sections/editor-chrome-context";
-import { useWizardRegen } from "@/components/sections/wizard-regen-context";
 import { useImageContext } from "./image-context";
 import { pickStockPhoto } from "@/lib/stock-photo-pool";
 import { rememberAutoValue } from "@/lib/sample-content";
@@ -211,8 +210,7 @@ export function InlineText({
   maxLength,
 }: InlineTextProps) {
   const { t, locale } = useI18n();
-  const wizardRegen = useWizardRegen();
-  const onRegen = onRegenProp ?? wizardRegen ?? undefined;
+  const onRegen = onRegenProp;
   const elementRef = useRef<HTMLElement | null>(null);
   const wrapperRef = useRef<HTMLElement | null>(null);
   const savedTimerRef = useRef<NodeJS.Timeout | null>(null);
