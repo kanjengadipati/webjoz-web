@@ -135,7 +135,6 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
       isEditorMode={previewState === "result"}
       editorChrome={previewState === "result"}
       onUpdateField={previewState === "result" ? handleInlineUpdate : undefined}
-      onRegenSection={previewState === "result" ? handleInlineRegen : undefined}
       onEditingStateChange={onEditingStateChange}
       arrivedSections={isStreamingLive ? arrivedSections : undefined}
       onSubmitLead={async () => { }}

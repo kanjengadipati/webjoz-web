@@ -687,7 +687,7 @@ export const PreviewSectionWrapper: React.FC<{
           }`}
       >
         {/* Section label + variant — fused button group */}
-        {chromeEnabled && (
+        {chromeEnabled && !!onSelectSection && (
         <div
           ref={panelRef}
           data-section-ui
@@ -831,7 +831,7 @@ export const PreviewSectionWrapper: React.FC<{
         )}
 
         {/* Section Action (Top Right) — Regen */}
-        {chromeEnabled && !isHidden && (
+        {chromeEnabled && !!onSelectSection && !isHidden && (
         <button
           data-section-ui
           type="button"
