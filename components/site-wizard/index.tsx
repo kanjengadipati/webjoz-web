@@ -2829,7 +2829,7 @@ export function SiteWizard({
                         beforePart = messageText.slice(0, endIdx);
                         afterPart = messageText.slice(endIdx).trimStart();
                       }
-                      const chipsCount = !chat.isInitialTyping ? 3 : (chat.initialChipsCount ?? 0);
+                      const chipsCount = !chat.isInitialTyping || afterPart.length > 0 ? 3 : (chat.initialChipsCount ?? 0);
                       return (
                         <>
                           {formatText(beforePart, isUser)}
