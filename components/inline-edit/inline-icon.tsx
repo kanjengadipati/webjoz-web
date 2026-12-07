@@ -10,6 +10,7 @@ import {
   Gift, Music, Dumbbell, Scissors, Car, Plane, Search, X,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { inlineStrings } from "./inline-strings";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Star, Zap, Shield, Award, Heart, CheckCircle, Clock, Globe, Users, TrendingUp,
@@ -41,7 +42,7 @@ export function InlineIcon({
   children,
 }: InlineIconProps) {
   const { locale } = useI18n();
-  const isEN = locale === "en";
+  const s = inlineStrings(locale);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
@@ -93,8 +94,8 @@ export function InlineIcon({
           e.stopPropagation();
           setOpen((v) => !v);
         }}
-        title={isEN ? "Change icon" : "Ganti ikon"}
-        aria-label={isEN ? "Change icon" : "Ganti ikon"}
+        title={s("changeIcon")}
+        aria-label={s("changeIcon")}
         className="inline-flex items-center justify-center rounded-lg transition-all cursor-pointer hover:ring-2 hover:ring-primary/60 focus:outline-none focus:ring-2 focus:ring-primary"
       >
         {children}
@@ -113,7 +114,7 @@ export function InlineIcon({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={isEN ? "Search icon..." : "Cari ikon..."}
+              placeholder={s("searchIcon")}
               className="w-full bg-transparent text-xs outline-none placeholder:text-muted-foreground"
               autoFocus
             />

@@ -27,12 +27,40 @@ import { useWizardRegen } from "@/components/sections/wizard-regen-context";
 import { useImageContext } from "./image-context";
 import { pickStockPhoto } from "@/lib/stock-photo-pool";
 import { rememberAutoValue } from "@/lib/sample-content";
+import { normalizeWebUrl } from "@/lib/safe-url";
 import { ImageCropModal } from "@/components/image-crop-modal";
 import type { StockPhotoOrientation } from "@/lib/api/stock-photos";
 import {
   scrollEditableIntoVisibleViewport,
   watchKeyboardWhileEditing,
 } from "./keyboard-scroll";
+import { inlineStrings } from "./inline-strings";
+
+// ─── Plain-text editing helpers (IE-4) ──────────────────────────────────────
+
+const PLAINTEXT_OK = (() => {
+  if (typeof document === "undefined") return false;
+  const d = document.createElement("div");
+  try {
+    d.contentEditable = "plaintext-only";
+  } catch {
+    return false;
+  }
+  return d.contentEditable === "plaintext-only";
+})();
+
+function insertPlainText(text: string) {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  range.deleteContents();
+  const node = document.createTextNode(text);
+  range.insertNode(node);
+  range.setStartAfter(node);
+  range.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
 
 // ─── Global AI Rewrite Singleton ─────────────────────────────────────────────
 // Set by the dashboard editor (page.tsx) so InlineText doesn't need to receive
@@ -155,6 +183,8 @@ export interface InlineTextProps {
    * Digunakan untuk memberi tahu user bahwa fitur AI regen butuh login.
    */
   onRegen?: () => void;
+  /** Batas panjang teks saat commit/paste. Default: 4000 multiline, 400 satu baris. */
+  maxLength?: number;
 }
 
 export function InlineText({
@@ -178,23 +208,13 @@ export function InlineText({
   wrapperClassName = "",
   pencilAs = "button",
   alwaysShowPencil = false,
+  maxLength,
 }: InlineTextProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const wizardRegen = useWizardRegen();
   const onRegen = onRegenProp ?? wizardRegen ?? undefined;
   const elementRef = useRef<HTMLElement | null>(null);
   const wrapperRef = useRef<HTMLElement | null>(null);
-  const isInteractingWithAiButtonRef = useRef(false);
-  const interactionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Tandai interaksi dengan tombol pensil/AI. Otomatis dilepas bila klik tidak pernah
-  // terjadi (kursor digeser keluar, jalur Regen) agar blur berikutnya tidak diabaikan.
-  const markActionInteraction = () => {
-    isInteractingWithAiButtonRef.current = true;
-    if (interactionTimerRef.current) clearTimeout(interactionTimerRef.current);
-    interactionTimerRef.current = setTimeout(() => {
-      isInteractingWithAiButtonRef.current = false;
-    }, 1200);
-  };
   const savedTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -210,7 +230,6 @@ export function InlineText({
   useEffect(() => {
     return () => {
       if (badgeTimerRef.current) clearTimeout(badgeTimerRef.current);
-      if (interactionTimerRef.current) clearTimeout(interactionTimerRef.current);
     };
   }, []);
 
@@ -349,6 +368,30 @@ export function InlineText({
     }
   }, [isFocused]);
 
+  // Refs + effect unmount/mode-off agar status "sedang mengedit" tidak menggantung.
+  const isFocusedRef = useRef(false);
+  useEffect(() => {
+    isFocusedRef.current = isFocused;
+  }, [isFocused]);
+  const onEditingStateChangeRef = useRef(onEditingStateChange);
+  useEffect(() => {
+    onEditingStateChangeRef.current = onEditingStateChange;
+  }, [onEditingStateChange]);
+
+  useEffect(
+    () => () => {
+      if (isFocusedRef.current) onEditingStateChangeRef.current?.(false);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!isEditorMode && isFocusedRef.current) {
+      setIsFocused(false);
+      onEditingStateChangeRef.current?.(false);
+    }
+  }, [isEditorMode]);
+
   const Comp = (Component || "span") as React.ElementType;
 
   if (!isEditorMode || !onUpdateField) {
@@ -369,23 +412,18 @@ export function InlineText({
     }
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLElement>) => {
-    // If user is currently touching or clicking the AI rewrite button, don't dismiss
-    if (isInteractingWithAiButtonRef.current) {
-      return;
-    }
-    setIsFocused(false);
-    onEditingStateChange?.(false);
-    const newText = e.currentTarget.innerText.trim();
+  const commitText = () => {
+    const el = elementRef.current;
+    if (!el || !onUpdateField) return;
+    const limit = maxLength ?? (multiline ? 4000 : 400);
+    const newText = el.innerText.trim().slice(0, limit);
     const oldText = (value || "").trim();
     if (newText === "") {
       if (hasValue) {
         onUpdateField(section, fieldKey, "");
         triggerJustSaved();
       }
-      if (placeholder && elementRef.current) {
-        elementRef.current.innerText = placeholder;
-      }
+      if (placeholder && elementRef.current) el.innerText = placeholder;
     } else if (newText !== oldText && !(!hasValue && !!placeholder && newText === placeholder.trim())) {
       // (teks yang sama dengan placeholder = tidak ada perubahan, mis. setelah Escape)
       onUpdateField(section, fieldKey, newText);
@@ -393,16 +431,31 @@ export function InlineText({
     }
   };
 
+  const finishEditing = () => {
+    commitText();
+    setIsFocused(false);
+    onEditingStateChange?.(false);
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLElement>) => {
+    // Fokus pindah ke tombol aksi milik field ini (pensil/AI/regen): jangan akhiri edit,
+    // tombol itu sendiri yang akan mengakhirinya (lihat onBlur ActionTag).
+    const next = e.relatedTarget as Node | null;
+    if (next && wrapperRef.current?.contains(next)) return;
+    finishEditing();
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.nativeEvent.isComposing) return;
     if (!multiline && e.key === "Enter") {
       e.preventDefault();
-      e.currentTarget.blur();
+      finishEditing();
     } else if (e.key === "Escape") {
       e.preventDefault();
       if (elementRef.current) {
         elementRef.current.innerText = currentDisplay;
       }
-      e.currentTarget.blur();
+      finishEditing();
     }
   };
 
@@ -455,7 +508,6 @@ export function InlineText({
     e.stopPropagation();
     e.preventDefault();
     if (!resolvedOnAiRewrite || aiWriting) return;
-    isInteractingWithAiButtonRef.current = false;
     // Grab current DOM text (may be more up-to-date than `value` prop)
     const liveText = elementRef.current?.innerText?.trim() || value || "";
     setAiWriting(true);
@@ -473,10 +525,9 @@ export function InlineText({
         }
       }
     } catch (err: any) {
-      setAiError(err?.message || "AI gagal menulis ulang teks.");
+      setAiError(err?.message || inlineStrings(locale)("aiRewriteFailed"));
     } finally {
       setAiWriting(false);
-      isInteractingWithAiButtonRef.current = false;
     }
   };
 
@@ -486,8 +537,11 @@ export function InlineText({
     <Comp
       id={id}
       ref={elementRef}
-      contentEditable={isFocused}
+      contentEditable={isFocused ? (PLAINTEXT_OK ? "plaintext-only" : true) : false}
       suppressContentEditableWarning={true}
+      role={isFocused ? "textbox" : undefined}
+      aria-multiline={isFocused ? multiline : undefined}
+      aria-label={isFocused ? t("dashboard.sitesEditor.inlineEditingField", "Mengedit teks") : undefined}
       onClick={handleClick}
       onPointerDown={handlePointerDown}
       onMouseDown={handleMouseDown}
@@ -495,6 +549,13 @@ export function InlineText({
       onFocus={handleFocus}
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
+      onPaste={(e: React.ClipboardEvent<HTMLElement>) => {
+        e.preventDefault();
+        const limit = maxLength ?? (multiline ? 4000 : 400);
+        const raw = e.clipboardData.getData("text/plain");
+        const text = (multiline ? raw : raw.replace(/\s*\n\s*/g, " ")).slice(0, limit);
+        insertPlainText(text);
+      }}
       className={`${
         isFocused
           ? "ring-1 ring-sky-400/80 rounded-[2px] cursor-text select-text"
@@ -590,35 +651,30 @@ export function InlineText({
         onPointerDown={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (isFocused && (showAiButton || showRegenButton)) {
-            markActionInteraction();
-          }
         }}
         onMouseDown={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (isFocused && (showAiButton || showRegenButton)) {
-            markActionInteraction();
-          }
         }}
         onTouchStart={(e) => {
           e.stopPropagation();
-          if (isFocused && (showAiButton || showRegenButton)) {
-            markActionInteraction();
-          }
+        }}
+        onBlur={(e: React.FocusEvent<HTMLElement>) => {
+          const next = e.relatedTarget as Node | null;
+          if (isFocusedRef.current && !(next && wrapperRef.current?.contains(next))) finishEditing();
         }}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          isInteractingWithAiButtonRef.current = false;
           if (justSaved || aiWriting) return;
           if (isFocused) {
             if (showAiButton) {
               handleAiRewrite(e);
             } else if (showRegenButton) {
+              finishEditing(); // simpan teks dulu, baru minta login/regen
               onRegen?.();
             } else {
-              elementRef.current?.blur();
+              finishEditing();
             }
           } else {
             handlePencilClick(e);
@@ -751,7 +807,7 @@ export function InlineImage({
   orientation,
 }: InlineImageProps) {
   const { t, locale } = useI18n();
-  const isEN = locale === "en";
+  const s = inlineStrings(locale);
   const imageCtx = useImageContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -759,25 +815,12 @@ export function InlineImage({
   const [isPickingRandom, setIsPickingRandom] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlInput, setUrlInput] = useState("");
+  const [urlError, setUrlError] = useState<string | null>(null);
   const urlInputRef = useRef<HTMLInputElement>(null);
   // Touch device: tap to reveal overlay, auto-dismiss after 2.5s
   const [isTouched, setIsTouched] = useState(false);
   const touchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const positionFieldKeyRef = useRef(positionFieldKey);
-
-  // Reset object-position ketika gambar diganti (skip pada mount awal)
-  useEffect(() => {
-    // Effect akan berjalan kembali saat src berubah
-    const handleSrcChange = () => {
-      // Jika src baru muncul (bukan mount awal) dan positionFieldKey sudah diisi,
-      // reset ke default (empty string = center 20%)
-      if (src && positionFieldKeyRef.current && positionFieldKeyRef.current !== "") {
-        positionFieldKeyRef.current = "";
-      }
-    };
-    const timer = setTimeout(handleSrcChange, 100);
-    return () => clearTimeout(timer);
-  }, [src, positionFieldKeyRef]);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   // opacity/blend/filter dimensi FOTO saja. Bila dipasang di wrapper root, tombol
   // editor (Ganti Foto, URL) di dalamnya ikut pudar, mis. hero dengan foto samar.
@@ -807,9 +850,8 @@ export function InlineImage({
       ? "pointer-events-auto"
       : "group-hover/inline-img:pointer-events-auto";
 
-  const handleTouchReveal = (e: React.TouchEvent) => {
+  const handleTouchReveal = () => {
     if (showUrlInput) return;
-    e.stopPropagation();
     if (isTouched) {
       setIsTouched(false);
       if (touchTimerRef.current) clearTimeout(touchTimerRef.current);
@@ -818,6 +860,10 @@ export function InlineImage({
       if (touchTimerRef.current) clearTimeout(touchTimerRef.current);
       touchTimerRef.current = setTimeout(() => setIsTouched(false), 2500);
     }
+  };
+
+  const resetPosition = () => {
+    if (positionFieldKey && onUpdateField) onUpdateField(section, positionFieldKey, "");
   };
 
   const isCompact =
@@ -892,6 +938,7 @@ export function InlineImage({
       if (creditFieldKey) {
         onUpdateField(section, creditFieldKey, picked.credit);
       }
+      resetPosition();
     } catch (err) {
       console.error("Random stock photo error:", err);
       pushToast((err as Error)?.message || t("dashboard.toast.imageProcessingFailed"), "error");
@@ -915,13 +962,17 @@ export function InlineImage({
   const handleSaveUrl = (e?: React.MouseEvent | React.TouchEvent) => {
     e?.stopPropagation();
     e?.preventDefault();
-    const trimmed = urlInput.trim();
-    if (trimmed) {
-      onUpdateField(section, fieldKey, trimmed);
-      if (creditFieldKey) {
-        onUpdateField(section, creditFieldKey, null);
-      }
+    const normalized = normalizeWebUrl(urlInput);
+    if (normalized === null || (normalized && !/^https:\/\//i.test(normalized))) {
+      setUrlError(s("invalidImageUrl"));
+      return;
     }
+    if (normalized) {
+      onUpdateField(section, fieldKey, normalized);
+      if (creditFieldKey) onUpdateField(section, creditFieldKey, null);
+      resetPosition();
+    }
+    setUrlError(null);
     setShowUrlInput(false);
   };
 
@@ -930,6 +981,7 @@ export function InlineImage({
     e?.preventDefault();
     setShowUrlInput(false);
     setUrlInput("");
+    setUrlError(null);
   };
 
   const processUploadFile = async (file: File) => {
@@ -945,6 +997,7 @@ export function InlineImage({
       if (creditFieldKey) {
         onUpdateField(section, creditFieldKey, null);
       }
+      resetPosition();
     } catch (err) {
       console.error("Upload image error:", err);
       pushToast((err as Error)?.message || t("dashboard.toast.imageProcessingFailed"), "error");
@@ -962,11 +1015,30 @@ export function InlineImage({
     setPendingCropFile(file);
   };
 
+  // Placeholder gambar (belum ada foto) juga harus bisa diaktifkan via keyboard.
+  const handlePlaceholderKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    e.stopPropagation();
+    collapseSheetForInlineEdit?.();
+    fileInputRef.current?.click();
+  };
+
   return (
     <div
       onClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
-      onTouchStart={handleTouchReveal}
+      onTouchStart={(e) => {
+        const tc = e.touches[0];
+        touchStartRef.current = tc ? { x: tc.clientX, y: tc.clientY } : null;
+      }}
+      onTouchEnd={(e) => {
+        const start = touchStartRef.current;
+        touchStartRef.current = null;
+        const tc = e.changedTouches[0];
+        if (!start || !tc || Math.hypot(tc.clientX - start.x, tc.clientY - start.y) > 8) return; // scroll, abaikan
+        handleTouchReveal();
+      }}
       className={`relative group/inline-img overflow-hidden ${className}`}
       style={src ? rootStyle : style}
     >
@@ -987,6 +1059,10 @@ export function InlineImage({
       ) : isCompact ? (
         <div
           onClick={handleTriggerUpload}
+          onKeyDown={handlePlaceholderKeyDown}
+          role="button"
+          tabIndex={0}
+          aria-label={t("dashboard.sitesEditor.addPhoto")}
           title={t("dashboard.sitesEditor.addPhoto")}
           className="w-full h-full min-h-[32px] flex items-center justify-center cursor-pointer group/compact-ph"
         >
@@ -1012,6 +1088,10 @@ export function InlineImage({
       ) : (
         <div
           onClick={handleTriggerUpload}
+          onKeyDown={handlePlaceholderKeyDown}
+          role="button"
+          tabIndex={0}
+          aria-label={t("dashboard.sitesEditor.addPhoto")}
           className="w-full h-full min-h-[140px] flex flex-col items-center justify-center p-4 bg-muted/40 text-muted-foreground border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-muted/60 transition-colors"
         >
           <Camera className="w-6 h-6 mb-1 opacity-60 text-primary" />
@@ -1019,7 +1099,7 @@ export function InlineImage({
             {t("dashboard.sitesEditor.addPhoto")}
           </span>
           <span className="text-[10px] text-muted-foreground mt-0.5 mb-2">
-            {isEN ? "Click to upload" : "Klik untuk unggah"}
+            {s("clickToUpload")}
           </span>
           <div
             className="flex items-center gap-1.5"
@@ -1030,7 +1110,7 @@ export function InlineImage({
               onClick={handleRandomPhoto}
               disabled={isPickingRandom}
               aria-busy={isPickingRandom}
-              title={isEN ? "Random stock photo" : "Foto stok acak"}
+              title={s("randomPhotoTip")}
               className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-background/80 hover:bg-background border border-border shadow-xs text-foreground transition-all hover:scale-105 active:scale-95 cursor-pointer disabled:opacity-50"
             >
               {isPickingRandom ? (
@@ -1038,12 +1118,12 @@ export function InlineImage({
               ) : (
                 <SparkleGenAI className="w-3 h-3 text-foreground" />
               )}
-              <span>{isEN ? "Random" : "Acak"}</span>
+              <span>{s("randomPhoto")}</span>
             </button>
             <button
               type="button"
               onClick={handleOpenUrlInput}
-              title={isEN ? "Enter photo URL" : "Masukkan tautan URL foto"}
+              title={s("enterUrl")}
               className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-background/80 hover:bg-background border border-border shadow-xs text-foreground transition-all hover:scale-105 active:scale-95 cursor-pointer"
             >
               <Link2 className="w-3 h-3 text-muted-foreground" />
@@ -1081,56 +1161,73 @@ export function InlineImage({
               ? "opacity-100 pointer-events-none"
               : showUrlInput || isTouched
                 ? "opacity-100 pointer-events-auto"
-                : `opacity-0 group-hover/inline-img:opacity-100 group-hover/inline-img:pointer-events-auto${
+                : `opacity-0 group-hover/inline-img:opacity-100 group-hover/inline-img:pointer-events-auto group-focus-within/inline-img:opacity-100 group-focus-within/inline-img:pointer-events-auto${
                     isSelected ? " pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto" : ""
                   }`
           }`}
         >
           {showUrlInput ? (
             <div
-              className="flex items-center gap-1.5 p-1 bg-slate-900/95 border border-white/20 rounded-full shadow-2xl backdrop-blur-md max-w-[92%] w-72 sm:w-80 pointer-events-auto animate-in fade-in zoom-in-95 duration-150 z-10 relative"
+              className="flex flex-col gap-1 items-end max-w-[92%] w-72 sm:w-80 pointer-events-auto animate-in fade-in zoom-in-95 duration-150 z-10 relative"
               onClick={(e) => e.stopPropagation()}
               onPointerDown={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
             >
-              <div className="pl-2.5 text-slate-400 shrink-0">
-                <Link2 className="w-3.5 h-3.5" />
+              <div className="flex items-center gap-1.5 p-1 bg-slate-900/95 border border-white/20 rounded-full shadow-2xl backdrop-blur-md w-full">
+                <div className="pl-2.5 text-slate-400 shrink-0">
+                  <Link2 className="w-3.5 h-3.5" />
+                </div>
+                <input
+                  ref={urlInputRef}
+                  type="url"
+                  value={urlInput}
+                  onChange={(e) => {
+                    setUrlInput(e.target.value);
+                    if (urlError) setUrlError(null);
+                  }}
+                  onKeyDown={(e) => {
+                    e.stopPropagation();
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleSaveUrl();
+                    } else if (e.key === "Escape") {
+                      e.preventDefault();
+                      handleCancelUrl();
+                    }
+                  }}
+                  placeholder={s("urlPlaceholder")}
+                  aria-label={s("enterUrl")}
+                  aria-invalid={urlError ? true : undefined}
+                  className="flex-1 bg-transparent text-white text-xs px-1 py-1 focus:outline-none placeholder:text-slate-400 min-w-0"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveUrl}
+                  title={s("saveUrl")}
+                  aria-label={s("saveUrl")}
+                  className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shrink-0 transition-colors active:scale-95 cursor-pointer shadow-sm"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancelUrl}
+                  title={s("cancel")}
+                  aria-label={s("cancel")}
+                  className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white shrink-0 transition-colors active:scale-95 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
-              <input
-                ref={urlInputRef}
-                type="url"
-                value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
-                onKeyDown={(e) => {
-                  e.stopPropagation();
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleSaveUrl();
-                  } else if (e.key === "Escape") {
-                    e.preventDefault();
-                    handleCancelUrl();
-                  }
-                }}
-                placeholder="https://... (URL gambar)"
-                className="flex-1 bg-transparent text-white text-xs px-1 py-1 focus:outline-none placeholder:text-slate-400 min-w-0"
-                autoFocus
-              />
-              <button
-                type="button"
-                onClick={handleSaveUrl}
-                title={isEN ? "Save URL" : "Simpan URL"}
-                className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shrink-0 transition-colors active:scale-95 cursor-pointer shadow-sm"
-              >
-                <Check className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={handleCancelUrl}
-                title={isEN ? "Cancel" : "Batal"}
-                className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white shrink-0 transition-colors active:scale-95 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+              {urlError && (
+                <p
+                  role="alert"
+                  className="text-[10px] font-medium text-rose-200 bg-slate-900/95 border border-rose-400/40 rounded-md px-2 py-1 shadow-xl backdrop-blur-md"
+                >
+                  {urlError}
+                </p>
+              )}
             </div>
           ) : isCompact ? (
             <div className="flex items-center justify-center p-0.5 pointer-events-auto relative z-10">
@@ -1141,6 +1238,11 @@ export function InlineImage({
                 onTouchStart={(e) => e.stopPropagation()}
                 disabled={uploading}
                 title={
+                  src
+                    ? t("dashboard.sitesEditor.changePhoto")
+                    : t("dashboard.sitesEditor.addPhoto")
+                }
+                aria-label={
                   src
                     ? t("dashboard.sitesEditor.changePhoto")
                     : t("dashboard.sitesEditor.addPhoto")
@@ -1164,6 +1266,11 @@ export function InlineImage({
                 onTouchStart={(e) => e.stopPropagation()}
                 disabled={uploading}
                 title={t("dashboard.sitesEditor.changePhoto")}
+                aria-label={
+                  src
+                    ? t("dashboard.sitesEditor.changePhoto")
+                    : t("dashboard.sitesEditor.addPhoto")
+                }
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-semibold shadow-xl border border-white/20 hover:bg-slate-950 hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50 backdrop-blur-md"
               >
                 {uploading ? (
@@ -1188,7 +1295,8 @@ export function InlineImage({
                 onTouchStart={(e) => e.stopPropagation()}
                 disabled={uploading || isPickingRandom}
                 aria-busy={isPickingRandom}
-                title={isEN ? "Change random stock photo" : "Ganti foto stok acak"}
+                title={s("changeRandomTip")}
+                aria-label={s("changeRandomTip")}
                 className="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900/90 text-slate-300 hover:text-white shadow-xl border border-white/20 hover:bg-slate-950 hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50 backdrop-blur-md"
               >
                 {isPickingRandom ? (
@@ -1205,7 +1313,8 @@ export function InlineImage({
                 onPointerDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
                 disabled={uploading}
-                title={isEN ? "Enter Photo URL" : "Masukkan Link URL Foto"}
+                title={s("enterUrlQuick")}
+                aria-label={s("enterUrlQuick")}
                 className="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900/90 text-white/90 hover:text-white shadow-xl border border-white/20 hover:bg-slate-950 hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50 backdrop-blur-md"
               >
                 <Link2 className="w-3.5 h-3.5 text-slate-300" />

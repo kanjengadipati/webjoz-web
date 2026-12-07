@@ -1657,50 +1657,46 @@ export default function SiteEditorPage() {
 
     setInlineAiRewrite(async (section: string, fieldKey: string, currentValue: string) => {
       try {
-        const currentVariant = designTokenRef.current?.layout?.section_variants?.[section];
-        const res = await request<any>(
-          "/ai/regenerate-section",
+        // Tulis ulang SATU field saja lewat endpoint khusus (bukan regenerate
+        // seluruh section) supaya field lain tidak ikut berubah.
+        const res = await request<{ value: string }>(
+          "/ai/rewrite-field",
           {
             method: "POST",
             body: JSON.stringify({
               site_id: siteId,
-              section,
-              instructions: `Fokus tulis ulang hanya untuk field "${fieldKey}" agar lebih menarik, alami, dan profesional. Teks saat ini: "${currentValue}". Pertahankan panjang kalimat yang proporsional dan makna bisnisnya. Jaga field lain tetap sama persis.`,
               tenant_id: activeTenantId,
-              section_variant: currentVariant || "",
+              section,
+              field_path: fieldKey,
+              current_value: currentValue,
+              instruction:
+                locale === "en"
+                  ? "Make it more engaging, natural, and professional."
+                  : "Buat lebih menarik, alami, dan profesional.",
             }),
           },
           token
         );
 
-        if (res.status !== "success") {
-          throw new Error(res.message || t("dashboard.sitesEditor.aiProcessFailed") || "AI gagal menulis ulang teks.");
-        }
-
-        const updated = res.data?.section !== undefined ? res.data.section : res.data;
-        if (!updated) {
-          throw new Error(locale === "en" ? "No result from AI." : "Tidak ada hasil dari AI.");
-        }
-
-        // Support nested keys, e.g. "items.0.quote" or simple "subtitle"
-        const keys = fieldKey.split(".");
-        let result: any = updated;
-        for (const k of keys) {
-          if (result == null) break;
-          result = result[k];
-        }
-
-        if (typeof result !== "string" || !result.trim()) {
-          throw new Error(locale === "en" ? "Field not found in the AI result." : "Field tidak ditemukan dalam hasil AI.");
+        const value = res.data?.value;
+        if (typeof value !== "string" || !value.trim()) {
+          throw new Error(
+            t("dashboard.sitesEditor.aiProcessFailed") || "AI gagal menulis ulang teks."
+          );
         }
 
         void refreshTenantUsage();
-        return stripRegeneratedMarkers(result);
+        return stripRegeneratedMarkers(value);
       } catch (err: any) {
         if (err?.code === "ERR_PLAN_LIMIT" || err?.code === "ERR_USAGE_LIMIT") {
           setUpgradeContext("ai_regenerate");
           setUpgradePromptOpen(true);
           throw new Error(t("dashboard.sitesEditor.upgradeRegenTitle") || "Batas AI tercapai. Silakan upgrade paket.");
+        }
+        if (err?.code === "ERR_AI_UNAVAILABLE") {
+          throw new Error(
+            locale === "en" ? "AI is currently unavailable." : "AI sedang tidak tersedia."
+          );
         }
         throw err;
       }

@@ -4,7 +4,7 @@
 // buat blob URL, catat nilai asli. Melempar Error berpesan ramah pengguna.
 
 import { compressImage, validateImageFile } from "@/components/file-upload";
-import { registerMediaOriginal, releaseMediaBlob } from "@/lib/media-originals";
+import { registerMediaOriginal } from "@/lib/media-originals";
 
 export async function createDeferredImageUrl(
   file: File,
@@ -25,6 +25,7 @@ export async function createDeferredImageUrl(
 
   const url = URL.createObjectURL(processed as Blob);
   registerMediaOriginal(url, previous);
-  releaseMediaBlob(previous);
+  // Blob lama sengaja TIDAK di-revoke di sini: bisa masih dipakai item lain (duplikat),
+  // riwayat undo, atau snapshot riwayat generate. Dilepas massal lewat releaseAllMediaBlobs().
   return url;
 }

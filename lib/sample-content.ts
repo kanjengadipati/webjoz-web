@@ -281,10 +281,18 @@ export const SAMPLE_LABEL_KEYS: Record<string, string> = Object.fromEntries(
 // Mengganti contoh dengan hasil otomatis bukan berarti pemilik mengisinya.
 
 const autoValues = new Set<string>();
+const MAX_AUTO_VALUES = 500;
 
 /** Catat nilai buatan sistem sebelum diterapkan ke konten. */
 export function rememberAutoValue(value: string): void {
-  if (value.trim()) autoValues.add(value.trim());
+  const v = value.trim();
+  if (!v) return;
+  autoValues.delete(v); // jadikan paling baru
+  autoValues.add(v);
+  if (autoValues.size > MAX_AUTO_VALUES) {
+    const oldest = autoValues.values().next().value;
+    if (oldest !== undefined) autoValues.delete(oldest);
+  }
 }
 
 const isAutoValue = (v: unknown): boolean => typeof v === "string" && autoValues.has(v.trim());

@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Plus, Trash2, Link2, Check, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { normalizeWebUrl } from "@/lib/safe-url";
+import { inlineStrings } from "./inline-strings";
 
 export interface SocialLinkItem {
   platform: string;
@@ -32,7 +33,7 @@ export function InlineSocialLinks({
   children,
 }: InlineSocialLinksProps) {
   const { locale } = useI18n();
-  const isEN = locale === "en";
+  const s = inlineStrings(locale);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<SocialLinkItem[]>(links);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +75,7 @@ export function InlineSocialLinks({
       if (l.url.trim() === "") continue;
       const normalized = normalizeWebUrl(l.url);
       if (!normalized) {
-        setError(isEN ? "Invalid URL. Use an http:// or https:// address." : "URL tidak valid. Gunakan alamat http:// atau https://.");
+        setError(s("invalidUrl"));
         return;
       }
       cleaned.push({ ...l, url: normalized });
@@ -89,8 +90,8 @@ export function InlineSocialLinks({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        title={isEN ? "Edit social links" : "Edit link sosial"}
-        aria-label={isEN ? "Edit social links" : "Edit link sosial"}
+        title={s("editSocialLinks")}
+        aria-label={s("editSocialLinks")}
         className={`inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-900/85 text-slate-200 hover:text-white border border-white/15 shadow-sm cursor-pointer transition-all hover:scale-105 ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none group-hover/social:opacity-100 group-hover/social:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"}`}
       >
         <Link2 className="w-3 h-3" />
@@ -102,14 +103,14 @@ export function InlineSocialLinks({
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold">{isEN ? "Social Links" : "Link Sosial"}</span>
+            <span className="text-xs font-semibold">{s("socialLinks")}</span>
             <button
               type="button"
               onClick={() => setDraft((prev) => [...prev, { platform: "instagram", url: "" }])}
               className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer"
             >
               <Plus className="w-3 h-3" />
-              {isEN ? "Add" : "Tambah"}
+              {s("add")}
             </button>
           </div>
 
@@ -142,7 +143,7 @@ export function InlineSocialLinks({
                   type="button"
                   onClick={() => setDraft((prev) => prev.filter((_, i) => i !== idx))}
                   className="p-1 text-muted-foreground hover:text-red-500 cursor-pointer"
-                  aria-label={isEN ? "Remove" : "Hapus"}
+                  aria-label={s("remove")}
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
@@ -163,7 +164,7 @@ export function InlineSocialLinks({
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] border border-border hover:bg-muted cursor-pointer"
             >
               <X className="w-3 h-3" />
-              {isEN ? "Cancel" : "Batal"}
+              {s("cancel")}
             </button>
             <button
               type="button"
@@ -171,7 +172,7 @@ export function InlineSocialLinks({
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] bg-primary text-primary-foreground hover:opacity-90 cursor-pointer"
             >
               <Check className="w-3 h-3" />
-              {isEN ? "Save" : "Simpan"}
+              {s("save")}
             </button>
           </div>
         </div>

@@ -96,6 +96,7 @@ import { useToast } from "@/components/toast-provider";
 import { buildFullContent } from "@/lib/build-full-content";
 import { materializeContentMedia, sanitizeContentMedia } from "@/lib/materialize-content-media";
 import { persistDraftMedia } from "@/lib/draft-media-store";
+import { releaseAllMediaBlobs } from "@/lib/media-originals";
 import { SiteWizardProps, PreviewData } from "./types";
 import { PENDING_KEY, BUSINESS_TYPES, SUB_TYPES, MOOD_OPTIONS, INITIAL_MESSAGE } from "./constants";
 import {
@@ -390,6 +391,9 @@ export function SiteWizard({
   const [successModalOpen, setSuccessModalOpen] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [regenModalOpen, setRegenModalOpen] = useState(false);
+  // Konfirmasi buang hasil edit inline sebelum generate ulang (pengganti window.confirm).
+  const [discardEditsOpen, setDiscardEditsOpen] = useState(false);
+  const pendingGenerateRef = React.useRef<null | (() => void)>(null);
 
   // Theme panel state (opened on demand via MobileActionBar button)
   const [themeSheetOpen, setThemeSheetOpen] = useState(false);
@@ -422,6 +426,26 @@ export function SiteWizard({
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [fullPagePreviewOpen]);
+
+  // Ctrl/Cmd+Z: undo edit inline terakhir. Diabaikan saat user sedang mengetik
+  // di input/textarea/contentEditable agar undo bawaan browser tetap bekerja.
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.shiftKey || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z") return;
+      if (preview.previewState !== "result" || !preview.canUndoEdit) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+      ) {
+        return;
+      }
+      e.preventDefault();
+      preview.undoEdit();
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [preview.previewState, preview.canUndoEdit, preview.undoEdit]);
 
   // Inline editing state for chat bubbles (both AI responses and user inputs)
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
@@ -630,6 +654,10 @@ export function SiteWizard({
         return next;
       });
       preview.setPreviewData(mergedPreview);
+      // Hasil generate baru = titik bersih: riwayat undo edit inline & flag
+      // "belum disimpan" tidak lagi relevan (konten lama sudah tertimpa).
+      preview.clearEditHistory();
+      preview.setHasUnsavedEdits(false);
 
       // streamDoneRef is still set for the fast-path pacing check in the interval.
       preview.streamDoneRef.current = true;
@@ -1002,11 +1030,12 @@ export function SiteWizard({
   ) => {
     // Edit inline (teks/gambar) akan tertimpa hasil generate baru.
     if (preview.previewState === "result" && preview.hasUnsavedEdits) {
-      const ok = typeof window === "undefined" || window.confirm(
-        t("dashboard.wizard.confirmDiscardEdits",
-          "Perubahan teks/gambar yang sudah kamu edit akan hilang saat dibuat ulang. Lanjutkan?")
-      );
-      if (!ok) return;
+      pendingGenerateRef.current = () => {
+        qualityRetryCountRef.current = 0;
+        void runGenerate(bName, bType, overrides);
+      };
+      setDiscardEditsOpen(true);
+      return;
     }
     qualityRetryCountRef.current = 0;
     await runGenerate(bName, bType, overrides);
@@ -1251,11 +1280,16 @@ export function SiteWizard({
         // Fallback ke streamedSections (gambar AI asli) kalau upload gagal.
         const matResult = await materializeContentMedia(preview.previewData.content, preview.streamedSections);
         if (matResult.failed > 0) {
-          console.warn("[wizard] Beberapa gambar gagal di-upload, fallback ke gambar AI:", matResult.failed);
+          console.warn(
+            "[wizard] Beberapa gambar gagal di-upload, fallback ke gambar AI:",
+            matResult.failed,
+            matResult.failedPaths ?? []
+          );
           pushToast(
             t("dashboard.wizard.imageUploadFailed",
               "{n} foto gagal diunggah dan diganti foto bawaan. Kamu bisa menggantinya lagi di editor.",
-              { n: String(matResult.failed) }),
+              { n: String(matResult.failed) }) +
+              (matResult.failedPaths?.length ? ` — ${matResult.failedPaths.join(", ")}` : ""),
             "info"
           );
         }
@@ -1287,6 +1321,12 @@ export function SiteWizard({
       savedAndNavigatingRef.current = true;
       clearWizardSnapshot();
       clearCustomFontStorage();
+      // Simpan sukses = tidak ada lagi edit yang belum tersimpan.
+      preview.clearEditHistory();
+      preview.setHasUnsavedEdits(false);
+      // Semua blob preview sudah diunggah/di-materialize & snapshot dibersihkan:
+      // aman melepas seluruh object URL agar memori tidak menumpuk.
+      releaseAllMediaBlobs();
       trackAdEvent("site_saved", {
         business_type: chat.businessTypeRef.current || chat.businessType,
         business_sub_type: chat.businessSubTypeRef.current || chat.businessSubType,
@@ -3447,6 +3487,52 @@ export function SiteWizard({
             )}
           </p>
         </div>
+      </Dialog>
+
+      <Dialog
+        open={discardEditsOpen}
+        onOpenChange={(open) => {
+          setDiscardEditsOpen(open);
+          if (!open) pendingGenerateRef.current = null;
+        }}
+        position="center"
+        size="sm"
+        backdrop="subtle"
+        title={t("dashboard.wizard.confirmDiscardEditsTitle", "Buat ulang website?")}
+        footer={
+          <div className="grid grid-cols-2 gap-2.5 w-full">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setDiscardEditsOpen(false);
+                pendingGenerateRef.current = null;
+              }}
+              className="w-full h-10 px-4 rounded-xl text-xs font-semibold"
+            >
+              {t("dashboard.wizard.confirmDiscardEditsCancel", "Batal")}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                const run = pendingGenerateRef.current;
+                pendingGenerateRef.current = null;
+                setDiscardEditsOpen(false);
+                run?.();
+              }}
+              className="w-full h-10 px-4 rounded-xl text-xs font-bold"
+            >
+              {t("dashboard.wizard.confirmDiscardEditsConfirm", "Ya, buat ulang")}
+            </Button>
+          </div>
+        }
+      >
+        <p className="py-1 text-sm text-muted-foreground leading-relaxed">
+          {t(
+            "dashboard.wizard.confirmDiscardEdits",
+            "Perubahan teks/gambar yang sudah kamu edit akan hilang saat dibuat ulang. Lanjutkan?"
+          )}
+        </p>
       </Dialog>
     </div>
   );

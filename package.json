@@ -28,6 +28,7 @@
     "test:hero-images": "node --test scripts/hero-images.test.mjs",
     "test:merge-testimonials": "node --test --experimental-strip-types --experimental-loader ./scripts/ts-extension-loader.mjs scripts/merge-testimonials.test.mjs",
     "test:sample-content": "node --test --experimental-strip-types scripts/sample-content.test.mjs",
+    "test:edit-history": "node --test --experimental-strip-types scripts/edit-history.test.mjs",
     "test:catalog-reorder": "node --test scripts/catalog-reorder.test.mjs",
     "test:section-status": "node --test scripts/section-status.test.mjs",
     "test:section-order": "node --test scripts/section-order.test.mjs",

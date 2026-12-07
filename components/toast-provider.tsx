@@ -24,7 +24,11 @@ type ToastOptions = {
   message?: string;
   actionLabel?: string;
   actionHref?: string;
+  /** Aksi kustom untuk tombol aksi (mis. Undo). Menutup toast setelah dipanggil. */
+  onAction?: () => void;
   autoClose?: boolean;
+  /** Durasi tampil (ms). Default 2800. */
+  durationMs?: number;
   position?: ToastPosition;
   aiDetails?: string;
   suggestions?: import("@/lib/types").Suggestion[];
@@ -37,7 +41,9 @@ type Toast = {
   tone: ToastTone;
   actionLabel?: string;
   actionHref?: string;
+  onAction?: () => void;
   autoClose: boolean;
+  durationMs?: number;
   position: ToastPosition;
   aiDetails?: string;
   suggestions?: import("@/lib/types").Suggestion[];
@@ -85,13 +91,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const key = `${tone}:${title}:${options.message ?? ""}`;
     const lastShownAt = recentRef.current.get(key);
 
-    if (lastShownAt && now - lastShownAt < 1800) {
+    // Toast dengan aksi (Undo) selalu tampil; aksi beruntun butuh umpan balik baru.
+    if (!options.onAction && lastShownAt && now - lastShownAt < 1800) {
       return;
     }
 
-    recentRef.current.set(key, now);
+    if (!options.onAction) recentRef.current.set(key, now);
     const id = generateToastId();
     const autoClose = options.autoClose ?? true;
+    const durationMs = options.durationMs ?? 2800;
     setToasts((current) => {
       const nextToast = {
         id,
@@ -100,13 +108,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         tone,
         actionLabel: options.actionLabel,
         actionHref: options.actionHref,
+        onAction: options.onAction,
         autoClose,
+        durationMs,
         position: options.position ?? "top-right",
         aiDetails: options.aiDetails,
         suggestions: options.suggestions,
       };
 
-      if (current.some((toast) => toast.tone === nextToast.tone && toast.title === nextToast.title && toast.message === nextToast.message)) {
+      if (!options.onAction && current.some((toast) => toast.tone === nextToast.tone && toast.title === nextToast.title && toast.message === nextToast.message)) {
         return current;
       }
 
@@ -117,7 +127,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const timer = window.setTimeout(() => {
         setToasts((current) => current.filter((toast) => toast.id !== id));
         timersRef.current.delete(id);
-      }, 2800);
+      }, durationMs);
       timersRef.current.set(id, timer);
     }
   }, []);
@@ -156,6 +166,7 @@ function ToastNotice({ toast, dismissToast, labels }: { toast: Toast; dismissToa
     ? {
         label: toast.actionLabel,
         onClick: () => {
+          toast.onAction?.();
           if (toast.actionHref) window.location.href = toast.actionHref;
           dismissToast(toast.id);
         },
@@ -167,7 +178,7 @@ function ToastNotice({ toast, dismissToast, labels }: { toast: Toast; dismissToa
       title={toast.title}
       description={toast.message}
       tone={tone}
-      duration={toast.autoClose ? 2800 : 0}
+      duration={toast.autoClose ? (toast.durationMs ?? 2800) : 0}
       onClose={() => dismissToast(toast.id)}
       action={action}
       labels={labels}

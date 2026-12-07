@@ -20,6 +20,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, ChevronUp, ChevronDown, Copy, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { inlineStrings } from "./inline-strings";
 
 export interface InlineItemListProps {
   ids: string[];
@@ -81,7 +82,7 @@ export function InlineSortableItem({
   children,
 }: InlineSortableItemProps) {
   const { locale } = useI18n();
-  const isEN = locale === "en";
+  const s = inlineStrings(locale);
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
@@ -117,8 +118,8 @@ export function InlineSortableItem({
           type="button"
           {...attributes}
           {...listeners}
-          title={isEN ? "Drag to reorder" : "Geser untuk mengurutkan"}
-          aria-label={isEN ? "Drag to reorder" : "Geser untuk mengurutkan"}
+          title={s("dragToReorder")}
+          aria-label={s("dragToReorder")}
           className="p-1 rounded-full hover:bg-white/15 cursor-grab active:cursor-grabbing"
         >
           <GripVertical className="w-3 h-3" />
@@ -130,8 +131,8 @@ export function InlineSortableItem({
               type="button"
               disabled={index <= 0}
               onClick={() => onMove(index, index - 1)}
-              title={isEN ? "Move up" : "Pindah ke atas"}
-              aria-label={isEN ? "Move up" : "Pindah ke atas"}
+              title={s("moveUp")}
+              aria-label={s("moveUp")}
               className="p-1 rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
             >
               <ChevronUp className="w-3 h-3" />
@@ -140,8 +141,8 @@ export function InlineSortableItem({
               type="button"
               disabled={index >= total - 1}
               onClick={() => onMove(index, index + 1)}
-              title={isEN ? "Move down" : "Pindah ke bawah"}
-              aria-label={isEN ? "Move down" : "Pindah ke bawah"}
+              title={s("moveDown")}
+              aria-label={s("moveDown")}
               className="p-1 rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
             >
               <ChevronDown className="w-3 h-3" />
@@ -153,8 +154,8 @@ export function InlineSortableItem({
           <button
             type="button"
             onClick={() => onDuplicate(index)}
-            title={isEN ? "Duplicate item" : "Duplikat item"}
-            aria-label={isEN ? "Duplicate item" : "Duplikat item"}
+            title={s("duplicateItem")}
+            aria-label={s("duplicateItem")}
             className="p-1 rounded-full hover:bg-white/15 cursor-pointer"
           >
             <Copy className="w-3 h-3" />
@@ -165,8 +166,8 @@ export function InlineSortableItem({
           <button
             type="button"
             onClick={() => onDelete(index)}
-            title={isEN ? "Delete item" : "Hapus item"}
-            aria-label={isEN ? "Delete item" : "Hapus item"}
+            title={s("deleteItem")}
+            aria-label={s("deleteItem")}
             className="p-1 rounded-full hover:bg-red-500/80 hover:text-white cursor-pointer"
           >
             <Trash2 className="w-3 h-3" />

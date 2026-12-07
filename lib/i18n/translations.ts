@@ -2602,6 +2602,7 @@ export interface Translations {
       inlineCancel: string;
       inlineSaved: string;
       inlineClickToEdit: string;
+      inlineEditingField: string;
       inlineAiRewrite: string;
       inlineAiWriting: string;
       inlineAiRegenLoginRequired: string;
@@ -3880,7 +3881,12 @@ export interface Translations {
       btnCompleteData: string;
       btnEditPublish: string;
       inlineRegenToast: string;
+      inlineItemRemoved: string;
+      undo: string;
       confirmDiscardEdits: string;
+      confirmDiscardEditsTitle: string;
+      confirmDiscardEditsConfirm: string;
+      confirmDiscardEditsCancel: string;
       imageUploadFailed: string;
       regenModalTitle: string;
       regenModalDesc: string;
@@ -7005,6 +7011,7 @@ export const translations: Record<Locale, Translations> = {
         inlineCancel: "Batal",
         inlineSaved: "Tersimpan",
         inlineClickToEdit: "Klik untuk mengedit teks",
+        inlineEditingField: "Mengedit teks",
         inlineAiRewrite: "Tulis ulang dengan AI",
         inlineAiWriting: "AI sedang menulis...",
         inlineAiRegenLoginRequired: "Generate ulang dengan AI (perlu simpan)",
@@ -8505,7 +8512,12 @@ export const translations: Record<Locale, Translations> = {
         btnCompleteData: "Lengkapi Data",
         btnEditPublish: "Edit & Publikasikan",
         inlineRegenToast: "Untuk generate ulang teks dengan AI, klik 'Edit & Publikasikan' untuk masuk ke Editor.",
+        inlineItemRemoved: "Item dihapus",
+        undo: "Urungkan",
         confirmDiscardEdits: "Perubahan teks/gambar yang sudah kamu edit akan hilang saat dibuat ulang. Lanjutkan?",
+        confirmDiscardEditsTitle: "Buat ulang website?",
+        confirmDiscardEditsConfirm: "Ya, buat ulang",
+        confirmDiscardEditsCancel: "Batal",
         imageUploadFailed: "{n} foto gagal diunggah dan diganti foto bawaan. Kamu bisa menggantinya lagi di editor.",
         regenModalTitle: "Regenerate dengan AI",
         regenModalDesc:
@@ -11802,6 +11814,7 @@ export const translations: Record<Locale, Translations> = {
         inlineCancel: "Cancel",
         inlineSaved: "Saved",
         inlineClickToEdit: "Click to edit text",
+        inlineEditingField: "Editing text",
         inlineAiRewrite: "Rewrite with AI",
         inlineAiWriting: "AI is writing...",
         inlineAiRegenLoginRequired: "Regenerate with AI (save required)",
@@ -13298,7 +13311,12 @@ export const translations: Record<Locale, Translations> = {
         btnCompleteData: "Complete Info",
         btnEditPublish: "Edit & Publish",
         inlineRegenToast: "To regenerate text with AI, click 'Edit & Publish' to open the Editor.",
+        inlineItemRemoved: "Item removed",
+        undo: "Undo",
         confirmDiscardEdits: "Edits you made to text/images will be lost when regenerating. Continue?",
+        confirmDiscardEditsTitle: "Regenerate website?",
+        confirmDiscardEditsConfirm: "Yes, regenerate",
+        confirmDiscardEditsCancel: "Cancel",
         imageUploadFailed: "{n} photo(s) failed to upload and were replaced with stock photos. You can swap them again in the editor.",
         regenModalTitle: "Regenerate with AI",
         regenModalDesc:

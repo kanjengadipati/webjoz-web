@@ -27,3 +27,11 @@ export function releaseMediaBlob(blobUrl: unknown): void {
   try { URL.revokeObjectURL(blobUrl); } catch { /* ignore */ }
   originals.delete(blobUrl);
 }
+
+/** Revoke semua blob yang tercatat. Panggil hanya saat blob pasti tidak dipakai lagi. */
+export function releaseAllMediaBlobs(): void {
+  for (const url of originals.keys()) {
+    try { URL.revokeObjectURL(url); } catch { /* ignore */ }
+  }
+  originals.clear();
+}

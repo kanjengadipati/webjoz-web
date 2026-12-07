@@ -67,6 +67,8 @@ export interface MaterializeResult {
   uploaded: number;
   failed: number;
   error?: string;
+  /** Path konten yang gambarnya gagal diunggah, mis. ["hero.image_url"]. */
+  failedPaths?: string[];
 }
 
 /**
@@ -154,5 +156,18 @@ export async function materializeContentMedia(content: any, originalContent?: an
     return v;
   });
 
-  return { content: newContent, uploaded, failed, error: failed > 0 ? firstError || "Beberapa gambar gagal di-upload" : undefined };
+  let failedPaths: string[] | undefined;
+  if (failed > 0) {
+    failedPaths = Array.from(collectBlobUrlsWithPaths(content).entries())
+      .filter(([blobUrl]) => !urlMap.has(blobUrl))
+      .map(([, path]) => path.join("."));
+  }
+
+  return {
+    content: newContent,
+    uploaded,
+    failed,
+    error: failed > 0 ? firstError || "Beberapa gambar gagal di-upload" : undefined,
+    failedPaths,
+  };
 }

@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { previewSetByPath } from "@/lib/preview-set-by-path";
+import { carryAutoSample } from "@/lib/sample-content";
+import { emptyEditHistory, pushEdit, popEdit, type EditHistory } from "@/lib/edit-history";
 import { DEFAULT_LOADING_PLAN, type LoadingChecklistPlan, TEMPLATE_NAMES } from "./constants";
 import { getTemplatePool } from "./helpers";
 import type { PreviewData, PreviewState } from "./types";
@@ -48,6 +50,14 @@ export function useWizardPreview() {
   const [hasUnsavedEdits, setHasUnsavedEdits] = useState(false);
   const [previewHistory, setPreviewHistory] = useState<PreviewData[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
+  // Riwayat undo khusus edit inline (di luar riwayat generate).
+  const editHistoryRef = useRef<EditHistory<PreviewData>>(emptyEditHistory());
+  const [canUndoEdit, setCanUndoEdit] = useState(false);
+  // Snapshot data terakhir untuk mencatat "sebelum diedit" tanpa mengotori updater.
+  const previewDataRef = useRef<PreviewData | null>(null);
+  useEffect(() => {
+    previewDataRef.current = previewData;
+  }, [previewData]);
   const [loadingStep, setLoadingStep] = useState(0);
   const [isSwitchingTemplate, setIsSwitchingTemplate] = useState(false);
   const [resultClear, setResultClear] = useState(false);
@@ -528,16 +538,52 @@ export function useWizardPreview() {
   // Inline edit write path: tulis nilai ke previewData.content[section].
   // Mendukung dotted path + index array (mis. "items.0.quote") dan replace
   // array utuh (dipakai hapus item). Hanya aktif saat previewData ada.
+  const clearEditHistory = useCallback(() => {
+    editHistoryRef.current = emptyEditHistory();
+    setCanUndoEdit(false);
+  }, [setCanUndoEdit]);
+
   const updateField = useCallback((section: string, key: string, val: any) => {
+    // Catat snapshot SEBELUM edit. Beberapa updateField dalam satu aksi
+    // (foto + kredit + posisi) memakai snapshot yang sama → satu langkah undo.
+    const snapshot = previewDataRef.current;
+    if (snapshot) {
+      const fieldPath = `${section}.${key}`;
+      const structural =
+        typeof val !== "string" || /(^|_)(image|photo|logo|avatar|video|icon)(_|$)/i.test(key);
+      editHistoryRef.current = pushEdit(editHistoryRef.current, snapshot, fieldPath, Date.now(), {
+        structural,
+      });
+      setCanUndoEdit(editHistoryRef.current.past.length > 0);
+    }
+    // Foto hero yang diubah manual menjadi basis baru: jangan dipulihkan ke foto
+    // stok lama saat berpindah varian hero (profile-cutout ↔ lainnya).
+    if (section === "hero" && key.split(".")[0] === "image_url") {
+      baseHeroImageRef.current = null;
+    }
     setPreviewData((prev) => {
       if (!prev) return prev;
       const segs = key.includes(".") ? key.split(".") : [key];
-      const root = previewSetByPath(prev.content?.[section] ?? {}, segs, val);
-      return { ...prev, content: { ...(prev.content ?? {}), [section]: root } };
+      const before = (prev.content?.[section] ?? {}) as Record<string, unknown>;
+      const root = previewSetByPath(before, segs, val);
+      // Jaga label "sampel" tetap menempel saat nilai buatan sistem diedit sebagian.
+      const carried = carryAutoSample(section, before, root as Record<string, unknown>);
+      return { ...prev, content: { ...(prev.content ?? {}), [section]: carried } };
     });
     // Di luar updater: updater harus murni (StrictMode memanggilnya dua kali).
     setHasUnsavedEdits(true);
-  }, []);
+  }, [setCanUndoEdit, setHasUnsavedEdits]);
+
+  /** Kembalikan ke snapshot sebelum edit inline terakhir. true bila berhasil. */
+  const undoEdit = useCallback((): boolean => {
+    const { history, snapshot } = popEdit(editHistoryRef.current);
+    if (!snapshot) return false;
+    editHistoryRef.current = history;
+    setPreviewData(snapshot);
+    setHasUnsavedEdits(true);
+    setCanUndoEdit(history.past.length > 0);
+    return true;
+  }, [setCanUndoEdit, setHasUnsavedEdits, setPreviewData]);
 
   const advanceLoadingStepFromSection = (section: string) => {
     const mappedStep = loadingPlanRef.current.sectionStepMap[section];
@@ -565,6 +611,9 @@ export function useWizardPreview() {
     setHasUnsavedEdits(false);
     setPreviewHistory([]);
     setHistoryIndex(-1);
+    editHistoryRef.current = emptyEditHistory();
+    setCanUndoEdit(false);
+    previewDataRef.current = null;
     setLoadingStep(0);
     setStreamDone(false);
     setSmoothProgress(0);
@@ -614,6 +663,9 @@ export function useWizardPreview() {
     setRegenCount,
     hasUnsavedEdits,
     setHasUnsavedEdits,
+    canUndoEdit,
+    undoEdit,
+    clearEditHistory,
     previewHistory,
     setPreviewHistory,
     historyIndex,
