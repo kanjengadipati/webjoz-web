@@ -219,7 +219,7 @@ export function InlineDeleteButton({
       onTouchStart={stop}
       title={title}
       aria-label={title}
-      className={`z-40 flex items-center justify-center rounded-full bg-rose-500/85 hover:bg-rose-600 text-white shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30 opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:!opacity-100 focus:opacity-100 pointer-coarse:opacity-100 ${
+      className={`z-40 flex items-center justify-center rounded-full bg-rose-500/85 hover:bg-rose-600 text-white shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30 opacity-0 group-hover:opacity-100 hover:!opacity-100 focus:opacity-100 ${
         compact ? "w-5 h-5" : "w-7 h-7"
       } ${className}`}
       style={style}
