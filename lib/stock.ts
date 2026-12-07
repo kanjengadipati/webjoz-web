@@ -16,9 +16,13 @@ export async function fetchPublicStock(siteId: number | string): Promise<StockMa
   }
 }
 
+/** At or below this many units the storefront shows "Sisa N". Keep in sync with the API's low-stock alert. */
+export const LOW_STOCK_THRESHOLD = 5;
+
 /**
  * Marks items with a tracked quantity of 0 as sold out (is_available=false) so
- * every existing template disables them. Returns the same object when nothing
+ * every existing template disables them, and low (1..5) quantities with
+ * stock_left so cards can show "Sisa N". Returns the same object when nothing
  * changes, so memoised children are not invalidated.
  */
 export function applyStockToContent<T>(content: T, stock: StockMap): T {
@@ -37,9 +41,16 @@ export function applyStockToContent<T>(content: T, stock: StockMap): T {
       let itemsChanged = false;
       const newItems = cat.items.map((item: any) => {
         const id = item?.id;
-        if (typeof id === "string" && id in stock && stock[id] <= 0 && item.is_available !== false) {
-          itemsChanged = true;
-          return { ...item, is_available: false };
+        if (typeof id === "string" && id in stock) {
+          const qty = stock[id];
+          if (qty <= 0 && item.is_available !== false) {
+            itemsChanged = true;
+            return { ...item, is_available: false };
+          }
+          if (qty > 0 && qty <= LOW_STOCK_THRESHOLD && item.stock_left !== qty) {
+            itemsChanged = true;
+            return { ...item, stock_left: qty };
+          }
         }
         return item;
       });

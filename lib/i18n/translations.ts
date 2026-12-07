@@ -2188,6 +2188,7 @@ export interface Translations {
       statVariants: string;
       available: string;
       outOfStock: string;
+      stockLeft: string;
       priceFrom: string;
       markAvailable: string;
       markOutOfStock: string;
@@ -6570,6 +6571,7 @@ export const translations: Record<Locale, Translations> = {
         statVariants: "Varian / Opsi",
         available: "Tersedia",
         outOfStock: "Habis",
+        stockLeft: "Sisa {n}",
         priceFrom: "Mulai dari",
         markAvailable: "Tandai Tersedia",
         markOutOfStock: "Tandai Habis",
@@ -11377,6 +11379,7 @@ export const translations: Record<Locale, Translations> = {
         statVariants: "Variants / Options",
         available: "Available",
         outOfStock: "Out of Stock",
+        stockLeft: "{n} left",
         priceFrom: "From",
         markAvailable: "Mark Available",
         markOutOfStock: "Mark Out of Stock",

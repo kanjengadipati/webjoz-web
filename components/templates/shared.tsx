@@ -1712,6 +1712,8 @@ export interface MenuCatalogCardItem {
   image_credit?: ImageCredit | null;
   badge?: string | null;
   is_available?: boolean;
+  /** Remaining units when tracked stock is low (set by applyStockToContent). */
+  stock_left?: number | null;
   variant_groups?: import("./types").ItemVariantGroup[] | null;
   features?: string[] | null;
   maxFeatures?: number;
@@ -1767,7 +1769,7 @@ function MenuCatalogCard({
     id: itemId, name: itemName, price: itemPrice, priceAmount: itemPriceAmount, priceDisplay: itemPriceDisplay,
     promoPriceAmount: itemPromoPriceAmount, promoPriceDisplay: itemPromoPriceDisplay, discountLabel,
     description: itemDescription, category, image_url, image_urls, image_credit, badge,
-    is_available = true, variant_groups, features, maxFeatures, capacity, tags, delivery_platforms,
+    is_available = true, stock_left, variant_groups, features, maxFeatures, capacity, tags, delivery_platforms,
   } = item;
   const className = styles.className;
   const style = styles.style;
@@ -1878,6 +1880,10 @@ function MenuCatalogCard({
         <span className="absolute top-2.5 left-2.5 z-20 inline-flex items-center text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full shadow-lg select-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff", backdropFilter: "blur(4px)" }}>
           {t("dashboard.sitesKatalog.outOfStock", "Habis")}
         </span>
+      ) : typeof stock_left === "number" && stock_left > 0 ? (
+        <span className="absolute top-2.5 left-2.5 z-20 inline-flex items-center text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full shadow-lg select-none" style={{ background: "rgba(217,119,6,0.95)", color: "#fff", backdropFilter: "blur(4px)" }}>
+          {t("dashboard.sitesKatalog.stockLeft", "Sisa {n}").replace("{n}", String(stock_left))}
+        </span>
       ) : badge ? (
         <span className={`absolute top-2.5 left-2.5 z-20 inline-flex items-center select-none ${badgeClassName ?? "text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full shadow-lg"}`} style={badgeStyle ?? { background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", backdropFilter: "blur(4px)" }}>
           {badge}
@@ -1965,6 +1971,10 @@ function MenuCatalogCard({
       {isOutOfStock ? (
         <span className="absolute top-2.5 left-2.5 z-20 inline-flex items-center text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full shadow-lg select-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff", backdropFilter: "blur(4px)" }}>
           {t("dashboard.sitesKatalog.outOfStock", "Habis")}
+        </span>
+      ) : typeof stock_left === "number" && stock_left > 0 ? (
+        <span className="absolute top-2.5 left-2.5 z-20 inline-flex items-center text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full shadow-lg select-none" style={{ background: "rgba(217,119,6,0.95)", color: "#fff", backdropFilter: "blur(4px)" }}>
+          {t("dashboard.sitesKatalog.stockLeft", "Sisa {n}").replace("{n}", String(stock_left))}
         </span>
       ) : badge ? (
         <span className={`absolute top-2.5 left-2.5 z-20 inline-flex items-center select-none ${badgeClassName ?? "text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full shadow-lg"}`} style={badgeStyle ?? { background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", backdropFilter: "blur(4px)" }}>
@@ -2141,7 +2151,7 @@ function MenuCatalogCard({
         price: itemPrice, price_amount: itemPriceAmount, price_display: itemPriceDisplay,
         promo_price_amount: itemPromoPriceAmount, promo_price_display: itemPromoPriceDisplay,
         discount_label: discountLabel, description: itemDescription, category,
-        image_url, image_urls, image_credit, badge, is_available, variant_groups,
+        image_url, image_urls, image_credit, badge, is_available, stock_left, variant_groups,
         features, capacity, tags, delivery_platforms,
       }}
       editSection={editSection}
@@ -2521,6 +2531,8 @@ export interface ProductQuickViewItem {
   image_credit?: ImageCredit | null;
   badge?: string | null;
   is_available?: boolean;
+  /** Remaining units when tracked stock is low (set by applyStockToContent). */
+  stock_left?: number | null;
   variant_groups?: import("./types").ItemVariantGroup[] | null;
   features?: string[] | null;
   capacity?: number | null;
@@ -2549,6 +2561,7 @@ export function toQuickViewItem(
     image_credit: it.image_credit ?? null,
     badge: it.badge ?? null,
     is_available: it.is_available,
+    stock_left: (it as { stock_left?: number | null }).stock_left ?? null,
     variant_groups: it.variant_groups ?? null,
     features: it.features ?? null,
     capacity: it.capacity ?? null,
@@ -2741,6 +2754,11 @@ function ProductQuickViewInner({
               {isOutOfStock && (
                 <span className="absolute top-3 left-3 z-10 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-500 text-white shadow-sm">
                   {t("dashboard.sitesKatalog.outOfStock", "Habis")}
+                </span>
+              )}
+              {!isOutOfStock && typeof item.stock_left === "number" && item.stock_left > 0 && (
+                <span className="absolute top-3 left-3 z-10 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-600 text-white shadow-sm">
+                  {t("dashboard.sitesKatalog.stockLeft", "Sisa {n}").replace("{n}", String(item.stock_left))}
                 </span>
               )}
             </div>
