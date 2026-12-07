@@ -2157,9 +2157,9 @@ function MenuCatalogCard({
 
   if (layout === "compact") {
     return (
-      <div className={`relative group cursor-pointer ${className || ""}`} style={style} onClick={() => setQuickViewOpen(true)}>
+      <div className={`relative group group/item cursor-pointer ${className || ""}`} style={style} onClick={() => setQuickViewOpen(true)}>
         {isEditorMode && onDelete && (
-          <InlineDeleteButton onDelete={onDelete} className="absolute top-2.5 right-2.5 z-40" />
+          <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2.5 right-2.5 z-40" />
         )}
         <div className="flex items-start gap-4 h-full">
           <div className="flex-shrink-0">{imageNode}</div>
@@ -2194,9 +2194,9 @@ function MenuCatalogCard({
   // ── Horizontal: image left square thumbnail, content right, full-width CTA bottom ──
   if (layout === "horizontal") {
     return (
-      <div className={`relative group cursor-pointer ${className || ""}`} style={style} onClick={() => setQuickViewOpen(true)}>
+      <div className={`relative group group/item cursor-pointer ${className || ""}`} style={style} onClick={() => setQuickViewOpen(true)}>
         {isEditorMode && onDelete && (
-          <InlineDeleteButton onDelete={onDelete} className="absolute top-2.5 right-2.5 z-40" />
+          <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2.5 right-2.5 z-40" />
         )}
         <div className="flex flex-col h-full justify-between">
           <div className="flex items-start gap-3.5 p-4 flex-1 min-w-0">
@@ -2322,9 +2322,9 @@ function MenuCatalogCard({
   // On mobile: image stacks on top (full-width), content below. On sm+: side-by-side.
   if (layout === "magazine") {
     return (
-      <div className={`relative group cursor-pointer ${className || ""}`} style={style} onClick={() => setQuickViewOpen(true)}>
+      <div className={`relative group group/item cursor-pointer ${className || ""}`} style={style} onClick={() => setQuickViewOpen(true)}>
         {isEditorMode && onDelete && (
-          <InlineDeleteButton onDelete={onDelete} className="absolute top-2.5 right-2.5 z-40" />
+          <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2.5 right-2.5 z-40" />
         )}
         <div className="flex flex-col sm:flex-row sm:h-full">
           {/* Image: full-width on mobile, 40% on sm+ */}
@@ -2377,9 +2377,9 @@ function MenuCatalogCard({
   }
 
   return (
-    <div className={`relative group cursor-pointer ${className || ""} flex flex-col h-full`} style={style} onClick={() => setQuickViewOpen(true)}>
+    <div className={`relative group group/item cursor-pointer ${className || ""} flex flex-col h-full`} style={style} onClick={() => setQuickViewOpen(true)}>
       {isEditorMode && onDelete && (
-        <InlineDeleteButton onDelete={onDelete} className="absolute top-2.5 right-2.5 z-40" />
+        <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2.5 right-2.5 z-40" />
       )}
       {imageNode}
       <div className={`${contentClassName || ""} flex-grow flex flex-col`} style={contentStyle}>
