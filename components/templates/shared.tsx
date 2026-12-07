@@ -1359,7 +1359,7 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                   const updated = testimonials.items.filter((_, i) => i !== idx);
                   onUpdateField("testimonials", "items", updated);
                 }}
-                className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-70 pointer-coarse:pointer-events-auto transition-all cursor-pointer z-20 shadow-sm border border-red-500/20"
+                className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center opacity-0 pointer-events-none group-hover/item:opacity-100 group-hover/item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-70 pointer-coarse:pointer-events-auto transition-all cursor-pointer z-20 shadow-sm border border-red-500/20"
                 title={locale === "en" ? "Delete testimonial" : "Hapus testimoni"}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -1371,7 +1371,7 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`relative group border-3 border-black p-6 flex flex-col gap-4 bg-white transition-transform hover:-translate-y-1 ${cardClass}`}
+                  className={`relative group group/item border-3 border-black p-6 flex flex-col gap-4 bg-white transition-transform hover:-translate-y-1 ${cardClass}`}
                   style={{
                     boxShadow: "4px 4px 0px 0px #000000",
                     borderRadius: "12px",
@@ -1408,7 +1408,7 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`relative group p-6 flex flex-col gap-4 bg-transparent border-0 shadow-none ${cardClass}`}
+                  className={`relative group group/item p-6 flex flex-col gap-4 bg-transparent border-0 shadow-none ${cardClass}`}
                   style={cardStyle}
                 >
                   {deleteButton}
@@ -1441,7 +1441,7 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`relative group p-7 flex flex-col gap-5 bg-gradient-to-b from-white/50 to-white/10 backdrop-blur-sm border transition-all hover:shadow-lg hover:border-[var(--dt-primary)]/40 ${cardClass}`}
+                  className={`relative group group/item p-7 flex flex-col gap-5 bg-gradient-to-b from-white/50 to-white/10 backdrop-blur-sm border transition-all hover:shadow-lg hover:border-[var(--dt-primary)]/40 ${cardClass}`}
                   style={{
                     borderRadius: "16px",
                     borderColor: "color-mix(in srgb, var(--dt-border) 40%, transparent)",
@@ -1479,7 +1479,7 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`relative group p-6 flex flex-col gap-4 bg-white/5 backdrop-blur-md border border-white/10 transition-all duration-300 hover:border-cyan-400/40 hover:bg-white/10 hover:shadow-[0_0_30px_rgba(34,211,238,0.15)] ${cardClass}`}
+                  className={`relative group group/item p-6 flex flex-col gap-4 bg-white/5 backdrop-blur-md border border-white/10 transition-all duration-300 hover:border-cyan-400/40 hover:bg-white/10 hover:shadow-[0_0_30px_rgba(34,211,238,0.15)] ${cardClass}`}
                   style={{
                     borderRadius: "20px",
                     boxShadow: "0 8px 32px 0 rgba(0, 0, 0, 0.2)",
@@ -1520,7 +1520,7 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`relative group w-full max-w-[360px] mx-auto bg-[#efeae2] border border-[#d1d7db] shadow-md rounded-[24px] overflow-hidden flex flex-col select-none font-sans ${cardClass}`}
+                  className={`relative group group/item w-full max-w-[360px] mx-auto bg-[#efeae2] border border-[#d1d7db] shadow-md rounded-[24px] overflow-hidden flex flex-col select-none font-sans ${cardClass}`}
                   style={{
                     backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23c1b8aa' fill-opacity='0.15'%3E%3Cpath d='M10 20c2 0 3-1 3-3s-1-3-3-3-3 1-3 3 1 3 3 3zm0-4c1 0 1 .5 1 1s0 1-1 1-1-.5-1-1 0-1 1-1zm32 30c0-1.5 1-2.5 2.5-2.5S47 34.5 47 36s-1 2.5-2.5 2.5-2.5-1-2.5-2.5zm4 0c0-.5-.5-1-1.5-1s-1.5.5-1.5 1 .5 1 1.5 1 1.5-.5 1.5-1zM58 8c1.5 0 2.5 1 2.5 2.5S59.5 13 58 13s-2.5-1-2.5-2.5S56.5 8 58 8zm0 3c.5 0 1-.5 1-1s-.5-1-1-1-1 .5-1 1 .5 1 1 1z' fill='%23000'/%3E%3C/g%3E%3C/svg%3E")`,
                     ...cardStyle,
@@ -1534,7 +1534,7 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                         const updated = testimonials.items.filter((_, i) => i !== idx);
                         onUpdateField("testimonials", "items", updated);
                       }}
-                      className="absolute top-2 right-12 w-7 h-7 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-80 pointer-coarse:pointer-events-auto transition-all cursor-pointer z-30 shadow-md"
+                      className="absolute top-2 right-12 w-7 h-7 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center opacity-0 pointer-events-none group-hover/item:opacity-100 group-hover/item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-80 pointer-coarse:pointer-events-auto transition-all cursor-pointer z-30 shadow-md"
                       title={locale === "en" ? "Delete this testimonial conversation" : "Hapus percakapan testimoni ini"}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1648,7 +1648,7 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
             }
 
             // ─── 6. STANDARD CARD (Default) ───
-            const cardClasses = `relative group rounded-2xl p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow ${cardClass}`;
+            const cardClasses = `relative group group/item rounded-2xl p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow ${cardClass}`;
             const quoteClasses = `text-sm leading-relaxed flex-1 ${quoteClass}`;
             const nameClasses = `text-sm font-bold leading-tight ${nameClass}`;
             const roleClasses = `text-xs ${roleClass}`;
