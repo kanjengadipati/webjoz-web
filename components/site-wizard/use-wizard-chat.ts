@@ -239,16 +239,27 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       setIsMicConnecting(false);
       if (!recordingTimerRef.current) {
         recordingTimerRef.current = setInterval(() => {
-          setRecordingDuration((prev) => prev + 1);
+          setRecordingDuration((prev) => {
+            const next = prev + 1;
+            if (next >= 120) {
+              void stopRecording();
+            }
+            return next;
+          });
         }, 1000);
       }
     };
 
+    let cancelled = false;
     // Try starting Web Audio API analyser to measure real-time mic volume
     if (navigator.mediaDevices?.getUserMedia) {
       navigator.mediaDevices
         .getUserMedia({ audio: true })
         .then((stream) => {
+          if (cancelled) {
+            stream.getTracks().forEach((t) => t.stop());
+            return;
+          }
           mediaStreamRef.current = stream;
           handleAudioReady();
           const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;

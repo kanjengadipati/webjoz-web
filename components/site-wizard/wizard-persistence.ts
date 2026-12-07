@@ -115,6 +115,11 @@ export function loadWizardSnapshot(): WizardResumeSnapshot | null {
     const raw = window.localStorage.getItem(WIZARD_RESUME_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as WizardResumeSnapshot;
+    const SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+    if (typeof parsed?.savedAt === "number" && Date.now() - parsed.savedAt > SNAPSHOT_MAX_AGE_MS) {
+      window.localStorage.removeItem(WIZARD_RESUME_KEY);
+      return null;
+    }
     // Backward-compat: old snapshots may still have the removed portfolio-goal
     // stage. Normalize before validation so those snapshots remain resumable.
     const rawStage = parsed?.chat?.chatStage as string | undefined;
