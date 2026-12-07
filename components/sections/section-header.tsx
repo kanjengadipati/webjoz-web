@@ -129,35 +129,39 @@ export function SectionHeader({
         ) : (
           <div style={{ marginBottom: "0.85rem" }}>{eyebrowEl}</div>
         ))}
-      <InlineText
-        section={section}
-        fieldKey="title"
-        value={title}
-        as={titleAs}
-        className={titleClassName}
-        style={titleStyle}
-        onUpdateField={onUpdateField}
-        isEditorMode={isEditorMode}
-        isSelected={isSelected}
-        collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-        onEditingStateChange={onEditingStateChange}
-      />
-      {divider && dividerPlacement === "beforeSubtitle" && dividerEl}
-      {subtitle !== undefined && (
+      <div>
         <InlineText
           section={section}
-          fieldKey="subtitle"
-          value={subtitle}
-          as={subtitleAs}
-          className={subtitleClassName}
-          style={subtitleStyle}
-          multiline={subtitleMultiline}
+          fieldKey="title"
+          value={title}
+          as={titleAs}
+          className={titleClassName}
+          style={titleStyle}
           onUpdateField={onUpdateField}
           isEditorMode={isEditorMode}
           isSelected={isSelected}
           collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           onEditingStateChange={onEditingStateChange}
         />
+      </div>
+      {divider && dividerPlacement === "beforeSubtitle" && dividerEl}
+      {subtitle !== undefined && (
+        <div>
+          <InlineText
+            section={section}
+            fieldKey="subtitle"
+            value={subtitle}
+            as={subtitleAs}
+            className={subtitleClassName}
+            style={subtitleStyle}
+            multiline={subtitleMultiline}
+            onUpdateField={onUpdateField}
+            isEditorMode={isEditorMode}
+            isSelected={isSelected}
+            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+            onEditingStateChange={onEditingStateChange}
+          />
+        </div>
       )}
       {divider && dividerPlacement === "end" && dividerEl}
     </div>
