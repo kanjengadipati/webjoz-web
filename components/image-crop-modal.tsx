@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Dialog, Button } from "webjoz-ui";
 import { ZoomIn, ZoomOut, Move, Check, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { useAuthToken } from "@/lib/auth-store";
 
 export interface ImageCropModalProps {
   file: File | null;
@@ -30,6 +31,7 @@ export function ImageCropModal({
 }: ImageCropModalProps) {
   const { locale } = useI18n();
   const isEN = locale === "en";
+  const isLoggedIn = Boolean(useAuthToken());
   const instanceIdRef = useRef<string>(Math.random().toString(36).slice(2));
 
   const [imgSrc, setImgSrc] = useState<string | null>(null);
@@ -140,7 +142,11 @@ export function ImageCropModal({
 
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
 
-    const mime = file.type === "image/png" || file.type === "image/webp" ? file.type : "image/jpeg";
+    const mime = isLoggedIn
+      ? "image/webp"
+      : file.type === "image/png" || file.type === "image/webp"
+        ? file.type
+        : "image/jpeg";
     canvas.toBlob(
       (blob) => {
         if (!blob) return;

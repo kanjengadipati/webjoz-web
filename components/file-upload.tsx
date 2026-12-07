@@ -46,12 +46,9 @@ export function compressImage(
       return;
     }
 
-    // Determine output MIME type — preserve PNG to keep transparency
-    const isPng  = file.type === "image/png";
-    const isJpeg = file.type === "image/jpeg" || file.type === "image/jpg";
-    const outputMime = isPng ? "image/png" : isJpeg ? "image/jpeg" : "image/webp";
-    // PNG quality param is ignored by canvas (lossless), but keep for JPEG/WebP
-    const outputQuality = isPng ? undefined : quality;
+    // Convert all raster images (including transparent PNG) to WebP; SVG/ICO skipped above
+    const outputMime = "image/webp";
+    const outputQuality = quality;
 
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -80,7 +77,7 @@ export function compressImage(
         }
 
         // For PNG: clear canvas first to ensure transparent pixels stay transparent
-        if (isPng) ctx.clearRect(0, 0, width, height);
+        ctx.clearRect(0, 0, width, height);
 
         ctx.drawImage(img, 0, 0, width, height);
 
@@ -88,7 +85,7 @@ export function compressImage(
           (blob) => {
             if (blob) {
               // Keep original filename extension for PNG, rename for others
-              const ext = isPng ? ".png" : isJpeg ? ".jpg" : ".webp";
+              const ext = ".webp";
               const baseName = file.name.replace(/\.[^.]+$/, "");
               resolve(new File([blob], `${baseName}${ext}`, { type: outputMime, lastModified: Date.now() }));
             } else {
