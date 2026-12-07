@@ -125,6 +125,68 @@ const PAYMENT_META: Record<string, { id: string; en: string }> = {
   refunded: { id: "Dikembalikan", en: "Refunded" },
 };
 
+interface PaymentAttempt {
+  id: number;
+  gateway_order_id: string;
+  amount: number;
+  status: string;
+  expires_at: string;
+  created_at: string;
+}
+
+const ATTEMPT_META: Record<string, { id: string; en: string; cls: string }> = {
+  pending: { id: "Menunggu bayar", en: "Awaiting payment", cls: "border-amber-300 bg-amber-50 text-amber-700" },
+  paid: { id: "Lunas", en: "Paid", cls: "border-emerald-300 bg-emerald-50 text-emerald-700" },
+  failed: { id: "Gagal", en: "Failed", cls: "border-rose-300 bg-rose-50 text-rose-700" },
+  expired: { id: "Kedaluwarsa", en: "Expired", cls: "border-border" },
+  refunded: { id: "Direfund", en: "Refunded", cls: "border-border" },
+};
+
+/** Online-payment (Midtrans) history for one order. Renders nothing when the order never used the gateway. */
+function PaymentAttempts({ orderId, paymentStatus, token, tenantId, locale }: { orderId: number; paymentStatus?: string; token: string | null; tenantId: number | null; locale: string }) {
+  const [attempts, setAttempts] = useState<PaymentAttempt[]>([]);
+  useEffect(() => {
+    if (!token || !tenantId) return;
+    let cancelled = false;
+    request<PaymentAttempt[]>(`/orders/${orderId}/payment-attempts`, { headers: { "X-Tenant-ID": tenantId.toString() } }, token)
+      .then((res) => {
+        if (!cancelled) setAttempts(Array.isArray(res.data) ? res.data : []);
+      })
+      .catch(() => {
+        if (!cancelled) setAttempts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [orderId, paymentStatus, token, tenantId]);
+
+  if (attempts.length === 0) return null;
+  const fmt = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+  const when = (v: string) => new Date(v).toLocaleString(locale === "en" ? "en-US" : "id-ID");
+  return (
+    <div className="rounded-xl border border-border/70 p-3 text-sm">
+      <div className="text-xs opacity-50 mb-2">{locale === "en" ? "Online payment (Midtrans)" : "Pembayaran online (Midtrans)"}</div>
+      <ul className="space-y-2">
+        {attempts.map((a) => {
+          const m = ATTEMPT_META[a.status];
+          return (
+            <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="min-w-0">
+                <div className="break-all font-mono">{a.gateway_order_id}</div>
+                <div className="opacity-60">
+                  {fmt(a.amount)} · {when(a.created_at)}
+                  {a.status === "pending" && ` · ${locale === "en" ? "expires" : "berlaku sampai"} ${when(a.expires_at)}`}
+                </div>
+              </div>
+              <span className={`rounded-full border px-2 py-0.5 font-bold ${m?.cls ?? "border-border"}`}>{m ? (locale === "en" ? m.en : m.id) : a.status}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function PaymentEditor({
   order,
   locale,
@@ -483,6 +545,13 @@ export function OrdersManager({
             locale={locale}
             saving={paymentSaving}
             onSave={(status, ref) => savePayment(o, status, ref)}
+          />
+          <PaymentAttempts
+            orderId={o.id}
+            paymentStatus={o.payment_status}
+            token={token}
+            tenantId={activeTenantId}
+            locale={locale}
           />
           <ShippingEditor
             key={o.id}

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { Loader2, PackageSearch, Truck } from "lucide-react";
+import { CreditCard, Loader2, PackageSearch, Truck } from "lucide-react";
 import { API_BASE_URL } from "@/lib/config";
 
 interface PublicOrder {
@@ -25,6 +25,25 @@ const STEPS = [
   { key: "done", label: "Selesai" },
 ] as const;
 
+interface PaymentOptions {
+  gateway_enabled: boolean;
+  payable: boolean;
+}
+
+// Midtrans payment pages live on these hosts. The redirect URL comes from our
+// API, but it is still checked before navigating the buyer away.
+function isMidtransUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" && (u.hostname === "midtrans.com" || u.hostname.endsWith(".midtrans.com"));
+  } catch {
+    return false;
+  }
+}
+
+const POLL_MS = 4000;
+const POLL_MAX = 30; // about 2 minutes after returning from Midtrans
+
 const fmtIDR = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
 
 export default function TrackOrderPage() {
@@ -33,6 +52,31 @@ export default function TrackOrderPage() {
   const [order, setOrder] = useState<PublicOrder | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "notfound" | "error">("loading");
 
+  const [options, setOptions] = useState<PaymentOptions | null>(null);
+
+  const fetchOrder = useCallback(async (): Promise<PublicOrder | null | "notfound" | "error"> => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/public/orders/${encodeURIComponent(orderNo)}`, { cache: "no-store" });
+      if (res.status === 404) return "notfound";
+      if (!res.ok) return "error";
+      const body = await res.json();
+      return body?.data ?? "notfound";
+    } catch {
+      return "error";
+    }
+  }, [orderNo]);
+
+  const fetchOptions = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/public/orders/${encodeURIComponent(orderNo)}/payment-options`, { cache: "no-store" });
+      if (!res.ok) return setOptions(null);
+      const body = await res.json();
+      setOptions(body?.data ?? null);
+    } catch {
+      setOptions(null);
+    }
+  }, [orderNo]);
+
   useEffect(() => {
     if (!orderNo) {
       setState("notfound");
@@ -40,22 +84,75 @@ export default function TrackOrderPage() {
     }
     let cancelled = false;
     (async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/public/orders/${encodeURIComponent(orderNo)}`);
-        if (cancelled) return;
-        if (res.status === 404) return setState("notfound");
-        if (!res.ok) return setState("error");
-        const body = await res.json();
-        setOrder(body?.data ?? null);
-        setState(body?.data ? "ok" : "notfound");
-      } catch {
-        if (!cancelled) setState("error");
-      }
+      const r = await fetchOrder();
+      if (cancelled) return;
+      if (r === "notfound" || r === "error") return setState(r);
+      setOrder(r);
+      setState("ok");
+      void fetchOptions();
     })();
     return () => {
       cancelled = true;
     };
-  }, [orderNo]);
+  }, [orderNo, fetchOrder, fetchOptions]);
+
+  // Coming back from Midtrans (?order_id=...&transaction_status=...) the webhook
+  // may land a few seconds after the redirect, so poll until the order settles.
+  // Read once on the client; the page body only renders after the order has
+  // loaded, so there is no server/client markup to mismatch.
+  const [returned] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const q = new URLSearchParams(window.location.search);
+    return q.has("transaction_status") || q.has("order_id");
+  });
+  const [pollTimedOut, setPollTimedOut] = useState(false);
+  const pollCount = useRef(0);
+
+  const settled = order?.payment_status === "paid" || order?.payment_status === "refunded" || order?.status === "cancelled";
+  useEffect(() => {
+    if (!returned || state !== "ok" || settled || pollTimedOut) return;
+    const id = window.setInterval(async () => {
+      pollCount.current += 1;
+      const r = await fetchOrder();
+      if (r && r !== "notfound" && r !== "error") setOrder(r);
+      if (pollCount.current >= POLL_MAX) {
+        setPollTimedOut(true);
+        void fetchOptions();
+      }
+    }, POLL_MS);
+    return () => window.clearInterval(id);
+  }, [returned, state, settled, pollTimedOut, fetchOrder, fetchOptions]);
+
+  const [paying, setPaying] = useState(false);
+  const [payMsg, setPayMsg] = useState<string | null>(null);
+
+  const payNow = async () => {
+    if (!order || paying) return;
+    setPaying(true);
+    setPayMsg(null);
+    try {
+      const res = await fetch(`${API_BASE_URL}/public/orders/${encodeURIComponent(order.order_no)}/pay`, { method: "POST" });
+      const body = await res.json().catch(() => null);
+      const url: string | undefined = body?.data?.redirect_url;
+      if (!res.ok || !url) {
+        setPayMsg(body?.message || "Gagal membuat pembayaran. Coba lagi.");
+        // The order may have been cancelled or paid meanwhile; refresh the view.
+        const r = await fetchOrder();
+        if (r && r !== "notfound" && r !== "error") setOrder(r);
+        void fetchOptions();
+        return;
+      }
+      if (!isMidtransUrl(url)) {
+        setPayMsg("Alamat pembayaran tidak valid. Hubungi penjual.");
+        return;
+      }
+      window.location.assign(url);
+    } catch {
+      setPayMsg("Gagal membuat pembayaran. Coba lagi.");
+    } finally {
+      setPaying(false);
+    }
+  };
 
   const [reference, setReference] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -116,7 +213,11 @@ export default function TrackOrderPage() {
       {state === "ok" && order && (
         <div className="mt-6 space-y-5">
           {cancelled ? (
-            <p className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm font-semibold text-rose-700">Pesanan dibatalkan.</p>
+            <div className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700">
+              <p className="font-semibold">Pesanan dibatalkan.</p>
+              {payStatus === "paid" && <p className="mt-1">Pembayaran Anda sudah tercatat. Hubungi penjual untuk pengembalian dana.</p>}
+              {payStatus !== "paid" && payStatus !== "refunded" && <p className="mt-1">Jika waktu pembayaran (2 jam) habis, pesanan dibatalkan otomatis. Silakan pesan kembali.</p>}
+            </div>
           ) : (
             <ol className="space-y-3">
               {STEPS.map((s, i) => {
@@ -134,7 +235,33 @@ export default function TrackOrderPage() {
           <div className="rounded-xl border p-4 text-sm">
             <div className="mb-1 text-xs opacity-60">Pembayaran</div>
             <div className="font-semibold">{PAY_LABEL[payStatus] ?? payStatus}</div>
-            {!cancelled && (payStatus === "unpaid" || payStatus === "proof_submitted") && (
+            {returned && !settled && !pollTimedOut && (
+              <p className="mt-2 flex items-center gap-2 text-xs opacity-80">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Memverifikasi pembayaran Anda...
+              </p>
+            )}
+            {returned && !settled && pollTimedOut && (
+              <p className="mt-2 text-xs opacity-80">
+                Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, status akan diperbarui otomatis dalam beberapa menit; muat ulang halaman ini nanti.
+              </p>
+            )}
+            {payStatus === "paid" && !cancelled && <p className="mt-2 text-xs opacity-80">Terima kasih, pembayaran Anda sudah diterima.</p>}
+            {!cancelled && options?.payable && (
+              <div className="mt-3 space-y-2">
+                <button
+                  type="button"
+                  onClick={payNow}
+                  disabled={paying}
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                  {paying ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+                  {paying ? "Membuka pembayaran..." : "Bayar sekarang"}
+                </button>
+                <p className="text-xs opacity-60">Pembayaran berlaku 2 jam. Setelah itu pesanan dibatalkan otomatis.</p>
+                {payMsg && <p className="text-xs text-rose-600">{payMsg}</p>}
+              </div>
+            )}
+            {!cancelled && !options?.payable && (payStatus === "unpaid" || payStatus === "proof_submitted") && (
               <div className="mt-3 space-y-2">
                 <p className="text-xs opacity-70">Sudah transfer? Kirim nama pengirim atau referensi transfer agar penjual bisa memverifikasi.</p>
                 <input
