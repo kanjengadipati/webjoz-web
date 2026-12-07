@@ -77,3 +77,33 @@ export function isExternalHref(url: string | null | undefined): boolean {
     lower.startsWith("whatsapp:")
   );
 }
+
+
+/**
+ * Normalizes a user-typed web address for places that only accept http(s)
+ * (embed URLs, social links). Reuses `safeHref` for scheme filtering.
+ *
+ * - `""` (after trim) → `""` (caller may treat as "cleared")
+ * - Bare domains (`instagram.com/akun`, `wa.me/62...`) → prefixed with `https://`
+ * - Anything that resolves to a non-http(s) scheme, or has no valid host → `null`
+ */
+export function normalizeWebUrl(input: string | null | undefined): string | "" | null {
+  const trimmed = (input ?? "").trim();
+  if (!trimmed) return "";
+
+  // "host:port/…" looks like a scheme but is a bare domain.
+  const looksLikeHostPort = /^[^/?#:\s]+:\d+(?:[/?#]|$)/.test(trimmed);
+  const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !looksLikeHostPort;
+  const candidate = hasScheme ? trimmed : `https://${trimmed.replace(/^\/\//, "")}`;
+
+  const safe = safeHref(candidate, "");
+  if (!/^https?:\/\//i.test(safe)) return null;
+
+  try {
+    const { hostname } = new URL(safe);
+    if (!hostname.includes(".") && hostname !== "localhost") return null;
+  } catch {
+    return null;
+  }
+  return safe;
+}

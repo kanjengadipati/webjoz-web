@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { normalizeWebUrl } from "@/lib/safe-url";
 import { Link2, Check, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 
@@ -29,13 +30,23 @@ export function InlineEmbed({
   const isEN = locale === "en";
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(url || "");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setError(null);
+  }, [draft, editing]);
 
   if (!isEditorMode || !onUpdateField) {
     return <div className={className}>{children}</div>;
   }
 
   const handleSave = () => {
-    onUpdateField(section, fieldKey, draft.trim());
+    const normalized = normalizeWebUrl(draft);
+    if (normalized === null) {
+      setError(isEN ? "Invalid URL. Use an http:// or https:// address." : "URL tidak valid. Gunakan alamat http:// atau https://.");
+      return;
+    }
+    onUpdateField(section, fieldKey, normalized);
     setEditing(false);
   };
 
@@ -87,6 +98,11 @@ export function InlineEmbed({
           >
             <X className="w-3.5 h-3.5" />
           </button>
+          {error && (
+            <div role="alert" className="absolute left-0 right-0 top-full mt-1 rounded-md bg-red-600/95 px-2 py-1 text-[10px] text-white shadow-lg">
+              {error}
+            </div>
+          )}
         </div>
       )}
     </div>

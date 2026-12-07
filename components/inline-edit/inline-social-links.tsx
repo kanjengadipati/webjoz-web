@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Plus, Trash2, Link2, Check, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { normalizeWebUrl } from "@/lib/safe-url";
 
 export interface SocialLinkItem {
   platform: string;
@@ -34,6 +35,11 @@ export function InlineSocialLinks({
   const isEN = locale === "en";
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<SocialLinkItem[]>(links);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setError(null);
+  }, [draft, open]);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,7 +69,16 @@ export function InlineSocialLinks({
   }
 
   const handleSave = () => {
-    const cleaned = draft.filter((l) => l.url.trim() !== "");
+    const cleaned: SocialLinkItem[] = [];
+    for (const l of draft) {
+      if (l.url.trim() === "") continue;
+      const normalized = normalizeWebUrl(l.url);
+      if (!normalized) {
+        setError(isEN ? "Invalid URL. Use an http:// or https:// address." : "URL tidak valid. Gunakan alamat http:// atau https://.");
+        return;
+      }
+      cleaned.push({ ...l, url: normalized });
+    }
     onUpdateField(section, fieldKey, cleaned);
     setOpen(false);
   };
@@ -134,6 +149,12 @@ export function InlineSocialLinks({
               </div>
             ))}
           </div>
+
+          {error && (
+            <p role="alert" className="text-[11px] text-red-500">
+              {error}
+            </p>
+          )}
 
           <div className="flex items-center justify-end gap-1.5 pt-1">
             <button

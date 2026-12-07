@@ -185,6 +185,16 @@ export function InlineText({
   const elementRef = useRef<HTMLElement | null>(null);
   const wrapperRef = useRef<HTMLElement | null>(null);
   const isInteractingWithAiButtonRef = useRef(false);
+  const interactionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Tandai interaksi dengan tombol pensil/AI. Otomatis dilepas bila klik tidak pernah
+  // terjadi (kursor digeser keluar, jalur Regen) agar blur berikutnya tidak diabaikan.
+  const markActionInteraction = () => {
+    isInteractingWithAiButtonRef.current = true;
+    if (interactionTimerRef.current) clearTimeout(interactionTimerRef.current);
+    interactionTimerRef.current = setTimeout(() => {
+      isInteractingWithAiButtonRef.current = false;
+    }, 1200);
+  };
   const savedTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -200,6 +210,7 @@ export function InlineText({
   useEffect(() => {
     return () => {
       if (badgeTimerRef.current) clearTimeout(badgeTimerRef.current);
+      if (interactionTimerRef.current) clearTimeout(interactionTimerRef.current);
     };
   }, []);
 
@@ -375,7 +386,8 @@ export function InlineText({
       if (placeholder && elementRef.current) {
         elementRef.current.innerText = placeholder;
       }
-    } else if (newText !== oldText) {
+    } else if (newText !== oldText && !(!hasValue && !!placeholder && newText === placeholder.trim())) {
+      // (teks yang sama dengan placeholder = tidak ada perubahan, mis. setelah Escape)
       onUpdateField(section, fieldKey, newText);
       triggerJustSaved();
     }
@@ -579,25 +591,26 @@ export function InlineText({
           e.preventDefault();
           e.stopPropagation();
           if (isFocused && (showAiButton || showRegenButton)) {
-            isInteractingWithAiButtonRef.current = true;
+            markActionInteraction();
           }
         }}
         onMouseDown={(e) => {
           e.preventDefault();
           e.stopPropagation();
           if (isFocused && (showAiButton || showRegenButton)) {
-            isInteractingWithAiButtonRef.current = true;
+            markActionInteraction();
           }
         }}
         onTouchStart={(e) => {
           e.stopPropagation();
           if (isFocused && (showAiButton || showRegenButton)) {
-            isInteractingWithAiButtonRef.current = true;
+            markActionInteraction();
           }
         }}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          isInteractingWithAiButtonRef.current = false;
           if (justSaved || aiWriting) return;
           if (isFocused) {
             if (showAiButton) {
@@ -652,7 +665,7 @@ export function InlineText({
               ? "bg-slate-900/95 text-white border-white/40 shadow-lg shadow-black/50 ring-2 ring-white/20 opacity-100 scale-110"
               : badgeRevealed || alwaysShowPencil
               ? "bg-slate-900/90 text-white border-white/20 opacity-100 scale-100"
-              : "bg-slate-900/90 text-white border-white/20 opacity-0 pointer-events-none [@media(hover:hover)]:pointer-events-auto [@media(hover:hover)]:group-hover/inline:opacity-100 active:scale-95"
+              : "bg-slate-900/90 text-white border-white/20 opacity-0 pointer-events-none [@media(hover:hover)]:pointer-events-auto [@media(hover:hover)]:group-hover/inline:opacity-100 focus-visible:opacity-100 focus-visible:pointer-events-auto active:scale-95"
           }
         `}
       >
@@ -879,6 +892,9 @@ export function InlineImage({
       if (creditFieldKey) {
         onUpdateField(section, creditFieldKey, picked.credit);
       }
+    } catch (err) {
+      console.error("Random stock photo error:", err);
+      pushToast((err as Error)?.message || t("dashboard.toast.imageProcessingFailed"), "error");
     } finally {
       setIsPickingRandom(false);
     }
