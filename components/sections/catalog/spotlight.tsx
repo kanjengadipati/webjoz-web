@@ -333,10 +333,10 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
                       image: { className: "w-full aspect-[4/5] object-cover transition-transform duration-500 group-hover:scale-105" },
                       placeholder: { className: "w-full aspect-[4/5] flex items-center justify-center", style: { background: "color-mix(in srgb, var(--dt-primary) 8%, transparent)" }, iconClassName: "w-12 h-12", iconStyle: { color: "color-mix(in srgb, var(--dt-primary) 30%, transparent)", opacity: 0.6 } },
                       content: { className: "p-4 flex flex-col flex-1 justify-between min-w-0" },
-                      header: { className: "flex flex-col gap-1.5 mb-2 min-w-0" },
-                      title: { className: "font-bold text-sm leading-tight line-clamp-2 min-h-[2.5rem]", style: { color: "var(--dt-text)", fontFamily: "var(--dt-heading-font)" } },
+                      header: { className: "flex items-start justify-between gap-2 mb-2 min-w-0" },
+                      title: { className: "font-bold text-sm leading-tight line-clamp-2", style: { color: "var(--dt-text)", fontFamily: "var(--dt-heading-font)" } },
                       description: { className: "text-xs leading-relaxed line-clamp-2", style: { color: "var(--dt-text-muted)" } },
-                      price: { className: "self-start text-xs font-bold px-2.5 py-1 rounded-full", style: { background: "color-mix(in srgb, var(--dt-primary) 12%, transparent)", color: "var(--dt-primary)" } },
+                      price: { className: "shrink-0 text-xs font-bold px-2.5 py-1 rounded-full", style: { background: "color-mix(in srgb, var(--dt-primary) 12%, transparent)", color: "var(--dt-primary)" } },
                       button: { className: "mt-auto w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer transition-all duration-200 hover:brightness-110 hover:shadow-md", style: { background: "var(--dt-primary)", color: "var(--dt-primary-foreground)", border: "none" } },
                     }}
                     editSection="catalog"
