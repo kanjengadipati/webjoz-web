@@ -2681,8 +2681,10 @@ export function SiteWizard({
             }
 
             const rawMessageText =
-              m.id === "init" && chat.chatStage === "name" && chat.isInitialTyping && chat.initialWordCount > 0
-                ? chat.initialMessageWords.slice(0, chat.initialWordCount).join(" ")
+              m.id === "init" && chat.chatStage === "name" && chat.isInitialTyping
+                ? chat.initialWordCount > 0
+                  ? chat.initialMessageWords.slice(0, chat.initialWordCount).join(" ")
+                  : ""
                 : m.text;
             const hasSkip = m.sender !== "user" && rawMessageText.includes("\n[SKIP]");
             const hasHint = m.sender !== "user" && rawMessageText.includes("\n[HINT]");

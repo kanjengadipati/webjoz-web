@@ -154,8 +154,11 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const animFrameRef = useRef<number | null>(null);
   const recordedTranscriptRef = useRef<string>("");
   const isManualStopRef = useRef(false);
+  // Naik setiap stream dibersihkan; getUserMedia yang selesai terlambat membuang stream-nya sendiri.
+  const micSessionRef = useRef(0);
 
   const cleanupAudioStream = () => {
+    micSessionRef.current += 1;
     if (silenceTimerRef.current) {
       clearTimeout(silenceTimerRef.current);
       silenceTimerRef.current = null;
@@ -250,13 +253,13 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       }
     };
 
-    let cancelled = false;
+    const micSession = micSessionRef.current;
     // Try starting Web Audio API analyser to measure real-time mic volume
     if (navigator.mediaDevices?.getUserMedia) {
       navigator.mediaDevices
         .getUserMedia({ audio: true })
         .then((stream) => {
-          if (cancelled) {
+          if (micSession !== micSessionRef.current) {
             stream.getTracks().forEach((t) => t.stop());
             return;
           }
@@ -345,8 +348,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         transcript += event.results[i][0].transcript;
       }
       if (transcript.trim()) {
-        recordedTranscriptRef.current = transcript.trim();
-        setInterimTranscript(transcript.trim());
+        const clipped = transcript.trim().slice(0, 4000);
+        recordedTranscriptRef.current = clipped;
+        setInterimTranscript(clipped);
       }
     };
 
@@ -569,7 +573,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setInitialChipsCount(0);
 
     const firstSentenceWords = (() => {
-      const idx = initialMessageWords.findIndex((w) => w.includes("website."));
+      const idx = initialMessageWords.findIndex((w) => /[.!?]$/.test(w));
       return idx >= 0 ? idx + 1 : initialMessageWords.length;
     })();
 
@@ -590,26 +594,32 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
           setIsInitialTyping(false);
           initialTypingDoneRef.current = true;
         }
-      }, 110);
+      }, 95);
       timers.push(secondInterval);
     };
 
-    let word = 1;
-    const firstInterval = setInterval(() => {
-      word++;
-      setInitialWordCount(word);
-      if (word >= firstSentenceWords) {
-        clearInterval(firstInterval);
-        // Staggered chip entrance in sync with text flow
-        timers.push(setTimeout(() => setInitialChipsCount(1), 250));
-        timers.push(setTimeout(() => setInitialChipsCount(2), 850));
-        timers.push(setTimeout(() => setInitialChipsCount(3), 1450));
-        timers.push(setTimeout(() => startSecondSentence(), 2100));
-      }
-    }, 110);
-    timers.push(firstInterval);
+    let word = 0;
+    setInitialWordCount(0);
+    setInitialChipsCount(0);
+    const startTimer = setTimeout(() => {
+      word = 1;
+      setInitialWordCount(1);
+      const firstInterval = setInterval(() => {
+        word++;
+        setInitialWordCount(word);
+        if (word >= firstSentenceWords) {
+          clearInterval(firstInterval);
+          timers.push(setTimeout(() => setInitialChipsCount(1), 250));
+          timers.push(setTimeout(() => setInitialChipsCount(2), 550));
+          timers.push(setTimeout(() => setInitialChipsCount(3), 850));
+          timers.push(setTimeout(() => startSecondSentence(), 1200));
+        }
+      }, 95);
+      timers.push(firstInterval);
+    }, 300);
+    timers.push(startTimer);
 
-    // Safety fallback: if anything throttles or delays the interval, finish gracefully after 6s
+    // Safety fallback: if anything throttles or delays the timers, finish gracefully after 5s
     const safetyTimer = setTimeout(() => {
       timers.forEach((t) => {
         clearTimeout(t as NodeJS.Timeout);
