@@ -361,6 +361,13 @@ export function SiteWizard({
   }, [loadingPlan, preview.setLoadingPlan]);
 
   const [customSubTypeOpen, setCustomSubTypeOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (chat.industryCustom) {
+      setCustomSubTextInput((prev) => prev || chat.industryCustom);
+      setCustomSubTypeOpen(true);
+    }
+  }, [chat.industryCustom]);
   const [customSubTextInput, setCustomSubTextInput] = React.useState("");
 
   // Mobile transition delay ref to avoid jarring instant screen cuts
@@ -2250,29 +2257,18 @@ export function SiteWizard({
                     )}
 
                     {!isLocked && (!customSubTypeOpen ? (
-                      <>
-                        {chat.industryCustom && (
-                          <button
-                            type="button"
-                            onClick={() => handleSelectCustomIndustry(chat.industryCustom)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-primary/40 bg-primary/10 text-slate-100 hover:bg-primary/20 transition-all cursor-pointer"
-                          >
-                            <span>✨ {chat.industryCustom}</span>
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (chat.industryCustom && !customSubTextInput) {
-                              setCustomSubTextInput(chat.industryCustom);
-                            }
-                            setCustomSubTypeOpen(true);
-                          }}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-dashed border-white/20 text-slate-400 hover:border-white/40 hover:text-white transition-all cursor-pointer"
-                        >
-                          <span>+ {t("dashboard.wizard.otherSubType", "Lainnya")}</span>
-                        </button>
-                      </>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (chat.industryCustom && !customSubTextInput) {
+                            setCustomSubTextInput(chat.industryCustom);
+                          }
+                          setCustomSubTypeOpen(true);
+                        }}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-dashed border-white/20 text-slate-400 hover:border-white/40 hover:text-white transition-all cursor-pointer"
+                      >
+                        <span>+ {t("dashboard.wizard.otherSubType", "Lainnya")}</span>
+                      </button>
                     ) : (
                       <div className="flex items-center gap-1.5">
                         <input

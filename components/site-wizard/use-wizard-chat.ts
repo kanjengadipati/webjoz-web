@@ -1412,6 +1412,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
             }
           }
           if (d.industry_custom) setIndustryCustom(d.industry_custom);
+          else if (d.needs_choice && d.owner_role) setIndustryCustom(d.owner_role);
 
           const refinedText = d.refined_text?.trim() || "";
           const aiLoc = d.location?.trim() || "";
@@ -1658,6 +1659,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
           }
           if (aiRes.data.industry_custom) {
             setIndustryCustom(aiRes.data.industry_custom);
+          } else if (aiRes.data.needs_choice && aiRes.data.owner_role) {
+            setIndustryCustom(aiRes.data.owner_role);
           }
           // Gunakan classifyInference untuk menentukan flow (confirm/suggest/pick)
           const aiResult = route === "confirm"
