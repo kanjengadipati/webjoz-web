@@ -602,14 +602,14 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         clearInterval(firstInterval);
         // Staggered chip entrance in sync with text flow
         timers.push(setTimeout(() => setInitialChipsCount(1), 250));
-        timers.push(setTimeout(() => setInitialChipsCount(2), 750));
-        timers.push(setTimeout(() => setInitialChipsCount(3), 1250));
-        timers.push(setTimeout(() => startSecondSentence(), 1800));
+        timers.push(setTimeout(() => setInitialChipsCount(2), 850));
+        timers.push(setTimeout(() => setInitialChipsCount(3), 1450));
+        timers.push(setTimeout(() => startSecondSentence(), 2100));
       }
     }, 110);
     timers.push(firstInterval);
 
-    // Safety fallback: if anything throttles or delays the interval, finish gracefully after 4.5s
+    // Safety fallback: if anything throttles or delays the interval, finish gracefully after 6s
     const safetyTimer = setTimeout(() => {
       timers.forEach((t) => {
         clearTimeout(t as NodeJS.Timeout);
