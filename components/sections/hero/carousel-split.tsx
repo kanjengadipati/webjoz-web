@@ -336,7 +336,7 @@ export default function HeroCarouselSplit({
       {/* ── Right Column: Framed Card Slider with Peek Preview ──────── */}
       <div className="relative z-10 w-full lg:col-span-7 xl:col-span-7 px-4 sm:px-8 lg:px-6 xl:px-12 py-6 lg:py-12 flex items-center justify-center">
         <div
-          className="relative w-full max-w-2xl overflow-hidden shadow-2xl"
+          className="group/slide relative w-full max-w-2xl overflow-hidden shadow-2xl"
           style={{
             height: "clamp(340px, 52vh, 580px)",
             borderRadius: "var(--dt-radius-lg)",
@@ -449,7 +449,7 @@ export default function HeroCarouselSplit({
           {/* Editor Slide Management Controls */}
           {isEditorMode && (
             <div
-              className="absolute top-3 right-3 z-30 flex items-center gap-1.5 p-1 rounded-lg backdrop-blur-md"
+              className="absolute top-3 right-3 z-30 flex items-center gap-1.5 p-1 rounded-lg backdrop-blur-md opacity-0 group-hover/slide:opacity-100 pointer-events-none group-hover/slide:pointer-events-auto transition-opacity duration-200 pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"
               style={{
                 background: "rgba(0,0,0,0.7)",
                 border: "1px solid rgba(255,255,255,0.2)",
