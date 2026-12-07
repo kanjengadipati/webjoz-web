@@ -2250,18 +2250,29 @@ export function SiteWizard({
                     )}
 
                     {!isLocked && (!customSubTypeOpen ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (chat.industryCustom && !customSubTextInput) {
-                            setCustomSubTextInput(chat.industryCustom);
-                          }
-                          setCustomSubTypeOpen(true);
-                        }}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-dashed border-white/20 text-slate-400 hover:border-white/40 hover:text-white transition-all cursor-pointer"
-                      >
-                        <span>+ {t("dashboard.wizard.otherSubType", "Lainnya")}</span>
-                      </button>
+                      <>
+                        {chat.industryCustom && (
+                          <button
+                            type="button"
+                            onClick={() => handleSelectCustomIndustry(chat.industryCustom)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-primary/40 bg-primary/10 text-slate-100 hover:bg-primary/20 transition-all cursor-pointer"
+                          >
+                            <span>✨ {chat.industryCustom}</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (chat.industryCustom && !customSubTextInput) {
+                              setCustomSubTextInput(chat.industryCustom);
+                            }
+                            setCustomSubTypeOpen(true);
+                          }}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-dashed border-white/20 text-slate-400 hover:border-white/40 hover:text-white transition-all cursor-pointer"
+                        >
+                          <span>+ {t("dashboard.wizard.otherSubType", "Lainnya")}</span>
+                        </button>
+                      </>
                     ) : (
                       <div className="flex items-center gap-1.5">
                         <input
