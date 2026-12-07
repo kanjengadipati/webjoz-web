@@ -75,6 +75,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const [archetype, setArchetype] = useState("");
   const [industryId, setIndustryId] = useState("");
   const [industryCustom, setIndustryCustom] = useState("");
+  // Rekomendasi asli AI untuk spesialisasi teks bebas (sebelum diedit pengguna);
+  // hanya dikirim ke backend untuk pencatatan, tidak memengaruhi UI.
+  const [aiIndustryCustom, setAiIndustryCustom] = useState("");
   const [selectedBidang, setSelectedBidang] = useState<string | null>(null);
   const [entityState, setEntityState] = useState<EntityState>({ value: null, source: null });
   const entity = entityState.value;
@@ -90,6 +93,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   // refinedText: hanya diisi oleh refined_text dari AI classifier (bukan teks user mentah / fallback generic)
   const [refinedText, setRefinedText] = useState("");
   const [suggestedIndustryId, setSuggestedIndustryId] = useState("");
+  // Ref agar showManualPicker (yang dipanggil di tick yang sama dengan setSuggestedIndustryId)
+  // bisa membaca rekomendasi terbaru saat teks pesan dipilih.
+  const suggestedIndustryRef = useRef("");
+  suggestedIndustryRef.current = suggestedIndustryId;
   const [manualPicker, setManualPicker] = useState(false);
   const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
@@ -702,10 +709,12 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setManualPicker(true);
     setInferenceResult({ confidence: "low" } as InferenceResult);
     setChatStage("type");
-    const msg = opts?.aiFailed
-      ? t("dashboard.wizard.pickFieldAiFailed", "Koneksi ke AI bermasalah. Pilih bidang usaha Anda:")
-      : t("dashboard.wizard.descriptionInferenceNone", "Baik, silakan pilih kategori Anda:");
     setTimeout(() => {
+      const msg = opts?.aiFailed
+        ? t("dashboard.wizard.pickFieldAiFailed", "Koneksi ke AI bermasalah. Pilih bidang usaha Anda:")
+        : suggestedIndustryRef.current
+          ? t("dashboard.wizard.descriptionInferenceSuggest", "Rekomendasi kategori untuk Anda:")
+          : t("dashboard.wizard.descriptionInferenceNone", "Baik, silakan pilih kategori Anda:");
       typeMessage(msg, () => {
         setMessages((prev) => [
           ...prev,
@@ -1411,8 +1420,13 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
               setEntityState((prev) => prev.source === "user" ? prev : { value: d.entity as "individual" | "organization", source: "inferred" });
             }
           }
-          if (d.industry_custom) setIndustryCustom(d.industry_custom);
-          else if (d.needs_choice && d.owner_role) setIndustryCustom(d.owner_role);
+          if (d.industry_custom) {
+            setIndustryCustom(d.industry_custom);
+            setAiIndustryCustom(d.industry_custom);
+          } else if (d.needs_choice && d.owner_role) {
+            setIndustryCustom(d.owner_role);
+            setAiIndustryCustom(d.owner_role);
+          }
 
           const refinedText = d.refined_text?.trim() || "";
           const aiLoc = d.location?.trim() || "";
@@ -1659,8 +1673,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
           }
           if (aiRes.data.industry_custom) {
             setIndustryCustom(aiRes.data.industry_custom);
+            setAiIndustryCustom(aiRes.data.industry_custom);
           } else if (aiRes.data.needs_choice && aiRes.data.owner_role) {
             setIndustryCustom(aiRes.data.owner_role);
+            setAiIndustryCustom(aiRes.data.owner_role);
           }
           // Gunakan classifyInference untuk menentukan flow (confirm/suggest/pick)
           const aiResult = route === "confirm"
@@ -1998,6 +2014,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setArchetype("");
     setIndustryId("");
     setIndustryCustom("");
+    setAiIndustryCustom("");
     setDescription("");
     setDescriptionSource("none");
     setRefinedText("");
@@ -2086,6 +2103,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setIndustryId,
     industryCustom,
     setIndustryCustom,
+    aiIndustryCustom,
     selectedBidang,
     setSelectedBidang,
     entity,

@@ -100,6 +100,7 @@ import { releaseAllMediaBlobs } from "@/lib/media-originals";
 import { SiteWizardProps, PreviewData } from "./types";
 import { PENDING_KEY, BUSINESS_TYPES, SUB_TYPES, MOOD_OPTIONS, INITIAL_MESSAGE } from "./constants";
 import {
+  groupIdOfIndustry,
   groupsForEntity,
   industriesForEntity,
   buildSubTypeChips,
@@ -1009,7 +1010,12 @@ export function SiteWizard({
         const iid = chat.industryIdRef.current;
         const custom = chat.industryCustom || (!iid && safeBusinessSubType ? safeBusinessSubType : undefined);
         const base = (arch || iid)
-          ? { archetype: arch || undefined, industry_id: iid || undefined, industry_custom: custom }
+          ? {
+              archetype: arch || undefined,
+              industry_id: iid || undefined,
+              industry_custom: custom,
+              industry_custom_ai: !iid && custom ? chat.aiIndustryCustom || undefined : undefined,
+            }
           : enrichGeneratePayloadV2({ business_type: safeBusinessType, business_sub_type: safeBusinessSubType });
         const explicitEntity = chat.entitySourceRef.current === "user" ? ent : undefined;
         return { ...base, entity: explicitEntity || undefined };
@@ -2039,7 +2045,7 @@ export function SiteWizard({
 
   const showBidangStep = needsBidangStep && !effectiveSelectedBidang && !isLocked;
   const filteredGroups = taxonomyV2
-    ? groupsForEntity(taxonomyV2.groups, pickerEntity)
+    ? groupsForEntity(taxonomyV2.groups, pickerEntity, groupIdOfIndustry(taxonomyV2.groups, hintId))
     : [];
 
   const bidangChips = filteredGroups.map((g) => ({
@@ -2468,7 +2474,7 @@ export function SiteWizard({
               })();
               const tcShowBidang = tcNeedsBidang && !tcEffectiveBidang && !isLocked;
               const tcFilteredGroups = taxonomyV2
-                ? groupsForEntity(taxonomyV2.groups, pickerEntity)
+                ? groupsForEntity(taxonomyV2.groups, pickerEntity, groupIdOfIndustry(taxonomyV2.groups, tcIndustryId))
                 : [];
               const tcBidangChips = tcFilteredGroups.map((g) => ({
                 value: g.id,

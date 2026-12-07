@@ -3632,6 +3632,7 @@ export interface Translations {
       descriptionInferenceMedium: string;
       descriptionInferenceTypeOnly: string;
       descriptionInferenceNone: string;
+      descriptionInferenceSuggest: string;
       descriptionAiFailed: string;
       pickFieldPrompt: string;
       pickFieldAiFailed: string;
@@ -8250,6 +8251,7 @@ export const translations: Record<Locale, Translations> = {
         descriptionInferenceTypeOnly:
           "Bagus! Bisnis Anda masuk kategori {category}. Lebih spesifiknya, pilih jenis yang paling pas di bawah:",
         descriptionInferenceNone: "Baik, silakan pilih kategori Anda:",
+        descriptionInferenceSuggest: "Rekomendasi kategori untuk Anda:",
         pickFieldPrompt:
           "Saya belum bisa memastikan jenis usahanya. Pilih bidang yang paling sesuai:",
         pickFieldAiFailed: "Koneksi ke AI bermasalah. Pilih bidang usaha Anda:",
@@ -13052,6 +13054,7 @@ export const translations: Record<Locale, Translations> = {
         descriptionInferenceTypeOnly:
           "Great! Your business belongs to {category}. More specifically, please choose the best match below:",
         descriptionInferenceNone: "Alright, please select your category:",
+        descriptionInferenceSuggest: "Recommended category for you:",
         pickFieldPrompt:
           "I couldn't tell your business type for sure. Pick the field that fits best:",
         pickFieldAiFailed:

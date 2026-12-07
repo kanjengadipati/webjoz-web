@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Spinner } from "webjoz-ui";
+
 import { useAuthToken, useAuthReady } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { useToast } from "@/components/toast-provider";
@@ -435,19 +435,81 @@ function PublicWizardContent() {
 
 export default function PublicWizardPage() {
   return (
-    <Suspense
-      fallback={
-        <div
-          className="min-h-screen text-white flex flex-col items-center justify-center gap-4"
-          style={{ background: "linear-gradient(160deg, #090d1f 0%, #05070f 100%)" }}
-        >
-          <Spinner size="lg" className="text-white" />
-          <p className="text-sm font-medium text-white/80">Memuat halaman...</p>
-        </div>
-      }
-    >
+    <Suspense fallback={<WizardLoadingScreen />}>
       <PublicWizardContent />
     </Suspense>
+  );
+}
+
+function WizardLoadingScreen() {
+  // Hanya tampilkan "Resuming..." jika ada snapshot resume yang valid.
+  // Jika tidak ada (flow generate baru), render null — skeleton wizard
+  // sudah ditangani oleh komponen di dalam chunk.
+  const [isResume] = React.useState(() => {
+    try {
+      const raw = localStorage.getItem(WIZARD_RESUME_KEY);
+      if (!raw) return false;
+      const idx = raw.indexOf('"chatStage"');
+      if (idx === -1) return false;
+      const slice = raw.slice(idx + 12, idx + 40);
+      const match = slice.match(/"([^"]+)"/);
+      const stage = match?.[1];
+      return Boolean(stage && stage !== "name");
+    } catch {
+      return false;
+    }
+  });
+  const [progress, setProgress] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!isResume) return;
+    let raf: number;
+    let current = 0;
+    const targets = [30, 55, 72];
+    let targetIdx = 0;
+    const tick = () => {
+      const target = targets[targetIdx] ?? 72;
+      const speed = current < 30 ? 0.9 : current < 55 ? 0.35 : 0.12;
+      current = current + (target - current) * speed;
+      if (Math.abs(current - target) < 0.3) {
+        current = target;
+        if (targetIdx < targets.length - 1) {
+          targetIdx++;
+          setTimeout(() => { raf = requestAnimationFrame(tick); }, 400);
+          return;
+        }
+        setProgress(current);
+        return;
+      }
+      setProgress(current);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [isResume]);
+
+  if (!isResume) return null;
+
+  return (
+    <div
+      className="min-h-screen flex flex-col items-center justify-center gap-6"
+      style={{ background: "#000" }}
+    >
+      <p
+        className="text-[clamp(2.5rem,8vw,5rem)] font-black tracking-tight text-white leading-none select-none"
+        style={{
+          textShadow: "0 0 40px rgba(255,255,255,0.55), 0 0 80px rgba(255,255,255,0.2)",
+        }}
+      >
+        Resuming...
+      </p>
+      <div className="w-[min(360px,70vw)] h-[3px] rounded-full bg-white/15 overflow-hidden">
+        <div
+          className="h-full rounded-full bg-white/70 transition-none"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+    </div>
   );
 }
 

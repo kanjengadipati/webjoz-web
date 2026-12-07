@@ -71,6 +71,7 @@ export interface GenerateStreamRequest {
   archetype?: string;
   industry_id?: string;
   industry_custom?: string;
+  industry_custom_ai?: string;
   entity?: "individual" | "organization";
 }
 

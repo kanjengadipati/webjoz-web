@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   entityFromArchetype, nextEntityFromArchetype, toggleUserEntity,
-  groupsForEntity, industriesForEntity, buildSubTypeChips,
+  groupsForEntity, groupIdOfIndustry, industriesForEntity, buildSubTypeChips,
 } from "../components/site-wizard/entity.ts";
 
 const groups = [
@@ -48,9 +48,28 @@ test("groupsForEntity diturunkan dari katalog", () => {
   assert.equal(groupsForEntity(groups, null).length, 3);
 });
 
-test("industriesForEntity: saring + urut rank", () => {
-  assert.deepEqual(industriesForEntity(groups[0], "individual").items.map((i) => i.id), ["creator.developer"]);
-  assert.deepEqual(industriesForEntity(groups[0], "organization").items.map((i) => i.id), ["tech.cloud", "tech.saas"]);
+test("groupsForEntity: bidang saran AI (keepGroupId) tidak pernah disembunyikan", () => {
+  assert.deepEqual(groupsForEntity(groups, "organization", "creative").map((g) => g.id), ["tech", "food", "creative"]);
+  assert.deepEqual(groupsForEntity(groups, "organization", "tidak-ada").map((g) => g.id), ["tech", "food"]);
+});
+
+test("groupIdOfIndustry", () => {
+  assert.equal(groupIdOfIndustry(groups, "creator.photographer"), "creative");
+  assert.equal(groupIdOfIndustry(groups, "nope"), null);
+  assert.equal(groupIdOfIndustry(groups, ""), null);
+  assert.equal(groupIdOfIndustry(groups, undefined), null);
+});
+
+test("industriesForEntity: cocok entitas lebih dulu, sisanya tetap tersedia (urut rank)", () => {
+  assert.deepEqual(
+    industriesForEntity(groups[0], "individual").items.map((i) => i.id),
+    ["creator.developer", "tech.cloud", "tech.saas"],
+  );
+  assert.deepEqual(
+    industriesForEntity(groups[0], "organization").items.map((i) => i.id),
+    ["tech.cloud", "tech.saas", "creator.developer"],
+  );
+  assert.equal(industriesForEntity(groups[0], "organization").fallback, false);
 });
 
 test("industriesForEntity: kosong => fallback daftar penuh + penanda", () => {
@@ -67,8 +86,22 @@ test("buildSubTypeChips: bidangId with entity", () => {
     lang: "id",
   });
   assert.equal(r.fallback, false);
-  assert.equal(r.items.length, 1);
-  assert.equal(r.items[0].value, "creator.developer");
+  assert.deepEqual(r.items.map((i) => i.value), ["creator.developer", "tech.cloud", "tech.saas"]);
+});
+
+test("buildSubTypeChips: industri perorangan saran AI tetap muncul paling depan untuk entitas organisasi", () => {
+  const creative = [{ id: "creative", industries: [
+    { id: "creative.branding", archetype: "professional_firm", rank: 1 },
+    { id: "creative.drone", archetype: "professional_firm", rank: 2 },
+    { id: "creator.architect_interior", archetype: "portfolio_individual", rank: 5 },
+  ] }];
+  const r = buildSubTypeChips({
+    groups: creative, bidangId: "creative", entity: "organization",
+    hintId: "creator.architect_interior", lang: "id",
+  });
+  assert.deepEqual(r.items.map((i) => i.value), ["creator.architect_interior", "creative.branding", "creative.drone"]);
+  const noHint = buildSubTypeChips({ groups: creative, bidangId: "creative", entity: "organization", lang: "id" });
+  assert.deepEqual(noHint.items.map((i) => i.value), ["creative.branding", "creative.drone", "creator.architect_interior"]);
 });
 
 test("buildSubTypeChips: bidangId with fallback and hintId", () => {

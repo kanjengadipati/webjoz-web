@@ -131,6 +131,133 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   }
 
   if (!authReady || !isAuthenticated) {
+    // Untuk halaman editor fullscreen, tampilkan skeleton layout editor
+    // supaya transisi terasa mulus — bukan spinner auth generik.
+    const pathParts = pathname.split("/").filter(Boolean);
+    const isEditorPath = pathname.startsWith("/dashboard/sites/") &&
+      pathname !== "/dashboard/sites/new" &&
+      pathParts.length <= 3;
+
+    if (isEditorPath) {
+      return (
+        <div className="flex w-screen h-screen supports-[height:100dvh]:h-dvh overflow-hidden bg-background">
+          {/* Left sidebar skeleton */}
+          <div className="hidden md:flex flex-shrink-0 w-[380px] h-full flex-col bg-sidebar border-r border-sidebar-border">
+            <div className="flex h-14 flex-shrink-0 items-center gap-2.5 border-b border-border px-3 animate-pulse">
+              <div className="size-7 rounded-lg bg-muted/60 flex-shrink-0" />
+              <div className="flex-1 min-w-0"><div className="h-3.5 w-32 rounded bg-muted/60" /></div>
+            </div>
+            <div className="flex border-b border-border p-1 bg-muted/30 gap-1 flex-shrink-0 animate-pulse">
+              <div className="flex-1 h-7 rounded-md bg-primary/60" />
+              <div className="flex-1 h-7 rounded-md bg-muted/40" />
+            </div>
+            <div className="px-3 pt-3 pb-1.5 flex-shrink-0 animate-pulse">
+              <div className="h-2.5 w-20 rounded bg-muted/50 mb-3" />
+              <div className="flex gap-2">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="flex-1 h-16 rounded-xl bg-muted/40 relative overflow-hidden">
+                    <div className="absolute bottom-1.5 left-0 right-0 flex justify-center">
+                      <div className="h-2 w-10 rounded bg-muted/60" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="px-3 pt-3 pb-2 flex-shrink-0 animate-pulse">
+              <div className="h-2.5 w-28 rounded bg-muted/50 mb-3" />
+              <div className="grid grid-cols-2 gap-2">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="h-24 rounded-xl bg-muted/40 overflow-hidden relative">
+                    <div className="absolute top-2 left-2 right-2 space-y-1.5">
+                      <div className="h-2 w-16 rounded bg-muted/60" />
+                      <div className="h-5 w-full rounded-md bg-muted/50" />
+                      <div className="flex gap-1 mt-1.5">
+                        {[0, 1, 2].map((j) => <div key={j} className="size-3 rounded-full bg-muted/60" />)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 h-3 w-24 rounded bg-muted/40 mx-auto" />
+            </div>
+            <div className="px-3 py-3 flex-shrink-0 animate-pulse">
+              <div className="flex items-center gap-2.5">
+                <div className="size-10 rounded-full bg-muted/50" />
+                <div className="space-y-1.5">
+                  <div className="h-2.5 w-20 rounded bg-muted/60" />
+                  <div className="h-2 w-28 rounded bg-muted/40" />
+                </div>
+              </div>
+            </div>
+            <div className="px-3 pt-1 pb-2 border-t border-border flex-shrink-0 animate-pulse">
+              <div className="h-2.5 w-28 rounded bg-muted/50 mb-3" />
+              <div className="flex gap-2">
+                {[1, 2].map((i) => (
+                  <div key={i} className="flex-1 h-14 rounded-xl bg-muted/40 overflow-hidden relative">
+                    <div className="absolute top-2 left-2 right-2 space-y-1">
+                      <div className="h-2 w-10 rounded bg-muted/60" />
+                      <div className="h-4 w-14 rounded bg-muted/50" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right: topbar + canvas */}
+          <div className="flex flex-1 flex-col min-w-0 h-full overflow-hidden">
+            <div className="flex flex-shrink-0 h-12 items-center justify-between gap-3 border-b border-border bg-background px-3 animate-pulse">
+              <div className="flex items-center gap-2">
+                <div className="hidden md:flex gap-1">
+                  {[1, 2, 3].map((i) => <div key={i} className="size-7 rounded-md bg-muted/50" />)}
+                </div>
+                <div className="h-6 w-px bg-border/60 mx-1 hidden md:block" />
+                <div className="h-6 w-20 rounded-full bg-muted/50" />
+                <div className="h-6 w-28 rounded-md bg-muted/50 hidden sm:block" />
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="h-7 w-24 rounded-md bg-muted/50 hidden sm:block" />
+                <div className="h-7 w-28 rounded-md bg-primary/50" />
+                <div className="h-7 w-28 rounded-md bg-muted/50 hidden md:block" />
+              </div>
+            </div>
+            <div className="flex-1 overflow-hidden bg-muted/20 flex items-start justify-center p-4 md:p-6">
+              <div className="w-full max-w-3xl h-full rounded-2xl bg-background shadow-xl overflow-hidden animate-pulse">
+                <div className="flex items-center justify-between px-6 py-3 border-b border-border/60">
+                  <div className="flex items-center gap-2.5">
+                    <div className="size-8 rounded-lg bg-muted/70" />
+                    <div className="space-y-1.5">
+                      <div className="h-3 w-20 rounded bg-muted/70" />
+                      <div className="h-2 w-28 rounded bg-muted/50" />
+                    </div>
+                  </div>
+                  <div className="h-8 w-32 rounded-full bg-muted/60" />
+                </div>
+                <div className="relative w-full" style={{ aspectRatio: "16/7" }}>
+                  <div className="absolute inset-0 bg-gradient-to-br from-muted/60 to-muted/30" />
+                  <div className="absolute inset-0 flex flex-col justify-end p-8 gap-3">
+                    <div className="h-3 w-28 rounded-full bg-muted/70" />
+                    <div className="h-8 w-3/4 rounded-lg bg-muted/80" />
+                    <div className="h-8 w-1/2 rounded-lg bg-muted/70" />
+                    <div className="h-4 w-full max-w-sm rounded bg-muted/60 mt-1" />
+                    <div className="h-3.5 w-72 rounded bg-muted/50" />
+                    <div className="flex gap-3 mt-2">
+                      <div className="h-10 w-32 rounded-xl bg-muted/70" />
+                      <div className="h-10 w-28 rounded-xl bg-muted/50" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="flex md:hidden flex-shrink-0 h-14 items-center justify-end gap-2 border-t border-border bg-background px-4 animate-pulse">
+              <div className="h-9 w-24 rounded-xl bg-muted/50" />
+              <div className="h-9 w-28 rounded-xl bg-primary/50" />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background gap-4 animate-in fade-in duration-500">
         <div className="relative size-12">
@@ -656,7 +783,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             "animate-in fade-in slide-in-from-bottom-2 duration-500",
             isFullscreenWorkspace && "h-full"
           )}>
-            {loading ? (
+            {loading && !isFullscreenWorkspace ? (
               <div className="flex flex-col items-center justify-center h-80 gap-4">
                 <div className="relative size-12 animate-in zoom-in duration-300">
                   {/* Outer glowing halo */}

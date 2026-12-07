@@ -47,11 +47,22 @@ export function toggleUserEntity(state: EntityState, picked: "individual" | "org
 
 const isIndividual = (i: IndustryLite) => isIndividualArchetype(i.archetype);
 
-/** Bidang yang punya setidaknya satu industri untuk entitas itu (diturunkan dari katalog, bukan daftar manual). */
-export function groupsForEntity<G extends GroupLite>(groups: G[], entity: Entity): G[] {
+/** Id bidang yang memuat industri tertentu, atau null bila tidak ditemukan. */
+export function groupIdOfIndustry(groups: GroupLite[], industryId?: string | null): string | null {
+  if (!industryId) return null;
+  return groups.find((g) => g.industries.some((i) => i.id === industryId))?.id ?? null;
+}
+
+/**
+ * Bidang yang punya setidaknya satu industri untuk entitas itu (diturunkan dari katalog, bukan daftar manual).
+ * `keepGroupId` (bidang tempat saran AI berada) tidak pernah disembunyikan, supaya saran AI tetap terjangkau.
+ */
+export function groupsForEntity<G extends GroupLite>(groups: G[], entity: Entity, keepGroupId?: string | null): G[] {
   if (!entity) return groups;
-  return groups.filter((g) =>
-    g.industries.some((i) => (entity === "individual" ? isIndividual(i) : !isIndividual(i))),
+  return groups.filter(
+    (g) =>
+      g.id === keepGroupId ||
+      g.industries.some((i) => (entity === "individual" ? isIndividual(i) : !isIndividual(i))),
   );
 }
 
@@ -61,12 +72,23 @@ export interface IndustryChoice<I extends IndustryLite> {
   fallback: boolean;
 }
 
-export function industriesForEntity<I extends IndustryLite>(group: GroupLite<I>, entity: Entity): IndustryChoice<I> {
+/**
+ * Urutkan industri: yang cocok dengan entitas lebih dulu, sisanya tetap tersedia
+ * (tidak disembunyikan). Entitas hanya memengaruhi urutan, bukan ketersediaan —
+ * satu bidang seperti interior bisa dimiliki perorangan maupun perusahaan.
+ */
+function rankForEntity<I extends IndustryLite>(list: I[], entity: Entity): IndustryChoice<I> {
   const sortRank = (a: I, b: I) => (a.rank ?? 99) - (b.rank ?? 99);
-  if (!entity) return { items: [...group.industries].sort(sortRank), fallback: false };
-  const matched = group.industries.filter((i) => (entity === "individual" ? isIndividual(i) : !isIndividual(i)));
-  if (matched.length === 0) return { items: [...group.industries].sort(sortRank), fallback: true };
-  return { items: matched.sort(sortRank), fallback: false };
+  const sorted = [...list].sort(sortRank);
+  if (!entity) return { items: sorted, fallback: false };
+  const isMatch = (i: I) => (entity === "individual" ? isIndividual(i) : !isIndividual(i));
+  const matched = sorted.filter(isMatch);
+  const rest = sorted.filter((i) => !isMatch(i));
+  return { items: [...matched, ...rest], fallback: matched.length === 0 };
+}
+
+export function industriesForEntity<I extends IndustryLite>(group: GroupLite<I>, entity: Entity): IndustryChoice<I> {
+  return rankForEntity(group.industries, entity);
 }
 
 export interface SubTypeChipItem {
@@ -117,18 +139,8 @@ export function buildSubTypeChips(args: {
   }
 
   if (archetypeIndustries && archetypeIndustries.length > 0) {
-    const sortRank = (a: IndustryLite, b: IndustryLite) => (a.rank ?? 99) - (b.rank ?? 99);
-    if (!entity) {
-      const sorted = [...archetypeIndustries].sort(sortRank);
-      return { items: prioritizeHint(sorted.map(toChip)), fallback: false };
-    }
-    const matched = archetypeIndustries.filter((i) => (entity === "individual" ? isIndividual(i) : !isIndividual(i)));
-    if (matched.length === 0) {
-      const sorted = [...archetypeIndustries].sort(sortRank);
-      return { items: prioritizeHint(sorted.map(toChip)), fallback: true };
-    }
-    const sorted = [...matched].sort(sortRank);
-    return { items: prioritizeHint(sorted.map(toChip)), fallback: false };
+    const choice = rankForEntity(archetypeIndustries, entity);
+    return { items: prioritizeHint(choice.items.map(toChip)), fallback: choice.fallback };
   }
 
   return { items: [], fallback: false };
