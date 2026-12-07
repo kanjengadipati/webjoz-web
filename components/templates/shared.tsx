@@ -2017,7 +2017,7 @@ function MenuCatalogCard({
   const priceFirst = stylesProp?.header?.priceFirst;
   const header = (
     <div className={`${headerClassName ?? ""}${hasPromo && !headerClassName?.includes("flex-col") ? " flex-wrap" : ""}`} style={headerStyle}>
-      <div className="min-w-0 flex-1 w-full">
+      <div className="min-w-0 flex-1">
         {priceFirst && showPrice && headerClassName?.includes("flex-col") && (
           hasPromo ? (
             <div className="flex items-center gap-1.5 flex-wrap mb-1 min-w-0">
