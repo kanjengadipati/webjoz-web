@@ -52,7 +52,7 @@ export function InlineEmbed({
           }}
           title={isEN ? "Edit embed URL" : "Edit URL embed"}
           aria-label={isEN ? "Edit embed URL" : "Edit URL embed"}
-          className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1 rounded-full bg-slate-900/90 text-slate-200 hover:text-white border border-white/15 px-2.5 py-1 text-[11px] font-medium shadow-lg backdrop-blur-md opacity-0 group-hover/embed:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
+          className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1 rounded-full bg-slate-900/90 text-slate-200 hover:text-white border border-white/15 px-2.5 py-1 text-[11px] font-medium shadow-lg backdrop-blur-md opacity-0 pointer-events-none group-hover/embed:opacity-100 group-hover/embed:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto transition-opacity cursor-pointer"
         >
           <Link2 className="w-3 h-3" />
           <span>{isEN ? "Edit URL" : "Ubah URL"}</span>

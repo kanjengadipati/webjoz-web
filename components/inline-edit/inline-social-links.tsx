@@ -69,14 +69,14 @@ export function InlineSocialLinks({
   };
 
   return (
-    <div ref={containerRef} className={`relative inline-flex items-center gap-1.5 ${className}`} onClick={(e) => e.stopPropagation()}>
+    <div ref={containerRef} className={`group/social relative inline-flex items-center gap-1.5 ${className}`} onClick={(e) => e.stopPropagation()}>
       {children}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         title={isEN ? "Edit social links" : "Edit link sosial"}
         aria-label={isEN ? "Edit social links" : "Edit link sosial"}
-        className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-900/85 text-slate-200 hover:text-white border border-white/15 shadow-sm cursor-pointer transition-transform hover:scale-105"
+        className={`inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-900/85 text-slate-200 hover:text-white border border-white/15 shadow-sm cursor-pointer transition-all hover:scale-105 ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none group-hover/social:opacity-100 group-hover/social:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"}`}
       >
         <Link2 className="w-3 h-3" />
       </button>

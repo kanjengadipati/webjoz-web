@@ -111,7 +111,7 @@ export function InlineSortableItem({
       <div
         onClick={stop}
         onPointerDown={stop}
-        className="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-full bg-slate-900/90 text-slate-200 border border-white/15 px-1.5 py-0.5 shadow-lg backdrop-blur-md opacity-0 group-hover/item:opacity-100 focus-within:opacity-100 transition-opacity"
+        className="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-full bg-slate-900/90 text-slate-200 border border-white/15 px-1.5 py-0.5 shadow-lg backdrop-blur-md opacity-0 pointer-events-none group-hover/item:opacity-100 group-hover/item:pointer-events-auto has-[:focus-visible]:opacity-100 has-[:focus-visible]:pointer-events-auto transition-opacity"
       >
         <button
           type="button"

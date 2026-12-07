@@ -155,7 +155,7 @@ export default function WorksFullWidth({
               <button
                 type="button"
                 onClick={() => onRemoveItem(idx)}
-                className="absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center bg-rose-500/90 text-white hover:bg-rose-600 transition-colors cursor-pointer z-20"
+                className="absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center bg-rose-500/90 text-white hover:bg-rose-600 transition-all cursor-pointer z-20 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"
                 aria-label={L.deleteProject}
               >
                 <Trash2 className="w-3.5 h-3.5" />

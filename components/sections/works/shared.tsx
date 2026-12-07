@@ -686,7 +686,7 @@ export function WorksCard({
       {isEditorMode && (onRemoveItem || onMoveItem) && total > 1 && (
         <div
           className={`absolute top-3 right-3 z-30 flex items-center gap-1 p-1 bg-black/60 rounded-full backdrop-blur-sm border border-white/15 shadow-lg transition-opacity duration-200 ${
-            isSelected ? "opacity-100 pointer-events-auto" : "opacity-0 group-hover:opacity-100 group-hover:pointer-events-auto pointer-events-none"
+            "opacity-0 group-hover:opacity-100 group-hover:pointer-events-auto pointer-events-none"
           } pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto`}
           onClick={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}

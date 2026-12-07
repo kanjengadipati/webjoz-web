@@ -211,7 +211,7 @@ export function GalleryTileOverlay({
   return (
     <div
       className={`absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/40 backdrop-blur-[1.5px] opacity-0 group-hover:opacity-100 group-hover:pointer-events-auto pointer-events-none transition-opacity duration-200 ${
-        isSelected || showUrlInput ? "opacity-100 pointer-events-auto" : ""
+        showUrlInput ? "opacity-100 pointer-events-auto" : ""
       } pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto`}
       onClick={stop}
       onPointerDown={stop}

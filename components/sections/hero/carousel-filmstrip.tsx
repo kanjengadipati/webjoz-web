@@ -347,7 +347,7 @@ export default function HeroCarouselFilmstrip({
                     type="button"
                     onClick={(e) => handleDeleteSlide(originalIndex, e)}
                     title={isEN ? "Delete slide" : "Hapus slide"}
-                    className="absolute top-2 right-2 p-1.5 rounded-full bg-red-600/80 text-white hover:bg-red-600 transition-colors z-30"
+                    className="absolute top-2 right-2 p-1.5 rounded-full bg-red-600/80 text-white hover:bg-red-600 transition-all z-30 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"
                   >
                     <Trash2 style={{ width: 13, height: 13 }} />
                   </button>

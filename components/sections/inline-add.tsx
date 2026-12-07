@@ -66,7 +66,7 @@ export function InlineAddTile({
         onPointerDown={stop}
         onTouchStart={stop}
         onKeyDown={handleKey}
-        className={`group flex flex-col items-center justify-center gap-2.5 border border-dashed transition-all duration-200 cursor-pointer p-5 select-none opacity-65 hover:opacity-100 focus:opacity-100 h-full min-h-[160px] rounded-2xl w-full ${className ?? ""}`}
+        className={`group flex flex-col items-center justify-center gap-2.5 border border-dashed transition-all duration-200 cursor-pointer p-5 select-none opacity-0 [:hover>&]:opacity-65 hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-65 h-full min-h-[160px] rounded-2xl w-full ${className ?? ""}`}
         style={{
           borderColor: "color-mix(in srgb, var(--dt-text, #64748b) 22%, transparent)",
           background: "transparent",
@@ -110,7 +110,7 @@ export function InlineAddTile({
       onPointerDown={stop}
       onTouchStart={stop}
       onKeyDown={handleKey}
-      className={`group flex items-center justify-center gap-2 border border-dashed rounded-xl cursor-pointer transition-all duration-200 select-none opacity-65 hover:opacity-100 focus:opacity-100 ${
+      className={`group flex items-center justify-center gap-2 border border-dashed rounded-xl cursor-pointer transition-all duration-200 select-none opacity-0 [:hover>&]:opacity-65 hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-65 ${
         compact ? "" : "min-h-[2.75rem]"
       } ${className ?? ""}`}
       style={{
@@ -162,7 +162,7 @@ export function CategoryAddButton({
   const chromeEnabled = useEditorChromeEnabled();
   if (!chromeEnabled) return null;
   return (
-    <div className={`inline-block ${className}`}>
+    <div className={`inline-block opacity-0 [:hover>&]:opacity-100 has-[:focus-visible]:opacity-100 pointer-coarse:opacity-100 transition-opacity ${className}`}>
       <button
         type="button"
         onClick={(e) => {
@@ -221,7 +221,7 @@ export function InlineDeleteButton({
       onTouchStart={stop}
       title={title}
       aria-label={title}
-      className={`z-40 flex items-center justify-center rounded-full bg-rose-500/85 hover:bg-rose-600 text-white shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30 opacity-0 ${groupName === "item" ? "group-hover/item:opacity-100" : "group-hover:opacity-100"} hover:!opacity-100 focus:opacity-100 ${
+      className={`z-40 flex items-center justify-center rounded-full bg-rose-500/85 hover:bg-rose-600 text-white shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30 opacity-0 pointer-events-none ${groupName === "item" ? "group-hover/item:opacity-100 group-hover/item:pointer-events-auto" : "group-hover:opacity-100 group-hover:pointer-events-auto"} [:hover>&]:opacity-100 [:hover>&]:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto ${
         compact ? "w-5 h-5" : "w-7 h-7"
       } ${className}`}
       style={style}

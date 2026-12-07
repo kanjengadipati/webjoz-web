@@ -121,7 +121,7 @@ export default function HeroImageCarousel({
         overflow: "hidden",
         background: "var(--dt-bg, #0B0E17)",
       }}
-      className="px-6 sm:px-12 md:px-16 lg:px-24 py-24 md:py-32"
+      className="group/hero px-6 sm:px-12 md:px-16 lg:px-24 py-24 md:py-32"
     >
       {/* ── 1. Slideshow Background Images ─────────────────────────── */}
       <div
@@ -408,7 +408,7 @@ export default function HeroImageCarousel({
                 type="button"
                 onClick={handleAddSlide}
                 title={isEN ? "Add New Slide" : "Tambah Slide Baru"}
-                className="p-1 hover:bg-white/20 rounded-full transition-colors"
+                className="p-1 hover:bg-white/20 rounded-full transition-all opacity-0 pointer-events-none group-hover/hero:opacity-100 group-hover/hero:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"
               >
                 <Plus className="size-3.5" />
               </button>
@@ -418,7 +418,7 @@ export default function HeroImageCarousel({
                 type="button"
                 onClick={handleDeleteCurrentSlide}
                 title={isEN ? "Delete This Slide" : "Hapus Slide Ini"}
-                className="p-1 hover:bg-red-500/40 text-red-300 rounded-full transition-colors"
+                className="p-1 hover:bg-red-500/40 text-red-300 rounded-full transition-all opacity-0 pointer-events-none group-hover/hero:opacity-100 group-hover/hero:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"
               >
                 <Trash2 className="size-3.5" />
               </button>

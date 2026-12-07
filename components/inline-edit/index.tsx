@@ -1063,9 +1063,11 @@ export function InlineImage({
           className={`absolute inset-0 ${isBackground ? "z-[100]" : "z-30"} flex ${positionClasses} ${backdropClass} transition-all duration-200 pointer-events-none ${
             isBackground
               ? "opacity-100 pointer-events-none"
-              : isSelected || showUrlInput || isTouched
+              : showUrlInput || isTouched
                 ? "opacity-100 pointer-events-auto"
-                : "opacity-0 group-hover/inline-img:opacity-100 group-hover/inline-img:pointer-events-auto"
+                : `opacity-0 group-hover/inline-img:opacity-100 group-hover/inline-img:pointer-events-auto${
+                    isSelected ? " pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto" : ""
+                  }`
           }`}
         >
           {showUrlInput ? (
