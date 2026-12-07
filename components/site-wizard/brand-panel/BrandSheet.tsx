@@ -25,6 +25,8 @@ interface ThemeSheetProps {
   baseToken: Record<string, any> | null;
   brandPalette?: Record<string, string> | null;
   brandThemeMode?: "light" | "dark" | null;
+  /** Human-readable label of the chosen business sub-type, e.g. "Kafe" / "Toko Online" */
+  businessSubType?: string;
   onClose: () => void;
   onLogoApplied?: (url: string, paletteMap: Record<string, string>, themeMode: "light" | "dark") => void;
   onBrandColorApplied?: (paletteMap: Record<string, string>, themeMode: "light" | "dark") => void;
@@ -42,6 +44,7 @@ export function BrandSheet({
   baseToken,
   brandPalette,
   brandThemeMode,
+  businessSubType,
   onClose,
   onLogoApplied,
   onBrandColorApplied,
@@ -152,6 +155,7 @@ export function BrandSheet({
               baseToken={baseToken}
               brandPalette={brandPalette}
               brandThemeMode={brandThemeMode}
+              businessSubType={businessSubType}
               onApply={handleApplyPreset}
               onOpenBrandColor={() => setSubView("brand-color")}
             />

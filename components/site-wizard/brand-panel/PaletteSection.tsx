@@ -17,6 +17,7 @@ interface PaletteSectionProps {
   baseToken: Record<string, any> | null;
   brandPalette?: Record<string, string> | null;
   brandThemeMode?: "light" | "dark" | null;
+  businessSubType?: string; // e.g. "olahraga", "kulinar", "grosir"
   onApply: (label: string) => void;
   onOpenBrandColor: () => void;
 }
@@ -80,6 +81,7 @@ export function PaletteSection({
   baseToken,
   brandPalette,
   brandThemeMode,
+  businessSubType,
   onApply,
   onOpenBrandColor,
 }: PaletteSectionProps) {
@@ -245,7 +247,9 @@ export function PaletteSection({
                     </p>
                     {isPresetMatchingAi && (
                       <span className="inline-flex shrink-0 items-center rounded px-1 py-0.2 text-[8px] font-bold bg-sidebar-muted text-sidebar-foreground border border-border">
-                        AI Recom
+                        {businessSubType
+                          ? `Cocok untuk ${businessSubType}`
+                          : t("dashboard.wizard.theme.aiPickFor", "Cocok untuk bisnis Anda")}
                       </span>
                     )}
                   </div>

@@ -3260,6 +3260,7 @@ export function SiteWizard({
           baseToken={baseThemeToken}
           brandPalette={chat.brandLogoPalette}
           brandThemeMode={chat.brandLogoThemeMode}
+          businessSubType={chat.inferenceResult?.industryLabel || chat.businessSubType || undefined}
           onClose={() => setThemeSheetOpen(false)}
           onLogoApplied={handleLogoApplied}
           onBrandColorApplied={handleBrandColorApplied}

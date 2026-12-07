@@ -4031,6 +4031,7 @@ export interface Translations {
         paletteTitle: string;
         fontTitle: string;
         aiPaletteName: string;
+        aiPickFor: string;
         aiFontName: string;
         brandColorCard: string;
         customFontCard: string;
@@ -8843,6 +8844,7 @@ export const translations: Record<Locale, Translations> = {
           paletteTitle: "Palet Warna",
           fontTitle: "Font",
           aiPaletteName: "Bawaan AI",
+          aiPickFor: "Cocok untuk bisnis Anda",
           aiFontName: "Bawaan AI",
           brandColorCard: "Warna brand saya",
           customFontCard: "Font kustom",
@@ -13611,6 +13613,7 @@ export const translations: Record<Locale, Translations> = {
           paletteTitle: "Color Palette",
           fontTitle: "Typography",
           aiPaletteName: "AI Original",
+          aiPickFor: "Suitable for your business",
           aiFontName: "AI Original",
           brandColorCard: "My brand color",
           customFontCard: "Custom font",
