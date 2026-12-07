@@ -3143,6 +3143,19 @@ export function SiteWizard({
             )}
           </div>
 
+          {/* Single AI regenerate action (replaces the per-text refresh icon) */}
+          {preview.previewState === "result" && (
+            <button
+              type="button"
+              onClick={() => setRegenModalOpen(true)}
+              title={t("dashboard.wizard.btnRegenAi", "Regenerate dengan AI")}
+              className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-200 border border-white/10 bg-white/[0.06] transition-all hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95 cursor-pointer"
+            >
+              <SparkleGenAI className="h-3 w-3" />
+              <span className="hidden sm:inline">{t("dashboard.wizard.btnRegenAi", "Regenerate dengan AI")}</span>
+            </button>
+          )}
+
           {/* Full Page Preview Button */}
           {preview.previewState === "result" && (
             <button

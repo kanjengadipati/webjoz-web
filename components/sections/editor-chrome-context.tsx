@@ -18,3 +18,32 @@ export const EditorChromeProvider = EditorChromeContext.Provider;
 export function useEditorChromeEnabled(): boolean {
   return React.useContext(EditorChromeContext);
 }
+
+/**
+ * Fine-grained edit capabilities. Single place to decide what the current
+ * surface allows, so components don't each guess from `isEditorMode`.
+ *
+ * - text / image : inline text + image replacement (wizard AND dashboard)
+ * - structure    : add / delete / duplicate / reorder items (dashboard only)
+ * - icon         : icon picker popover (dashboard only)
+ * - map          : map pin picker (dashboard only)
+ * - photoCredit  : editing the stock-photo attribution (dashboard only)
+ *
+ * Default context is `true`, so surfaces without a provider keep full editing.
+ */
+export interface EditCapabilities {
+  text: boolean;
+  image: boolean;
+  structure: boolean;
+  icon: boolean;
+  map: boolean;
+  photoCredit: boolean;
+}
+
+export function useEditCapabilities(): EditCapabilities {
+  const chrome = useEditorChromeEnabled();
+  return React.useMemo(
+    () => ({ text: true, image: true, structure: chrome, icon: chrome, map: chrome, photoCredit: chrome }),
+    [chrome],
+  );
+}

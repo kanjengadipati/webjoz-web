@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { MapPin } from "lucide-react";
 import LeafletMap from "./leaflet-map";
 import dynamic from "next/dynamic";
+import { useEditCapabilities } from "../editor-chrome-context";
 
 // LocationPicker is heavy (Leaflet + portal) — lazy-load it
 const LocationPicker = dynamic(() => import("@/components/location-picker"), {
@@ -44,6 +45,8 @@ export default function InlineMapPicker({
 }: InlineMapPickerProps) {
   const [open, setOpen] = useState(false);
   const isEN = language === "en";
+  // Pin picker is hidden in the wizard; the map itself stays visible read-only.
+  const { map: canPickMap } = useEditCapabilities();
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100%" }}>
@@ -58,7 +61,7 @@ export default function InlineMapPicker({
         className={className}
       />
 
-      {isEditorMode && onPickLocation && (
+      {isEditorMode && canPickMap && onPickLocation && (
         <>
           {/* Translucent overlay — whole map is clickable to open the picker
               and also intercepts map drag/zoom so users don't fight the live map */}

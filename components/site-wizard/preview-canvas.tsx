@@ -123,7 +123,8 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
   const templatePreview = TemplateComponent ? (
     <PreviewErrorBoundary resetKey={`${liveTemplateId}-${regenCount}-${historyIndex}`}>
     <EditorChromeProvider value={previewState === "result"}>
-    <WizardRegenProvider value={{ onRegen: handleInlineRegen }}>
+    {/* Per-text refresh icon disabled: regenerate is a single toolbar action in the wizard. */}
+    <WizardRegenProvider value={{ onRegen: null }}>
     {/* eslint-disable-next-line react-hooks/static-components */}
     <TemplateComponent
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -485,7 +485,7 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
         {preloaderVisual && <SiteLoadingScreen visual={preloaderVisual} />}
         {(() => {
           const renderedSections = resolvedSections
-            .filter((sec) => isEditorMode || !(dt?.layout?.hidden_sections ?? []).includes(sec.type))
+            .filter((sec) => (editorChrome ?? isEditorMode) || !(dt?.layout?.hidden_sections ?? []).includes(sec.type))
             .filter((sec) => !arrivedSections || arrivedSections.includes(sec.type));
           const renderedSectionOrder = renderedSections.map((sec) => sec.type);
           return (

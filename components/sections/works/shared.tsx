@@ -8,6 +8,7 @@ import { useGalleryUpload, getVideoEmbedUrl } from "../gallery/shared";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import { safeHref, isExternalHref } from "@/lib/safe-url";
 import { useI18n } from "@/lib/i18n/context";
+import { useEditCapabilities } from "../editor-chrome-context";
 
 export interface WorksVariantProps {
   works: {
@@ -635,8 +636,8 @@ export function WorksCard({
   isEN,
   onUpdateItem,
   onReplaceImage,
-  onRemoveItem,
-  onMoveItem,
+  onRemoveItem: onRemoveItemProp,
+  onMoveItem: onMoveItemProp,
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: {
@@ -663,6 +664,11 @@ export function WorksCard({
     (key: string) => (_: string, __: string, val: unknown) => onUpdateItem(idx, key, val),
     [idx, onUpdateItem]
   );
+
+  // Remove / move are structural: not offered in the wizard (image replace stays).
+  const { structure } = useEditCapabilities();
+  const onRemoveItem = structure ? onRemoveItemProp : undefined;
+  const onMoveItem = structure ? onMoveItemProp : undefined;
 
   const viewLabel = isEN ? "View Project" : "Lihat Proyek";
 

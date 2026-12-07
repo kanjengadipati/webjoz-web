@@ -20,6 +20,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, ChevronUp, ChevronDown, Copy, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { useEditCapabilities } from "@/components/sections/editor-chrome-context";
 import { inlineStrings } from "./inline-strings";
 
 export interface InlineItemListProps {
@@ -74,7 +75,7 @@ export function InlineSortableItem({
   id,
   index,
   total,
-  isEditorMode = false,
+  isEditorMode: isEditorModeProp = false,
   onMove,
   onDuplicate,
   onDelete,
@@ -83,6 +84,9 @@ export function InlineSortableItem({
 }: InlineSortableItemProps) {
   const { locale } = useI18n();
   const s = inlineStrings(locale);
+  // Reorder / duplicate / delete toolbar is structural chrome: dashboard only.
+  const { structure } = useEditCapabilities();
+  const isEditorMode = isEditorModeProp && structure;
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,

@@ -1,6 +1,7 @@
 import type { ImageCredit } from "../templates/types";
 import { InlineText } from "../templates/shared";
 import { isUnsplashUrl } from "./hero/images";
+import { useEditCapabilities } from "./editor-chrome-context";
 
 interface PhotoCreditProps {
   credit: ImageCredit | null | undefined;
@@ -32,7 +33,9 @@ export default function PhotoCredit({
   const onLabel = isID ? "di" : "on";
   const fromLabel = isID ? "Foto dari" : "Photo from";
 
-  const canInline = !!(isEditorMode && onUpdateField && section && fieldKey);
+  // Attribution is a license requirement: read-only outside the dashboard editor.
+  const { photoCredit: canEditCredit } = useEditCapabilities();
+  const canInline = !!(isEditorMode && canEditCredit && onUpdateField && section && fieldKey);
 
   if (!credit?.name) {
     if (!isUnsplashUrl(src)) return null;

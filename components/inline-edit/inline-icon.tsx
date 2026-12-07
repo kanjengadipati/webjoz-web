@@ -10,6 +10,7 @@ import {
   Gift, Music, Dumbbell, Scissors, Car, Plane, Search, X,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { useEditCapabilities } from "@/components/sections/editor-chrome-context";
 import { inlineStrings } from "./inline-strings";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -43,6 +44,9 @@ export function InlineIcon({
 }: InlineIconProps) {
   const { locale } = useI18n();
   const s = inlineStrings(locale);
+  // Icon picker is dashboard-only (its popover portals to the top document,
+  // which misplaces it inside the wizard's iframe preview).
+  const { icon: canPickIcon } = useEditCapabilities();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
@@ -78,7 +82,7 @@ export function InlineIcon({
     };
   }, [open]);
 
-  if (!isEditorMode || !onUpdateField) {
+  if (!isEditorMode || !canPickIcon || !onUpdateField) {
     return <>{children}</>;
   }
 
