@@ -1470,6 +1470,8 @@ export function SiteWizard({
               ? {
                   layoutAlternatives: preview.layoutAlternatives,
                   layoutBase: preview.getLayoutBase() ?? undefined,
+                  layoutOptionIndex: preview.layoutOptionIndex,
+                  baseHeroImage: preview.getBaseHeroImage() ?? undefined,
                 }
               : {}),
           }
@@ -1515,6 +1517,8 @@ export function SiteWizard({
     preview.previewData,
     preview.previewHistory,
     preview.historyIndex,
+    preview.layoutAlternatives,
+    preview.layoutOptionIndex,
     baseThemeToken,
     themeDraft.applied,
   ]);
@@ -1598,9 +1602,26 @@ export function SiteWizard({
         resumeDraft.preview.baseDesignToken ??
         resumeDraft.preview.designToken ??
         {};
-      const appliedToken = !isEmptyOverrides(restoredApplied)
+      // Opsi "Coba rekomendasi lain" yang aktif saat snapshot disimpan (hanya TEMPLATE_DYNAMIC).
+      const savedAlts = resumeDraft.preview.layoutAlternatives ?? [];
+      const savedOptionIdx = resumeDraft.preview.layoutOptionIndex;
+      const restoredLayoutIdx =
+        resumeDraft.preview.templateId === "TEMPLATE_DYNAMIC" &&
+        typeof savedOptionIdx === "number" &&
+        Number.isInteger(savedOptionIdx) &&
+        savedOptionIdx > 0 &&
+        savedOptionIdx <= savedAlts.length
+          ? savedOptionIdx
+          : 0;
+
+      let appliedToken = !isEmptyOverrides(restoredApplied)
         ? ensureReadableText(mergeThemeOverrides(baseToken, restoredApplied))
         : (resumeDraft.preview.designToken ?? baseToken);
+      // baseToken = token ASLI (opsi Utama). Bila user sedang di opsi lain dan punya override tema,
+      // merge di atas baseToken membuang layout opsi itu; kembalikan layout yang tersimpan.
+      if (restoredLayoutIdx > 0 && resumeDraft.preview.designToken?.layout) {
+        appliedToken = { ...appliedToken, layout: resumeDraft.preview.designToken.layout };
+      }
 
       const basePreview: PreviewData = {
         content: resumeDraft.preview.content,
@@ -1631,11 +1652,16 @@ export function SiteWizard({
       );
       const pool = getTemplatePool(restoredPair.businessType || restoredPair.businessSubType, mood);
       preview.setTemplatePool(pool);
-      preview.setTemplatePoolIndex(0);
-      if (resumeDraft.preview.layoutAlternatives?.length) {
+      // Pool template: indeks aktif = posisi template tersimpan di pool, basis = token asli.
+      // (Jangan di-reset ke 0: preview menampilkan template N tapi dropdown bilang "Utama",
+      // klik "Utama" jadi no-op dan klik opsi lain menangkap token yang sudah tercemar.)
+      const poolIdx = Math.max(0, pool.indexOf(resumeDraft.preview.templateId ?? ""));
+      preview.restorePoolSelection(poolIdx, poolIdx > 0 ? (baseToken as Record<string, any>) : null);
+      if (savedAlts.length) {
         preview.setLayoutAlternatives(
-          resumeDraft.preview.layoutAlternatives,
-          resumeDraft.preview.layoutBase ?? (baseToken as Record<string, any>)?.layout ?? null
+          savedAlts,
+          resumeDraft.preview.layoutBase ?? (baseToken as Record<string, any>)?.layout ?? null,
+          { index: restoredLayoutIdx, baseHeroImage: resumeDraft.preview.baseHeroImage ?? null }
         );
       } else {
         preview.setLayoutAlternatives([], null);

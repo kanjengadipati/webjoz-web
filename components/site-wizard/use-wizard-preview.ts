@@ -314,18 +314,45 @@ export function useWizardPreview() {
     return Math.max(blur, 1.5);
   }, [previewState, smoothProgress, resultClear]);
 
-  const setLayoutAlternatives = useCallback((alts: LayoutAlternative[], baseLayout?: Record<string, any> | null) => {
-    baseHeroImageRef.current = null;
+  /**
+   * `restore` hanya dipakai saat resume dari snapshot: pulihkan opsi yang sedang aktif
+   * (bukan selalu "Utama") dan foto hero asli sebelum varian profile-cutout mengosongkannya.
+   */
+  const setLayoutAlternatives = useCallback((
+    alts: LayoutAlternative[],
+    baseLayout?: Record<string, any> | null,
+    restore?: { index?: number; baseHeroImage?: { image_url?: string; image_credit?: any } | null },
+  ) => {
+    baseHeroImageRef.current = restore?.baseHeroImage ?? null;
     const sv = baseLayout?.section_variants;
     if (!alts.length || !sv || typeof sv !== "object") {
       setLayoutAlternativesState([]);
       layoutBaseRef.current = null;
+      baseHeroImageRef.current = null;
       setLayoutIndex(0);
       return;
     }
     layoutBaseRef.current = { hero_style: baseLayout?.hero_style, section_variants: { ...sv } };
     setLayoutAlternativesState(alts);
-    setLayoutIndex(0);
+    const idx = restore?.index;
+    setLayoutIndex(typeof idx === "number" && Number.isInteger(idx) && idx > 0 && idx <= alts.length ? idx : 0);
+  }, []);
+
+  /**
+   * Resume mode pool template: sinkronkan indeks aktif dan basis token ASLI (indeks 0).
+   * Tanpa ini poolBaseRef kosong, lalu terisi token yang sudah ditimpa palet/hero template
+   * aktif saat user klik opsi lain, sehingga "Utama" tidak bisa kembali ke aslinya.
+   */
+  const restorePoolSelection = useCallback((index: number, baseToken?: Record<string, any> | null) => {
+    poolBaseRef.current = baseToken
+      ? {
+          palette: baseToken.palette,
+          theme_mode: baseToken.theme_mode,
+          hero_style: baseToken.layout?.hero_style,
+          hero: baseToken.layout?.section_variants?.hero,
+        }
+      : null;
+    setTemplatePoolIndex(index);
   }, []);
 
   // Alternatif layout hanya berlaku di TEMPLATE_DYNAMIC; selain itu tombol memakai pool template lama.
@@ -655,6 +682,8 @@ export function useWizardPreview() {
     setLayoutAlternatives,
     layoutAlternatives,
     getLayoutBase: () => layoutBaseRef.current,
+    getBaseHeroImage: () => baseHeroImageRef.current,
+    restorePoolSelection,
     layoutOptions,
     layoutOptionCount,
     layoutOptionIndex,

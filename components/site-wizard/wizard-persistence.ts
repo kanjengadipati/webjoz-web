@@ -60,6 +60,10 @@ export interface WizardResumePreview {
     hero_style?: string;
     section_variants: Record<string, any>;
   } | null;
+  /** Opsi "Coba rekomendasi lain" yang aktif (0 = Utama). Hanya bermakna untuk TEMPLATE_DYNAMIC. */
+  layoutOptionIndex?: number;
+  /** Foto hero asli sebelum varian profile-cutout mengosongkannya (agar bisa dipulihkan setelah resume). */
+  baseHeroImage?: { image_url?: string; image_credit?: any } | null;
 }
 
 export interface WizardResumeTheme {
