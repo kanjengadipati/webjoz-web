@@ -18,9 +18,27 @@ import { encodeSiteId } from "@/lib/sqids";
 import { uploadImageFile } from "@/components/file-upload";
 import { captureAttributionParams, trackAdEvent } from "@/lib/ad-tracking";
 import { preloadMoodSvgs } from "@/components/site-wizard/mood-card";
+import { acquireLock, refreshLock, releaseLock } from "@/lib/save-lock";
 
 const PENDING_KEY = "webjoz_pending_wizard_data";
 const SAVE_LOCK_KEY = "webjoz_save_in_progress";
+const PENDING_SITE_KEY = "webjoz_pending_created_site";
+const SAVE_ATTEMPTS_KEY = "webjoz_pending_save_attempts";
+const MAX_SAVE_ATTEMPTS = 3;
+const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+const readCreatedSite = (businessName: string): { siteId: string; tenantId: number } | null => {
+  try {
+    const raw = localStorage.getItem(PENDING_SITE_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw);
+    return v?.businessName === businessName && v?.siteId && v?.tenantId
+      ? { siteId: String(v.siteId), tenantId: Number(v.tenantId) }
+      : null;
+  } catch {
+    return null;
+  }
+};
 
 function PublicWizardContent() {
   const router = useRouter();
@@ -55,6 +73,9 @@ function PublicWizardContent() {
         business_sub_type: initialBusinessSubType,
       });
     }
+    const hasDraft =
+      !!localStorage.getItem(PENDING_KEY) || !!localStorage.getItem("webjoz_pending_upgrade_site");
+    if (!hasDraft) void clearAllDraftMedia(); // tidak ada draft yang butuh media → buang semua
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -125,12 +146,9 @@ function PublicWizardContent() {
 
     // Acquire a cross-render save lock BEFORE any async work.
     // localStorage survives Suspense unmount/remount; useRef does not.
-    // Jika lock lama tertinggal (mis. tab ditutup saat menyimpan), jangan biarkan
-    // layar loading berputar selamanya: bebaskan lock dan lanjutkan.
-    if (localStorage.getItem(SAVE_LOCK_KEY)) {
-      localStorage.removeItem(SAVE_LOCK_KEY);
-    }
-    localStorage.setItem(SAVE_LOCK_KEY, "1");
+    // Lock berstempel waktu: proses lain yang masih aktif ditolak, lock yatim
+    // (tab ditutup di tengah simpan) kedaluwarsa otomatis.
+    if (!acquireLock(localStorage, SAVE_LOCK_KEY)) return;
 
     // Clean up the URL immediately so refresh doesn't re-trigger
     window.history.replaceState(null, "", "/create");
@@ -167,83 +185,114 @@ function PublicWizardContent() {
 
     if (!pending || !pending.businessName) {
       // No pending wizard data found
+      releaseLock(localStorage, SAVE_LOCK_KEY);
       router.replace("/dashboard/sites");
       setPendingSave(false);
       setAutoSaving(false);
       return;
     }
 
+    // Buang draft yang sudah terlalu lama (hindari simpan data basi).
+    if (pending.savedAt && Date.now() - Number(pending.savedAt) > DRAFT_MAX_AGE_MS) {
+      localStorage.removeItem(PENDING_KEY);
+      localStorage.removeItem(PENDING_SITE_KEY);
+      localStorage.removeItem(SAVE_ATTEMPTS_KEY);
+      void clearAllDraftMedia();
+      releaseLock(localStorage, SAVE_LOCK_KEY);
+      router.replace("/dashboard/sites");
+      setPendingSave(false);
+      setAutoSaving(false);
+      return;
+    }
+
+    const attempts = Number(localStorage.getItem(SAVE_ATTEMPTS_KEY) || "0") + 1;
+    localStorage.setItem(SAVE_ATTEMPTS_KEY, String(attempts));
+
     const doSave = async () => {
       setAutoSaving(true);
       setAutoSaveError("");
+      const heartbeat = window.setInterval(() => refreshLock(localStorage, SAVE_LOCK_KEY), 10_000);
       try {
         let tenantId: number | null = null;
-        if (resolveBusinessTenant) {
-          tenantId = await resolveBusinessTenant(pending.businessName);
-        } else {
-          const currentId = activeTenantId ? Number(activeTenantId) : null;
-          tenantId = currentId;
-          if (!tenantId && memberships && memberships.length > 0) {
-            tenantId = Number(memberships[0].tenant.id);
-          }
-        }
-        if (!tenantId) throw new Error("Workspace tidak ditemukan.");
-
-        const subdomain =
-          pending.businessName.toLowerCase().replace(/[^a-z0-9-]/g, "") +
-          "-" +
-          Math.floor(Math.random() * 9000 + 1000);
-
-        // 1. Create site entry (no AI re-generation!)
         let siteId: string;
-        try {
-          const createRes = await request<any>(
-            "/sites",
-            {
-              method: "POST",
-              headers: { "X-Tenant-ID": tenantId.toString() },
-              body: JSON.stringify({
-                name: pending.businessName,
-                template_id: pending.templateId || "TEMPLATE_DYNAMIC",
-                subdomain,
-                language: pending.language || "id",
-              }),
-            },
-            token
-          );
-          siteId = createRes.data.id;
-        } catch (err: any) {
-          // If existing tenant is at its site limit, auto-create a new tenant and retry
-          if (err.code === "ERR_SITE_LIMIT" && createTenant) {
-            const slug =
-              pending.businessName.toLowerCase().replace(/[^a-z0-9-]/g, "") +
-              "-" +
-              Math.floor(Math.random() * 1000);
-            const created = await createTenant(pending.businessName, slug);
-            if (!created?.id) throw new Error("Gagal membuat workspace baru.");
-            const subdomain2 =
-              pending.businessName.toLowerCase().replace(/[^a-z0-9-]/g, "") +
-              "-" +
-              Math.floor(Math.random() * 9000 + 1000);
-            const retryRes = await request<any>(
+
+        // 1. Create site entry (lewati bila situs sudah dibuat pada percobaan sebelumnya)
+        const existingSite = readCreatedSite(pending.businessName);
+        if (existingSite) {
+          siteId = existingSite.siteId;
+          tenantId = existingSite.tenantId;
+        } else {
+          if (resolveBusinessTenant) {
+            tenantId = await resolveBusinessTenant(pending.businessName);
+          } else {
+            const currentId = activeTenantId ? Number(activeTenantId) : null;
+            tenantId = currentId;
+            if (!tenantId && memberships && memberships.length > 0) {
+              tenantId = Number(memberships[0].tenant.id);
+            }
+          }
+          if (!tenantId) throw new Error("Workspace tidak ditemukan.");
+
+          const subdomain =
+            pending.businessName.toLowerCase().replace(/[^a-z0-9-]/g, "") +
+            "-" +
+            Math.floor(Math.random() * 9000 + 1000);
+
+          // Create site entry (no AI re-generation!)
+          try {
+            const createRes = await request<any>(
               "/sites",
               {
                 method: "POST",
-                headers: { "X-Tenant-ID": created.id.toString() },
+                headers: { "X-Tenant-ID": tenantId.toString() },
                 body: JSON.stringify({
                   name: pending.businessName,
                   template_id: pending.templateId || "TEMPLATE_DYNAMIC",
-                  subdomain: subdomain2,
+                  subdomain,
                   language: pending.language || "id",
                 }),
               },
               token
             );
-            siteId = retryRes.data.id;
-            tenantId = created.id;
-          } else {
-            throw err;
+            siteId = createRes.data.id;
+          } catch (err: any) {
+            // If existing tenant is at its site limit, auto-create a new tenant and retry
+            if (err.code === "ERR_SITE_LIMIT" && createTenant) {
+              const slug =
+                pending.businessName.toLowerCase().replace(/[^a-z0-9-]/g, "") +
+                "-" +
+                Math.floor(Math.random() * 1000);
+              const created = await createTenant(pending.businessName, slug);
+              if (!created?.id) throw new Error("Gagal membuat workspace baru.");
+              const subdomain2 =
+                pending.businessName.toLowerCase().replace(/[^a-z0-9-]/g, "") +
+                "-" +
+                Math.floor(Math.random() * 9000 + 1000);
+              const retryRes = await request<any>(
+                "/sites",
+                {
+                  method: "POST",
+                  headers: { "X-Tenant-ID": created.id.toString() },
+                  body: JSON.stringify({
+                    name: pending.businessName,
+                    template_id: pending.templateId || "TEMPLATE_DYNAMIC",
+                    subdomain: subdomain2,
+                    language: pending.language || "id",
+                  }),
+                },
+                token
+              );
+              siteId = retryRes.data.id;
+              tenantId = created.id;
+            } else {
+              throw err;
+            }
           }
+          localStorage.setItem(PENDING_SITE_KEY, JSON.stringify({
+            businessName: pending.businessName,
+            siteId,
+            tenantId,
+          }));
         }
         // 2. Restore the AI-generated content from localStorage (saved before login)
         // PENTING: pending.previewContent itu konten mentah dari AI/stream — bisa ada
@@ -274,7 +323,10 @@ function PublicWizardContent() {
 
           // 1) Upload gambar draft yang sempat disimpan di IndexedDB sebelum
           //    user diarahkan login (blob URL tidak selamat melewati redirect).
-          const draftMat = await materializeDraftMedia(pending.previewContent);
+          const draftMat = await materializeDraftMedia(
+            pending.previewContent,
+            pending.previewMediaOriginals ?? {}
+          );
           // 2) Materialize blob URL preview lokal (jalur tanpa redirect) bila ada.
           //    Fallback ke gambar AI asli (previewDesignToken tidak punya content, tapi
           //    pending.previewContent sebelum edit tidak tersimpan terpisah).
@@ -316,7 +368,9 @@ function PublicWizardContent() {
         localStorage.removeItem(PENDING_KEY);
         localStorage.removeItem(WIZARD_RESUME_KEY);
         localStorage.removeItem("webjoz_login_redirect");
-        localStorage.removeItem(SAVE_LOCK_KEY); // release lock after successful save
+        localStorage.removeItem(PENDING_SITE_KEY);
+        localStorage.removeItem(SAVE_ATTEMPTS_KEY);
+        releaseLock(localStorage, SAVE_LOCK_KEY); // release lock after successful save
         void clearAllDraftMedia();
 
         // Redirect langsung ke editor website yang baru dibuat
@@ -335,13 +389,12 @@ function PublicWizardContent() {
         setAutoSaveError(msg);
         setAutoSaving(false);
         setPendingSave(false);
-        localStorage.removeItem(SAVE_LOCK_KEY); // release lock so user can retry
-        // Clear wizard keys so a failed save doesn't loop back to /create on next login
-        localStorage.removeItem(PENDING_KEY);
-        localStorage.removeItem(WIZARD_RESUME_KEY);
-        localStorage.removeItem("webjoz_pending_upgrade_site");
+        releaseLock(localStorage, SAVE_LOCK_KEY);
+        // Hanya putus redirect login agar tidak berputar balik ke /create.
+        // PENDING_KEY, PENDING_SITE_KEY, dan media draft SENGAJA dipertahankan untuk "Coba Lagi".
         localStorage.removeItem("webjoz_login_redirect");
-        void clearAllDraftMedia();
+      } finally {
+        window.clearInterval(heartbeat);
       }
     };
 
@@ -366,6 +419,10 @@ function PublicWizardContent() {
 
   // ── Error state after failed auto-save ───────────────────────────────────
   if (autoSaveError) {
+    const attempts = Number(
+      typeof window !== "undefined" ? localStorage.getItem(SAVE_ATTEMPTS_KEY) || "0" : "0"
+    );
+    const canRetry = attempts < MAX_SAVE_ATTEMPTS;
     return (
       <div
         className="min-h-screen text-white flex flex-col items-center justify-center gap-6 px-6"
@@ -373,23 +430,38 @@ function PublicWizardContent() {
       >
         <div className="text-center space-y-3 max-w-sm">
           <p className="text-4xl">😔</p>
-          <p className="text-white font-bold text-lg">Gagal menyimpan website</p>
+          <p className="text-white font-bold text-lg">{t("dashboard.create.saveFailedTitle")}</p>
           <p className="text-slate-400 text-sm">{autoSaveError}</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-3 flex-wrap justify-center">
+          {canRetry && (
+            <button
+              onClick={() => {
+                // reset state lalu picu ulang efek simpan (toggle agar dependency berubah)
+                setAutoSaveError("");
+                setPendingSave(false);
+                setTimeout(() => setPendingSave(true), 0);
+              }}
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition-all"
+            >
+              {t("dashboard.create.retrySave")}
+            </button>
+          )}
           <button
             onClick={() => {
               localStorage.removeItem(PENDING_KEY);
               localStorage.removeItem(WIZARD_RESUME_KEY);
               localStorage.removeItem("webjoz_pending_upgrade_site");
               localStorage.removeItem("webjoz_login_redirect");
+              localStorage.removeItem(PENDING_SITE_KEY);
+              localStorage.removeItem(SAVE_ATTEMPTS_KEY);
               void clearAllDraftMedia();
               setAutoSaveError("");
               router.push("/create");
             }}
             className="px-5 py-2.5 rounded-xl border border-slate-600 text-slate-300 text-sm hover:bg-slate-800 transition-all"
           >
-            Buat Ulang Website
+            {t("dashboard.create.recreateSite")}
           </button>
           <button
             onClick={() => {
@@ -397,12 +469,14 @@ function PublicWizardContent() {
               localStorage.removeItem(WIZARD_RESUME_KEY);
               localStorage.removeItem("webjoz_pending_upgrade_site");
               localStorage.removeItem("webjoz_login_redirect");
+              localStorage.removeItem(PENDING_SITE_KEY);
+              localStorage.removeItem(SAVE_ATTEMPTS_KEY);
               void clearAllDraftMedia();
               router.push("/dashboard/sites");
             }}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition-all"
+            className="px-5 py-2.5 rounded-xl border border-slate-600 text-slate-300 text-sm hover:bg-slate-800 transition-all"
           >
-            Ke Dashboard
+            {t("dashboard.create.goDashboard")}
           </button>
         </div>
       </div>

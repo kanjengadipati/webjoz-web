@@ -18,17 +18,18 @@ export const TOUCH_EDIT_QUERY = "(hover: none), (max-width: 767px)";
  */
 export const ENABLE_TOUCH_EDIT_MENU = false;
 
-export function useTouchEditMode(): boolean {
+export function useTouchEditMode(anchorRef?: React.RefObject<HTMLElement | null>): boolean {
   const [touchMode, setTouchMode] = useState(false);
   useEffect(() => {
     if (!ENABLE_TOUCH_EDIT_MENU) return;
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia(TOUCH_EDIT_QUERY);
+    const win = (anchorRef?.current?.ownerDocument?.defaultView ?? (typeof window !== "undefined" ? window : null)) as (Window & typeof globalThis) | null;
+    if (!win || !win.matchMedia) return;
+    const mq = win.matchMedia(TOUCH_EDIT_QUERY);
     const update = () => setTouchMode(mq.matches);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
-  }, []);
+  }, [anchorRef]);
   return touchMode;
 }
 

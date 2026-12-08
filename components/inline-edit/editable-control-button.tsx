@@ -43,7 +43,7 @@ export function EditableControlButton({
 }: EditableControlButtonProps) {
   const isEN = language === "en";
   const containerRef = useRef<HTMLSpanElement>(null);
-  const touchMode = useTouchEditMode();
+  const touchMode = useTouchEditMode(containerRef);
   const [touchMenuOpen, setTouchMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setTouchMenuOpen(false), []);
 

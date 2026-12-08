@@ -8,6 +8,8 @@ import {
   getSocialPlatformDef,
   SOCIAL_PLATFORMS,
 } from "../social-platforms";
+import { ownerWin, outsideDocs } from "@/lib/frame-dom";
+import { normalizeWebUrl } from "@/lib/safe-url";
 
 export interface SocialLinkItem {
   platform: string;
@@ -46,32 +48,28 @@ export default function InlineSocialEditor({
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [editingPlatform, setEditingPlatform] = useState("");
   const [editingUrl, setEditingUrl] = useState("");
+  const [urlError, setUrlError] = useState<string | null>(null);
   const [isCustomPlatform, setIsCustomPlatform] = useState(false);
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const urlInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Close popover when clicking outside or pressing Escape
+  // Close popover when clicking outside or pressing Escape (pantau dokumen iframe + induk)
   useEffect(() => {
     if (activeIndex === null && !isAddingNew) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
-        closePopover();
-      }
+    const docs = outsideDocs(popoverRef.current);
+    const handleClickOutside = (e: Event) => {
+      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) closePopover();
     };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        closePopover();
-      }
-    };
-
-    const doc = popoverRef.current?.ownerDocument ?? document;
-    doc.addEventListener("mousedown", handleClickOutside);
-    doc.addEventListener("keydown", handleKeyDown);
+    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") closePopover(); };
+    docs.forEach((d) => {
+      d.addEventListener("pointerdown", handleClickOutside);
+      d.addEventListener("keydown", handleKeyDown as EventListener);
+    });
     return () => {
-      doc.removeEventListener("mousedown", handleClickOutside);
-      doc.removeEventListener("keydown", handleKeyDown);
+      docs.forEach((d) => {
+        d.removeEventListener("pointerdown", handleClickOutside);
+        d.removeEventListener("keydown", handleKeyDown as EventListener);
+      });
     };
   }, [activeIndex, isAddingNew]);
 
@@ -80,8 +78,8 @@ export default function InlineSocialEditor({
   // Ensure popover stays within horizontal viewport and scrolls into view if near screen bottom
   useEffect(() => {
     if (showPopover && popoverRef.current) {
+      const win = ownerWin(popoverRef.current);
       const rect = popoverRef.current.getBoundingClientRect();
-      const win = popoverRef.current.ownerDocument?.defaultView ?? window;
       if (rect.right > win.innerWidth - 16) {
         popoverRef.current.style.left = "auto";
         popoverRef.current.style.right = "0px";
@@ -89,6 +87,15 @@ export default function InlineSocialEditor({
       popoverRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [showPopover]);
+
+  // Lepas status "mengedit" bila komponen di-unmount saat popover terbuka.
+  const showPopoverRef = useRef(false);
+  showPopoverRef.current = showPopover;
+  const onEditingStateChangeRef = useRef(onEditingStateChange);
+  onEditingStateChangeRef.current = onEditingStateChange;
+  useEffect(() => () => {
+    if (showPopoverRef.current) onEditingStateChangeRef.current?.(false);
+  }, []);
 
   const openEdit = (index: number, e: React.MouseEvent) => {
     e.preventDefault();
@@ -127,6 +134,7 @@ export default function InlineSocialEditor({
   const closePopover = () => {
     setActiveIndex(null);
     setIsAddingNew(false);
+    setUrlError(null);
     onEditingStateChange?.(false);
   };
 
@@ -135,10 +143,13 @@ export default function InlineSocialEditor({
     e?.stopPropagation();
 
     const platformName = (editingPlatform || "instagram").trim();
-    let url = (editingUrl || "").trim();
-    if (url && !/^https?:\/\//i.test(url)) {
-      url = "https://" + url;
+    const normalized = normalizeWebUrl(editingUrl); // "" kosong, null tidak valid, selain itu http(s)
+    if (!normalized) {
+      setUrlError(isEN ? "Enter a valid http(s) URL." : "Masukkan URL http(s) yang valid.");
+      return;
     }
+    setUrlError(null);
+    const url = normalized;
 
     let updated = [...links];
     if (isAddingNew) {
@@ -373,10 +384,14 @@ export default function InlineSocialEditor({
                 ref={urlInputRef}
                 type="text"
                 value={editingUrl}
-                onChange={(e) => setEditingUrl(e.target.value)}
+                onChange={(e) => {
+                  setEditingUrl(e.target.value);
+                  if (urlError) setUrlError(null);
+                }}
                 placeholder="https://instagram.com/akun"
                 className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-background outline-none focus:border-primary/80 focus:ring-1 focus:ring-primary/20"
               />
+              {urlError && <p role="alert" className="mt-1 text-[11px] text-red-500">{urlError}</p>}
             </div>
 
             {/* Footer Buttons */}

@@ -42,7 +42,10 @@
     "test:wizard-font-storage": "node --test --experimental-strip-types scripts/wizard-font-storage.test.mjs",
     "test:variant-eligibility": "node --test --experimental-strip-types scripts/variant-eligibility.test.mjs",
     "test:showcase-archetypes": "node --test --experimental-strip-types scripts/showcase-archetypes.test.mjs",
-    "test:responsive-sections": "npx playwright test tests/showcase-responsive.unauthed.spec.ts --project=unauthed --workers=2"
+    "test:responsive-sections": "npx playwright test tests/showcase-responsive.unauthed.spec.ts --project=unauthed --workers=2",
+    "test:frame-dom": "node --test --experimental-strip-types scripts/frame-dom.test.mjs",
+    "test:inline-edit-libs": "node --test --experimental-strip-types scripts/inline-edit-libs.test.mjs",
+    "test:save-lock": "node --test --experimental-strip-types scripts/save-lock.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

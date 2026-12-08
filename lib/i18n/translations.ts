@@ -546,6 +546,12 @@ export interface Translations {
       upgrade: string;
       settings: string;
     };
+    create: {
+      saveFailedTitle: string;
+      retrySave: string;
+      recreateSite: string;
+      goDashboard: string;
+    };
     toast: {
       loginRequired: string;
       imagesUploadFailed: string;
@@ -4785,6 +4791,12 @@ export const translations: Record<Locale, Translations> = {
         billing: "Riwayat Tagihan",
         upgrade: "Upgrade Paket",
         settings: "Pengaturan",
+      },
+      create: {
+        saveFailedTitle: "Gagal menyimpan website",
+        retrySave: "Coba Lagi",
+        recreateSite: "Buat Ulang Website",
+        goDashboard: "Ke Dashboard",
       },
       toast: {
         loginRequired: "Daftar atau login dulu untuk menyimpan & edit website kamu.",
@@ -9605,6 +9617,12 @@ export const translations: Record<Locale, Translations> = {
         billing: "Billing History",
         upgrade: "Upgrade Plan",
         settings: "Settings",
+      },
+      create: {
+        saveFailedTitle: "Failed to save website",
+        retrySave: "Try Again",
+        recreateSite: "Recreate Website",
+        goDashboard: "Go to Dashboard",
       },
       toast: {
         loginRequired: "Please sign in or register first to save & edit your website.",

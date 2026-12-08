@@ -10,12 +10,11 @@ export { InlineItemList, InlineSortableItem, arrayMove, useRepeaterItemActions }
 export type { InlineItemListProps, InlineSortableItemProps } from "./inline-item-toolbar";
 export { InlineIcon } from "./inline-icon";
 export type { InlineIconProps } from "./inline-icon";
-export { InlineSocialLinks } from "./inline-social-links";
-export type { InlineSocialLinksProps, SocialLinkItem } from "./inline-social-links";
 export { InlineEmbed } from "./inline-embed";
 export type { InlineEmbedProps } from "./inline-embed";
 
 import React, { useState, useEffect, useRef } from "react";
+import { ownerDoc, ownerWin } from "@/lib/frame-dom";
 import { useI18n } from "@/lib/i18n/context";
 import { Camera, Link2, Check, X, Loader2, Pencil } from "lucide-react";
 import { AiRefreshIcon, SparkleGenAI } from "webjoz-ui";
@@ -235,9 +234,9 @@ export function InlineText({
     if (!multiline || !isEditorMode) return;
     const el = elementRef.current;
     const wrapper = wrapperRef.current;
-    if (!el || !wrapper || typeof document === "undefined") return;
+    if (!el || !wrapper) return;
     try {
-      const range = document.createRange();
+      const range = ownerDoc(el).createRange();
       range.selectNodeContents(el);
       const textRect = range.getBoundingClientRect();
       const wrapperRect = wrapper.getBoundingClientRect();
@@ -256,12 +255,13 @@ export function InlineText({
     measureTextRightOffset();
   }, [measureTextRightOffset, value, isFocused]);
 
-  // Dismiss badge saat scroll
+  // Dismiss badge saat scroll (pantau window dokumen tempat elemen berada; iframe ≠ window induk)
   useEffect(() => {
     if (!badgeRevealed) return;
+    const win = ownerWin(wrapperRef.current);
     const handleDismiss = () => setBadgeRevealed(false);
-    window.addEventListener("scroll", handleDismiss, { passive: true, capture: true });
-    return () => window.removeEventListener("scroll", handleDismiss, { capture: true });
+    win.addEventListener("scroll", handleDismiss, { passive: true, capture: true });
+    return () => win.removeEventListener("scroll", handleDismiss, { capture: true });
   }, [badgeRevealed]);
 
   const hasValue =
@@ -332,8 +332,8 @@ export function InlineText({
 
       el.focus();
       try {
-        const range = document.createRange();
-        const sel = window.getSelection();
+        const range = doc.createRange();
+        const sel = doc.getSelection();
         range.selectNodeContents(el);
         range.collapse(false);
         sel?.removeAllRanges();

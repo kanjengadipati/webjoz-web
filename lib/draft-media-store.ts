@@ -16,11 +16,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { uploadImageFile } from "@/components/file-upload";
 import { getMediaOriginal } from "@/lib/media-originals";
+import { isBlobUrl, isPendingMediaRef, pendingMediaId, PENDING_MEDIA_PREFIX } from "@/lib/media-url";
+import { mapLimit } from "@/lib/map-limit";
+
+export { PENDING_MEDIA_PREFIX };
 
 const DB_NAME = "webjoz_draft_media";
 const DB_VERSION = 1;
 const STORE = "media";
-export const PENDING_MEDIA_PREFIX = "pending-media:";
 
 interface MediaRecord {
   id: string;
@@ -126,14 +129,16 @@ async function getAllKeys(db: IDBDatabase): Promise<string[]> {
 
 /** Bersihkan semua media draft (mis. setelah simpan sukses atau mulai draft baru). */
 export async function clearAllDraftMedia(): Promise<void> {
+  let db: IDBDatabase | null = null;
   try {
-    const db = await openDb();
+    db = await openDb();
     const tx = db.transaction(STORE, "readwrite");
     tx.objectStore(STORE).clear();
     await txDone(tx);
-    db.close();
   } catch {
     /* IndexedDB tidak tersedia / private mode — abaikan */
+  } finally {
+    db?.close();
   }
 }
 
@@ -141,6 +146,7 @@ export interface PersistDraftMediaResult {
   content: any;
   stored: number;
   skipped: number;
+  originals: Record<string, string>; // id → nilai asli (gambar AI)
 }
 
 /**
@@ -150,14 +156,14 @@ export interface PersistDraftMediaResult {
  */
 export async function persistDraftMedia(content: any): Promise<PersistDraftMediaResult> {
   if (!content || typeof content !== "object") {
-    return { content, stored: 0, skipped: 0 };
+    return { content, stored: 0, skipped: 0, originals: {} };
   }
 
   const blobs = new Set<string>();
   walkStrings(content, (v) => {
-    if (v.startsWith("blob:")) blobs.add(v);
+    if (isBlobUrl(v)) blobs.add(v);
   });
-  if (blobs.size === 0) return { content, stored: 0, skipped: 0 };
+  if (blobs.size === 0) return { content, stored: 0, skipped: 0, originals: {} };
 
   // Tulis dulu, baru buang record lama (di bawah): bila penulisan gagal di
   // tengah, draft sebelumnya tidak ikut hilang.
@@ -173,6 +179,7 @@ export async function persistDraftMedia(content: any): Promise<PersistDraftMedia
   let skipped = 0;
 
   const newIds = new Set<string>();
+  const originals: Record<string, string> = {};
 
   for (const blobUrl of blobs) {
     const original = getMediaOriginal(blobUrl);
@@ -191,6 +198,7 @@ export async function persistDraftMedia(content: any): Promise<PersistDraftMedia
       const id = makeId();
       await putRecord(db, { id, blob, original });
       newIds.add(id);
+      originals[id] = original;
       map.set(blobUrl, `${PENDING_MEDIA_PREFIX}${id}`);
       stored++;
     } catch {
@@ -212,7 +220,7 @@ export async function persistDraftMedia(content: any): Promise<PersistDraftMedia
   db?.close();
 
   const next = replaceStrings(content, (v) => map.get(v) ?? v);
-  return { content: next, stored, skipped };
+  return { content: next, stored, skipped, originals };
 }
 
 export interface MaterializeDraftMediaResult {
@@ -227,71 +235,55 @@ export interface MaterializeDraftMediaResult {
  * ulang (mis. API save gagal) tidak meng-upload gambar yang sama dua kali.
  * Sentinel yang blob/URL-nya tidak ditemukan akan di-strip menjadi "".
  */
-export async function materializeDraftMedia(content: any): Promise<MaterializeDraftMediaResult> {
+export async function materializeDraftMedia(
+  content: any,
+  fallbackOriginals: Record<string, string> = {},
+): Promise<MaterializeDraftMediaResult> {
   if (!content || typeof content !== "object") {
     return { content, uploaded: 0, failed: 0 };
   }
 
   const ids = new Set<string>();
-  walkStrings(content, (v) => {
-    if (v.startsWith(PENDING_MEDIA_PREFIX)) ids.add(v.slice(PENDING_MEDIA_PREFIX.length));
-  });
+  walkStrings(content, (v) => { if (isPendingMediaRef(v)) ids.add(pendingMediaId(v)); });
   if (ids.size === 0) return { content, uploaded: 0, failed: 0 };
 
   let db: IDBDatabase | null = null;
-  try {
-    db = await openDb();
-  } catch {
-    db = null;
-  }
+  try { db = await openDb(); } catch { db = null; }
 
   const map = new Map<string, string>();
   let uploaded = 0;
   let failed = 0;
 
-  for (const id of ids) {
-    const sentinel = `${PENDING_MEDIA_PREFIX}${id}`;
-    let original = "";
-    if (!db) {
-      map.set(sentinel, original);
-      failed++;
-      continue;
-    }
-    try {
-      const record = await getRecord(db, id);
-      if (!record) {
+  try {
+    await mapLimit([...ids], 3, async (id) => {
+      const sentinel = `${PENDING_MEDIA_PREFIX}${id}`;
+      let original = fallbackOriginals[id] ?? "";
+      if (!db) { map.set(sentinel, original); failed++; return; }
+      try {
+        const record = await getRecord(db, id);
+        if (!record) { map.set(sentinel, original); failed++; return; }
+        original = record.original ?? original;
+        if (record.url) { map.set(sentinel, record.url); return; }
+        if (!record.blob) { map.set(sentinel, original); failed++; return; }
+        const blob = record.blob;
+        const ext =
+          blob.type === "image/png" ? "png" :
+          blob.type === "image/webp" ? "webp" :
+          blob.type === "image/jpeg" ? "jpg" : "png";
+        const file = new File([blob], `draft-image.${ext}`, { type: blob.type || "image/png" });
+        const secureUrl = await uploadImageFile(file);
+        await putRecord(db, { ...record, url: secureUrl, original });
+        map.set(sentinel, secureUrl);
+        uploaded++;
+      } catch (err) {
+        console.warn("[materializeDraftMedia] Gagal upload sentinel:", id, err);
         map.set(sentinel, original);
         failed++;
-        continue;
       }
-      original = record.original ?? "";
-      if (record.url) {
-        map.set(sentinel, record.url);
-        continue;
-      }
-      if (!record.blob) {
-        map.set(sentinel, original);
-        failed++;
-        continue;
-      }
-      const blob = record.blob;
-      const ext =
-        blob.type === "image/png" ? "png" :
-        blob.type === "image/webp" ? "webp" :
-        blob.type === "image/jpeg" ? "jpg" : "png";
-      const file = new File([blob], `draft-image.${ext}`, { type: blob.type || "image/png" });
-      const secureUrl = await uploadImageFile(file);
-      await putRecord(db, { id, blob, url: secureUrl, original });
-      map.set(sentinel, secureUrl);
-      uploaded++;
-    } catch (err) {
-      console.warn("[materializeDraftMedia] Gagal upload sentinel:", id, err);
-      map.set(sentinel, original);
-      failed++;
-    }
+    });
+  } finally {
+    db?.close();
   }
-
-  db?.close();
 
   const next = replaceStrings(content, (v) => map.get(v) ?? v);
   return { content: next, uploaded, failed };
@@ -301,6 +293,6 @@ export async function materializeDraftMedia(content: any): Promise<MaterializeDr
 export function stripPendingMedia<T = any>(content: T): T {
   if (!content) return content;
   return replaceStrings(content, (v) =>
-    v.startsWith(PENDING_MEDIA_PREFIX) || v.startsWith("blob:") ? "" : v
+    isPendingMediaRef(v) || isBlobUrl(v) ? "" : v
   ) as T;
 }

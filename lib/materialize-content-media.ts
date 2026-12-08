@@ -14,10 +14,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { uploadImageFile } from "@/components/file-upload";
 import { getMediaOriginal } from "@/lib/media-originals";
+import { isBlobUrl } from "@/lib/media-url";
 
 function collectBlobUrlsWithPaths(node: any, path: string[] = [], out: Map<string, string[]> = new Map()): Map<string, string[]> {
   if (typeof node === "string") {
-    if (node.startsWith("blob:")) {
+    if (isBlobUrl(node)) {
       out.set(node, [...path]);
     }
     return out;
@@ -59,7 +60,7 @@ export function collectBlobUrls(content: any): string[] {
  */
 export function sanitizeContentMedia<T = any>(content: T): T {
   if (!content) return content;
-  return replaceStrings(content, (v) => (v.startsWith("blob:") ? getMediaOriginal(v) : v)) as T;
+  return replaceStrings(content, (v) => (isBlobUrl(v) ? getMediaOriginal(v) : v)) as T;
 }
 
 export interface MaterializeResult {
@@ -140,7 +141,7 @@ export async function materializeContentMedia(content: any, originalContent?: an
       }
       if (originalContent) {
         const originalVal = getValueByPath(originalContent, path);
-        if (typeof originalVal === "string" && originalVal && !originalVal.startsWith("blob:")) {
+        if (typeof originalVal === "string" && originalVal && !isBlobUrl(originalVal)) {
           fallbackMap.set(blobUrl, originalVal);
         }
       }
@@ -148,7 +149,7 @@ export async function materializeContentMedia(content: any, originalContent?: an
   }
 
   const newContent = replaceStrings(content, (v) => {
-    if (v.startsWith("blob:")) {
+    if (isBlobUrl(v)) {
       if (urlMap.has(v)) return urlMap.get(v)!;
       if (fallbackMap.has(v)) return fallbackMap.get(v)!;
       return ""; // strip if no fallback

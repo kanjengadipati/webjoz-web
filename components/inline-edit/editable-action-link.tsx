@@ -10,6 +10,7 @@ import {
   startInlineEdit,
   useTouchEditMode,
 } from "./touch-edit-menu";
+import { ownerDoc } from "@/lib/frame-dom";
 
 export interface EditableActionLinkProps
   extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -40,7 +41,7 @@ export function EditableActionLink({
 }: EditableActionLinkProps) {
   const isEN = language === "en";
   const containerRef = useRef<HTMLSpanElement>(null);
-  const touchMode = useTouchEditMode();
+  const touchMode = useTouchEditMode(containerRef);
   const [touchMenuOpen, setTouchMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setTouchMenuOpen(false), []);
 
@@ -76,16 +77,15 @@ export function EditableActionLink({
   const triggerOpenLink = () => {
     setTouchMenuOpen(false);
     if (!href) return;
-    if (target === "_blank") {
-      window.open(href, "_blank", "noopener");
+    const doc = ownerDoc(containerRef.current);
+    const inFrame = doc !== document; // preview wizard
+    if (target === "_blank" || (inFrame && !href.startsWith("#"))) {
+      window.open(href, "_blank", "noopener,noreferrer");
       return;
     }
     if (href.startsWith("#")) {
-      const targetEl = document.getElementById(href.slice(1));
-      if (targetEl) {
-        targetEl.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
+      doc.getElementById(href.slice(1))?.scrollIntoView({ behavior: "smooth" });
+      return; // anchor tidak ada: jangan navigasi
     }
     window.location.href = href;
   };

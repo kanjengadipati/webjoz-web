@@ -1186,8 +1186,11 @@ export function SiteWizard({
       // Simpan gambar hasil edit (blob) ke IndexedDB supaya tidak hilang saat
       // redirect login. Kalau IndexedDB tidak tersedia, blob di-strip dan teks
       // tetap tersimpan.
+      let mediaOriginals: Record<string, string> = {};
       try {
-        contentToSave = (await persistDraftMedia(contentToSave)).content;
+        const persisted = await persistDraftMedia(contentToSave);
+        contentToSave = persisted.content;
+        mediaOriginals = persisted.originals;
       } catch {
         contentToSave = sanitizeContentMedia(contentToSave);
       }
@@ -1207,6 +1210,7 @@ export function SiteWizard({
           templateId: templateIdToSave,
           previewContent: contentToSave,
           previewDesignToken: tokenToSave,
+          previewMediaOriginals: mediaOriginals,
           logo_url: chat.brandLogoUrl || undefined,
           brandPalette: chat.brandLogoPalette || undefined,
           brandLogoThemeMode: chat.brandLogoThemeMode || undefined,

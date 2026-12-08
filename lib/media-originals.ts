@@ -8,12 +8,14 @@
 // Hanya di memori (hidup selama dokumen aktif). Untuk melewati redirect login,
 // nilai asli ikut disimpan di record IndexedDB (lihat draft-media-store.ts).
 
+import { isBlobUrl } from "@/lib/media-url";
+
 const originals = new Map<string, string>();
 
 /** Catat bahwa `blobUrl` menggantikan `previous`. Rantai blob->blob menyimpan nilai asli paling awal. */
 export function registerMediaOriginal(blobUrl: string, previous: unknown): void {
   const prev = typeof previous === "string" ? previous : "";
-  const root = prev.startsWith("blob:") ? originals.get(prev) ?? "" : prev;
+  const root = isBlobUrl(prev) ? originals.get(prev) ?? "" : prev;
   originals.set(blobUrl, root);
 }
 
@@ -23,7 +25,7 @@ export function getMediaOriginal(blobUrl: string): string {
 
 /** Revoke blob lama yang sudah diganti, lepas catatannya. */
 export function releaseMediaBlob(blobUrl: unknown): void {
-  if (typeof blobUrl !== "string" || !blobUrl.startsWith("blob:")) return;
+  if (!isBlobUrl(blobUrl)) return;
   try { URL.revokeObjectURL(blobUrl); } catch { /* ignore */ }
   originals.delete(blobUrl);
 }

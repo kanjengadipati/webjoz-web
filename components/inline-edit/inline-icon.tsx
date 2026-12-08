@@ -12,6 +12,7 @@ import {
 import { useI18n } from "@/lib/i18n/context";
 import { useEditCapabilities } from "@/components/sections/editor-chrome-context";
 import { inlineStrings } from "./inline-strings";
+import { ownerDoc, ownerWin, outsideDocs } from "@/lib/frame-dom";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Star, Zap, Shield, Award, Heart, CheckCircle, Clock, Globe, Users, TrendingUp,
@@ -55,13 +56,16 @@ export function InlineIcon({
 
   useEffect(() => {
     if (!open) return;
-    const rect = containerRef.current?.getBoundingClientRect();
+    const el = containerRef.current;
+    const win = ownerWin(el);
+    const rect = el?.getBoundingClientRect();
     if (rect) {
-      const left = Math.min(rect.left, window.innerWidth - 272);
-      const top = Math.min(rect.bottom + 8, window.innerHeight - 260);
+      const left = Math.min(rect.left, win.innerWidth - 272);
+      const top = Math.min(rect.bottom + 8, win.innerHeight - 260);
       setPos({ top: Math.max(8, top), left: Math.max(8, left) });
     }
-    const onDown = (e: MouseEvent) => {
+    const docs = outsideDocs(el);
+    const onDown = (e: Event) => {
       const target = e.target as Node;
       if (
         containerRef.current &&
@@ -71,14 +75,19 @@ export function InlineIcon({
         setOpen(false);
       }
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onScroll = () => setOpen(false);
+    docs.forEach((d) => {
+      d.addEventListener("pointerdown", onDown);
+      d.addEventListener("keydown", onKey as EventListener);
+    });
+    win.addEventListener("scroll", onScroll, { passive: true, capture: true });
     return () => {
-      document.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
+      docs.forEach((d) => {
+        d.removeEventListener("pointerdown", onDown);
+        d.removeEventListener("keydown", onKey as EventListener);
+      });
+      win.removeEventListener("scroll", onScroll, { capture: true });
     };
   }, [open]);
 
@@ -100,14 +109,18 @@ export function InlineIcon({
         }}
         title={s("changeIcon")}
         aria-label={s("changeIcon")}
+        aria-haspopup="dialog"
+        aria-expanded={open}
         className="inline-flex items-center justify-center rounded-lg transition-all cursor-pointer hover:ring-2 hover:ring-primary/60 focus:outline-none focus:ring-2 focus:ring-primary"
       >
         {children}
       </button>
 
-      {open && typeof document !== "undefined" && createPortal(
+      {open && createPortal(
         <div
           ref={popoverRef}
+          role="dialog"
+          aria-label={s("changeIcon")}
           style={{ top: pos.top, left: pos.left }}
           className="fixed z-[9999] w-64 rounded-xl border border-border bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl p-2.5 space-y-2"
           onClick={(e) => e.stopPropagation()}
@@ -155,7 +168,7 @@ export function InlineIcon({
             })}
           </div>
         </div>,
-        document.body,
+        ownerDoc(containerRef.current).body,
       )}
     </div>
   );
