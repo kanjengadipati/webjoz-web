@@ -8,7 +8,7 @@
  * Pola penggunaan:
  *   import { heroStrings } from "./hero-strings";
  *   const s = heroStrings(language);
- *   <span>{s.availableForWork}</span>
+ *   <span>{s.trackRecord}</span>
  *
  * Untuk string yang sudah ada inline sebagai fallback InlineText (mis.
  * `defaultCta`), biarkan di file masing-masing — itu benar secara desain
@@ -16,8 +16,6 @@
  */
 
 export interface HeroStaticStrings {
-  /** Label availability pill di portrait-showcase, personal-billboard, chronology-badge */
-  availableForWork: string;
   /** Judul baris milestone di chronology-badge */
   trackRecord: string;
   /** Label atas grid karya di work-preview-strip */
@@ -64,7 +62,6 @@ export interface HeroStaticStrings {
 }
 
 const ID: HeroStaticStrings = {
-  availableForWork: "Penerimaan Mahasiswa Baru",
   trackRecord: "Profil kami",
   featuredWork: "Sekilas",
   getDirections: "Rute ke lokasi",
@@ -100,7 +97,6 @@ const ID: HeroStaticStrings = {
 };
 
 const EN: HeroStaticStrings = {
-  availableForWork: "Now Enrolling",
   trackRecord: "Our milestones",
   featuredWork: "At a Glance",
   getDirections: "Get directions",

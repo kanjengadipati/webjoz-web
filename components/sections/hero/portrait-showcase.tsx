@@ -26,6 +26,10 @@ export default function HeroPortraitShowcase({
   const [activeStatIdx, setActiveStatIdx] = useState<number | null>(null);
   const reduce = useReducedMotion();
   const s = heroStrings(language);
+  // Pil status hanya tampil bila konten memberinya teks. Dulu teksnya string tetap
+  // ("Penerimaan Mahasiswa Baru") sehingga tayang di semua situs; badge_text berisi
+  // "angka|label" adalah statistik, bukan pil.
+  const pillText = h.badge_text?.trim() && !h.badge_text.includes("|") ? h.badge_text.trim() : "";
   const hasSecondary = Boolean(h.cta_secondary_text?.trim() && h.cta_secondary_url?.trim());
 
   const rawStats = h.badge_text?.includes("|")
@@ -112,7 +116,7 @@ export default function HeroPortraitShowcase({
                 transition={{ duration: 2.4, repeat: reduce ? 0 : Infinity }}
                 style={{ width: 7, height: 7, borderRadius: "50%", background: "#4ade80", display: "inline-block", flexShrink: 0 }}
               />
-              {s.availableForWork}
+              {pillText}
             </span>
           </>
         ) : (

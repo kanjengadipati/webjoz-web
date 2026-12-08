@@ -1203,6 +1203,21 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     purposeLockRef.current = true;
 
     const hint = archetypeId && isKnownArchetype(archetypeId) ? archetypeId : "";
+
+    // Jika user mengganti pilihan jenis usaha, hapus bubble description sebelumnya
+    if (archetypeHintRef.current !== hint) {
+      if (activeTypingCancellerRef.current) {
+        activeTypingCancellerRef.current();
+        activeTypingCancellerRef.current = null;
+      }
+      setMessages((prev) => {
+        const kindChipsIdx = prev.findIndex((m) => m.widget === "business-kind-chips");
+        if (kindChipsIdx === -1) return prev;
+        return prev.slice(0, kindChipsIdx + 1);
+      });
+      setIsAiTyping(false);
+    }
+
     setArchetypeHint(hint);
     archetypeHintRef.current = hint;
 
@@ -1224,6 +1239,31 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const handleSelectPurpose = (purpose: SitePurpose, subGoal?: PortfolioGoal) => {
     if (purposeLockRef.current) return;
     purposeLockRef.current = true;
+
+    // Jika user mengganti pilihan (bukan pilihan pertama), hapus semua messages
+    // setelah purpose-chips widget dan reset state downstream agar chat bersih.
+    if (sitePurposeRef.current !== null && sitePurposeRef.current !== purpose) {
+      // Batalkan animasi typing yang sedang berjalan
+      if (activeTypingCancellerRef.current) {
+        activeTypingCancellerRef.current();
+        activeTypingCancellerRef.current = null;
+      }
+      setMessages((prev) => {
+        const purposeChipsIdx = prev.findIndex((m) => m.widget === "purpose-chips");
+        if (purposeChipsIdx === -1) return prev;
+        return prev.slice(0, purposeChipsIdx + 1);
+      });
+      // Reset semua state downstream
+      setArchetypeHint("");
+      archetypeHintRef.current = "";
+      setPortfolioGoal("hire");
+      portfolioGoalRef.current = "hire";
+      setEntityState({ value: null, source: null });
+      entityRef.current = null;
+      entitySourceRef.current = null;
+      setIsAiTyping(false);
+    }
+
     setSitePurpose(purpose);
     sitePurposeRef.current = purpose;
 
@@ -1332,7 +1372,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       );
     } else {
       typeMessage(
-        `${pickVariant(nameAckVariants)} ${t("dashboard.wizard.purposePrompt", "Untuk apa website ini?")}`,
+        t("dashboard.wizard.purposePrompt", "Untuk apa website ini?"),
         () => {
           setMessages((prev) => [
             ...prev,

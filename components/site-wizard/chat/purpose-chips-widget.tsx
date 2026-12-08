@@ -63,7 +63,7 @@ export function PurposeChipsWidget({
   onSelect,
 }: PurposeChipsWidgetProps) {
   const [clickedPurpose, setClickedPurpose] = React.useState<SitePurpose | null>(null);
-  const locked = isLocked || clickedPurpose !== null;
+  const locked = isLocked;
   const activeSelected = selectedPurpose ?? clickedPurpose;
 
   return (
@@ -115,7 +115,7 @@ export function PersonalSubgoalChipsWidget({
   onSelect: (goal: PortfolioGoal) => void;
 }) {
   const [clickedGoal, setClickedGoal] = React.useState<PortfolioGoal | null>(null);
-  const locked = isLocked || clickedGoal !== null;
+  const locked = isLocked;
   const activeGoal = selectedGoal ?? clickedGoal;
 
   return (
@@ -189,7 +189,7 @@ export function BusinessKindChipsWidget({
   onSelect: (archetypeId: string) => void;
 }) {
   const [clicked, setClicked] = React.useState<string | null>(null);
-  const locked = isLocked || clicked !== null;
+  const locked = isLocked;
   const active = clicked ?? selectedKind;
 
   const options: { id: string; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [

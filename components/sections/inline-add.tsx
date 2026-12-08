@@ -48,21 +48,41 @@ export function InlineAddTile({
     [onClick]
   );
 
-  // Tile kartu yang jatuh ke baris grid sendiri (semua sel baris sebelumnya
-  // terisi) hanya tombol tambah yang tersembunyi: jangan sisakan ruang 160px+.
+  // Tile kartu yang jatuh ke barisnya sendiri hanya tombol tambah yang
+  // tersembunyi: jangan sisakan ruang 160px+. Tile sering dibungkus <div> sendiri
+  // (mis. <div class="flex justify-center">, timeline/tim/milestone), jadi naik
+  // lewat pembungkus yang hanya berisi tile ini sebelum membandingkan posisinya
+  // dengan saudara sebelumnya.
   const cardRef = useRef<HTMLDivElement>(null);
   const [ownRow, setOwnRow] = useState(false);
   useLayoutEffect(() => {
     const el = cardRef.current;
-    const parent = el?.parentElement;
-    if (!el || !parent) return;
+    if (!el || !el.parentElement) return;
+    const rowItem = (): HTMLElement => {
+      let node: HTMLElement = el;
+      for (let i = 0; i < 3; i++) {
+        const parent = node.parentElement;
+        if (
+          !parent ||
+          node.previousElementSibling ||
+          parent.childElementCount > 1 ||
+          parent.tagName === "SECTION"
+        ) {
+          break;
+        }
+        node = parent;
+      }
+      return node;
+    };
     const check = () => {
-      const prev = el.previousElementSibling as HTMLElement | null;
-      setOwnRow(!!prev && el.offsetTop >= prev.offsetTop + prev.offsetHeight / 2);
+      const item = rowItem();
+      const prev = item.previousElementSibling as HTMLElement | null;
+      setOwnRow(!!prev && item.offsetTop >= prev.offsetTop + prev.offsetHeight / 2);
     };
     check();
     const observer = new ResizeObserver(check);
-    observer.observe(parent);
+    const host = rowItem().parentElement ?? el.parentElement;
+    if (host) observer.observe(host);
     return () => observer.disconnect();
   });
 

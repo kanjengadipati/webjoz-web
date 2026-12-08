@@ -351,7 +351,7 @@ export function WorksAddTile({
 
       {showUrlInput && (
         <div
-          className="flex items-center gap-1.5 p-1 bg-slate-900/95 border border-white/20 rounded-full shadow-2xl backdrop-blur-md max-w-[92%] w-64 sm:w-72 pointer-events-auto absolute"
+          className="flex items-center gap-1.5 p-1 bg-slate-900/95 border border-white/20 rounded-full shadow-2xl backdrop-blur-md max-w-[92%] w-64 sm:w-72 pointer-events-auto"
           onClick={stop}
           onPointerDown={stop}
           onTouchStart={stop}
@@ -401,7 +401,7 @@ export function WorksAddTile({
         </div>
       )}
 
-      <div className="flex items-center gap-1.5">
+      <div className={`flex flex-wrap items-center justify-center gap-1.5 ${showUrlInput ? "hidden" : ""}`}>
         <button
           type="button"
           onClick={(e) => { stop(e); random(); }}

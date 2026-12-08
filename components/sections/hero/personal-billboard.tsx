@@ -27,6 +27,10 @@ export default function HeroPersonalBillboard({
   const [activeStatIdx, setActiveStatIdx] = useState<number | null>(null);
   const reduce = useReducedMotion();
   const s = heroStrings(language);
+  // Pil status hanya tampil bila konten memberinya teks. Dulu teksnya string tetap
+  // ("Penerimaan Mahasiswa Baru") sehingga tayang di semua situs; badge_text berisi
+  // "angka|label" adalah statistik, bukan pil.
+  const pillText = h.badge_text?.trim() && !h.badge_text.includes("|") ? h.badge_text.trim() : "";
   const hasSecondary = Boolean(h.cta_secondary_text?.trim() && h.cta_secondary_url?.trim());
 
   const rawStats = h.badge_text?.includes("|")
@@ -257,7 +261,7 @@ export default function HeroPersonalBillboard({
               transition={{ duration: 2.4, repeat: reduce ? 0 : Infinity }}
               style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--dt-primary)", display: "inline-block", flexShrink: 0 }}
             />
-            {s.availableForWork}
+            {pillText}
           </span>
         </motion.div>
 
