@@ -36,3 +36,4 @@ yarn-error.log*
 *.mov
 *.webm
 *.avi
+next-env.d.ts

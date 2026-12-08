@@ -210,7 +210,9 @@ export function inferArchetypeFromText(text: string): ArchetypeId {
     )
   )
     return "retail_catalog";
+  if (has(/\b(yayasan\s+pendidikan|pendidikan|sekolah|pesantren|universitas|institut|akademi|komunitas|organisasi|koperasi)\b/)) return "institution_org";
   if (has(/\b(yayasan|ngo|donasi|zakat|wakaf|infaq|sedekah|komunitas sosial|lembaga amal|relawan)\b/)) return "nonprofit_cause";
+
   if (has(/\b(masjid|gereja|sekolah|pesantren|universitas|institut|akademi|komunitas|organisasi|koperasi)\b/)) return "institution_org";
   if (has(/\b(influencer|konten kreator|content creator|youtuber|tiktoker|selebgram|personal brand|coach pribadi|mentor publik)\b/)) return "personal_brand_creator";
   if (has(/\b(portfolio|portofolio|fotografer|photographer|videografer|desainer|designer|ilustrator|developer|dev|freelance|arsitek|penulis|engineer)\b/)) return "portfolio_individual";
