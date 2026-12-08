@@ -168,6 +168,7 @@ export function InlineIcon({
             })}
           </div>
         </div>,
+        // eslint-disable-next-line react-hooks/refs -- portal butuh node dokumen pemilik saat render
         ownerDoc(containerRef.current).body,
       )}
     </div>

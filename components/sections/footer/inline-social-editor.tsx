@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
 import { useI18n } from "@/lib/i18n/context";
-import { Plus, X, Trash2, Check, ExternalLink, Globe } from "lucide-react";
+import { Plus, X, Trash2, Check, Globe } from "lucide-react";
 import {
   SocialIcon,
   SocialPlatformSelect,
@@ -53,14 +53,33 @@ export default function InlineSocialEditor({
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const urlInputRef = useRef<HTMLInputElement | null>(null);
 
+  const closePopover = () => {
+    setActiveIndex(null);
+    setIsAddingNew(false);
+    setUrlError(null);
+    onEditingStateChange?.(false);
+  };
+
   // Close popover when clicking outside or pressing Escape (pantau dokumen iframe + induk)
   useEffect(() => {
     if (activeIndex === null && !isAddingNew) return;
     const docs = outsideDocs(popoverRef.current);
     const handleClickOutside = (e: Event) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) closePopover();
+      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
+        setActiveIndex(null);
+        setIsAddingNew(false);
+        setUrlError(null);
+        onEditingStateChange?.(false);
+      }
     };
-    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") closePopover(); };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveIndex(null);
+        setIsAddingNew(false);
+        setUrlError(null);
+        onEditingStateChange?.(false);
+      }
+    };
     docs.forEach((d) => {
       d.addEventListener("pointerdown", handleClickOutside);
       d.addEventListener("keydown", handleKeyDown as EventListener);
@@ -71,7 +90,7 @@ export default function InlineSocialEditor({
         d.removeEventListener("keydown", handleKeyDown as EventListener);
       });
     };
-  }, [activeIndex, isAddingNew]);
+  }, [activeIndex, isAddingNew, onEditingStateChange]);
 
   const showPopover = activeIndex !== null || isAddingNew;
 
@@ -90,9 +109,9 @@ export default function InlineSocialEditor({
 
   // Lepas status "mengedit" bila komponen di-unmount saat popover terbuka.
   const showPopoverRef = useRef(false);
-  showPopoverRef.current = showPopover;
   const onEditingStateChangeRef = useRef(onEditingStateChange);
-  onEditingStateChangeRef.current = onEditingStateChange;
+  useEffect(() => { showPopoverRef.current = showPopover; }, [showPopover]);
+  useEffect(() => { onEditingStateChangeRef.current = onEditingStateChange; }, [onEditingStateChange]);
   useEffect(() => () => {
     if (showPopoverRef.current) onEditingStateChangeRef.current?.(false);
   }, []);
@@ -129,13 +148,6 @@ export default function InlineSocialEditor({
     setEditingUrl("https://instagram.com/");
 
     setTimeout(() => urlInputRef.current?.focus(), 50);
-  };
-
-  const closePopover = () => {
-    setActiveIndex(null);
-    setIsAddingNew(false);
-    setUrlError(null);
-    onEditingStateChange?.(false);
   };
 
   const handleSave = (e?: React.FormEvent) => {

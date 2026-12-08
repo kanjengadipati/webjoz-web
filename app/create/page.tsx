@@ -62,8 +62,6 @@ function PublicWizardContent() {
     [dtParam]
   );
 
-  const [activeReferralCode, setActiveReferralCode] = useState<string>("");
-
   useEffect(() => {
     preloadMoodSvgs();
     captureAttributionParams();
@@ -81,10 +79,6 @@ function PublicWizardContent() {
   useEffect(() => {
     if (refParam && typeof window !== "undefined") {
       localStorage.setItem("webjoz_referral_code", refParam);
-      setActiveReferralCode(refParam);
-    } else if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("webjoz_referral_code");
-      if (saved) setActiveReferralCode(saved);
     }
   }, [refParam]);
 

@@ -65,6 +65,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const [initialChipsCount, setInitialChipsCount] = useState(0);
   const [isInitialTyping, setIsInitialTyping] = useState(true);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+  const focusInputOnDesktop = () => {
+    if (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches) return;
+    inputRef.current?.focus();
+  };
   const chatEndRef = useRef<HTMLDivElement>(null);
   const subTypeRef = useRef<HTMLDivElement>(null);
 
@@ -240,7 +244,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         t("dashboard.wizard.micPermissionDenied", "Izin mikrofon diperlukan untuk merekam suara. Silakan aktifkan izin mikrofon pada browser Anda."),
         "info"
       );
-      setTimeout(() => inputRef.current?.focus(), 80);
+      setTimeout(() => focusInputOnDesktop(), 80);
     };
 
     // Triggered when audio stream is established and server is ready to listen
@@ -424,7 +428,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         t("dashboard.wizard.sttNoVoiceDetected", "Tidak ada suara yang terdeteksi. Silakan coba lagi atau ketik deskripsi Anda secara langsung."),
         "info"
       );
-      setTimeout(() => inputRef.current?.focus(), 80);
+      setTimeout(() => focusInputOnDesktop(), 80);
       return;
     }
 
@@ -485,7 +489,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setIsMicConnecting(false);
     setIsRecording(false);
     setRecordingDuration(0);
-    setTimeout(() => inputRef.current?.focus(), 80);
+    setTimeout(() => focusInputOnDesktop(), 80);
   };
 
   const hasAskedNameConfirmRef = useRef(false);
@@ -650,7 +654,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   // Auto-focus input immediately so user can type without waiting
   useEffect(() => {
     if (!isAiTyping && (chatStage === "name" || chatStage === "description")) {
-      window.setTimeout(() => inputRef.current?.focus(), 0);
+      window.setTimeout(() => focusInputOnDesktop(), 0);
     }
   }, [isAiTyping, chatStage]);
 
@@ -1227,7 +1231,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         typeMessage(descriptionPromptForPurpose(purpose, resolvedSubGoal), () => {
           setChatStage("description");
           purposeLockRef.current = false;
-          setTimeout(() => inputRef.current?.focus(), 80);
+          setTimeout(() => focusInputOnDesktop(), 80);
         });
       }, 300);
       return;
@@ -1256,7 +1260,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       typeMessage(descriptionPromptForPurpose(purpose, undefined), () => {
         setChatStage("description");
         purposeLockRef.current = false;
-        setTimeout(() => inputRef.current?.focus(), 80);
+        setTimeout(() => focusInputOnDesktop(), 80);
       });
     }, 300);
   };
@@ -1816,7 +1820,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       ]);
       setTimeout(() => {
         typeMessage(t("dashboard.wizard.nameChangePrompt", "Baik, silakan ketik nama bisnis yang ingin Anda gunakan:"), () => {
-          setTimeout(() => inputRef.current?.focus(), 80);
+          setTimeout(() => focusInputOnDesktop(), 80);
         });
       }, 400);
     }
