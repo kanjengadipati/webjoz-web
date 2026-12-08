@@ -33,14 +33,10 @@ import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
 import { AudioProcessingCard } from "./audio-processing-card";
 import { useToast } from "@/components/toast-provider";
 import { buildFullContent } from "@/lib/build-full-content";
-import { materializeContentMedia, sanitizeContentMedia } from "@/lib/materialize-content-media";
-import { persistDraftMedia } from "@/lib/draft-media-store";
-import { releaseAllMediaBlobs } from "@/lib/media-originals";
+import { trackAdEvent } from "@/lib/ad-tracking";
 import { SiteWizardProps, PreviewData } from "./types";
 import { PENDING_KEY, MOOD_OPTIONS, INITIAL_MESSAGE } from './constants';
 import { applyBrandPalette } from "@/lib/apply-brand-palette";
-import { trackAdEvent } from "@/lib/ad-tracking";
-import { uploadImageFile } from "@/components/file-upload";
 import {
   clearCustomFontStorage,
   loadCustomFontStorage,
@@ -75,7 +71,6 @@ import {
   savePendingUpgradeDraft,
 } from "./wizard-persistence";
 import type { WizardResumeSnapshot } from "./wizard-persistence";
-import { encodeSiteId } from "@/lib/sqids";
 import { WizardUpgradeModal } from "./wizard-upgrade-modal";
 import { useWizardChat } from "./use-wizard-chat";
 import { useWizardPreview } from "./use-wizard-preview";
@@ -93,6 +88,7 @@ import { BusinessDetailsSheet } from "./business-details-sheet";
 import { LoadingModal } from "./loading-modal";
 import { buildLoadingChecklist } from "./constants";
 import { buildWizardSnapshot } from "./wizard-snapshot";
+import { goToEditorOrSave } from "./wizard-save";
 import { WizardErrorModal } from "./error-modal";
 import { RecommendationDropdown } from "./recommendation-dropdown";
 import { WizardSuccessToast } from "./success-toast";
@@ -991,220 +987,27 @@ export function SiteWizard({
   };
 
   const handleGoToEditor = async () => {
-    if (isSavingRef.current) return; // prevent double-click / race condition
-    isSavingRef.current = true;
-    trackAdEvent("save_clicked", {
-      business_type: chat.businessTypeRef.current || chat.businessType,
-      business_sub_type: chat.businessSubTypeRef.current || chat.businessSubType,
-      mood: chat.moodRef.current || chat.mood,
-    });
-
-    // Simpan token yang sama persis dengan yang dirender preview.
     const renderedToken: Record<string, any> | null | undefined =
       (preview.previewState === "result" ? themeDraft.previewToken : null) ??
       preview.previewData?.design_token;
-
-    if (!token) {
-      isSavingRef.current = false;
-      let contentToSave = preview.previewData?.content || preview.streamedSections;
-      // Simpan gambar hasil edit (blob) ke IndexedDB supaya tidak hilang saat
-      // redirect login. Kalau IndexedDB tidak tersedia, blob di-strip dan teks
-      // tetap tersimpan.
-      try {
-        contentToSave = (await persistDraftMedia(contentToSave)).content;
-      } catch {
-        contentToSave = sanitizeContentMedia(contentToSave);
-      }
-      const tokenToSave = renderedToken || preview.streamedDesignToken;
-      const templateIdToSave = preview.previewData?.template_id || preview.streamedTemplateId || (preview.streamedDesignToken as any)?.template_id || selectTemplate(chat.businessSubType || chat.businessType);
-
-      try {
-        localStorage.setItem(PENDING_KEY, JSON.stringify({
-          businessName: chat.businessName,
-          businessType: chat.businessType,
-          businessSubType: chat.businessSubType,
-          description: chat.description,
-          whatsapp: chat.whatsapp || "",
-          service_area: chat.serviceArea || "",
-          mood: chat.mood || "",
-          language: chat.siteLanguageRef.current ?? chat.siteLanguage ?? "id",
-          templateId: templateIdToSave,
-          previewContent: contentToSave,
-          previewDesignToken: tokenToSave,
-          logo_url: chat.brandLogoUrl || undefined,
-          brandPalette: chat.brandLogoPalette || undefined,
-          brandLogoThemeMode: chat.brandLogoThemeMode || undefined,
-          savedAt: Date.now(),
-        }));
-        localStorage.setItem("webjoz_login_redirect", "/create?action=save");
-      } catch { /* storage quota */ }
-
-      if (onNeedAuth) {
-        onNeedAuth();
-      } else {
-        router.push(`/login?redirect=${encodeURIComponent("/create?action=save")}`);
-      }
-      return;
-    }
-
-    try {
-      let tenantId: number | string | null = activeTenantId;
-      if (mode === "public" && resolveBusinessTenant) {
-        tenantId = await resolveBusinessTenant(chat.businessName);
-      } else if (!tenantId && mode === "public" && createTenant) {
-        const slug = generateSlug(chat.businessName);
-        const created = await createTenant(chat.businessName, slug);
-        if (created?.id) tenantId = created.id;
-        else throw new Error("Gagal membuat workspace.");
-      }
-      if (!tenantId) throw new Error("Workspace tidak ditemukan.");
-
-      const subdomain = generateSubdomain(chat.businessName);
-
-      const createRes = await request<any>(
-        "/sites",
-        {
-          method: "POST",
-          headers: { "X-Tenant-ID": tenantId.toString() },
-          body: JSON.stringify({
-            name: chat.businessName,
-            template_id: preview.previewData?.template_id || selectTemplate(chat.businessSubType || chat.businessType),
-            subdomain,
-            language: chat.siteLanguageRef.current ?? chat.siteLanguage ?? "id",
-            // v2 taxonomy — dipakai editor untuk menandai varian yang cocok.
-            // Tanpa ini /sites/:id mengembalikan archetype kosong dan endpoint
-            // variant-eligibility tidak pernah dipanggil.
-            business_archetype: chat.archetypeRef.current || chat.archetype || undefined,
-            business_industry_id: chat.industryIdRef.current || chat.industryId || undefined,
-            business_industry_custom: chat.industryCustom || undefined,
-          }),
-        },
-        token
-      );
-      if (createRes.status !== "success") throw new Error(createRes.message);
-      const siteId = createRes.data.id;
-
-      if (preview.previewData) {
-        let logoForSave = chat.brandLogoUrl;
-        if (logoForSave?.startsWith("data:")) {
-          try {
-            const blob = dataUrlToBlob(logoForSave);
-            const ext = blob.type === "image/svg+xml" ? "svg"
-              : blob.type === "image/webp" ? "webp"
-                : blob.type === "image/jpeg" ? "jpg"
-                  : "png";
-            logoForSave = await uploadImageFile(
-              new File([blob], `brand-logo.${ext}`, { type: blob.type || "image/png" }),
-              { maxWidth: 512, maxHeight: 512 }
-            );
-          } catch (uploadErr) {
-            console.error("[wizard] failed to upload logo to storage before save", uploadErr);
-            logoForSave = null;
-            pushToast(
-              t(
-                "dashboard.wizard.theme.logoUploadFailed",
-                "Logo gagal diunggah ke penyimpanan dan dilewati."
-              ),
-              "info"
-            );
-          }
-        }
-
-        const baseTypo = preview.previewHistory[preview.historyIndex]?.design_token?.typography;
-        const typography = await persistCustomFonts(
-          renderedToken?.typography,
-          baseTypo,
-          (slot) => pushToast(
-            t("dashboard.wizard.theme.fontUploadFailed",
-              "Font {slot} gagal diunggah dan dikembalikan ke font bawaan.",
-              { slot: slot === "heading" ? t("dashboard.wizard.theme.slotHeading", "judul") : t("dashboard.wizard.theme.slotBody", "isi") }),
-            "info"
-          )
-        );
-        const finalDesignToken = typography
-          ? { ...renderedToken, typography }
-          : renderedToken;
-
-        // Materialize blob URL preview lokal → Cloudinary secure_url (sekali).
-        // Fallback ke streamedSections (gambar AI asli) kalau upload gagal.
-        const matResult = await materializeContentMedia(preview.previewData.content, preview.streamedSections);
-        if (matResult.failed > 0) {
-          console.warn(
-            "[wizard] Beberapa gambar gagal di-upload, fallback ke gambar AI:",
-            matResult.failed,
-            matResult.failedPaths ?? []
-          );
-          pushToast(
-            t("dashboard.wizard.imageUploadFailed",
-              "{n} foto gagal diunggah dan diganti foto bawaan. Kamu bisa menggantinya lagi di editor.",
-              { n: String(matResult.failed) }) +
-            (matResult.failedPaths?.length ? ` — ${matResult.failedPaths.join(", ")}` : ""),
-            "info"
-          );
-        }
-        const contentForSave = matResult.content;
-
-        const enrichedContent = buildFullContent(
-          { content: contentForSave, design_token: finalDesignToken, logo_url: logoForSave },
-          chat.businessName, chat.businessSubType || chat.businessType, chat.description, chat.whatsapp
-        );
-        if (logoForSave && !logoForSave.startsWith("data:")) {
-          if (enrichedContent.header) enrichedContent.header.logo_url = logoForSave;
-          if (enrichedContent.seo) enrichedContent.seo.favicon_url = logoForSave;
-        }
-        await request(
-          `/sites/${siteId}/content`,
-          {
-            method: "PUT",
-            headers: { "X-Tenant-ID": tenantId.toString() },
-            body: JSON.stringify({
-              content: enrichedContent,
-              design_token: finalDesignToken,
-            }),
-          },
-          token
-        );
-      }
-
-      localStorage.removeItem(PENDING_KEY);
-      savedAndNavigatingRef.current = true;
-      clearWizardSnapshot();
-      clearCustomFontStorage();
-      // Simpan sukses = tidak ada lagi edit yang belum tersimpan.
-      preview.clearEditHistory();
-      preview.setHasUnsavedEdits(false);
-      // Semua blob preview sudah diunggah/di-materialize & snapshot dibersihkan:
-      // aman melepas seluruh object URL agar memori tidak menumpuk.
-      releaseAllMediaBlobs();
-      trackAdEvent("site_saved", {
-        business_type: chat.businessTypeRef.current || chat.businessType,
-        business_sub_type: chat.businessSubTypeRef.current || chat.businessSubType,
-        mood: chat.moodRef.current || chat.mood,
-      });
-      router.push(`/dashboard/sites/${encodeSiteId(siteId)}`);
-    } catch (err: any) {
-      if (err.statusCode === 403 && err.code === "ERR_SITE_LIMIT") {
-        // Save pending upgrade draft snapshot to localStorage so it's 100% recoverable
-        savePendingUpgradeDraft({
-          businessName: chat.businessName,
-          businessType: chat.businessType,
-          businessSubType: chat.businessSubType,
-          description: chat.description,
-          whatsapp: chat.whatsapp,
-          serviceArea: chat.serviceArea,
-          mood: chat.mood,
-          templateId: preview.previewData?.template_id || "TEMPLATE_DYNAMIC",
-          previewContent: preview.previewData?.content,
-          previewDesignToken: renderedToken,
-          savedAt: Date.now(),
-        });
-        isSavingRef.current = false;
-        setShowUpgradeModal(true);
-        return;
-      }
-      isSavingRef.current = false; // allow retry on generic error
-      pushToast(err.message || "Terjadi kesalahan. Silakan coba lagi.", "error");
-    }
+    await goToEditorOrSave({
+      token,
+      mode,
+      activeTenantId,
+      createTenant,
+      resolveBusinessTenant,
+      onNeedAuth,
+      router,
+      t,
+      pushToast,
+      chat,
+      preview,
+      themeDraft,
+      renderedToken,
+      isSavingRef,
+      savedAndNavigatingRef,
+      setShowUpgradeModal,
+    });
   };
 
   const handleDetailsSheetSave = (whatsapp: string, serviceArea: string, extra?: { sellingPoints?: string[]; tagline?: string; proof?: string; email?: string }) => {
