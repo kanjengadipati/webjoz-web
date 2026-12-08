@@ -2386,7 +2386,7 @@ export function SiteWizard({
             }
 
             if (m.widget === "mood-chips") {
-              const isLocked = chat.chatStage !== "mood" || Boolean(chat.mood);
+              const isLocked = chat.chatStage !== "mood";
               const moodKeyMapChips: Record<string, string> = {
                 "clean-modern": "modernClean",
                 "warm-earthy":  "warmVintage",
