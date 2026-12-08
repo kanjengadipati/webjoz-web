@@ -89,9 +89,9 @@ export default function ProfessionalLinks({
   const tiles: Tile[] = [];
 
   if (c.email || isEditorMode)
-    tiles.push({ icon: Mail,  label: "Email",    value: c.email  || "nama@email.com", href: `mailto:${c.email || ""}`, primary: true });
+    tiles.push({ icon: Mail,  label: "Email",    value: c.email  || "nama@email.com", href: c.email ? `mailto:${c.email}` : "#", primary: true });
   if (c.phone || isEditorMode)
-    tiles.push({ icon: Phone, label: isEN ? "Phone / WhatsApp" : "Telepon / WhatsApp", value: c.phone || "+62 ...", href: `https://wa.me/${(c.phone || "").replace(/\D/g, "")}` });
+    tiles.push({ icon: Phone, label: isEN ? "Phone / WhatsApp" : "Telepon / WhatsApp", value: c.phone || "+62 ...", href: (c.phone || "").replace(/\D/g, "") ? `https://wa.me/${(c.phone || "").replace(/\D/g, "")}` : "#" });
   if (cvUrl || isEditorMode)
     tiles.push({ icon: FileText, label: cvLabel || (isEN ? "Download CV" : "Unduh CV"), value: isEN ? "Resume / CV" : "Resume / CV", href: cvUrl || "#" });
 

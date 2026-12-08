@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback } from "react";
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useEditorChromeEnabled } from "./editor-chrome-context";
 
@@ -48,6 +48,24 @@ export function InlineAddTile({
     [onClick]
   );
 
+  // Tile kartu yang jatuh ke baris grid sendiri (semua sel baris sebelumnya
+  // terisi) hanya tombol tambah yang tersembunyi: jangan sisakan ruang 160px+.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [ownRow, setOwnRow] = useState(false);
+  useLayoutEffect(() => {
+    const el = cardRef.current;
+    const parent = el?.parentElement;
+    if (!el || !parent) return;
+    const check = () => {
+      const prev = el.previousElementSibling as HTMLElement | null;
+      setOwnRow(!!prev && el.offsetTop >= prev.offsetTop + prev.offsetHeight / 2);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(parent);
+    return () => observer.disconnect();
+  });
+
   // Structural "add item" chrome is not part of the wizard's inline-edit scope.
   const chromeEnabled = useEditorChromeEnabled();
   if (!chromeEnabled) return null;
@@ -55,6 +73,7 @@ export function InlineAddTile({
   if (variant === "card" && !compact) {
     return (
       <div
+        ref={cardRef}
         role="button"
         tabIndex={0}
         title={label}
@@ -72,6 +91,7 @@ export function InlineAddTile({
           background: "transparent",
           color: "var(--dt-text, currentColor)",
           ...style,
+          ...(ownRow ? { minHeight: 0, height: "2.75rem", padding: "0 1rem", flexDirection: "row" as const } : null),
         }}
       >
         {/* Subtle Ghost Plus Icon Circle */}

@@ -841,6 +841,8 @@ const WAFloatingButton: React.FC<{
   }
 
   if (!hasWa) {
+    // Pengunjung tidak boleh melihat tombol mati: hanya editor yang menampilkannya.
+    if (!fullEditor) return null;
     // Show disabled WA button / pill — visible but not clickable until phone is set
     if (effectiveType === "whatsapp_pill") {
       return (

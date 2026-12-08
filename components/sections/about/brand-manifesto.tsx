@@ -12,7 +12,9 @@ export default function AboutBrandManifesto({
   isSelected,
   collapseSheetForInlineEdit,
   onEditingStateChange,
+  language,
 }: AboutVariantProps) {
+  const defaultCtaLabel = language === "en" ? "About Our Vision" : "Tentang Visi Kami";
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
 
   return (
@@ -140,8 +142,8 @@ export default function AboutBrandManifesto({
                 <InlineText
                   section="about"
                   fieldKey="cv_label"
-                  value={a.cv_label?.trim() || "Tentang Visi Kami"}
-                  placeholder="Tentang Visi Kami"
+                  value={a.cv_label?.trim() || defaultCtaLabel}
+                  placeholder={defaultCtaLabel}
                   onUpdateField={onUpdateField}
                   isEditorMode={isEditorMode}
                   isSelected={isSelected}
