@@ -14,6 +14,12 @@ export interface EntityState {
 export interface IndustryLite {
   id: string;
   archetype?: string;
+  /**
+   * Hanya ada untuk industri yang melayani dua jenis pemilik (mis. desain interior:
+   * freelancer = portofolio, PT = firma). Kunci = entitas pemilik, nilai = archetype.
+   * `archetype` di atas adalah nilai default.
+   */
+  archetype_by_entity?: Partial<Record<"individual" | "organization", string>>;
   rank?: number;
 }
 
@@ -47,6 +53,28 @@ export function toggleUserEntity(state: EntityState, picked: "individual" | "org
 
 const isIndividual = (i: IndustryLite) => isIndividualArchetype(i.archetype);
 
+/**
+ * Entitas adalah atribut pemilik situs, bukan industri. Industri dengan
+ * `archetype_by_entity` cocok untuk setiap pemilik yang terdaftar; industri lain
+ * mengikuti entitas dari archetype-nya.
+ */
+export function industryMatchesEntity(i: IndustryLite, entity: Entity): boolean {
+  if (!entity) return true;
+  const map = i.archetype_by_entity;
+  if (map && Object.keys(map).length > 0) return Boolean(map[entity]);
+  return entity === "individual" ? isIndividual(i) : !isIndividual(i);
+}
+
+/** Apakah industri melayani archetype ini (default atau salah satu archetype per entitas). */
+export function industryHasArchetype(i: IndustryLite, archetype?: string | null): boolean {
+  if (!archetype) return false;
+  return i.archetype === archetype || Object.values(i.archetype_by_entity ?? {}).includes(archetype);
+}
+
+/** Archetype yang dipakai industri untuk pemilik tertentu (default bila tak ada pemetaan). */
+export function archetypeForEntity(i: IndustryLite, entity: Entity): string | undefined {
+  return (entity && i.archetype_by_entity?.[entity]) || i.archetype;
+}
 /** Id bidang yang memuat industri tertentu, atau null bila tidak ditemukan. */
 export function groupIdOfIndustry(groups: GroupLite[], industryId?: string | null): string | null {
   if (!industryId) return null;
@@ -62,7 +90,7 @@ export function groupsForEntity<G extends GroupLite>(groups: G[], entity: Entity
   return groups.filter(
     (g) =>
       g.id === keepGroupId ||
-      g.industries.some((i) => (entity === "individual" ? isIndividual(i) : !isIndividual(i))),
+      g.industries.some((i) => industryMatchesEntity(i, entity)),
   );
 }
 
@@ -81,7 +109,7 @@ function rankForEntity<I extends IndustryLite>(list: I[], entity: Entity): Indus
   const sortRank = (a: I, b: I) => (a.rank ?? 99) - (b.rank ?? 99);
   const sorted = [...list].sort(sortRank);
   if (!entity) return { items: sorted, fallback: false };
-  const isMatch = (i: I) => (entity === "individual" ? isIndividual(i) : !isIndividual(i));
+  const isMatch = (i: I) => industryMatchesEntity(i, entity);
   const matched = sorted.filter(isMatch);
   const rest = sorted.filter((i) => !isMatch(i));
   return { items: [...matched, ...rest], fallback: matched.length === 0 };
@@ -117,7 +145,8 @@ export function buildSubTypeChips(args: {
       label,
       emoji: anyI.emoji ?? "🏷️",
       kind: "v2",
-      archetype: i.archetype,
+      // Archetype mengikuti pemilik: PT interior → firma, freelancer → portofolio.
+      archetype: archetypeForEntity(i, entity),
     };
   };
 

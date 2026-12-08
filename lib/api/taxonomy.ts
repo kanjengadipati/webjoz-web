@@ -50,7 +50,13 @@ export interface ResolvedTaxonomy {
 /** One industry entry from the v2 catalog. */
 export interface TaxonomyV2Industry {
   id: string;
+  /** Default archetype. */
   archetype: string;
+  /**
+   * Only for industries that serve both owner types (e.g. interior design):
+   * owner entity → archetype. Entity belongs to the site owner, not the industry.
+   */
+  archetype_by_entity?: Partial<Record<"individual" | "organization", string>>;
   label: string;
   label_id: string;
   label_en: string;

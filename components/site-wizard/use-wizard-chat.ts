@@ -2,8 +2,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { INITIAL_MESSAGE, NAME_ACK_VARIANTS, NAME_CONFIRM_VARIANTS, DESCRIPTION_PROMPT, DESCRIPTION_SKIP_KEYWORD, DESCRIPTION_INFERENCE_HIGH, DESCRIPTION_INFERENCE_MEDIUM, DESCRIPTION_INFERENCE_NONE, MOOD_OPTIONS } from "./constants";
-import { PURPOSE_OPTIONS, PERSONAL_SUB_OPTIONS } from "./chat/purpose-chips-widget";
+import { INITIAL_MESSAGE, NAME_ACK_VARIANTS, NAME_CONFIRM_VARIANTS, DESCRIPTION_PROMPT, DESCRIPTION_SKIP_KEYWORD, DESCRIPTION_INFERENCE_HIGH, DESCRIPTION_INFERENCE_MEDIUM, DESCRIPTION_INFERENCE_NONE } from "./constants";
 
 const INITIAL_MESSAGE_WORDS = INITIAL_MESSAGE.split(" ");
 import { capitalizeWords, pickVariant, isLikelyGibberish, extractLocationFromDescription, generateDescriptionFromBusinessName } from "./helpers";
@@ -65,10 +64,6 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const [initialChipsCount, setInitialChipsCount] = useState(0);
   const [isInitialTyping, setIsInitialTyping] = useState(true);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
-  const focusInputOnDesktop = () => {
-    if (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches) return;
-    inputRef.current?.focus();
-  };
   const chatEndRef = useRef<HTMLDivElement>(null);
   const subTypeRef = useRef<HTMLDivElement>(null);
 
@@ -244,7 +239,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         t("dashboard.wizard.micPermissionDenied", "Izin mikrofon diperlukan untuk merekam suara. Silakan aktifkan izin mikrofon pada browser Anda."),
         "info"
       );
-      setTimeout(() => focusInputOnDesktop(), 80);
+      setTimeout(() => inputRef.current?.focus(), 80);
     };
 
     // Triggered when audio stream is established and server is ready to listen
@@ -428,7 +423,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         t("dashboard.wizard.sttNoVoiceDetected", "Tidak ada suara yang terdeteksi. Silakan coba lagi atau ketik deskripsi Anda secara langsung."),
         "info"
       );
-      setTimeout(() => focusInputOnDesktop(), 80);
+      setTimeout(() => inputRef.current?.focus(), 80);
       return;
     }
 
@@ -489,7 +484,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setIsMicConnecting(false);
     setIsRecording(false);
     setRecordingDuration(0);
-    setTimeout(() => focusInputOnDesktop(), 80);
+    setTimeout(() => inputRef.current?.focus(), 80);
   };
 
   const hasAskedNameConfirmRef = useRef(false);
@@ -654,7 +649,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   // Auto-focus input immediately so user can type without waiting
   useEffect(() => {
     if (!isAiTyping && (chatStage === "name" || chatStage === "description")) {
-      window.setTimeout(() => focusInputOnDesktop(), 0);
+      window.setTimeout(() => inputRef.current?.focus(), 0);
     }
   }, [isAiTyping, chatStage]);
 
@@ -889,11 +884,6 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         });
     }
 
-    const displayText = lang === "en" ? "🇬🇧 English" : "🇮🇩 Indonesia";
-    setMessages((prev) => [
-      ...prev,
-    ]);
-
     setChatStage("mood");
     setTimeout(() => {
       typeMessage(t("dashboard.wizard.selectMoodPrompt", "Website Anda nanti mau tampil seperti apa?"), () => {
@@ -912,23 +902,6 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setMood(selectedMood);
     setInputValue("");
 
-    const moodItem = MOOD_OPTIONS.find((m) => m.value === selectedMood);
-    const moodKeyMap: Record<string, string> = {
-      "clean-modern": "modernClean",
-      "warm-earthy": "warmVintage",
-      "bold-vibrant": "playfulFun",
-      "dark-premium": "elegantLuxury",
-      "bold-dark": "boldEnergetic",
-      "retro": "retro",
-      "futuristic": "futuristic",
-    };
-    const moodKey = moodItem ? moodKeyMap[moodItem.value] : undefined;
-    const translatedMoodLabel = moodKey ? t(`dashboard.wizard.moods.${moodKey}`, moodItem?.label ?? selectedMood) : (moodItem?.label ?? selectedMood);
-    const displayText = moodItem ? `${moodItem.emoji} ${translatedMoodLabel}` : selectedMood;
-
-    setMessages((prev) => [
-      ...prev,
-    ]);
     continueToBrandLogo();
   };
 
@@ -1177,17 +1150,11 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setSitePurpose(purpose);
     sitePurposeRef.current = purpose;
 
-    const purposeOpt = PURPOSE_OPTIONS.find((o) => o.value === purpose);
-    const purposeIconName = purposeOpt?.icon.displayName ?? purposeOpt?.icon.name ?? undefined;
-
-    let displayText = "";
+    // Jawaban pengguna tidak lagi jadi bubble: chip tujuan tetap tampil (terkunci,
+    // pilihan tersorot) sehingga riwayat chat cukup dari widget itu sendiri.
     if (purpose === "personal") {
       if (!subGoal) {
-        // User klik "Pribadi" tapi belum pilih sub-goal → inject user bubble + AI bubble sub-goal
-        displayText = t("dashboard.wizard.purposePersonal", "Pribadi");
-        setMessages((prev) => [
-          ...prev,
-            ]);
+        // User klik "Pribadi" tapi belum pilih sub-goal → tampilkan AI bubble sub-goal
         setTimeout(() => {
           typeMessage(
             t("dashboard.wizard.purposePersonalSubPrompt", "Fokus utama website pribadi Anda?"),
@@ -1215,23 +1182,12 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       setEntityState({ value: "individual", source: "user" });
       entityRef.current = "individual";
       entitySourceRef.current = "user";
-      const goalLabels: Record<PortfolioGoal, string> = {
-        hire: t("dashboard.wizard.purposePersonalHire", "Cari Kerja"),
-        clients: t("dashboard.wizard.purposePersonalClients", "Freelance & Klien"),
-        both: t("dashboard.wizard.purposePersonalBrand", "Personal Brand"),
-      };
-      displayText = goalLabels[resolvedGoal];
-      const subOpt = PERSONAL_SUB_OPTIONS.find((o) => o.goal === resolvedGoal);
-      const subIconName = subOpt?.icon.displayName ?? subOpt?.icon.name ?? undefined;
-      setMessages((prev) => [
-        ...prev,
-      ]);
       const resolvedSubGoal = subGoal;
       setTimeout(() => {
         typeMessage(descriptionPromptForPurpose(purpose, resolvedSubGoal), () => {
           setChatStage("description");
           purposeLockRef.current = false;
-          setTimeout(() => focusInputOnDesktop(), 80);
+          setTimeout(() => inputRef.current?.focus(), 80);
         });
       }, 300);
       return;
@@ -1239,28 +1195,20 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       setEntityState({ value: null, source: null });
       entityRef.current = null;
       entitySourceRef.current = null;
-      displayText = t("dashboard.wizard.purposeOther", "Lainnya");
     } else {
-      setEntityState({ value: "organization", source: "user" });
+      // "Usaha" / "Profil perusahaan" / "Instansi" hanya petunjuk entitas, bukan fakta:
+      // seorang freelancer pun bisa mengeklik "Usaha". Hanya toggle manual di picker
+      // yang bernilai "user"; deskripsi yang AI baca boleh mengoreksi petunjuk ini.
+      setEntityState({ value: "organization", source: "inferred" });
       entityRef.current = "organization";
-      entitySourceRef.current = "user";
-      const orgLabels: Record<"business" | "company_profile" | "institution", string> = {
-        business: t("dashboard.wizard.purposeBusiness", "Usaha"),
-        company_profile: t("dashboard.wizard.purposeCompany", "Profil perusahaan"),
-        institution: t("dashboard.wizard.purposeInstitution", "Instansi"),
-      };
-      displayText = orgLabels[purpose];
+      entitySourceRef.current = "inferred";
     }
-
-    setMessages((prev) => [
-      ...prev,
-    ]);
 
     setTimeout(() => {
       typeMessage(descriptionPromptForPurpose(purpose, undefined), () => {
         setChatStage("description");
         purposeLockRef.current = false;
-        setTimeout(() => focusInputOnDesktop(), 80);
+        setTimeout(() => inputRef.current?.focus(), 80);
       });
     }, 300);
   };
@@ -1820,7 +1768,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       ]);
       setTimeout(() => {
         typeMessage(t("dashboard.wizard.nameChangePrompt", "Baik, silakan ketik nama bisnis yang ingin Anda gunakan:"), () => {
-          setTimeout(() => focusInputOnDesktop(), 80);
+          setTimeout(() => inputRef.current?.focus(), 80);
         });
       }, 400);
     }
@@ -1901,6 +1849,16 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     const sanitizeMessages = (msgs: typeof snap.messages) => {
       let portfolioGoalSeen = false;
       return msgs.filter((m) => {
+        // Draf lama menyimpan jawaban tujuan/mood/bahasa sebagai bubble pengguna;
+        // kini jawaban itu tampil lewat chip terkunci, jadi bubble lama dibuang
+        // agar tidak muncul dobel.
+        if (
+          m.sender === "user" &&
+          (m.purposeIcon || m.moodValue || m.id.startsWith("user-purpose-") ||
+            m.text === "🇬🇧 English" || m.text === "🇮🇩 Indonesia")
+        ) {
+          return false;
+        }
         if (m.id === "user-portfolio-goal") {
           if (portfolioGoalSeen) return false;
           portfolioGoalSeen = true;

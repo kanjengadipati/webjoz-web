@@ -102,6 +102,7 @@ import { PENDING_KEY, BUSINESS_TYPES, SUB_TYPES, MOOD_OPTIONS, INITIAL_MESSAGE }
 import {
   groupIdOfIndustry,
   groupsForEntity,
+  industryHasArchetype,
   industriesForEntity,
   buildSubTypeChips,
   toggleUserEntity,
@@ -1186,11 +1187,8 @@ export function SiteWizard({
       // Simpan gambar hasil edit (blob) ke IndexedDB supaya tidak hilang saat
       // redirect login. Kalau IndexedDB tidak tersedia, blob di-strip dan teks
       // tetap tersimpan.
-      let mediaOriginals: Record<string, string> = {};
       try {
-        const persisted = await persistDraftMedia(contentToSave);
-        contentToSave = persisted.content;
-        mediaOriginals = persisted.originals;
+        contentToSave = (await persistDraftMedia(contentToSave)).content;
       } catch {
         contentToSave = sanitizeContentMedia(contentToSave);
       }
@@ -1210,7 +1208,6 @@ export function SiteWizard({
           templateId: templateIdToSave,
           previewContent: contentToSave,
           previewDesignToken: tokenToSave,
-          previewMediaOriginals: mediaOriginals,
           logo_url: chat.brandLogoUrl || undefined,
           brandPalette: chat.brandLogoPalette || undefined,
           brandLogoThemeMode: chat.brandLogoThemeMode || undefined,
@@ -1858,12 +1855,14 @@ export function SiteWizard({
             }
 
             if (m.widget === "personal-subgoal-chips") {
-              const isLocked = chat.chatStage !== "personal-subgoal" || Boolean(chat.portfolioGoalMsgInserted);
+              // portfolioGoal punya nilai awal "hire", jadi tidak boleh dipakai sebagai
+              // penanda "sudah dipilih": kunci hanya mengikuti tahap chat.
+              const isLocked = chat.chatStage !== "personal-subgoal";
               return (
                 <PersonalSubgoalChipsWidget
                   key={m.id}
                   isLocked={isLocked}
-                  selectedGoal={isLocked ? chat.portfolioGoal : null}
+                  selectedGoal={isLocked && chat.sitePurpose === "personal" ? chat.portfolioGoal : null}
                   t={t}
                   onSelect={(goal) => !isLocked && chat.handleSelectPurpose("personal", goal)}
                 />
@@ -2028,7 +2027,7 @@ export function SiteWizard({
 
   // Hitung kandidat industri dari archetype (sebelum memutuskan perlu step Bidang atau tidak)
   const archetypeIndustries = (currentArchetype && taxonomyV2)
-    ? taxonomyV2.groups.flatMap((g) => g.industries).filter((i) => i.archetype === currentArchetype)
+    ? taxonomyV2.groups.flatMap((g) => g.industries).filter((i) => industryHasArchetype(i, currentArchetype))
     : [];
   const v1SubTypes = chat.businessType ? (dynamicSubTypes[chat.businessType] ?? []) : [];
   const totalCandidates = taxonomyV2
@@ -2353,7 +2352,7 @@ export function SiteWizard({
             }
 
             if (m.widget === "language-chips") {
-              const isLocked = chat.chatStage !== "language" || Boolean(chat.siteLanguage);
+              const isLocked = chat.chatStage !== "language";
               const langs = [
                 { value: "id" as const, label: "Indonesia", flag: "🇮🇩" },
                 { value: "en" as const, label: "English", flag: "🇬🇧" },
@@ -2466,7 +2465,7 @@ export function SiteWizard({
               const tcIndustryId = chat.industryIdRef.current || chat.industryId;
               // Hitung kandidat untuk threshold
               const tcArchIndustries = (tcArchetype && taxonomyV2)
-                ? taxonomyV2.groups.flatMap((g) => g.industries).filter((i) => i.archetype === tcArchetype)
+                ? taxonomyV2.groups.flatMap((g) => g.industries).filter((i) => industryHasArchetype(i, tcArchetype))
                 : [];
               const tcV1SubTypes = chat.businessType ? (dynamicSubTypes[chat.businessType] ?? []) : [];
               const tcTotal = taxonomyV2 ? (tcArchIndustries.length || tcV1SubTypes.length) : tcV1SubTypes.length;

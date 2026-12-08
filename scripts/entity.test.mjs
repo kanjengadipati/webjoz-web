@@ -123,3 +123,70 @@ test("entitas null (turunan AI) tidak menyaring: semua bidang dan industri tampi
 });
 
 
+
+// ── Entitas = atribut pemilik, bukan industri (archetype_by_entity) ─────────────
+import { industryMatchesEntity, archetypeForEntity, industryHasArchetype } from "../components/site-wizard/entity.ts";
+
+const interior = {
+  id: "creator.architect_interior",
+  archetype: "portfolio_individual",
+  archetype_by_entity: { individual: "portfolio_individual", organization: "professional_firm" },
+  rank: 5,
+};
+const photographer = { id: "creator.photographer", archetype: "portfolio_individual", rank: 3 };
+const branding = { id: "creative.branding", archetype: "professional_firm", rank: 1 };
+
+test("industryMatchesEntity: industri dua-pemilik cocok untuk keduanya", () => {
+  assert.equal(industryMatchesEntity(interior, "individual"), true);
+  assert.equal(industryMatchesEntity(interior, "organization"), true);
+  assert.equal(industryMatchesEntity(interior, null), true);
+  assert.equal(industryMatchesEntity(photographer, "organization"), false);
+  assert.equal(industryMatchesEntity(branding, "individual"), false);
+});
+
+test("archetypeForEntity: archetype mengikuti pemilik", () => {
+  assert.equal(archetypeForEntity(interior, "organization"), "professional_firm");
+  assert.equal(archetypeForEntity(interior, "individual"), "portfolio_individual");
+  assert.equal(archetypeForEntity(interior, null), "portfolio_individual");
+  assert.equal(archetypeForEntity(photographer, "organization"), "portfolio_individual");
+});
+
+test("industryHasArchetype: default atau archetype per entitas", () => {
+  assert.equal(industryHasArchetype(interior, "professional_firm"), true);
+  assert.equal(industryHasArchetype(interior, "portfolio_individual"), true);
+  assert.equal(industryHasArchetype(interior, "food_venue"), false);
+  assert.equal(industryHasArchetype(photographer, "professional_firm"), false);
+  assert.equal(industryHasArchetype(photographer, ""), false);
+});
+
+test("kasus 'Dekorasi Interior': pemilik organisasi melihat interior di antara yang cocok, dengan archetype firma", () => {
+  const creative = [{ id: "creative", industries: [branding, photographer, interior,
+    { id: "creative.drone", archetype: "professional_firm", rank: 2 }] }];
+  const r = buildSubTypeChips({ groups: creative, bidangId: "creative", entity: "organization", lang: "id" });
+  // cocok entitas (termasuk interior) dulu, perorangan murni terakhir
+  assert.deepEqual(r.items.map((i) => i.value),
+    ["creative.branding", "creative.drone", "creator.architect_interior", "creator.photographer"]);
+  const chip = r.items.find((i) => i.value === "creator.architect_interior");
+  assert.equal(chip.archetype, "professional_firm");
+  const solo = buildSubTypeChips({ groups: creative, bidangId: "creative", entity: "individual", lang: "id" });
+  assert.equal(solo.items.find((i) => i.value === "creator.architect_interior").archetype, "portfolio_individual");
+});
+
+test("groupsForEntity: bidang dengan industri dua-pemilik tampil untuk kedua entitas", () => {
+  const gs = [{ id: "creative", industries: [interior] }, { id: "food", industries: [{ id: "food.cafe", archetype: "food_venue" }] }];
+  assert.deepEqual(groupsForEntity(gs, "organization").map((g) => g.id), ["creative", "food"]);
+  assert.deepEqual(groupsForEntity(gs, "individual").map((g) => g.id), ["creative"]);
+});
+
+test("kontrak picker: untuk setiap (bidang, entitas) semua industri aktif tetap terjangkau", () => {
+  const sample = [{ id: "mix", industries: [
+    { id: "a", archetype: "portfolio_individual", rank: 1 },
+    { id: "b", archetype: "professional_firm", rank: 2 },
+    { id: "c", archetype: "food_venue", rank: 3 },
+    { id: "d", archetype: "portfolio_individual", archetype_by_entity: { individual: "portfolio_individual", organization: "professional_firm" }, rank: 4 },
+  ] }];
+  for (const entity of [null, "individual", "organization"]) {
+    const r = buildSubTypeChips({ groups: sample, bidangId: "mix", entity, lang: "id" });
+    assert.deepEqual([...r.items.map((i) => i.value)].sort(), ["a", "b", "c", "d"], `entitas ${entity}`);
+  }
+});
