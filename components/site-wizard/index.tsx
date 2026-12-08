@@ -77,6 +77,7 @@ import { useWizardPreview } from "./use-wizard-preview";
 import { useWizardDevice } from "./use-wizard-device";
 import { useWizardGenerate } from "./use-wizard-generate";
 import { useWizardSession } from "./use-wizard-session";
+import { useWizardActions } from "./use-wizard-actions";
 import { useThemeDraft } from "./use-theme-draft";
 import {
   isEmptyOverrides,
@@ -103,6 +104,7 @@ import { PreparingWebsiteLoader } from "./preparing-loader";
 import { WizardStepProgressBar } from "./chat/wizard-step-progress";
 import { WizardMessageList } from "./chat/wizard-message-list";
 import { WizardModals } from "./wizard-modals";
+import { WizardPreviewPane } from "./wizard-preview-pane";
 import { WizardResumeBanner } from "./chat/wizard-resume-banner";
 import { WizardChatFooter } from "./chat/wizard-chat-footer";
 import { WizardChatInput } from "./chat/wizard-chat-input";
@@ -672,372 +674,6 @@ export function SiteWizard({
   // router.back() melempar user ke entri history sebelumnya yang sering berupa
   // halaman stale/redirect (mis. /login via window.location.replace) → blank page.
   // `mode` membedakan jalur dashboard (/dashboard/sites/new) vs public (/create).
-  const handleBack = () => {
-    if (mode === "dashboard") {
-      router.push("/dashboard/sites");
-      return;
-    }
-    // mode public (/create) — kembali ke landing page.
-    router.push("/");
-  };
-
-  const handleLogoApplied = (
-    url: string,
-    paletteMap: Record<string, string>,
-    themeMode: "light" | "dark"
-  ) => {
-    chat.setBrandLogo(url, paletteMap, themeMode);
-    preview.setPreviewData((prev) =>
-      prev
-        ? {
-          ...prev,
-          content: {
-            ...prev.content,
-            header: { ...(prev.content?.header ?? {}), logo_url: url },
-            seo: { ...(prev.content?.seo ?? {}), favicon_url: url },
-          },
-        }
-        : prev
-    );
-  };
-
-  const handleBrandColorApplied = (
-    paletteMap: Record<string, string>,
-    themeMode: "light" | "dark"
-  ) => {
-    chat.setBrandLogo(chat.brandLogoUrl || "", paletteMap, themeMode);
-    preview.setStreamedDesignToken((prev: any) => ({
-      ...(prev || {}),
-      palette: { ...(prev?.palette || {}), ...paletteMap },
-      theme_mode: themeMode,
-    }));
-  };
-
-  const handleCancelGenerationError = () => {
-    generate.handleCancelGenerationError();
-    preview.setPreviewState("wireframe");
-    device.setMobileScreen("chat");
-  };
-
-  const handleRetryGeneration = () => {
-    device.setMobileScreen("loading");
-    generate.handleRetryGeneration(handleGenerate);
-  };
-
-  // runGenerate menjalankan stream tanpa mereset qualityRetryCountRef — dipakai
-  // oleh auto-retry kualitas. Setiap parameter default sekarang membaca dari ref
-  // (chat.xxxRef.current) sebagai pengaman closure protection yang konsisten seluruh
-  // file ini (L243), bukan dari state plain agar tidak terjebak nilai lama saat
-  // onDone auto-retry menjalankan fungsi dengan argumen ref.
-  const runGenerate = async (
-    bName = chat.businessNameRef.current,
-    bType = chat.businessTypeRef.current,
-    overrides: {
-      businessSubType?: string;
-      whatsapp?: string;
-      email?: string;
-      serviceArea?: string;
-      description?: string;
-      mood?: string;
-      language?: string;
-      logoUrl?: string;
-      brandPalette?: Record<string, string>;
-      brandLogoThemeMode?: "light" | "dark";
-    } = {}
-  ) => {
-    const nextBusinessSubType = overrides.businessSubType ?? chat.businessSubTypeRef.current;
-    // Guard taksonomi: hanya pasangan {type, subType} kanonis yang boleh
-    // mencapai payload generate — pair stale/tidak-valid jatuh ke type-only.
-    const safePair = sanitizeClassificationPair(bType, nextBusinessSubType);
-    const ent = chat.entityRef.current || chat.entity;
-    let safeBusinessType = safePair.businessType;
-    if (!safeBusinessType) {
-      safeBusinessType = ent === "individual" ? "Portofolio" : "Layanan & Reservasi";
-    }
-    const safeBusinessSubType = safePair.businessSubType;
-    const nextWhatsapp = overrides.whatsapp ?? chat.whatsappRef.current;
-    const nextEmail = overrides.email ?? chat.emailRef.current;
-    const nextServiceArea = overrides.serviceArea ?? chat.serviceAreaRef.current;
-    const nextDescription = overrides.description ?? chat.descriptionRef.current;
-    const nextMood = overrides.mood ?? chat.moodRef.current;
-    const nextLanguage = overrides.language ?? chat.siteLanguageRef.current ?? chat.siteLanguage ?? "id";
-    const nextLogoUrl = overrides.logoUrl ?? chat.brandLogoUrl ?? undefined;
-    const nextBrandPalette = overrides.brandPalette ?? chat.brandLogoPalette ?? undefined;
-
-    preview.setStreamedSections({});
-    preview.setSectionSources({});
-    // Pertahankan palet brand di wireframe selama generate bila user memilih logo brand
-    if (!nextBrandPalette) {
-      preview.setStreamedDesignToken(null);
-      preview.streamedTokenRef.current = null;
-    }
-    preview.setArrivedSections([]);
-    preview.setStreamedTemplateId("");
-    preview.streamedSectionsRef.current = {};
-    preview.streamDoneRef.current = false;
-    preview.setPreviewState("loading");
-    preview.setLoadingStep(0);
-    generate.didGenerateRef.current = true;
-
-    if (device.isMobileRef.current) {
-      if (mobileTransitionTimerRef.current) {
-        clearTimeout(mobileTransitionTimerRef.current);
-      }
-      pendingMobileScreenRef.current = "loading";
-      mobileTransitionTimerRef.current = setTimeout(() => {
-        const target = pendingMobileScreenRef.current || "loading";
-        device.setMobileScreen(target);
-        pendingMobileScreenRef.current = null;
-        mobileTransitionTimerRef.current = null;
-      }, 1800);
-    } else {
-      device.setMobileScreen("loading");
-    }
-
-    chat.syncChatRefs({
-      businessName: bName,
-      businessType: safeBusinessType,
-      businessSubType: safeBusinessSubType,
-      whatsapp: nextWhatsapp,
-      email: nextEmail,
-      serviceArea: nextServiceArea,
-      mood: nextMood,
-    });
-    if (nextDescription) chat.descriptionRef.current = nextDescription;
-
-    try {
-      localStorage.setItem(PENDING_KEY, JSON.stringify({
-        businessName: bName, businessType: safeBusinessType, businessSubType: safeBusinessSubType,
-        description: nextDescription || "",
-        whatsapp: nextWhatsapp || "", email: nextEmail || "", service_area: nextServiceArea || "", mood: nextMood || "",
-        language: nextLanguage,
-        ...(nextLogoUrl ? { logo_url: nextLogoUrl } : {}),
-        ...(nextBrandPalette ? { brandPalette: nextBrandPalette, brandLogoThemeMode: overrides.brandLogoThemeMode ?? chat.brandLogoThemeMode } : {}),
-      }));
-    } catch (storageErr) {
-      console.warn("[wizard] storage quota exceeded saving pending draft", storageErr);
-    }
-
-    // Biarkan backend AI men-generate token desain lengkap (tipografi, radius, layout, mood).
-    // Palet warna brand akan digabungkan di klien lewat onDesignToken dan final merge.
-    const targetArchForStyle =
-      chat.archetypeRef.current || (!safePair.businessType ? fallbackArchetypeForEntity(ent) : undefined);
-    const rawInitialToken = initialDesignTokenRef.current;
-    const initialToken = rawInitialToken
-      ? (() => {
-        const filteredVariants = pickCompatibleVariants(
-          rawInitialToken.layout?.section_variants,
-          styleSourceArchetypeRef.current,
-          targetArchForStyle,
-        );
-        if (!rawInitialToken.layout) return rawInitialToken;
-        return {
-          ...rawInitialToken,
-          layout: {
-            ...rawInitialToken.layout,
-            ...(filteredVariants ? { section_variants: filteredVariants } : {}),
-          },
-        };
-      })()
-      : undefined;
-
-    await generate.startStream({
-      business_name: bName, business_type: safeBusinessType, business_sub_type: safeBusinessSubType || undefined,
-      whatsapp: nextWhatsapp || "", email: nextEmail || undefined, service_area: nextServiceArea || "",
-      description: nextDescription || undefined, mood: nextMood || undefined,
-      language: nextLanguage,
-      design_token: initialToken,
-      logo_url: nextLogoUrl || undefined,
-      story: nextDescription || undefined,
-      tagline: chat.taglineRef.current?.trim() || undefined,
-      proof: chat.proofRef.current?.trim() || undefined,
-      // v2 fields: prefer direct chat state (archetype/industryId from classify v2),
-      // fall back to derivation from v1 type/subType for old FE compatibility.
-      ...(() => {
-        const arch = chat.archetypeRef.current ||
-          (!safePair.businessType ? fallbackArchetypeForEntity(ent) : undefined);
-        const iid = chat.industryIdRef.current;
-        const custom = chat.industryCustom || (!iid && safeBusinessSubType ? safeBusinessSubType : undefined);
-        const base = (arch || iid)
-          ? {
-            archetype: arch || undefined,
-            industry_id: iid || undefined,
-            industry_custom: custom,
-            industry_custom_ai: !iid && custom ? chat.aiIndustryCustom || undefined : undefined,
-          }
-          : enrichGeneratePayloadV2({ business_type: safeBusinessType, business_sub_type: safeBusinessSubType });
-        const explicitEntity = chat.entitySourceRef.current === "user" ? ent : undefined;
-        return { ...base, entity: explicitEntity || undefined };
-      })(),
-      // Portfolio goal & owner facts are wizard-only and individual-only.
-      ...(isIndividualWizard({
-        entity: ent,
-        archetype: chat.archetypeRef.current,
-        businessType: safeBusinessType,
-      })
-        ? portfolioPayload(chat.portfolioDetails, chat.portfolioGoalRef.current || "hire")
-        : {
-          // Non-individual: pass enriched business context data
-          ...(Array.isArray(chat.sellingPointsRef.current) && chat.sellingPointsRef.current.length > 0
-            ? { selling_points: chat.sellingPointsRef.current }
-            : {}),
-        }),
-    });
-  };
-
-  const handleGenerate = async (
-    bName = chat.businessName,
-    bType = chat.businessType,
-    overrides: { businessSubType?: string; whatsapp?: string; serviceArea?: string; description?: string; mood?: string; language?: string; logoUrl?: string; brandPalette?: Record<string, string> } = {}
-  ) => {
-    // Edit inline (teks/gambar) akan tertimpa hasil generate baru.
-    if (preview.previewState === "result" && preview.hasUnsavedEdits) {
-      pendingGenerateRef.current = () => {
-        qualityRetryCountRef.current = 0;
-        void runGenerate(bName, bType, overrides);
-      };
-      setDiscardEditsOpen(true);
-      return;
-    }
-    qualityRetryCountRef.current = 0;
-    await runGenerate(bName, bType, overrides);
-  };
-
-  // Wire up chat handlers with handleGenerate
-  const onChatGenerate = (name: string, type: string, overrides: any) => {
-    void handleGenerate(name, type, overrides);
-  };
-
-  const handleSendText = (e: React.FormEvent) => chat.handleSendText(e, onChatGenerate);
-  const handleSelectSubType = (subType: string) => {
-    chat.handleSelectSubType(subType, (name, type, overrides) => {
-      preview.setRegenCount(0);
-      preview.setHasUnsavedEdits(false);
-      generate.didGenerateRef.current = true;
-    });
-  };
-
-  const handleSelectCustomIndustry = (text: string) => {
-    const clean = text.replace(/<[^>]*>?/gm, "").trim().slice(0, 80); // sama dengan batas server
-    if (!clean) return;
-    const fallbackArch = fallbackArchetypeForEntity(chat.entity);
-    const fallbackType = fallbackTypeForEntity(chat.entity);
-    chat.setIndustryId("");
-    chat.industryIdRef.current = "";
-    chat.setIndustryCustom(clean);
-    chat.setBusinessSubType(clean);   // label tampil di bubble dan jalur v1 yang tersisa
-    if (!chat.businessType) {
-      chat.setBusinessType(fallbackType);
-      chat.businessTypeRef.current = fallbackType;
-    }
-    if (!chat.archetypeRef.current) {
-      chat.setArchetype(fallbackArch);
-      chat.archetypeRef.current = fallbackArch;
-      chat.setEntityState((prev) => nextEntityFromArchetype(prev, fallbackArch));
-    }
-    // Jika deskripsi belum diisi manual oleh pengguna, bangkitkan deskripsi awal dari custom industry
-    if (chat.descriptionSource !== "user" || !chat.descriptionRef?.current) {
-      const autoDesc = generateDescriptionFromBusinessName(
-        chat.businessName || "",
-        { subType: clean },
-        wizardLang
-      );
-      if (autoDesc) {
-        if (chat.descriptionRef) chat.descriptionRef.current = autoDesc;
-        chat.setDescription(autoDesc);
-        if (chat.setDescriptionSource) chat.setDescriptionSource("ai");
-      }
-    }
-    // lanjut ke card konfirmasi interaktif seperti handleSelectSubType
-    chat.setMessages((prev) => [
-      ...prev,
-      { id: Date.now().toString(), sender: "user", text: clean },
-    ]);
-    chat.showInferenceConfirmCard();
-  };
-
-  const handleSelectMood = (mood: string) => {
-    if (initialDesignTokenRef.current?.mood && initialDesignTokenRef.current.mood !== mood) {
-      initialDesignTokenRef.current = null;
-      styleSourceArchetypeRef.current = null;
-      setSelectedStyleInfo(null);
-    }
-    chat.handleSelectMood(mood, () => {
-      // onGenerate is deferred — called via handleStartGeneration after brand-logo step
-    });
-  };
-
-  const handleStartGeneration = () => {
-    trackAdEvent("wizard_start", {
-      business_type: chat.businessTypeRef.current || chat.businessType,
-      business_sub_type: chat.businessSubTypeRef.current || chat.businessSubType,
-      mood: chat.moodRef.current || chat.mood,
-    });
-    preview.setRegenCount(0);
-    preview.setHasUnsavedEdits(false);
-    generate.didGenerateRef.current = true;
-    chat.handleStartGeneration((name, type, overrides) => {
-      void handleGenerate(name, type, overrides);
-    });
-  };
-
-  const handleConfirmInference = (confirmed: boolean) => {
-    chat.handleConfirmInference(confirmed, (name, type, overrides) => {
-      preview.setRegenCount(0);
-      preview.setHasUnsavedEdits(false);
-      generate.didGenerateRef.current = true;
-    });
-  };
-
-  const handleGoToEditor = async () => {
-    const renderedToken: Record<string, any> | null | undefined =
-      (preview.previewState === "result" ? themeDraft.previewToken : null) ??
-      preview.previewData?.design_token;
-    await goToEditorOrSave({
-      token,
-      mode,
-      activeTenantId,
-      createTenant,
-      resolveBusinessTenant,
-      onNeedAuth,
-      router,
-      t,
-      pushToast,
-      chat,
-      preview,
-      themeDraft,
-      renderedToken,
-      isSavingRef,
-      savedAndNavigatingRef,
-      setShowUpgradeModal,
-    });
-  };
-
-  const handleDetailsSheetSave = (whatsapp: string, serviceArea: string, extra?: { sellingPoints?: string[]; tagline?: string; proof?: string; email?: string }) => {
-    chat.setWhatsapp(whatsapp);
-    if (extra?.email !== undefined) chat.setEmail(extra.email);
-    chat.setServiceArea(serviceArea);
-    if (extra?.tagline !== undefined) chat.setTagline(extra.tagline);
-    if (extra?.proof !== undefined) chat.setProof(extra.proof);
-    if (extra?.sellingPoints !== undefined) chat.setSellingPoints(extra.sellingPoints);
-    setSheetOpen(false);
-
-    if (preview.previewData) {
-      preview.setPreviewData((prev) => {
-        if (!prev) return prev;
-        const nextContent = { ...(prev.content || {}) };
-        const nextContact = { ...(nextContent.contact || {}) };
-        if (whatsapp) nextContact.phone = whatsapp;
-        if (extra?.email) nextContact.email = extra.email;
-        if (serviceArea) nextContact.address = serviceArea;
-        nextContent.contact = nextContact;
-        return { ...prev, content: nextContent };
-      });
-      preview.setHasUnsavedEdits(true);
-    }
-  };
-
-  // ── Resume/state persistence ─────────────────────────────────────────────
   const resumeSnapshotProgress =
     chat.messages.length > 1 ||
     Boolean(chat.businessName) ||
@@ -1060,6 +696,58 @@ export function SiteWizard({
       themeDraft.applied,
     ],
   );
+
+  const {
+    handleBack,
+    handleLogoApplied,
+    handleBrandColorApplied,
+    handleCancelGenerationError,
+    handleRetryGeneration,
+    runGenerate,
+    handleGenerate,
+    handleSendText,
+    handleSelectSubType,
+    handleSelectCustomIndustry,
+    handleSelectMood,
+    handleStartGeneration,
+    handleConfirmInference,
+    handleGoToEditor,
+    handleDetailsSheetSave,
+  } = useWizardActions({
+    mode,
+    router,
+    chat,
+    preview,
+    device,
+    generate,
+    themeDraft,
+    taxonomyV2,
+    wizardLang,
+    isIndonesian,
+    token,
+    activeTenantId,
+    createTenant,
+    resolveBusinessTenant,
+    onNeedAuth,
+    isSavingRef,
+    savedAndNavigatingRef,
+    mobileTransitionTimerRef,
+    pendingMobileScreenRef,
+    pendingGenerateRef,
+    qualityRetryCountRef,
+    t,
+    pushToast,
+    initialDesignTokenRef,
+    styleSourceArchetypeRef,
+    buildCurrentSnapshot,
+    setSheetOpen,
+    setShowUpgradeModal,
+    setSuccessModalOpen,
+    setDiscardEditsOpen,
+    setSelectedStyleInfo,
+  });
+
+  // ── Resume/state persistence ─────────────────────────────────────────────
   const {
     resumeDraft,
     setResumeDraft,
@@ -1348,236 +1036,31 @@ export function SiteWizard({
       </div>
 
       {/* ══ RIGHT: Browser Preview ════════════════════════════════════════════ */}
-      <div
-        className={`flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-background transition-all duration-300 ease-out ${fullPagePreviewOpen
-            ? "fixed inset-0 z-50 translate-x-0 md:fixed md:inset-0 md:z-50 md:translate-x-0"
-            : `absolute inset-0 z-30 md:relative md:inset-auto md:z-0 md:translate-x-0 ${device.isMobile
-              ? device.mobileScreen === "preview" || device.mobileScreen === "loading"
-                ? "translate-x-0"
-                : "translate-x-full"
-              : device.mobilePreviewOpen
-                ? "translate-x-0"
-                : "translate-x-full"
-            }`
-          }`}
-      >
-        <div className="h-12 flex items-center px-4 gap-3 shrink-0" style={{ background: "#111318", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-          <div className="flex shrink-0 items-center gap-0.5 rounded-lg border border-white/10 bg-white/[0.06] p-0.5">
-            <button
-              type="button"
-              onClick={() => device.setPreviewDevice("desktop")}
-              className={`flex h-6 w-8 items-center justify-center rounded-md text-[12px] transition-all cursor-pointer ${device.previewDevice === "desktop" ? "bg-white/20 text-white shadow-xs font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`}
-              aria-label={isIndonesian ? "Pratinjau desktop" : "Desktop preview"}
-            >
-              <Monitor className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => device.setPreviewDevice("tablet")}
-              className={`flex h-6 w-8 items-center justify-center rounded-md text-[12px] transition-all cursor-pointer ${device.previewDevice === "tablet" ? "bg-white/20 text-white shadow-xs font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`}
-              aria-label={isIndonesian ? "Pratinjau tablet" : "Tablet preview"}
-            >
-              <Tablet className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => device.setPreviewDevice("mobile")}
-              className={`flex h-6 w-8 items-center justify-center rounded-md text-[12px] transition-all cursor-pointer ${device.previewDevice === "mobile" ? "bg-white/20 text-white shadow-xs font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`}
-              aria-label={isIndonesian ? "Pratinjau mobile" : "Mobile preview"}
-            >
-              <Smartphone className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          {/* Preview Dark / Light Mode Toggle */}
-          {preview.previewState === "result" && (() => {
-            const activeToken =
-              themeDraft.previewToken ??
-              preview.previewData?.design_token ??
-              preview.streamedDesignToken;
-            const previewIsDark = resolveSiteTheme(activeToken as any) === "dark";
-            const toggleLabel = previewIsDark
-              ? (isIndonesian ? "Mode Terang" : "Light Mode")
-              : (isIndonesian ? "Mode Gelap" : "Dark Mode");
-            return (
-              <button
-                type="button"
-                onClick={() => {
-                  const nextThemeMode = previewIsDark ? "light" : "dark";
-                  themeDraft.applyNow({ theme_mode: nextThemeMode });
-                }}
-                title={toggleLabel}
-                aria-label={toggleLabel}
-                className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-200 border border-white/10 bg-white/[0.06] transition-all hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95 cursor-pointer"
-              >
-                {previewIsDark ? <SunIcon size="sm" /> : <MoonIcon size="sm" />}
-                <span className="hidden sm:inline">{previewIsDark ? (isIndonesian ? "Terang" : "Light") : (isIndonesian ? "Gelap" : "Dark")}</span>
-              </button>
-            );
-          })()}
-
-          {preview.layoutOptionCount > 1 && preview.previewState === "result" && (
-            <RecommendationDropdown
-              options={preview.layoutOptions}
-              activeIndex={preview.layoutOptionIndex}
-              designToken={preview.previewData?.design_token}
-              heroImageUrl={
-                preview.previewData?.content?.hero?.image_url ||
-                preview.previewData?.content?.hero?.images?.[0]?.url ||
-                (preview.streamedSections?.hero as Record<string, any> | undefined)?.image_url
-              }
-              siteName={chat.businessName || preview.previewData?.content?.hero?.title}
-              onSelect={(idx) => {
-                setShowRekomendasiHint(false);
-                preview.selectLayoutOption(idx);
-              }}
-              onOpenChange={(open) => {
-                if (open) setShowRekomendasiHint(false);
-              }}
-            />
-          )}
-
-          <div className="flex-1 min-w-0">
-            {preview.previewState === "loading" && (
-              <span className="ml-auto text-[10px] font-semibold text-slate-300 bg-white/5 border border-white/10 px-1.5 py-0.5 rounded-full w-fit block">Draft Preview</span>
-            )}
-            {preview.previewState === "result" && (
-              <span className="hidden sm:block ml-auto text-[10px] font-semibold text-slate-200 bg-white/5 border border-white/10 px-1.5 py-0.5 rounded-full w-fit">Live Preview</span>
-            )}
-          </div>
-
-          {/* Single AI regenerate action (replaces the per-text refresh icon) */}
-          {preview.previewState === "result" && (
-            <button
-              type="button"
-              onClick={() => setRegenModalOpen(true)}
-              title={t("dashboard.wizard.btnRegenAi", "Regenerate dengan AI")}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-200 border border-white/10 bg-white/[0.06] transition-all hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95 cursor-pointer"
-            >
-              <SparkleGenAI className="h-3 w-3" />
-              <span className="hidden sm:inline">{t("dashboard.wizard.btnRegenAi", "Regenerate dengan AI")}</span>
-            </button>
-          )}
-
-          {/* Full Page Preview Button */}
-          {preview.previewState === "result" && (
-            <button
-              type="button"
-              onClick={() => setFullPagePreviewOpen((prev) => !prev)}
-              title={fullPagePreviewOpen ? t("dashboard.wizard.btnExitFullPagePreview", "Tutup Preview Penuh") : t("dashboard.wizard.btnFullPagePreview", "Preview Penuh")}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-200 border border-white/10 bg-white/[0.06] transition-all hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95 cursor-pointer"
-            >
-              {fullPagePreviewOpen ? (
-                <>
-                  <Minimize2 size={11} />
-                  <span className="hidden sm:inline">{t("dashboard.wizard.btnExitFullPagePreview", "Tutup Preview Penuh")}</span>
-                </>
-              ) : (
-                <>
-                  <Maximize2 size={11} />
-                  <span className="hidden sm:inline">{t("dashboard.wizard.btnFullPagePreview", "Preview Penuh")}</span>
-                </>
-              )}
-            </button>
-          )}
-        </div>
-
-        <div
-          className="flex-1 overflow-hidden relative bg-background"
-          ref={previewContainerRef}
-          style={{ paddingBottom: device.isMobile && themeSheetOpen ? "45dvh" : undefined }}
-        >
-          <PreviewCanvas
-            chat={chat}
-            preview={preview}
-            device={device}
-            themeDraft={themeDraft}
-            fullPage={fullPagePreviewOpen}
-            onGoToEditor={handleGoToEditor}
-            onRegenRequest={() => setRegenModalOpen(true)}
-            onEditingStateChange={setIsInlineEditing}
-          />
-
-          {/* Mobile-only floating close button for full page preview */}
-          {fullPagePreviewOpen && device.isMobile && (
-            <button
-              type="button"
-              onClick={() => setFullPagePreviewOpen(false)}
-              className="md:hidden absolute top-3 right-3 z-50 flex items-center justify-center w-10 h-10 rounded-full bg-black/60 text-white backdrop-blur-sm border border-white/20 shadow-lg active:scale-95 transition-all cursor-pointer"
-              aria-label={t("dashboard.wizard.btnExitFullPagePreview", "Tutup Preview Penuh")}
-            >
-              <Minimize2 size={16} />
-            </button>
-          )}
-
-          {preview.previewState === "loading" && !device.isMobile && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/10">
-              <LoadingModal loadingStep={preview.loadingStep} progressPercent={preview.smoothProgress} businessType={chat.businessType} businessName={chat.businessName} charCount={writtenCharCount} sectionSnippet={sectionSnippet} stepElapsed={preview.stepElapsed} streamDone={preview.streamDone} steps={loadingPlan.steps} />
-            </div>
-          )}
-
-          {preview.previewState === "loading" && device.isMobile && (
-            <div className="absolute inset-0 z-40 bg-black/10">
-              <LoadingModal loadingStep={preview.loadingStep} progressPercent={preview.smoothProgress} businessType={chat.businessType} businessName={chat.businessName} center stepElapsed={preview.stepElapsed} streamDone={preview.streamDone} steps={loadingPlan.steps} />
-            </div>
-          )}
-
-          {preview.previewState === "result" && (
-            <div className="hidden md:flex absolute bottom-6 right-6 z-40 gap-2 items-end">
-
-              {/* Edit & Publikasikan */}
-              <div className="relative">
-                {showEditPublishHint && (
-                  <div className="absolute bottom-full right-0 mb-3 z-50 pointer-events-auto animate-in fade-in slide-in-from-bottom-2 duration-300 w-[240px]">
-                    <div className="relative bg-[#1a1d24] border border-white/10 text-slate-200 rounded-2xl p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md">
-                      <button
-                        type="button"
-                        onClick={() => setShowEditPublishHint(false)}
-                        className="absolute top-2.5 right-2.5 text-slate-500 hover:text-white transition-colors p-0.5 rounded cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                      <div className="flex items-start gap-2.5">
-                        <div className="w-6 h-6 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 mt-0.5">
-                          <Pencil className="w-3.5 h-3.5 text-slate-200" />
-                        </div>
-                        <div className="space-y-1 pr-3">
-                          <p className="text-xs font-bold text-slate-100 leading-tight">
-                            {t("dashboard.wizard.editPublishHintTitle", "Bebas atur & sesuaikan!")}
-                          </p>
-                          <p className="text-[11px] text-slate-400 leading-snug">
-                            {t("dashboard.wizard.editPublishHintDesc", "Bisa full edit, ubah tampilan, atau hapus section di Editor.")}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="absolute -bottom-1.5 right-[28px] w-3 h-3 bg-[#1a1d24] border-r border-b border-white/10 transform rotate-45" />
-                    </div>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => { setShowEditPublishHint(false); handleGoToEditor(); }}
-                  className="btn-primary flex items-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold shadow-[0_14px_35px_rgba(0,0,0,0.25)] transition-all hover:scale-105 active:scale-95"
-                >
-                  <Pencil className="h-4 w-4" />
-                  {t("dashboard.wizard.btnEditPublish", "Edit & Publikasikan")}
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-
-            </div>
-          )}
-
-          <WizardSuccessToast
-            open={successModalOpen}
-            onDismiss={() => setSuccessModalOpen(false)}
-            onGoToEditor={() => { setSuccessModalOpen(false); handleGoToEditor(); }}
-            containerRef={previewContainerRef}
-            // MobileActionBar is ~88px tall on mobile; on desktop the bar is absent
-            bottomOffset={device.isMobile ? 88 : 0}
-          />
-        </div>
-      </div>
+      <WizardPreviewPane
+        chat={chat}
+        preview={preview}
+        device={device}
+        themeDraft={themeDraft}
+        fullPagePreviewOpen={fullPagePreviewOpen}
+        setFullPagePreviewOpen={setFullPagePreviewOpen}
+        themeSheetOpen={themeSheetOpen}
+        setThemeSheetOpen={setThemeSheetOpen}
+        showEditPublishHint={showEditPublishHint}
+        setShowEditPublishHint={setShowEditPublishHint}
+        isIndonesian={isIndonesian}
+        setShowRekomendasiHint={setShowRekomendasiHint}
+        setRegenModalOpen={setRegenModalOpen}
+        isInlineEditing={isInlineEditing}
+        setIsInlineEditing={setIsInlineEditing}
+        previewContainerRef={previewContainerRef}
+        writtenCharCount={writtenCharCount}
+        sectionSnippet={sectionSnippet}
+        loadingPlan={loadingPlan}
+        successModalOpen={successModalOpen}
+        setSuccessModalOpen={setSuccessModalOpen}
+        handleGoToEditor={handleGoToEditor}
+        t={t}
+      />
 
       <WizardModals
         chat={chat}
