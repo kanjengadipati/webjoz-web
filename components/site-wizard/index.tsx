@@ -72,10 +72,9 @@ import {
   saveWizardSnapshot,
   clearWizardSnapshot,
   snapshotHasProgress,
-  toResumePreview,
-  WizardResumeSnapshot,
   savePendingUpgradeDraft,
 } from "./wizard-persistence";
+import type { WizardResumeSnapshot } from "./wizard-persistence";
 import { encodeSiteId } from "@/lib/sqids";
 import { WizardUpgradeModal } from "./wizard-upgrade-modal";
 import { useWizardChat } from "./use-wizard-chat";
@@ -84,7 +83,6 @@ import { useWizardDevice } from "./use-wizard-device";
 import { useWizardGenerate } from "./use-wizard-generate";
 import { useThemeDraft } from "./use-theme-draft";
 import {
-  stripHeavyOverrides,
   isEmptyOverrides,
   mergeThemeOverrides,
   ensureReadableText,
@@ -94,6 +92,7 @@ import { MobileActionBar } from "./mobile-action-bar";
 import { BusinessDetailsSheet } from "./business-details-sheet";
 import { LoadingModal } from "./loading-modal";
 import { buildLoadingChecklist } from "./constants";
+import { buildWizardSnapshot } from "./wizard-snapshot";
 import { WizardErrorModal } from "./error-modal";
 import { RecommendationDropdown } from "./recommendation-dropdown";
 import { WizardSuccessToast } from "./success-toast";
@@ -1238,162 +1237,23 @@ export function SiteWizard({
     Boolean(chat.businessName) ||
     Boolean(preview.previewData);
 
-  const buildCurrentSnapshot = React.useCallback((): WizardResumeSnapshot | null => {
-    if (!resumeSnapshotProgress) return null;
-    const baseToken =
-      preview.previewHistory[preview.historyIndex]?.design_token ??
-      baseThemeToken ??
-      preview.previewData?.design_token;
-
-    return {
-      version: 1,
-      savedAt: Date.now(),
-      businessName: chat.businessName,
-      chat: {
-        chatStage: chat.chatStage,
-        messages: chat.messages.filter((m) => m.id !== "typing"),
-        businessName: chat.businessName,
-        businessType: chat.businessType,
-        businessSubType: chat.businessSubType,
-        description: chat.description,
-        whatsapp: chat.whatsapp,
-        email: chat.email,
-        serviceArea: chat.serviceArea,
-        mood: chat.mood,
-        siteLanguage: chat.siteLanguageRef.current ?? chat.siteLanguage ?? null,
-        awaitingNameConfirm: chat.awaitingNameConfirm,
-        inferenceResult: chat.inferenceResult,
-        typeWasInferred: chat.typeWasInferred,
-        // v2
-        archetype: chat.archetype || undefined,
-        industryId: chat.industryId || undefined,
-        industryCustom: chat.industryCustom || undefined,
-        entity: chat.entity || undefined,
-        entitySource: chat.entitySource || undefined,
-        manualPicker: chat.manualPicker,
-        selectedBidang: chat.selectedBidang,
-        suggestedIndustryId: chat.suggestedIndustryId || undefined,
-        // Brand logo & palette
-        brandLogoUrl: chat.brandLogoUrl || undefined,
-        brandLogoPalette: chat.brandLogoPalette || undefined,
-        brandLogoThemeMode: chat.brandLogoThemeMode || undefined,
-        sitePurpose: chat.sitePurpose || undefined,
-        archetypeHint: chat.archetypeHint || undefined,
-        portfolioGoal: chat.portfolioGoal || "hire",
-        portfolioDetails: chat.portfolioDetails,
-        portfolioDetailsConfirmed: chat.portfolioDetailsConfirmed,
-        sellingPoints: chat.sellingPoints.length ? chat.sellingPoints : undefined,
-        tagline: chat.tagline || undefined,
-        proof: chat.proof || undefined,
-      },
-      preview: preview.previewData
-        ? {
-          ...toResumePreview(preview.previewData, baseToken),
-          ...(preview.layoutAlternatives.length
-            ? {
-              layoutAlternatives: preview.layoutAlternatives,
-              layoutBase: preview.getLayoutBase() ?? undefined,
-              layoutOptionIndex: preview.layoutOptionIndex,
-              baseHeroImage: preview.getBaseHeroImage() ?? undefined,
-            }
-            : {}),
-        }
-        : undefined,
-      theme: !isEmptyOverrides(themeDraft.applied)
-        ? { applied: stripHeavyOverrides(themeDraft.applied) }
-        : undefined,
-    };
-  }, [
-    resumeSnapshotProgress,
-    chat.businessName,
-    chat.chatStage,
-    chat.messages,
-    chat.businessType,
-    chat.businessSubType,
-    chat.description,
-    chat.whatsapp,
-    chat.email,
-    chat.serviceArea,
-    chat.mood,
-    chat.siteLanguage,
-    chat.awaitingNameConfirm,
-    chat.inferenceResult,
-    chat.typeWasInferred,
-    chat.archetype,
-    chat.industryId,
-    chat.industryCustom,
-    chat.entity,
-    chat.manualPicker,
-    chat.selectedBidang,
-    chat.suggestedIndustryId,
-    chat.brandLogoUrl,
-    chat.brandLogoPalette,
-    chat.brandLogoThemeMode,
-    chat.sitePurpose,
-    chat.archetypeHint,
-    chat.portfolioGoal,
-    chat.portfolioDetails,
-    chat.portfolioDetailsConfirmed,
-    chat.sellingPoints,
-    chat.tagline,
-    chat.proof,
-    preview.previewData,
-    preview.previewHistory,
-    preview.historyIndex,
-    preview.layoutAlternatives,
-    preview.layoutOptionIndex,
-    baseThemeToken,
-    themeDraft.applied,
-  ]);
-
-  // Debounced autosave for general chat typing / step progression
-  React.useEffect(() => {
-    if (!resumeSnapshotProgress) return;
-    const timeoutId = setTimeout(() => {
-      const snapshot = buildCurrentSnapshot();
-      if (snapshot) saveWizardSnapshot(snapshot);
-    }, 600);
-    return () => clearTimeout(timeoutId);
-  }, [resumeSnapshotProgress, buildCurrentSnapshot]);
-
-  // Immediate snapshot save on theme override change so selected palette/font
-  // is instantly persisted and never lost if user refreshes right away
-  const prevAppliedRef = React.useRef(themeDraft.applied);
-  React.useEffect(() => {
-    if (prevAppliedRef.current !== themeDraft.applied) {
-      prevAppliedRef.current = themeDraft.applied;
-      syncCustomFontStorage(themeDraft.applied.typography);
-      const snapshot = buildCurrentSnapshot();
-      if (snapshot) {
-        saveWizardSnapshot(snapshot);
-        // Also keep PENDING_KEY in sync with the applied design token
-        try {
-          const raw = localStorage.getItem(PENDING_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            const appliedToken = snapshot.preview?.designToken;
-            if (appliedToken) {
-              parsed.previewDesignToken = appliedToken;
-              localStorage.setItem(PENDING_KEY, JSON.stringify(parsed));
-            }
-          }
-        } catch { }
-      }
-    }
-  }, [themeDraft.applied, buildCurrentSnapshot]);
-
-  // Flush snapshot on beforeunload to prevent lost state on tab close or page reload
-  React.useEffect(() => {
-    const handleBeforeUnload = () => {
-      // Do NOT re-save if we just successfully saved and are navigating away —
-      // that would put the snapshot back and cause the resume banner to reappear.
-      if (savedAndNavigatingRef.current) return;
-      const snapshot = buildCurrentSnapshot();
-      if (snapshot) saveWizardSnapshot(snapshot);
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [buildCurrentSnapshot]);
+  const buildCurrentSnapshot = React.useCallback(
+    () =>
+      buildWizardSnapshot({
+        resumeSnapshotProgress,
+        chat,
+        preview,
+        baseThemeToken,
+        themeApplied: themeDraft.applied,
+      }),
+    [
+      resumeSnapshotProgress,
+      chat,
+      preview,
+      baseThemeToken,
+      themeDraft.applied,
+    ],
+  );
 
   const isResumedRef = useRef(false);
   const handleResume = () => {
