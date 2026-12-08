@@ -413,12 +413,16 @@ function WizardLoadingScreen() {
     try {
       const raw = localStorage.getItem(WIZARD_RESUME_KEY);
       if (!raw) return false;
+      // Kalau snapshot sudah punya preview (generate selesai), wizard akan
+      // restore langsung — tidak perlu loading screen "Resuming...".
+      // Loading screen hanya untuk draft yang masih di tengah-tengah (belum preview).
+      if (raw.includes('"preview":{') || raw.includes('"preview": {')) return false;
       const idx = raw.indexOf('"chatStage"');
       if (idx === -1) return false;
       const slice = raw.slice(idx + 12, idx + 40);
       const match = slice.match(/"([^"]+)"/);
       const stage = match?.[1];
-      return Boolean(stage && stage !== "name");
+      return Boolean(stage && stage !== "name" && stage !== "done");
     } catch {
       return false;
     }
