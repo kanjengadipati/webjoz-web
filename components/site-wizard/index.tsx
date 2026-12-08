@@ -1884,9 +1884,8 @@ export function SiteWizard({
             }
 
             if (m.widget === "personal-subgoal-chips") {
-              // portfolioGoal punya nilai awal "hire", jadi tidak boleh dipakai sebagai
-              // penanda "sudah dipilih": kunci hanya mengikuti tahap chat.
-              const isLocked = chat.chatStage !== "personal-subgoal";
+              // Tetap terbuka selama user belum mengirim/skip deskripsi.
+              const isLocked = chat.chatStage !== "personal-subgoal" && chat.chatStage !== "description";
               return (
                 <PersonalSubgoalChipsWidget
                   key={m.id}
@@ -1899,8 +1898,8 @@ export function SiteWizard({
             }
 
             if (m.widget === "business-kind-chips") {
-              // Kunci mengikuti tahap chat, sama seperti sub-goal Pribadi.
-              const isLocked = chat.chatStage !== "business-kind";
+              // Tetap terbuka selama user belum mengirim/skip deskripsi.
+              const isLocked = chat.chatStage !== "business-kind" && chat.chatStage !== "description";
               return (
                 <BusinessKindChipsWidget
                   key={m.id}
