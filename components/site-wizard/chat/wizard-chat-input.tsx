@@ -6,7 +6,7 @@ import { AudioWaveform } from "../audio-waveform";
 import { MicOnboardingHint } from "../mic-onboarding-hint";
 import { getDynamicDescriptionPlaceholder } from "../helpers";
 import type { PortfolioGoal, SitePurpose } from "../types";
-import { WIZARD_MAX_DESCRIPTION, WIZARD_MAX_SHORT_TEXT } from "../types";
+import { WIZARD_MAX_DESCRIPTION, WIZARD_MAX_NAME, WIZARD_MAX_SHORT_TEXT } from "../types";
 
 interface WizardChatInputProps {
   chat: {
@@ -520,7 +520,7 @@ export function WizardChatInput({
               <input
                 ref={chat.inputRef as React.RefObject<HTMLInputElement | null>}
                 type="text"
-                maxLength={WIZARD_MAX_SHORT_TEXT}
+                maxLength={chat.chatStage === "name" ? WIZARD_MAX_NAME : WIZARD_MAX_SHORT_TEXT}
                 readOnly={isBrandLogoStage}
                 onFocus={
                   isBrandLogoStage

@@ -719,3 +719,18 @@ export function parseEmail(val: string): string | null {
   if (v.length > 254 || /\s/.test(v)) return null;
   return /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(v) ? v.toLowerCase() : null;
 }
+
+/**
+ * Sanitasi input teks wizard agar bebas dari karakter kontrol, tag HTML,
+ * emoji, dan simbol tidak umum.
+ */
+export function sanitizeWizardText(
+  value: string,
+  mode: "name" | "area" | "desc" = "desc"
+): string {
+  if (!value) return "";
+  if (mode === "name" || mode === "area") {
+    return value.replace(/[^\p{L}\p{N} &.,'\-()/+:]/gu, "");
+  }
+  return value.replace(/[^\p{L}\p{N}\s.,!?'"()\-/:;&%+@#\n]/gu, "");
+}

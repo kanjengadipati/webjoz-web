@@ -110,3 +110,4 @@ export type MoodItem = {
 // Batas input wizard (samakan dengan binding di API).
 export const WIZARD_MAX_DESCRIPTION = 2000;
 export const WIZARD_MAX_SHORT_TEXT = 120;
+export const WIZARD_MAX_NAME = 50;

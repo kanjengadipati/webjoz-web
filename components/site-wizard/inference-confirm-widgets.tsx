@@ -20,8 +20,9 @@ import {
 } from "lucide-react";
 import { CustomSelect, SparkleGenAI, Button } from "webjoz-ui";
 import { SUB_TYPE_ICONS, BIDANG_ICONS } from "./icons-map";
-import { generateDescriptionFromBusinessName } from "./helpers";
+import { generateDescriptionFromBusinessName, sanitizeWizardText } from "./helpers";
 import { isIndividualWizard } from "./portfolio-goal";
+import { WIZARD_MAX_DESCRIPTION, WIZARD_MAX_NAME, WIZARD_MAX_SHORT_TEXT } from "./types";
 
 const INFERENCE_CHIP_LIMIT = 5;
 
@@ -170,6 +171,7 @@ interface InferenceConfirmCardProps {
   taxonomyV2Loading?: boolean;
   wizardLang: string;
   uiLang: string;
+  skipAnimation?: boolean;
   onConfirm: (subType: string) => void;
   onChangeCategory: () => void;
   onOpenDataDetails?: () => void;
@@ -182,6 +184,7 @@ export function InferenceConfirmCard({
   taxonomyV2Loading = false,
   wizardLang,
   uiLang,
+  skipAnimation = false,
   onConfirm,
   onChangeCategory,
   onOpenDataDetails,
@@ -269,7 +272,7 @@ export function InferenceConfirmCard({
       ? Shirt
       : Briefcase;
 
-  const handleContinue = useCallback(() => {
+  const commitDrafts = useCallback(() => {
     const oldName = chat.businessName || "";
     const newName = draftName.trim();
     if (newName && newName !== oldName) {
@@ -340,6 +343,15 @@ export function InferenceConfirmCard({
         }
       }
     }
+  }, [chat, draftName, draftArea, draftDesc, draftIndustry, taxonomyV2, wizardLang]);
+
+  const handleSaveEdits = useCallback(() => {
+    commitDrafts();
+    setEditing(null);
+  }, [commitDrafts]);
+
+  const handleContinue = useCallback(() => {
+    commitDrafts();
     const selectedValue = draftIndustry && draftIndustry !== "__other__" ? draftIndustry : "";
     onConfirm(selectedValue);
   }, [chat, draftName, draftArea, draftDesc, draftIndustry, draftBidang, taxonomyV2, wizardLang, onConfirm]);
@@ -432,54 +444,71 @@ export function InferenceConfirmCard({
       ? "en"
       : "id";
 
-  return (
-    <div className="animate-in fade-in zoom-in-[0.98] slide-in-from-bottom-3 duration-400 ease-out w-full max-w-lg mx-auto">
-      <div className="rounded-3xl border border-white/[0.08] bg-[#121316] p-5 sm:p-6 shadow-2xl relative overflow-hidden">
-        {/* Header: monochrome check circle + title + inline ID|EN toggle */}
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="shrink-0 mt-0.5 w-7 h-7 rounded-full bg-white/[0.1] border border-white/15 flex items-center justify-center">
-              <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-base font-bold text-white leading-snug tracking-tight">
-                {cardTitle}
-              </h3>
-              <p className="text-xs text-zinc-400 leading-snug mt-0.5">
-                {isEditingAll
-                  ? (isEN ? "You can review and edit the details below." : "Anda dapat meninjau dan mengubah detail di bawah.")
-                  : t("dashboard.wizard.capturedInfo")}
-              </p>
-            </div>
-          </div>
-          {!isLocked && (
-            <div
-              role="group"
-              aria-label={isEN ? "Website language" : "Bahasa website"}
-              className="shrink-0 inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] p-0.5"
-            >
-              {(["id", "en"] as const).map((lang) => {
-                const selected = activeLang === lang;
-                return (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => chat.handleSelectSiteLanguageInline?.(lang)}
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase transition-colors cursor-pointer ${
-                      selected
-                        ? "bg-white text-zinc-950"
-                        : "text-zinc-400 hover:text-white"
-                    }`}
-                  >
-                    {lang}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+  const subText = isEditingAll
+    ? (isEN ? "You can review and edit the details below." : "Anda dapat meninjau dan mengubah detail di bawah.")
+    : t("dashboard.wizard.capturedInfo");
+  const fullHeaderText = `${cardTitle}\n${subText}`;
+  const noAnim = skipAnimation || isLocked || isEditingAll;
+  const [typedCount, setTypedCount] = useState(() => (noAnim ? fullHeaderText.length : 0));
 
-        {/* Main Summary / Edit Container */}
+  useEffect(() => {
+    if (noAnim) {
+      setTypedCount(fullHeaderText.length);
+      return;
+    }
+    setTypedCount(0);
+    let intervalId: number | undefined;
+    const delayId = window.setTimeout(() => {
+      intervalId = window.setInterval(() => {
+        setTypedCount((prev) => {
+          if (prev >= fullHeaderText.length) {
+            if (intervalId !== undefined) window.clearInterval(intervalId);
+            return prev;
+          }
+          return Math.min(fullHeaderText.length, prev + 2);
+        });
+      }, 16);
+    }, 280);
+    return () => {
+      window.clearTimeout(delayId);
+      if (intervalId !== undefined) window.clearInterval(intervalId);
+    };
+  }, [fullHeaderText, noAnim]);
+
+  const typingDone = typedCount >= fullHeaderText.length;
+  const typedTitle = cardTitle.slice(0, Math.min(typedCount, cardTitle.length));
+  const typedSub =
+    typedCount > cardTitle.length + 1
+      ? subText.slice(0, typedCount - (cardTitle.length + 1))
+      : "";
+
+  return (
+    <div className={`${noAnim ? "" : "animate-in fade-in zoom-in-[0.98] slide-in-from-bottom-3 duration-400 ease-out "}w-full max-w-lg mx-auto space-y-3`}>
+      {/* AI Chat Bubble: Title + Captured Info (2 lines, typewriter) */}
+      <div className="flex gap-2.5 justify-start">
+        <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0 mt-0.5 text-slate-900 shadow-xs">
+          <SparkleGenAI className="w-[21px] h-[21px]" />
+        </div>
+        <div
+          className="rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed flex items-center gap-2.5"
+          style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.07)" }}
+        >
+          <span className={`relative w-8 h-8 rounded-full bg-white/[0.14] border border-white/25 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(255,255,255,0.16)] ${noAnim ? "" : "animate-in zoom-in-50 fade-in duration-300 ease-out"}`}>
+            {!noAnim && (
+              <span className="absolute inset-0 rounded-full border border-white/30 animate-ping [animation-iteration-count:1] [animation-duration:700ms]" />
+            )}
+            <Check className={`w-5 h-5 text-white stroke-[3] ${noAnim ? "" : "animate-in zoom-in-75 fade-in duration-300 delay-75"}`} />
+          </span>
+          <div className="min-w-0">
+            <div className="text-slate-100">{typedTitle}</div>
+            {typedSub && <div className="text-slate-200 mt-0.5">{typedSub}</div>}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Summary / Edit Container */}
+      {typingDone && (
+      <div className={`${noAnim ? "" : "animate-in fade-in slide-in-from-bottom-2 duration-300 "}rounded-2xl border border-white/[0.08] bg-[#121316] p-4 sm:p-5 shadow-2xl relative overflow-hidden space-y-3.5`}>
         {isEditingAll ? (
           <div className="space-y-3">
             {/* Business / Portfolio Name */}
@@ -490,7 +519,8 @@ export function InferenceConfirmCard({
                   <div className="relative flex items-center">
                     <input
                       value={draftName}
-                      onChange={(e) => setDraftName(e.target.value)}
+                      maxLength={WIZARD_MAX_NAME}
+                      onChange={(e) => setDraftName(sanitizeWizardText(e.target.value, "name"))}
                       onBlur={() => {
                         if (draftName.trim()) chat.setBusinessName(draftName.trim());
                       }}
@@ -584,7 +614,8 @@ export function InferenceConfirmCard({
                     <MapPin className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
                     <input
                       value={draftArea}
-                      onChange={(e) => setDraftArea(e.target.value)}
+                      maxLength={WIZARD_MAX_SHORT_TEXT}
+                      onChange={(e) => setDraftArea(sanitizeWizardText(e.target.value, "area"))}
                       onBlur={() => {
                         if (draftArea.trim()) chat.setServiceArea(draftArea.trim());
                       }}
@@ -605,7 +636,8 @@ export function InferenceConfirmCard({
               <textarea
                 rows={2}
                 value={draftDesc}
-                onChange={(e) => setDraftDesc(e.target.value)}
+                maxLength={WIZARD_MAX_DESCRIPTION}
+                onChange={(e) => setDraftDesc(sanitizeWizardText(e.target.value, "desc"))}
                 placeholder={
                   isEN
                     ? t("dashboard.wizard.descPlaceholder", "Brief description of your business...")
@@ -616,29 +648,56 @@ export function InferenceConfirmCard({
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 space-y-3.5">
+          <div className="space-y-3.5">
             {/* Top: Category Icon + Name + 3 Pills */}
             <div className="flex items-center gap-3.5">
               <div className="shrink-0 w-16 h-16 rounded-2xl border border-white/10 bg-white/[0.04] flex items-center justify-center">
                 <ProfileBoxIcon className="w-7 h-7 text-zinc-200 stroke-[1.75]" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-base font-bold text-white leading-snug truncate">
-                  {draftName || chat.businessName || "—"}
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="text-base font-bold text-white leading-snug truncate">
+                    {draftName || chat.businessName || "—"}
+                  </div>
+                  {!isLocked && (
+                    <div
+                      role="group"
+                      aria-label={isEN ? "Website language" : "Bahasa website"}
+                      className="shrink-0 inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] p-0.5"
+                    >
+                      {(["id", "en"] as const).map((lang) => {
+                        const selected = activeLang === lang;
+                        return (
+                          <button
+                            key={lang}
+                            type="button"
+                            onClick={() => chat.handleSelectSiteLanguageInline?.(lang)}
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase transition-colors cursor-pointer ${
+                              selected
+                                ? "bg-white text-zinc-950"
+                                : "text-zinc-400 hover:text-white"
+                            }`}
+                          >
+                            {lang}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-zinc-200">
-                    <BidangIcon className="w-3 h-3 text-zinc-300 shrink-0" />
-                    <span className="truncate max-w-[140px]">{bidangLabel || "—"}</span>
+                <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
+                    <BidangIcon className="w-2.5 h-2.5 text-zinc-300 shrink-0" />
+                    <span className="truncate max-w-[130px]">{bidangLabel || "—"}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-zinc-200">
-                    <SpecIcon className="w-3 h-3 text-zinc-300 shrink-0" />
-                    <span className="truncate max-w-[150px]">{specLabel || "—"}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
+                    <SpecIcon className="w-2.5 h-2.5 text-zinc-300 shrink-0" />
+                    <span className="truncate max-w-[135px]">{specLabel || "—"}</span>
                   </span>
                   {(draftArea || chat.serviceArea) && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-zinc-200">
-                      <MapPin className="w-3 h-3 text-zinc-300 shrink-0" />
-                      <span className="truncate max-w-[120px]">{draftArea || chat.serviceArea}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
+                      <MapPin className="w-2.5 h-2.5 text-zinc-300 shrink-0" />
+                      <span className="truncate max-w-[100px]">{draftArea || chat.serviceArea}</span>
                     </span>
                   )}
                 </div>
@@ -671,7 +730,8 @@ export function InferenceConfirmCard({
                       autoFocus
                       rows={2}
                       value={draftDesc}
-                      onChange={(e) => setDraftDesc(e.target.value)}
+                      maxLength={WIZARD_MAX_DESCRIPTION}
+                      onChange={(e) => setDraftDesc(sanitizeWizardText(e.target.value, "desc"))}
                       placeholder={
                         isEN
                           ? t("dashboard.wizard.descPlaceholder", "Brief description of your business...")
@@ -744,7 +804,7 @@ export function InferenceConfirmCard({
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3 pt-4">
+        <div className="flex items-center gap-3 pt-3.5 border-t border-white/[0.08]">
           {isEditingAll ? (
             <Button
               type="button"
@@ -774,7 +834,7 @@ export function InferenceConfirmCard({
           )}
           <Button
             type="button"
-            onClick={handleContinue}
+            onClick={isEditingAll ? handleSaveEdits : handleContinue}
             disabled={isLocked}
             className={`flex-1 py-2.5 px-5 h-auto rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-lg ${
               isLocked
@@ -782,11 +842,21 @@ export function InferenceConfirmCard({
                 : "bg-white text-zinc-950 hover:bg-zinc-100 active:scale-95 cursor-pointer"
             }`}
           >
-            <span>{t("dashboard.wizard.btnContinue")}</span>
-            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+            {isEditingAll ? (
+              <>
+                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>{t("dashboard.wizard.btnSave", isEN ? "Save" : "Simpan")}</span>
+              </>
+            ) : (
+              <>
+                <span>{t("dashboard.wizard.btnContinue")}</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+              </>
+            )}
           </Button>
         </div>
       </div>
+      )}
     </div>
   );
 }

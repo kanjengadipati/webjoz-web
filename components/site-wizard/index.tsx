@@ -1553,8 +1553,10 @@ export function SiteWizard({
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [buildCurrentSnapshot]);
 
+  const isResumedRef = useRef(false);
   const handleResume = () => {
     if (!resumeDraft) return;
+    isResumedRef.current = true;
     // Sembunyikan banner segera supaya tidak terklik dua kali.
     setResumeDraft(null);
     chat.hydrate(resumeDraft.chat);
@@ -1891,6 +1893,7 @@ export function SiteWizard({
                   taxonomyV2Loading={taxonomyV2Loading}
                   wizardLang={wizardLang}
                   uiLang={uiLang}
+                  skipAnimation={isResumedRef.current}
                   onConfirm={(selectedValue) => {
                     if (selectedValue.includes(".")) {
                       chat.setIndustryId(selectedValue);
@@ -2709,10 +2712,12 @@ export function SiteWizard({
             const moodCfgMsg = m.moodValue || null;
 
             const isUser = m.sender === "user";
-            // HANYA pesan refine deskripsi yang bisa diedit (bukan nama, bahasa, mood, dsb.)
+            const hasInferenceConfirmCard = chat.messages.some((msg) => msg.widget === "inference-confirm-card");
+            // HANYA pesan refine deskripsi yang bisa diedit (bukan nama, bahasa, mood, dsb.), dan tidak lagi bisa diedit setelah card konfirmasi keluar
             const isEditableDesc =
-              (isUser && (m.isRefined || m.id === chat.descriptionMessageId || m.id.startsWith("user-desc-"))) ||
-              (!isUser && (m.isRefined || m.isAiResponse));
+              !hasInferenceConfirmCard &&
+              ((isUser && (m.isRefined || m.id === chat.descriptionMessageId || m.id.startsWith("user-desc-"))) ||
+                (!isUser && (m.isRefined || m.isAiResponse)));
             const isEditing = editingMessageId === m.id && isEditableDesc;
 
             if (isEditing) {
