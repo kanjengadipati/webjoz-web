@@ -49,6 +49,11 @@ export function WizardChatInput({
   locale,
   t,
 }: WizardChatInputProps) {
+  // Di mobile, autoFocus akan membuka keyboard saat halaman pertama dimuat —
+  // sebelum user berniat mengetik. Nonaktifkan autoFocus pada touch device.
+  const [isTouchDevice] = React.useState(
+    () => typeof window !== "undefined" && window.matchMedia("(hover: none) and (pointer: coarse)").matches
+  );
   const [placeholderIndex, setPlaceholderIndex] = React.useState(0);
 
   const rawVariants = t("dashboard.wizard.inputPlaceholderNameVariants") as unknown;
@@ -508,7 +513,7 @@ export function WizardChatInput({
                     ? t("dashboard.wizard.sttListening", "Mendengarkan...")
                     : currentDescriptionPlaceholder
                 }
-                autoFocus
+                autoFocus={!isTouchDevice}
                 disabled={isInputDisabled}
                 className={`flex-1 bg-transparent border-none text-base md:text-sm text-slate-200 placeholder-slate-500 focus:outline-none disabled:opacity-50 min-w-0 resize-none max-h-24 ${
                   isMultilineDesc
@@ -562,7 +567,7 @@ export function WizardChatInput({
                       )
                     : currentNamePlaceholder
                 }
-                autoFocus={!isInputDisabled}
+                autoFocus={!isInputDisabled && !isTouchDevice}
                 disabled={isInputDisabled}
                 className={`flex-1 bg-transparent border-none py-1.5 text-base md:text-sm text-slate-200 placeholder-slate-500 focus:outline-none disabled:opacity-50 min-w-0 ${
                   isInputDisabled ? "cursor-not-allowed select-none" : ""
