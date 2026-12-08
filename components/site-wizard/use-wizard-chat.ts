@@ -657,9 +657,12 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     };
   }, [initialMessageText, chatStage, messages.length, initialMessageWords.length]);
 
-  // Auto-focus input immediately so user can type without waiting
+  // Auto-focus input immediately on non-touch devices so user can type without waiting
   useEffect(() => {
-    if (!isAiTyping && (chatStage === "name" || chatStage === "description")) {
+    const isTouchDevice =
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    if (!isTouchDevice && !isAiTyping && (chatStage === "name" || chatStage === "description")) {
       window.setTimeout(() => inputRef.current?.focus(), 0);
     }
   }, [isAiTyping, chatStage]);
