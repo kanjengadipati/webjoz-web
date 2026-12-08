@@ -198,6 +198,12 @@ export interface PendingUpgradeSiteDraft {
   templateId?: string;
   previewContent?: Record<string, any>;
   previewDesignToken?: Record<string, any>;
+  /** Peta blob-URL → URL asli (IndexedDB) agar media draft selamat sampai sukses upgrade. */
+  previewMediaOriginals?: Record<string, string>;
+  language?: string;
+  logoUrl?: string | null;
+  /** Tenant yang kena batas paket; upgrade dan simpan harus ke tenant yang sama. */
+  tenantId?: number | string;
   savedAt: number;
 }
 

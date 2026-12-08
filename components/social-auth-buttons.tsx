@@ -14,6 +14,7 @@ import Script from "next/script";
 import { InAppBrowserNotice } from "@/components/in-app-browser-notice";
 import { detectInAppBrowser } from "@/lib/in-app-browser";
 import { buildAttributionPayload, createAdEventId, trackAdEvent } from "@/lib/ad-tracking";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 
 type FacebookLoginResponse = {
   authResponse?: {
@@ -121,8 +122,8 @@ export function SocialAuthButtons({
     // Save current path so we can return after OAuth callback
     if (typeof window !== "undefined") {
       const redirectParam = new URLSearchParams(window.location.search).get("redirect");
-      if (redirectParam) {
-        sessionStorage.setItem("webjoz_google_return_to", redirectParam);
+      if (safeRedirectPath(redirectParam)) {
+        sessionStorage.setItem("webjoz_google_return_to", redirectParam as string);
       } else {
         sessionStorage.setItem("webjoz_google_return_to", "/dashboard");
       }
@@ -173,8 +174,9 @@ export function SocialAuthButtons({
                 pushToast(t("dashboard.toast.facebookSuccess", undefined, { mode: mode === "login" ? "login" : "signup" }), "success");
 
                 const redirectParam = new URLSearchParams(window.location.search).get("redirect");
-                if (redirectParam) {
-                  router.push(redirectParam);
+                const safeTarget = safeRedirectPath(redirectParam);
+                if (safeTarget) {
+                  router.push(safeTarget);
                 } else {
                   router.push("/dashboard");
                 }

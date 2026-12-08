@@ -14,6 +14,7 @@ import { persistAuthSession, useStoredEmail, useAuthToken, useAuthReady } from "
 import { FieldErrors, getApiFieldErrors, getFormErrorMessage, hasFieldErrors } from "@/lib/form-errors";
 import { AuthShell } from "@/components/auth-shell";
 import { useI18n } from "@/lib/i18n/context";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 
 const PASSWORDLESS_FIELDS = ["email", "phone", "otp"] as const;
 type PasswordlessField = (typeof PASSWORDLESS_FIELDS)[number];
@@ -85,7 +86,7 @@ export default function LoginPage() {
 
     const redirectParam = params.get("redirect");
     const storedRedirect = localStorage.getItem("webjoz_login_redirect");
-    const target = redirectParam || storedRedirect;
+    const target = safeRedirectPath(redirectParam) || safeRedirectPath(storedRedirect);
 
     if (target) {
       localStorage.removeItem("webjoz_login_redirect");
@@ -102,7 +103,7 @@ export default function LoginPage() {
     persistAuthSession(email, accessToken);
     const redirectParam = new URLSearchParams(window.location.search).get("redirect");
     const storedRedirect = localStorage.getItem("webjoz_login_redirect");
-    const target = redirectParam || storedRedirect;
+    const target = safeRedirectPath(redirectParam) || safeRedirectPath(storedRedirect);
 
     if (target) {
       localStorage.removeItem("webjoz_login_redirect");
@@ -228,8 +229,8 @@ export default function LoginPage() {
         if (nextStep === "magic_link" && response.data.magic_link_url) {
           const currentRedirect = new URLSearchParams(window.location.search).get("redirect");
           const hasPendingWizard = !!localStorage.getItem("webjoz_pending_wizard_data");
-          if (currentRedirect) {
-            localStorage.setItem("webjoz_login_redirect", currentRedirect);
+          if (safeRedirectPath(currentRedirect)) {
+            localStorage.setItem("webjoz_login_redirect", currentRedirect as string);
           } else if (hasPendingWizard) {
             localStorage.setItem("webjoz_login_redirect", "/create?action=save");
           }

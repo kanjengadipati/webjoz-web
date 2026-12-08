@@ -8,37 +8,28 @@ import { useActiveTenant } from "@/lib/tenant-store";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { SiteWizard } from "@/components/site-wizard";
-import { request } from "@/lib/api/client";
-import { buildFullContent } from "@/lib/build-full-content";
-import { materializeContentMedia } from "@/lib/materialize-content-media";
-import { materializeDraftMedia, stripPendingMedia, clearAllDraftMedia } from "@/lib/draft-media-store";
+import { clearAllDraftMedia } from "@/lib/draft-media-store";
 import { decodeDesignTokenParam } from "@/lib/design-token-library";
-import { WIZARD_RESUME_KEY, loadWizardSnapshot } from "@/components/site-wizard/wizard-persistence";
+import {
+  WIZARD_RESUME_KEY,
+  WIZARD_PENDING_UPGRADE_KEY,
+  loadWizardSnapshot,
+  savePendingUpgradeDraft,
+} from "@/components/site-wizard/wizard-persistence";
+import { saveDraftAsSite } from "@/lib/save-wizard-draft";
 import { encodeSiteId } from "@/lib/sqids";
-import { uploadImageFile } from "@/components/file-upload";
 import { captureAttributionParams, trackAdEvent } from "@/lib/ad-tracking";
 import { preloadMoodSvgs } from "@/components/site-wizard/mood-card";
-import { acquireLock, refreshLock, releaseLock } from "@/lib/save-lock";
 
 const PENDING_KEY = "webjoz_pending_wizard_data";
-const SAVE_LOCK_KEY = "webjoz_save_in_progress";
 const PENDING_SITE_KEY = "webjoz_pending_created_site";
 const SAVE_ATTEMPTS_KEY = "webjoz_pending_save_attempts";
 const MAX_SAVE_ATTEMPTS = 3;
 const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
-const readCreatedSite = (businessName: string): { siteId: string; tenantId: number } | null => {
-  try {
-    const raw = localStorage.getItem(PENDING_SITE_KEY);
-    if (!raw) return null;
-    const v = JSON.parse(raw);
-    return v?.businessName === businessName && v?.siteId && v?.tenantId
-      ? { siteId: String(v.siteId), tenantId: Number(v.tenantId) }
-      : null;
-  } catch {
-    return null;
-  }
-};
+// Guard module-level: Suspense unmount/remount resets useRef, localStorage lock
+// sudah tidak dipakai. Flag ini bertahan selama modul sama di-load.
+let saveInFlight = false;
 
 function PublicWizardContent() {
   const router = useRouter();
@@ -86,9 +77,6 @@ function PublicWizardContent() {
   const [pendingSave, setPendingSave] = useState(false);
   const [autoSaving, setAutoSaving] = useState(false);
   const [autoSaveError, setAutoSaveError] = useState("");
-  // NOTE: intentionally NOT using useRef here — Suspense can unmount+remount the
-  // component, which resets useRef to false and causes doSave() to run twice.
-  // Using localStorage as a persistent lock that survives remounts.
 
   useEffect(() => {
     document.documentElement.classList.add("webjoz-wizard-active");
@@ -135,14 +123,12 @@ function PublicWizardContent() {
       }
       return;
     }
-    // Wait for tenant to finish loading (we need activeTenantId or createTenant)
+    // Wait for tenant to finish loading (we need activeTenantId)
     if (tenantLoading) return;
 
-    // Acquire a cross-render save lock BEFORE any async work.
-    // localStorage survives Suspense unmount/remount; useRef does not.
-    // Lock berstempel waktu: proses lain yang masih aktif ditolak, lock yatim
-    // (tab ditutup di tengah simpan) kedaluwarsa otomatis.
-    if (!acquireLock(localStorage, SAVE_LOCK_KEY)) return;
+    // Guard re-entrancy: Suspense unmount/remount can re-run this effect.
+    if (saveInFlight) return;
+    saveInFlight = true;
 
     // Clean up the URL immediately so refresh doesn't re-trigger
     window.history.replaceState(null, "", "/create");
@@ -179,7 +165,7 @@ function PublicWizardContent() {
 
     if (!pending || !pending.businessName) {
       // No pending wizard data found
-      releaseLock(localStorage, SAVE_LOCK_KEY);
+      saveInFlight = false;
       router.replace("/dashboard/sites");
       setPendingSave(false);
       setAutoSaving(false);
@@ -192,7 +178,7 @@ function PublicWizardContent() {
       localStorage.removeItem(PENDING_SITE_KEY);
       localStorage.removeItem(SAVE_ATTEMPTS_KEY);
       void clearAllDraftMedia();
-      releaseLock(localStorage, SAVE_LOCK_KEY);
+      saveInFlight = false;
       router.replace("/dashboard/sites");
       setPendingSave(false);
       setAutoSaving(false);
@@ -205,166 +191,47 @@ function PublicWizardContent() {
     const doSave = async () => {
       setAutoSaving(true);
       setAutoSaveError("");
-      const heartbeat = window.setInterval(() => refreshLock(localStorage, SAVE_LOCK_KEY), 10_000);
+      let tenantId: number | string | null = null;
       try {
-        let tenantId: number | null = null;
-        let siteId: string;
-
-        // 1. Create site entry (lewati bila situs sudah dibuat pada percobaan sebelumnya)
-        const existingSite = readCreatedSite(pending.businessName);
-        if (existingSite) {
-          siteId = existingSite.siteId;
-          tenantId = existingSite.tenantId;
+        if (resolveBusinessTenant) {
+          tenantId = await resolveBusinessTenant(pending.businessName);
         } else {
-          if (resolveBusinessTenant) {
-            tenantId = await resolveBusinessTenant(pending.businessName);
-          } else {
-            const currentId = activeTenantId ? Number(activeTenantId) : null;
-            tenantId = currentId;
-            if (!tenantId && memberships && memberships.length > 0) {
-              tenantId = Number(memberships[0].tenant.id);
-            }
+          tenantId = activeTenantId ? Number(activeTenantId) : null;
+          if (!tenantId && memberships && memberships.length > 0) {
+            tenantId = Number(memberships[0].tenant.id);
           }
-          if (!tenantId) throw new Error("Workspace tidak ditemukan.");
+        }
+        if (!tenantId) throw new Error("Workspace tidak ditemukan.");
 
-          const subdomain =
-            pending.businessName.toLowerCase().replace(/[^a-z0-9-]/g, "") +
-            "-" +
-            Math.floor(Math.random() * 9000 + 1000);
-
-          // Create site entry (no AI re-generation!)
-          try {
-            const createRes = await request<any>(
-              "/sites",
-              {
-                method: "POST",
-                headers: { "X-Tenant-ID": tenantId.toString() },
-                body: JSON.stringify({
-                  name: pending.businessName,
-                  template_id: pending.templateId || "TEMPLATE_DYNAMIC",
-                  subdomain,
-                  language: pending.language || "id",
-                }),
-              },
-              token
-            );
-            siteId = createRes.data.id;
-          } catch (err: any) {
-            // If existing tenant is at its site limit, auto-create a new tenant and retry
-            if (err.code === "ERR_SITE_LIMIT" && createTenant) {
-              const slug =
-                pending.businessName.toLowerCase().replace(/[^a-z0-9-]/g, "") +
-                "-" +
-                Math.floor(Math.random() * 1000);
-              const created = await createTenant(pending.businessName, slug);
-              if (!created?.id) throw new Error("Gagal membuat workspace baru.");
-              const subdomain2 =
-                pending.businessName.toLowerCase().replace(/[^a-z0-9-]/g, "") +
-                "-" +
-                Math.floor(Math.random() * 9000 + 1000);
-              const retryRes = await request<any>(
-                "/sites",
-                {
-                  method: "POST",
-                  headers: { "X-Tenant-ID": created.id.toString() },
-                  body: JSON.stringify({
-                    name: pending.businessName,
-                    template_id: pending.templateId || "TEMPLATE_DYNAMIC",
-                    subdomain: subdomain2,
-                    language: pending.language || "id",
-                  }),
-                },
-                token
-              );
-              siteId = retryRes.data.id;
-              tenantId = created.id;
-            } else {
-              throw err;
-            }
-          }
-          localStorage.setItem(PENDING_SITE_KEY, JSON.stringify({
+        const siteId = await saveDraftAsSite({
+          draft: {
             businessName: pending.businessName,
-            siteId,
-            tenantId,
-          }));
-        }
-        // 2. Restore the AI-generated content from localStorage (saved before login)
-        // PENTING: pending.previewContent itu konten mentah dari AI/stream — bisa ada
-        // field kosong. Jalankan buildFullContent dulu, sama seperti yang dipakai untuk
-        // preview di wizard, supaya site yang baru dibuat tidak kosong di Editor.
-        if (pending.previewContent) {
-          let logoForSave =
-            pending.logo_url ||
-            pending.previewContent?.header?.logo_url ||
-            pending.previewContent?.seo?.favicon_url;
-
-          if (logoForSave?.startsWith("data:")) {
-            try {
-              const blob = await (await fetch(logoForSave)).blob();
-              const ext = blob.type === "image/svg+xml" ? "svg"
-                : blob.type === "image/webp" ? "webp"
-                : blob.type === "image/jpeg" ? "jpg"
-                : "png";
-              logoForSave = await uploadImageFile(
-                new File([blob], `brand-logo.${ext}`, { type: blob.type || "image/png" }),
-                { maxWidth: 512, maxHeight: 512 }
-              );
-            } catch (e) {
-              console.warn("[create] failed to upload pending logo, omitting base64", e);
-              logoForSave = null;
-            }
-          }
-
-          // 1) Upload gambar draft yang sempat disimpan di IndexedDB sebelum
-          //    user diarahkan login (blob URL tidak selamat melewati redirect).
-          const draftMat = await materializeDraftMedia(
-            pending.previewContent,
-            pending.previewMediaOriginals ?? {}
-          );
-          // 2) Materialize blob URL preview lokal (jalur tanpa redirect) bila ada.
-          //    Fallback ke gambar AI asli (previewDesignToken tidak punya content, tapi
-          //    pending.previewContent sebelum edit tidak tersimpan terpisah).
-          const matResult = await materializeContentMedia(draftMat.content, pending.previewContent);
-          const failedImages = matResult.failed + draftMat.failed;
-          if (failedImages > 0) {
-            console.warn("[create] Beberapa gambar gagal di-upload, fallback ke gambar AI:", failedImages);
-            pushToast(t("dashboard.toast.imagesUploadFailed", undefined, { count: String(failedImages) }), "info");
-          }
-          let contentForSave = matResult.content;
-          // 3) Jangan biarkan sentinel/blob yang gagal diproses lolos ke server.
-          contentForSave = stripPendingMedia(contentForSave);
-
-          const enrichedContent = buildFullContent(
-            { content: contentForSave, design_token: pending.previewDesignToken, logo_url: logoForSave },
-            pending.businessName,
-            pending.businessSubType || pending.businessType,
-            pending.description || "",
-            pending.whatsapp || ""
-          );
-          if (logoForSave && !logoForSave.startsWith("data:")) {
-            if (enrichedContent.header) enrichedContent.header.logo_url = logoForSave;
-            if (enrichedContent.seo) enrichedContent.seo.favicon_url = logoForSave;
-          }
-          await request(
-            `/sites/${siteId}/content`,
-            {
-              method: "PUT",
-              headers: { "X-Tenant-ID": tenantId.toString() },
-              body: JSON.stringify({
-                content: enrichedContent,
-                design_token: pending.previewDesignToken || {},
-              }),
-            },
-            token
-          );
-        }
+            businessType: pending.businessType,
+            businessSubType: pending.businessSubType,
+            description: pending.description,
+            whatsapp: pending.whatsapp,
+            language: pending.language,
+            templateId: pending.templateId,
+            previewContent: pending.previewContent,
+            previewDesignToken: pending.previewDesignToken,
+            previewMediaOriginals: pending.previewMediaOriginals,
+            logo_url: pending.logo_url,
+          },
+          tenantId,
+          token,
+          onImageFailures: (count) => {
+            console.warn("[create] Beberapa gambar gagal di-upload, fallback ke gambar AI:", count);
+            pushToast(t("dashboard.toast.imagesUploadFailed", undefined, { count: String(count) }), "info");
+          },
+        });
 
         localStorage.removeItem(PENDING_KEY);
         localStorage.removeItem(WIZARD_RESUME_KEY);
+        localStorage.removeItem(WIZARD_PENDING_UPGRADE_KEY);
         localStorage.removeItem("webjoz_login_redirect");
         localStorage.removeItem(PENDING_SITE_KEY);
         localStorage.removeItem(SAVE_ATTEMPTS_KEY);
-        releaseLock(localStorage, SAVE_LOCK_KEY); // release lock after successful save
+        saveInFlight = false;
         void clearAllDraftMedia();
 
         // Redirect langsung ke editor website yang baru dibuat
@@ -377,18 +244,47 @@ function PublicWizardContent() {
         });
         router.push(`/dashboard/sites/${encodeSiteId(siteId)}`);
       } catch (err: any) {
+        if (err.statusCode === 403 && err.code === "ERR_SITE_LIMIT") {
+          // Batas paket tercapai — JANGAN buat tenant baru. Simpan draft agar
+          // 100% recoverable setelah upgrade, lalu arahkan ke halaman upgrade.
+          savePendingUpgradeDraft({
+            businessName: pending.businessName,
+            businessType: pending.businessType,
+            businessSubType: pending.businessSubType,
+            description: pending.description,
+            whatsapp: pending.whatsapp,
+            serviceArea: pending.service_area,
+            mood: pending.mood,
+            templateId: pending.templateId,
+            previewContent: pending.previewContent,
+            previewDesignToken: pending.previewDesignToken,
+            previewMediaOriginals: pending.previewMediaOriginals,
+            language: pending.language,
+            logoUrl: pending.logo_url,
+            tenantId: tenantId ?? undefined,
+            savedAt: Date.now(),
+          });
+          localStorage.removeItem(PENDING_KEY);
+          localStorage.removeItem(WIZARD_RESUME_KEY);
+          localStorage.removeItem("webjoz_login_redirect");
+          localStorage.removeItem(PENDING_SITE_KEY);
+          localStorage.removeItem(SAVE_ATTEMPTS_KEY);
+          saveInFlight = false;
+          setAutoSaving(false);
+          setPendingSave(false);
+          router.push("/dashboard/upgrade?from=wizard");
+          return;
+        }
         console.error(err);
         const msg = err.message || "Gagal menyimpan website. Silakan coba lagi.";
         pushToast(msg, "error");
         setAutoSaveError(msg);
         setAutoSaving(false);
         setPendingSave(false);
-        releaseLock(localStorage, SAVE_LOCK_KEY);
+        saveInFlight = false;
         // Hanya putus redirect login agar tidak berputar balik ke /create.
         // PENDING_KEY, PENDING_SITE_KEY, dan media draft SENGAJA dipertahankan untuk "Coba Lagi".
         localStorage.removeItem("webjoz_login_redirect");
-      } finally {
-        window.clearInterval(heartbeat);
       }
     };
 

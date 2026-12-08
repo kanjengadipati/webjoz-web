@@ -47,27 +47,32 @@ export function PurposeChipsWidget({
   t,
   onSelect,
 }: PurposeChipsWidgetProps) {
+  const [clickedPurpose, setClickedPurpose] = React.useState<SitePurpose | null>(null);
+  const locked = isLocked || clickedPurpose !== null;
+  const activeSelected = selectedPurpose ?? clickedPurpose;
+
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="flex flex-wrap gap-2">
         {PURPOSE_OPTIONS
           .map((opt) => {
             const Icon = opt.icon;
-            const isSelected = selectedPurpose === opt.value;
+            const isSelected = activeSelected === opt.value;
             return (
               <button
                 key={opt.value}
                 type="button"
-                disabled={isLocked}
+                disabled={locked}
                 onClick={() => {
-                  if (isLocked) return;
+                  if (locked) return;
+                  setClickedPurpose(opt.value);
                   onSelect(opt.value);
                 }}
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-all duration-200 focus:outline-none",
                   isSelected
                     ? "border-white bg-white text-slate-950 shadow-sm"
-                    : isLocked
+                    : locked
                     ? "border-white/10 bg-white/[0.03] text-slate-500 opacity-50 cursor-not-allowed"
                     : "border-white/[0.10] bg-white/[0.05] text-slate-100 hover:bg-white/[0.10] hover:border-white/25 cursor-pointer active:scale-[0.98]"
                 )}
@@ -94,23 +99,31 @@ export function PersonalSubgoalChipsWidget({
   t: (key: string, fallback?: string) => string;
   onSelect: (goal: PortfolioGoal) => void;
 }) {
+  const [clickedGoal, setClickedGoal] = React.useState<PortfolioGoal | null>(null);
+  const locked = isLocked || clickedGoal !== null;
+  const activeGoal = selectedGoal ?? clickedGoal;
+
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 flex flex-wrap gap-2">
       {PERSONAL_SUB_OPTIONS
         .map((sub) => {
           const SubIcon = sub.icon;
-          const isSubSelected = selectedGoal === sub.goal;
+          const isSubSelected = activeGoal === sub.goal;
           return (
             <button
               key={sub.goal}
               type="button"
-              disabled={isLocked}
-              onClick={() => !isLocked && onSelect(sub.goal)}
+              disabled={locked}
+              onClick={() => {
+                if (locked) return;
+                setClickedGoal(sub.goal);
+                onSelect(sub.goal);
+              }}
               className={cn(
                 "inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-all duration-200 focus:outline-none",
                 isSubSelected
                   ? "border-white bg-white text-slate-950 shadow-sm"
-                  : isLocked
+                  : locked
                   ? "border-white/10 bg-white/[0.03] text-slate-500 opacity-50 cursor-not-allowed"
                   : "border-white/[0.10] bg-white/[0.05] text-slate-100 hover:bg-white/[0.10] hover:border-white/25 cursor-pointer active:scale-[0.98]"
               )}

@@ -11,8 +11,9 @@ import { SparkleIcon } from "@/components/sparkle-icon";
 import { Button } from "webjoz-ui";
 import { useI18n } from "@/lib/i18n/context";
 import { useToast } from "@/components/toast-provider";
-import { loadPendingUpgradeDraft, clearPendingUpgradeDraft, PendingUpgradeSiteDraft } from "@/components/site-wizard/wizard-persistence";
-import { buildFullContent } from "@/lib/build-full-content";
+import { loadPendingUpgradeDraft, clearPendingUpgradeDraft, PendingUpgradeSiteDraft, WIZARD_RESUME_KEY } from "@/components/site-wizard/wizard-persistence";
+import { saveDraftAsSite } from "@/lib/save-wizard-draft";
+import { clearAllDraftMedia } from "@/lib/draft-media-store";
 import { encodeSiteId } from "@/lib/sqids";
 import { trackAdEvent } from "@/lib/ad-tracking";
 
@@ -57,57 +58,35 @@ export default function PaymentSuccessPage() {
   }, []);
 
   const handleSavePendingSite = async () => {
-    if (!token || !activeTenant || !pendingDraft) return;
+    if (!token || !pendingDraft) return;
+    // Tenant tujuan: tenant yang kena batas (disimpan saat limit), atau tenant aktif.
+    const tenantId = pendingDraft.tenantId ?? activeTenant?.tenant.id;
+    if (!tenantId) return;
     try {
       setIsSavingSite(true);
-      const subdomain =
-        pendingDraft.businessName.toLowerCase().replace(/[^a-z0-9-]/g, "") +
-        "-" +
-        Math.floor(Math.random() * 9000 + 1000);
 
-      // 1. Create site in active tenant
-      const siteRes = await request<any>(
-        "/sites",
-        {
-          method: "POST",
-          headers: { "X-Tenant-ID": activeTenant.tenant.id.toString() },
-          body: JSON.stringify({
-            name: pendingDraft.businessName,
-            template_id: pendingDraft.templateId || "TEMPLATE_DYNAMIC",
-            subdomain,
-          }),
+      const siteId = await saveDraftAsSite({
+        draft: {
+          businessName: pendingDraft.businessName,
+          businessType: pendingDraft.businessType,
+          businessSubType: pendingDraft.businessSubType,
+          description: pendingDraft.description,
+          whatsapp: pendingDraft.whatsapp,
+          language: pendingDraft.language,
+          templateId: pendingDraft.templateId,
+          previewContent: pendingDraft.previewContent,
+          previewDesignToken: pendingDraft.previewDesignToken,
+          previewMediaOriginals: pendingDraft.previewMediaOriginals,
+          logo_url: pendingDraft.logoUrl,
         },
-        token
-      );
-
-      const siteId = siteRes.data.id;
-
-      // 2. Save enriched content
-      if (pendingDraft.previewContent) {
-        const enriched = buildFullContent(
-          { content: pendingDraft.previewContent, design_token: pendingDraft.previewDesignToken },
-          pendingDraft.businessName,
-          pendingDraft.businessSubType || pendingDraft.businessType,
-          pendingDraft.description || "",
-          pendingDraft.whatsapp || ""
-        );
-
-        await request(
-          `/sites/${siteId}/content`,
-          {
-            method: "PUT",
-            headers: { "X-Tenant-ID": activeTenant.tenant.id.toString() },
-            body: JSON.stringify({
-              content: enriched,
-              design_token: pendingDraft.previewDesignToken || {},
-            }),
-          },
-          token
-        );
-      }
+        tenantId,
+        token,
+      });
 
       // 3. Clear draft and navigate to editor
       clearPendingUpgradeDraft();
+      localStorage.removeItem(WIZARD_RESUME_KEY);
+      void clearAllDraftMedia();
       pushToast(t("dashboard.toast.websiteSavedToPro"), "success");
       router.push(`/dashboard/sites/${encodeSiteId(siteId)}`);
     } catch (err: any) {

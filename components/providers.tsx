@@ -9,6 +9,7 @@ import { NotificationProvider } from "webjoz-ui";
 import type { Locale } from "@/lib/i18n/translations";
 import { I18nProvider, useI18n } from "@/lib/i18n/context";
 import { socialLogin, linkGoogle } from "@/lib/api/auth";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 import { buildAttributionPayload, createAdEventId, trackAdEvent } from "@/lib/ad-tracking";
 
 function GoogleOAuthHandler() {
@@ -38,7 +39,7 @@ function GoogleOAuthHandler() {
     }
 
     const isLinkMode = sessionStorage.getItem("webjoz_google_link_mode") === "true";
-    const returnTo = sessionStorage.getItem("webjoz_google_return_to") || "/dashboard";
+    const returnTo = safeRedirectPath(sessionStorage.getItem("webjoz_google_return_to")) || "/dashboard";
 
     if (isLinkMode) {
       sessionStorage.removeItem("webjoz_google_link_mode");
