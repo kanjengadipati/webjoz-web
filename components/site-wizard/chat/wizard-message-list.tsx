@@ -136,7 +136,11 @@ export function WizardMessageList({
               <div className={`flex-1 overflow-y-auto px-4 py-5 space-y-4 ${device.isMobile ? (device.mobileScreen === "preview" ? "pb-28" : "pb-6") : "md:pb-8"}`}>
                 {chat.messages.map((m) => {
                   if (m.widget === "purpose-chips") {
-                    const isLocked = chat.chatStage !== "purpose" || Boolean(chat.sitePurpose);
+                    const isLocked =
+                      chat.chatStage !== "purpose" &&
+                      chat.chatStage !== "business-kind" &&
+                      chat.chatStage !== "personal-subgoal" &&
+                      chat.chatStage !== "description";
                     return (
                       <PurposeChipsWidget
                         key={m.id}
