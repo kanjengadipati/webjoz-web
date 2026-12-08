@@ -730,7 +730,10 @@ export function sanitizeWizardText(
 ): string {
   if (!value) return "";
   if (mode === "name" || mode === "area") {
-    return value.replace(/[^\p{L}\p{N} &.,'\-()/+:]/gu, "");
+    return value.replace(/[^\p{L}\p{N} &.,'\u2019\-\u2013()/+:]/gu, "");
   }
-  return value.replace(/[^\p{L}\p{N}\s.,!?'"()\-/:;&%+@#\n]/gu, "");
+  // Tanda $ * _ = [ ] ~ dan tanda kutip/strip tipografis diizinkan agar harga,
+  // markdown ringan, dan teks hasil tempel tidak terpotong diam-diam.
+  // Karakter < > tetap dibuang (anti tag HTML).
+  return value.replace(/[^\p{L}\p{N}\s.,!?'"()\-/:;&%+@#$*_=\[\]~\u2018\u2019\u201C\u201D\u2013\u2014\n]/gu, "");
 }
