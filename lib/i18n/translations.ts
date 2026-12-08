@@ -529,6 +529,7 @@ export interface Translations {
       designAssets: string;
       metrics: string;
       aiSettings: string;
+      industryCustom: string;
       adminSites: string;
       showcaseSites: string;
       sectionShowcase: string;
@@ -4775,6 +4776,7 @@ export const translations: Record<Locale, Translations> = {
         designAssets: "Aset Desain",
         metrics: "Metrik",
         aiSettings: "Pengaturan AI",
+        industryCustom: "Spesialisasi Baru",
         adminSites: "Moderasi Situs",
         showcaseSites: "Showcase Website",
         sectionShowcase: "Showcase Section",
@@ -9601,6 +9603,7 @@ export const translations: Record<Locale, Translations> = {
         designAssets: "Design Assets",
         metrics: "Metrics",
         aiSettings: "AI Settings",
+        industryCustom: "New Specializations",
         adminSites: "Site Moderation",
         showcaseSites: "Website Showcase",
         sectionShowcase: "Section Showcase",

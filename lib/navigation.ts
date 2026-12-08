@@ -14,6 +14,7 @@ export const DASHBOARD_NAVIGATION = [
   { id: "design-assets", href: "/dashboard/admin/design-assets", label: "Design Assets", permission: "tenant:manage", icon: "palette", section: "Dashboard", groupStart: false, superAdminOnly: true },
   { id: "section-showcase", href: "/dashboard/admin/section-showcase", label: "Section Showcase", permission: "tenant:manage", icon: "layout", section: "Dashboard", groupStart: false, superAdminOnly: true },
   { id: "metrics", href: "/dashboard/admin/metrics", label: "Metrics", permission: "tenant:manage", icon: "activity", section: "Dashboard", groupStart: false, superAdminOnly: true },
+  { id: "industry-custom", href: "/dashboard/admin/industry-custom", label: "Spesialisasi Baru", permission: "tenant:manage", icon: "tag", section: "Dashboard", groupStart: false, superAdminOnly: true },
   { id: "ai-settings", href: "/dashboard/admin/ai-settings", label: "AI Settings", permission: "tenant:manage", icon: "cpu", section: "Dashboard", groupStart: false, superAdminOnly: true },
   { id: "admin-sites", href: "/dashboard/admin/sites", label: "Site Moderation", permission: "tenant:manage", icon: "shield", section: "Dashboard", groupStart: false, adminOnly: true },
   { id: "showcase-sites", href: "/dashboard/admin/showcase-sites", label: "Showcase Website", permission: "tenant:manage", icon: "layout", section: "Dashboard", groupStart: false, adminOnly: true },

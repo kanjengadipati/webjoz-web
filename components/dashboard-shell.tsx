@@ -4,7 +4,7 @@ import React, { ReactNode, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, LayoutGrid, Home, Bell, Globe, Link2, Inbox, BarChart2, Settings, CreditCard, Activity, Megaphone, Building2, ChevronLeft, ChevronDown, Plus, Palette, Users, DollarSign, Share2, Percent, Menu, X, Receipt, Cpu, Shield, Sparkles } from "lucide-react";
+import { LayoutDashboard, LayoutGrid, Home, Bell, Globe, Link2, Inbox, BarChart2, Settings, CreditCard, Activity, Megaphone, Building2, ChevronLeft, ChevronDown, Plus, Palette, Users, DollarSign, Share2, Percent, Menu, X, Receipt, Cpu, Shield, Sparkles, Tag } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Separator, MoonIcon, SunIcon, MOTION, Drawer } from "webjoz-ui";
 import { clearAuthSession, useAuthReady, useAuthToken, useStoredEmail } from "@/lib/auth-store";
 import { ENV_NAME } from "@/lib/config";
@@ -38,6 +38,7 @@ const NAV_LABEL_KEYS: Record<string, string> = {
   "section-showcase": "dashboard.nav.sectionShowcase",
   metrics: "dashboard.nav.metrics",
   "ai-settings": "dashboard.nav.aiSettings",
+  "industry-custom": "dashboard.nav.industryCustom",
   "admin-sites": "dashboard.nav.adminSites",
   "showcase-sites": "dashboard.nav.showcaseSites",
   sites: "dashboard.nav.sites",
@@ -324,6 +325,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     receipt: Receipt,
     cpu: Cpu,
     shield: Shield,
+    tag: Tag,
   };
 
   return (
