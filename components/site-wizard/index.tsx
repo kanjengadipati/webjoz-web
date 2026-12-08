@@ -4,93 +4,32 @@
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { Badge, CustomSelect, Dialog, Button, MoonIcon, SunIcon } from "webjoz-ui";
+import { Badge, Dialog, Button, MoonIcon, SunIcon } from 'webjoz-ui';
 import { resolveSiteTheme } from "@/components/templates/helpers";
 import { useRouter } from "next/navigation";
 import { request } from "@/lib/api/client";
 import {
   ArrowRight,
-  Axe,
-  Bot,
-  Box,
-  Briefcase,
   Building2,
-  Bus,
   Calendar,
-  Camera,
-  Car,
   Check,
-  ChevronDown,
   ChevronLeft,
-  ChevronRight,
-  ClipboardCheck,
-  Clock,
-  Code2,
-  Coffee,
-  CookingPot,
-  Cpu,
-  Crown,
-  Eye,
-  Dumbbell,
-  Factory,
-  Flame,
-  Flower2,
-  GalleryHorizontal,
-  Gift,
-  Globe,
-  GraduationCap,
-  HandHeart,
-  Heart,
   HelpCircle,
-  Home,
-  Hotel,
-  Hourglass,
-  Landmark,
-  Leaf,
-  Loader2,
-  Mic,
-  Mic2,
   Monitor,
-  Music2,
-  Package,
-  Paintbrush,
   Palette,
   Pencil,
-  PencilRuler,
-  RefreshCw,
-  RotateCcw,
-  Scale,
-  Scissors,
-  Search,
   ShoppingBag,
-  ShoppingCart,
-  Shirt,
   Smartphone,
-  Square,
-  Snowflake,
-  Stethoscope,
-  Store,
   Tablet,
   Tag,
-  Tractor,
-  Truck,
   User,
   UtensilsCrossed,
-  Video,
-  Waves,
-  Wheat,
-  HardHat,
-  Wrench,
   X,
   Maximize2,
   Minimize2,
-  Handshake,
-  Award,
-  MoreHorizontal,
-} from "lucide-react";
+} from 'lucide-react';
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
-import { AudioWaveform } from "./audio-waveform";
-import { MicOnboardingHint } from "./mic-onboarding-hint";
+
 import { AudioProcessingCard } from "./audio-processing-card";
 import { useToast } from "@/components/toast-provider";
 import { buildFullContent } from "@/lib/build-full-content";
@@ -98,20 +37,34 @@ import { materializeContentMedia, sanitizeContentMedia } from "@/lib/materialize
 import { persistDraftMedia } from "@/lib/draft-media-store";
 import { releaseAllMediaBlobs } from "@/lib/media-originals";
 import { SiteWizardProps, PreviewData } from "./types";
-import { PENDING_KEY, BUSINESS_TYPES, SUB_TYPES, MOOD_OPTIONS, INITIAL_MESSAGE } from "./constants";
+import { PENDING_KEY, MOOD_OPTIONS, INITIAL_MESSAGE } from './constants';
+import { applyBrandPalette } from "@/lib/apply-brand-palette";
+import { trackAdEvent } from "@/lib/ad-tracking";
+import { uploadImageFile } from "@/components/file-upload";
+import {
+  clearCustomFontStorage,
+  loadCustomFontStorage,
+  syncCustomFontStorage,
+  restoreCustomFontUrls,
+  dataUrlToBlob,
+} from "@/lib/wizard-font-storage";
+import { FEATURE_FLAGS } from "@/lib/feature-flags";
+import { BrandPanel, BrandSheet } from "./brand-panel";
+import { getRecommendedMoods, sortMoodsByRecommendation } from "./mood-recommendations";
+import { getPresets } from "@/lib/theme-presets";
 import {
   groupIdOfIndustry,
   groupsForEntity,
   industryHasArchetype,
-  industriesForEntity,
   buildSubTypeChips,
   toggleUserEntity,
   nextEntityFromArchetype,
-} from "./entity";
+} from './entity';
 import { fallbackArchetypeForEntity, fallbackTypeForEntity } from "./archetype-meta";
-import { archetypeGroup } from "@/lib/showcase-archetypes";
 import { useTaxonomy, useTaxonomyV2 } from "@/hooks/use-taxonomy";
-import { selectTemplate, formatText, generateSubdomain, generateSlug, getTemplatePool, getDynamicDescriptionPlaceholder, generateDescriptionFromBusinessName, preloadTemplate, resolveBusinessName } from "./helpers";
+import { selectTemplate, formatText, generateSubdomain, generateSlug, getTemplatePool, generateDescriptionFromBusinessName, preloadTemplate, resolveBusinessName } from './helpers';
+import { AnimatedCheck, AnimatedEllipsis, PURPOSE_ICON_MAP } from "./wizard-ui";
+import { MAX_QUALITY_RETRIES, QUALITY_GATE_THRESHOLD, persistCustomFonts, pickCompatibleVariants } from "./wizard-theme-utils";
 import { sanitizeClassificationPair, categoryI18nKey, normalizeLegacyType } from "./taxonomy";
 import { enrichGeneratePayloadV2 } from "./taxonomy-v2";
 import {
@@ -145,7 +98,7 @@ import { WizardErrorModal } from "./error-modal";
 import { RecommendationDropdown } from "./recommendation-dropdown";
 import { WizardSuccessToast } from "./success-toast";
 import { useI18n } from "@/lib/i18n/context";
-import { MoodCard, MoodBubbleIcon, preloadMoodSvgs } from "./mood-card";
+import { MoodCard, preloadMoodSvgs } from './mood-card';
 
 export { type SiteWizardProps };
 import { SUB_TYPE_ICONS, BIDANG_ICONS } from "./icons-map";
@@ -159,7 +112,7 @@ import { BrandLogoWidget } from "./chat/brand-logo-widget";
 import { PurposeChipsWidget, PersonalSubgoalChipsWidget, BusinessKindChipsWidget } from "./chat/purpose-chips-widget";
 import { archetypeChipsForPurpose } from "./archetype-meta";
 import { PortfolioDetailsSheet } from "./portfolio-details-sheet";
-import { isIndividualWizard, portfolioPayload, recommendPortfolioGoal } from "./portfolio-goal";
+import { isIndividualWizard, portfolioPayload } from './portfolio-goal';
 
 const ExampleShowcaseModal = dynamic(
   () => import("./chat/example-showcase-modal").then((m) => m.ExampleShowcaseModal),
@@ -169,121 +122,6 @@ const ExampleThumbnailCard = dynamic(
   () => import("./chat/example-thumbnail-card").then((m) => m.ExampleThumbnailCard),
   { ssr: false }
 );
-
-function AnimatedCheck({ animate = true }: { animate?: boolean }) {
-  return (
-    <svg
-      className="w-2.5 h-2.5 text-white/90 shrink-0"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path
-        d="M4.5 12.5l5 5L19.5 7"
-        style={
-          animate
-            ? {
-              strokeDasharray: 24,
-              strokeDashoffset: 24,
-              animation: "draw-check 0.48s cubic-bezier(0.25, 1, 0.5, 1) forwards 0.08s",
-            }
-            : undefined
-        }
-      />
-    </svg>
-  );
-}
-import { applyBrandPalette } from "@/lib/apply-brand-palette";
-import { trackAdEvent } from "@/lib/ad-tracking";
-import { uploadImageFile, uploadFontFile } from "@/components/file-upload";
-import {
-  clearCustomFontStorage,
-  loadCustomFontStorage,
-  syncCustomFontStorage,
-  restoreCustomFontUrls,
-  dataUrlToBlob,
-  fontExtFromMime,
-} from "@/lib/wizard-font-storage";
-import { FEATURE_FLAGS } from "@/lib/feature-flags";
-import { BrandPanel, BrandSheet } from "./brand-panel";
-import { getRecommendedMoods, sortMoodsByRecommendation } from "./mood-recommendations";
-import { getPresets } from "@/lib/theme-presets";
-
-// Skor kualitas minimal (dari SSE done event) sebelum hasil AI ditampilkan.
-// Di bawah ini dan konten masih dari AI murni (bukan mock fallback) → auto-retry.
-const QUALITY_GATE_THRESHOLD = 70;
-const MAX_QUALITY_RETRIES = 1;
-
-async function persistCustomFonts(
-  typography: Record<string, any> | undefined,
-  baseTypography: Record<string, any> | undefined,
-  notifyFail: (slot: "heading" | "body") => void
-) {
-  if (!typography) return typography;
-  const next = { ...typography };
-  for (const slot of ["heading", "body"] as const) {
-    const urlKey = `${slot}_font_url`;
-    const nameKey = `${slot}_font`;
-    const url: string | undefined = next[urlKey];
-    if (!url?.startsWith("data:")) continue;
-    try {
-      const blob = dataUrlToBlob(url);
-      const ext = fontExtFromMime(blob.type);
-      next[urlKey] = await uploadFontFile(
-        new File([blob], `${slot}-font.${ext}`, { type: blob.type })
-      );
-    } catch (err) {
-      console.error(`[wizard] failed to upload ${slot} font before save`, err);
-      // Kembalikan NAMA font juga, bukan hanya URL, agar template tidak meminta
-      // nama font kustom itu ke Google Fonts.
-      next[urlKey] = "";
-      next[nameKey] = baseTypography?.[nameKey] ?? "Inter";
-      notifyFail(slot);
-    }
-  }
-  return next;
-}
-
-/**
- * Pick section variants to carry from an inspiration style:
- * - Always carry header, hero, and footer (universal across all business types).
- * - Carry all section variants when source and target belong to the same parent group.
- */
-function pickCompatibleVariants(
-  variants: Record<string, any> | undefined,
-  sourceArchetype?: string | null,
-  targetArchetype?: string | null,
-): Record<string, any> | undefined {
-  if (!variants || typeof variants !== "object") return undefined;
-  const sameGroup =
-    Boolean(sourceArchetype && targetArchetype) &&
-    archetypeGroup(sourceArchetype!).key === archetypeGroup(targetArchetype!).key;
-  if (sameGroup) return { ...variants };
-  const core: Record<string, any> = {};
-  for (const k of ["header", "hero", "footer"]) {
-    if (variants[k]) core[k] = variants[k];
-  }
-  return Object.keys(core).length > 0 ? core : undefined;
-}
-
-const PURPOSE_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  Briefcase, Building2, Landmark, User, Handshake, Award, MoreHorizontal,
-};
-
-function AnimatedEllipsis() {
-  const [dots, setDots] = useState(1);
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setDots((prev) => (prev % 3) + 1);
-    }, 450);
-    return () => window.clearInterval(id);
-  }, []);
-  return <span className="inline-block w-4 text-left">{".".repeat(dots)}</span>;
-}
 
 export function SiteWizard({
   mode,
@@ -1120,21 +958,6 @@ export function SiteWizard({
     chat.showInferenceConfirmCard();
   };
 
-  const recommendedPortfolioGoal = useMemo(
-    () =>
-      recommendPortfolioGoal(
-        chat.description || "",
-        (chat.siteLanguageRef.current || chat.siteLanguage || locale) === "en" ? "en" : "id"
-      ),
-    [chat.description, chat.siteLanguage, locale]
-  );
-
-  const portfolioGoalLabels = {
-    hire: t("dashboard.wizard.portfolioGoalHire", "Cari pekerjaan"),
-    clients: t("dashboard.wizard.portfolioGoalClients", "Cari klien / proyek"),
-    both: t("dashboard.wizard.portfolioGoalBoth", "Keduanya"),
-  };
-
   const handleSelectMood = (mood: string) => {
     if (initialDesignTokenRef.current?.mood && initialDesignTokenRef.current.mood !== mood) {
       initialDesignTokenRef.current = null;
@@ -1384,7 +1207,6 @@ export function SiteWizard({
       pushToast(err.message || "Terjadi kesalahan. Silakan coba lagi.", "error");
     }
   };
-
 
   const handleDetailsSheetSave = (whatsapp: string, serviceArea: string, extra?: { sellingPoints?: string[]; tagline?: string; proof?: string; email?: string }) => {
     chat.setWhatsapp(whatsapp);
@@ -2489,7 +2311,6 @@ export function SiteWizard({
                     );
                   }
 
-
                   if (m.widget === "brand-logo") {
                     const isLocked = chat.chatStage !== "brand-logo";
                     return (
@@ -2875,7 +2696,6 @@ export function SiteWizard({
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                       )}
-
 
                       <div
                         className={`max-w-[78%] rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${moodCfgMsg
@@ -3318,7 +3138,6 @@ export function SiteWizard({
 
           {preview.previewState === "result" && (
             <div className="hidden md:flex absolute bottom-6 right-6 z-40 gap-2 items-end">
-
 
               {/* Edit & Publikasikan */}
               <div className="relative">
