@@ -1865,15 +1865,19 @@ function MenuCatalogCard({
   const currentImgFailed = Boolean(currentImg) && failedImgs[currentImg as string] === true;
   const imageNode = currentImg && !currentImgFailed ? (
     <div className="relative overflow-hidden group/img">
-      <img
+      <InlineImage
+        section={editSection ?? ""}
+        fieldKey={pathBase ? `${pathBase}.image_url` : ""}
         src={currentImg}
         alt={itemName}
-        loading="lazy"
-        decoding="async"
-        className={`${imageClassName || ""} ${isOutOfStock ? "opacity-60 grayscale-[30%]" : ""}`}
+        onUpdateField={onUpdateField}
+        isEditorMode={isEditorMode}
+        isSelected={isSelected}
+        collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+        compact={layout === "compact" || layout === "horizontal" || layout === "magazine"}
+        className={`w-full h-full object-cover ${imageClassName || ""} ${isOutOfStock ? "opacity-60 grayscale-[30%]" : ""}`}
         style={{ ...imageStyle, cursor: isOutOfStock ? "default" : "pointer" }}
-        onClick={() => { if (!isOutOfStock) setQuickViewOpen(true); }}
-        onError={() => setFailedImgs((prev) => ({ ...prev, [currentImg as string]: true }))}
+        creditFieldKey={pathBase ? `${pathBase}.image_credit` : undefined}
       />
       {/* Floating badge overlay — top-left */}
       {isOutOfStock ? (
@@ -1926,38 +1930,7 @@ function MenuCatalogCard({
         </div>
       )}
 
-      {/* Inline photo upload overlay in editor mode */}
-      {chromeEnabled && isEditorMode && onUpdateField && editSection && pathBase && (
-        <>
-          <input
-            type="file"
-            ref={fileInputRef}
-            onClick={(e) => e.stopPropagation()}
-            onPointerDown={(e) => e.stopPropagation()}
-            onTouchStart={(e) => e.stopPropagation()}
-            onChange={handleFileChange}
-            accept="image/*"
-            className="hidden"
-          />
-          <div onClick={(e) => e.stopPropagation()} className={`absolute inset-0 z-30 flex items-center justify-center bg-black/40 backdrop-blur-[1.5px] opacity-0 group-hover/img:opacity-100 transition-all duration-200 pointer-events-none group-hover/img:pointer-events-auto ${isSelected ? "opacity-100 pointer-events-auto" : ""} pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto`}>
-            <button
-              type="button"
-              onClick={handleTriggerUpload}
-              onPointerDown={(e) => e.stopPropagation()}
-              onTouchStart={(e) => e.stopPropagation()}
-              disabled={uploadingImage}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-semibold shadow-xl border border-white/20 hover:bg-slate-950 hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50 backdrop-blur-sm"
-            >
-              {uploadingImage ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
-              ) : (
-                <Camera className="w-3.5 h-3.5 text-white" />
-              )}
-              <span>{uploadingImage ? t("dashboard.sitesEditor.uploadingPhoto") : t("dashboard.sitesEditor.changePhoto")}</span>
-            </button>
-          </div>
-        </>
-      )}
+
     </div>
   ) : (
     <div
@@ -2171,29 +2144,37 @@ function MenuCatalogCard({
         {isEditorMode && onDelete && (
           <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2.5 right-2.5 z-40" />
         )}
-        <div className="flex items-start gap-4 h-full">
-          <div className="flex-shrink-0">{imageNode}</div>
-          <div className={`min-w-0 flex-1 flex flex-col h-full ${isEditorMode && onDelete ? "pr-9" : ""}`} style={contentStyle}>
-            {header}
-            {descriptionElement}
-            {tagsAndPlatforms}
-            <div className="mt-auto pt-2" onClick={(e) => e.stopPropagation()}>
-              <AddToCartButton
-                itemId={itemId}
-                itemName={itemName}
-                itemPrice={displayPrice ?? null}
-                itemPriceAmount={itemPriceAmount}
-                itemPriceDisplay={displayPrice}
-                itemPromoPriceAmount={itemPromoPriceAmount}
-                itemPromoPriceDisplay={itemPromoPriceDisplay}
-                discountLabel={discountLabel}
-                category={category}
-                variant_groups={variant_groups}
-                className={buttonClassName}
-                style={buttonStyle}
-                disabled={isOutOfStock}
-              />
+        <div className="flex flex-col h-full justify-between" style={contentStyle}>
+          <div className="flex items-start gap-5 min-w-0">
+            <div className="flex-shrink-0">{imageNode}</div>
+            <div className={`min-w-0 flex-1 flex flex-col gap-1.5 ${isEditorMode && onDelete ? "pr-9" : ""}`}>
+              <div className="[&>div]:!flex-col [&>div]:!items-start [&>div]:!gap-1.5 [&_.line-clamp-2]:!line-clamp-none [&_.min-h-\[2\.5rem\]]:!min-h-0 min-w-0">
+                {header}
+              </div>
+              {descriptionElement}
             </div>
+          </div>
+          {tagsAndPlatforms && (
+            <div className="pt-2 min-w-0">
+              {tagsAndPlatforms}
+            </div>
+          )}
+          <div className="mt-auto pt-3" onClick={(e) => e.stopPropagation()}>
+            <AddToCartButton
+              itemId={itemId}
+              itemName={itemName}
+              itemPrice={displayPrice ?? null}
+              itemPriceAmount={itemPriceAmount}
+              itemPriceDisplay={displayPrice}
+              itemPromoPriceAmount={itemPromoPriceAmount}
+              itemPromoPriceDisplay={itemPromoPriceDisplay}
+              discountLabel={discountLabel}
+              category={category}
+              variant_groups={variant_groups}
+              className={buttonClassName}
+              style={buttonStyle}
+              disabled={isOutOfStock}
+            />
           </div>
         </div>
         {quickViewModal}
@@ -2209,16 +2190,22 @@ function MenuCatalogCard({
           <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2.5 right-2.5 z-40" />
         )}
         <div className="flex flex-col h-full justify-between">
-          <div className="flex items-start gap-3.5 p-4 flex-1 min-w-0">
+          <div className="flex items-start gap-5 p-4 pb-2 min-w-0">
             <div className="flex-shrink-0 w-24 sm:w-28 rounded-xl overflow-hidden [&_img]:!h-24 sm:[&_img]:!h-28 [&_img]:!w-full [&_img]:!aspect-square [&>div]:!h-24 sm:[&>div]:!h-28 [&>div]:!w-full [&>div]:!aspect-square">
               {imageNode}
             </div>
-            <div className={`min-w-0 flex-1 flex flex-col ${isEditorMode && onDelete ? "pr-9" : ""}`}>
-              {header}
+            <div className={`min-w-0 flex-1 flex flex-col gap-1.5 ${isEditorMode && onDelete ? "pr-9" : ""}`}>
+              <div className="[&>div]:!flex-col [&>div]:!items-start [&>div]:!gap-1.5 [&_.line-clamp-2]:!line-clamp-none [&_.min-h-\[2\.5rem\]]:!min-h-0 min-w-0">
+                {header}
+              </div>
               {descriptionElement}
-              {tagsAndPlatforms}
             </div>
           </div>
+          {tagsAndPlatforms && (
+            <div className="px-4 pb-2 min-w-0">
+              {tagsAndPlatforms}
+            </div>
+          )}
           <div className="px-4 pb-4 pt-1 mt-auto" onClick={(e) => e.stopPropagation()}>
             <AddToCartButton
               itemId={itemId}
@@ -2336,33 +2323,38 @@ function MenuCatalogCard({
         {isEditorMode && onDelete && (
           <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2.5 right-2.5 z-40" />
         )}
-        <div className="flex flex-col sm:flex-row sm:h-full">
-          {/* Image: full-width on mobile, 40% on sm+ */}
-          <div className="w-full sm:w-2/5 sm:flex-shrink-0 overflow-hidden">{imageNode}</div>
-          <div className="min-w-0 flex-1 flex flex-col" style={contentStyle}>
-            {header}
-            {descriptionElement}
-            {(() => {
-              const hasMaxFeatures = typeof maxFeatures === "number";
-              const displayedFeatures = hasMaxFeatures && !isEditorMode
-                ? (features ?? []).slice(0, maxFeatures)
-                : (features ?? []);
-              const showFeaturesList = (displayedFeatures && displayedFeatures.length > 0) ||
-                (isEditorMode && editSection === "catalog" && onUpdateField && pathBase && (!hasMaxFeatures || maxFeatures! > 0));
-              if (!showFeaturesList) return null;
-              return (
-                <ul className="mt-2 flex flex-col gap-1">
-                  {displayedFeatures.map((f, fi) => (
-                    <li key={fi} className="flex items-start gap-1.5 text-[11px] font-medium min-w-0" style={{ color: "var(--dt-text)" }}>
-                      <FeatureMarkerIcon style={featureMarker} className="w-3 h-3 flex-shrink-0 pointer-events-none mt-[1px]" />
-                      <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".features." + fi : ""} value={f ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" className="line-clamp-2 min-w-0" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
-                    </li>
-                  ))}
-                </ul>
-              );
-            })()}
-            {tagsAndPlatforms}
-            <div className="mt-auto pt-3" onClick={(e) => e.stopPropagation()}>
+        <div className="flex flex-col h-full justify-between p-4 gap-3" style={contentStyle}>
+          <div className="flex flex-col sm:flex-row sm:items-stretch gap-4 min-w-0">
+            {/* Image: full-width on mobile, 40% on sm+, stretches & crops (zoom) to match text height */}
+            <div className="w-full sm:w-2/5 sm:flex-shrink-0 sm:self-stretch rounded-xl overflow-hidden aspect-[4/3] sm:aspect-auto [&>div]:!h-full [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover">{imageNode}</div>
+            <div className={`min-w-0 flex-1 flex flex-col gap-1.5 ${isEditorMode && onDelete ? "pr-9" : ""}`}>
+              <div className="[&>div]:!flex-col [&>div]:!items-start [&>div]:!gap-1.5 [&_.line-clamp-2]:!line-clamp-none [&_.min-h-\[2\.5rem\]]:!min-h-0 min-w-0">
+                {header}
+              </div>
+              {descriptionElement}
+            </div>
+          </div>
+          {(() => {
+            const hasMaxFeatures = typeof maxFeatures === "number";
+            const displayedFeatures = hasMaxFeatures && !isEditorMode
+              ? (features ?? []).slice(0, maxFeatures)
+              : (features ?? []);
+            const showFeaturesList = (displayedFeatures && displayedFeatures.length > 0) ||
+              (isEditorMode && editSection === "catalog" && onUpdateField && pathBase && (!hasMaxFeatures || maxFeatures! > 0));
+            if (!showFeaturesList) return null;
+            return (
+              <ul className="flex flex-col gap-1">
+                {displayedFeatures.map((f, fi) => (
+                  <li key={fi} className="flex items-start gap-1.5 text-[11px] font-medium min-w-0" style={{ color: "var(--dt-text)" }}>
+                    <FeatureMarkerIcon style={featureMarker} className="w-3 h-3 flex-shrink-0 pointer-events-none mt-[1px]" />
+                    <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".features." + fi : ""} value={f ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" className="line-clamp-2 min-w-0" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+                  </li>
+                ))}
+              </ul>
+            );
+          })()}
+          {tagsAndPlatforms}
+          <div className="mt-auto pt-1" onClick={(e) => e.stopPropagation()}>
               <AddToCartButton
                 itemId={itemId}
                 itemName={itemName}
@@ -2379,7 +2371,6 @@ function MenuCatalogCard({
                 disabled={isOutOfStock}
               />
             </div>
-          </div>
         </div>
         {quickViewModal}
       </div>

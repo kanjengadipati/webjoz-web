@@ -888,7 +888,6 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     const displayText = lang === "en" ? "🇬🇧 English" : "🇮🇩 Indonesia";
     setMessages((prev) => [
       ...prev,
-      { id: Date.now().toString(), sender: "user", text: displayText },
     ]);
 
     setChatStage("mood");
@@ -925,7 +924,6 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
     setMessages((prev) => [
       ...prev,
-      { id: Date.now().toString(), sender: "user", text: displayText, moodValue: selectedMood },
     ]);
     continueToBrandLogo();
   };
@@ -1185,8 +1183,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         displayText = t("dashboard.wizard.purposePersonal", "Pribadi");
         setMessages((prev) => [
           ...prev,
-          { id: `user-purpose-${Date.now()}`, sender: "user", text: displayText, purposeIcon: purposeIconName },
-        ]);
+            ]);
         setTimeout(() => {
           typeMessage(
             t("dashboard.wizard.purposePersonalSubPrompt", "Fokus utama website pribadi Anda?"),
@@ -1224,7 +1221,6 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       const subIconName = subOpt?.icon.displayName ?? subOpt?.icon.name ?? undefined;
       setMessages((prev) => [
         ...prev,
-        { id: `user-purpose-${Date.now()}`, sender: "user", text: displayText, purposeIcon: subIconName },
       ]);
       const resolvedSubGoal = subGoal;
       setTimeout(() => {
@@ -1254,7 +1250,6 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
     setMessages((prev) => [
       ...prev,
-      { id: `user-purpose-${Date.now()}`, sender: "user", text: displayText, purposeIcon: purposeIconName },
     ]);
 
     setTimeout(() => {

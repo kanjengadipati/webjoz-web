@@ -272,6 +272,17 @@ const PURPOSE_ICON_MAP: Record<string, React.ComponentType<{ className?: string 
   Briefcase, Building2, Landmark, User, Handshake, Award, MoreHorizontal,
 };
 
+function AnimatedEllipsis() {
+  const [dots, setDots] = useState(1);
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setDots((prev) => (prev % 3) + 1);
+    }, 450);
+    return () => window.clearInterval(id);
+  }, []);
+  return <span className="inline-block w-4 text-left">{".".repeat(dots)}</span>;
+}
+
 export function SiteWizard({
   mode,
   token,
@@ -1830,8 +1841,7 @@ export function SiteWizard({
         <div className={`flex-1 overflow-y-auto px-4 py-5 space-y-4 ${device.isMobile ? (device.mobileScreen === "preview" ? "pb-28" : "pb-6") : "md:pb-8"}`}>
           {chat.messages.map((m) => {
             if (m.widget === "purpose-chips") {
-              const isLocked = chat.chatStage !== "purpose";
-              if (chat.sitePurpose) return null;
+              const isLocked = chat.chatStage !== "purpose" || Boolean(chat.sitePurpose);
               return (
                 <PurposeChipsWidget
                   key={m.id}
@@ -1844,8 +1854,7 @@ export function SiteWizard({
             }
 
             if (m.widget === "personal-subgoal-chips") {
-              const isLocked = chat.chatStage !== "personal-subgoal";
-              if (chat.portfolioGoalMsgInserted) return null;
+              const isLocked = chat.chatStage !== "personal-subgoal" || Boolean(chat.portfolioGoal);
               return (
                 <PersonalSubgoalChipsWidget
                   key={m.id}
@@ -2340,9 +2349,7 @@ export function SiteWizard({
             }
 
             if (m.widget === "language-chips") {
-              const isLocked = chat.chatStage !== "language";
-              // Ketika sudah dipilih (locked), sembunyikan widget — user bubble sudah cukup sebagai konfirmasi.
-              if (isLocked && chat.siteLanguage) return null;
+              const isLocked = chat.chatStage !== "language" || Boolean(chat.siteLanguage);
               const langs = [
                 { value: "id" as const, label: "Indonesia", flag: "🇮🇩" },
                 { value: "en" as const, label: "English", flag: "🇬🇧" },
@@ -2375,9 +2382,7 @@ export function SiteWizard({
             }
 
             if (m.widget === "mood-chips") {
-              const isLocked = chat.chatStage !== "mood";
-              // Ketika sudah dipilih (locked), sembunyikan widget — user bubble sudah cukup sebagai konfirmasi.
-              if (isLocked && chat.mood) return null;
+              const isLocked = chat.chatStage !== "mood" || Boolean(chat.mood);
               const moodKeyMapChips: Record<string, string> = {
                 "clean-modern": "modernClean",
                 "warm-earthy":  "warmVintage",
@@ -2905,6 +2910,11 @@ export function SiteWizard({
                           {React.createElement(PURPOSE_ICON_MAP[m.purposeIcon]!, { className: "h-3.5 w-3.5 shrink-0 text-slate-900" })}
                           {formatText(messageText, isUser)}
                         </span>
+                      ) : m.isPreparing && preview.previewState === "loading" ? (
+                        <>
+                          {formatText(messageText.replace(/\.+$/, ""), isUser)}
+                          <AnimatedEllipsis />
+                        </>
                       ) : formatText(messageText, isUser)}
                       {m.id === "init" && chat.isInitialTyping && (
                         <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse rounded-full bg-slate-300" />

@@ -51,7 +51,6 @@ export function PurposeChipsWidget({
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="flex flex-wrap gap-2">
         {PURPOSE_OPTIONS
-          .filter((opt) => !isLocked || selectedPurpose === opt.value)
           .map((opt) => {
             const Icon = opt.icon;
             const isSelected = selectedPurpose === opt.value;
@@ -95,11 +94,9 @@ export function PersonalSubgoalChipsWidget({
   t: (key: string, fallback?: string) => string;
   onSelect: (goal: PortfolioGoal) => void;
 }) {
-  if (isLocked) return null;
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 flex flex-wrap gap-2">
       {PERSONAL_SUB_OPTIONS
-        .filter((sub) => !isLocked || selectedGoal === sub.goal)
         .map((sub) => {
           const SubIcon = sub.icon;
           const isSubSelected = selectedGoal === sub.goal;

@@ -476,6 +476,15 @@ export function InferenceConfirmCard({
   }, [fullHeaderText, noAnim]);
 
   const typingDone = typedCount >= fullHeaderText.length;
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!typingDone || noAnim) return;
+    const raf = window.requestAnimationFrame(() => {
+      cardRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [typingDone, noAnim]);
   const typedTitle = cardTitle.slice(0, Math.min(typedCount, cardTitle.length));
   const typedSub =
     typedCount > cardTitle.length + 1
@@ -508,7 +517,10 @@ export function InferenceConfirmCard({
 
       {/* Main Summary / Edit Container */}
       {typingDone && (
-      <div className={`${noAnim ? "" : "animate-in fade-in slide-in-from-bottom-2 duration-300 "}rounded-2xl border border-white/[0.08] bg-[#121316] p-4 sm:p-5 shadow-2xl relative overflow-hidden space-y-3.5`}>
+      <div
+        ref={cardRef}
+        className={`${noAnim ? "" : "animate-in fade-in slide-in-from-bottom-2 duration-300 "}rounded-2xl border border-white/[0.08] bg-[#121316] p-4 sm:p-5 shadow-2xl relative overflow-hidden space-y-3.5`}
+      >
         {isEditingAll ? (
           <div className="space-y-3">
             {/* Business / Portfolio Name */}
