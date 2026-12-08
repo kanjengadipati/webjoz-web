@@ -21,7 +21,7 @@ export type Message = {
   id: string;
   sender: "ai" | "user";
   text: string;
-  widget?: "purpose-chips" | "personal-subgoal-chips" | "type-chips" | "inference-confirm" | "inference-confirm-card" | "subtype-chips" | "mood-chips" | "language-chips" | "name-confirm" | "portfolio-details" | "brand-logo";
+  widget?: "purpose-chips" | "personal-subgoal-chips" | "business-kind-chips" | "type-chips" | "inference-confirm" | "inference-confirm-card" | "subtype-chips" | "mood-chips" | "language-chips" | "name-confirm" | "portfolio-details" | "brand-logo";
   /** Mood value yang dipilih user — dipakai untuk render SVG icon di bubble */
   moodValue?: string;
   /** Nama icon lucide untuk bubble pilihan purpose/subgoal */
@@ -38,7 +38,7 @@ export type PreviewData = {
   template_id?: string;
 };
 
-export type ChatStage = "name" | "purpose" | "personal-subgoal" | "description" | "type" | "language" | "mood" | "brand-logo" | "done";
+export type ChatStage = "name" | "purpose" | "personal-subgoal" | "business-kind" | "description" | "type" | "language" | "mood" | "brand-logo" | "done";
 
 export type PortfolioGoal = "hire" | "clients" | "both";
 

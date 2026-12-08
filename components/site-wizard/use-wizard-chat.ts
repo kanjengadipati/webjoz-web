@@ -19,7 +19,13 @@ import type { WizardResumeChat } from "./wizard-persistence";
 import { isIndividualWizard } from "./portfolio-goal";
 
 import { routeInference, classifyInference, preInferredFromClassify, type PreInferred } from "./inference-v2";
-import { archetypeForLegacyType } from "./archetype-meta";
+import {
+  archetypeForLegacyType,
+  archetypeToLegacyType,
+  archetypeChipsForPurpose,
+  isKnownArchetype,
+} from "./archetype-meta";
+import { descriptionPromptForArchetype } from "./business-kind";
 import { useI18n } from "@/lib/i18n/context";
 import { useToast } from "@/components/toast-provider";
 import { refineTranscript, processBusinessDescription } from "@/lib/api/ai";
@@ -105,6 +111,11 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const [proof, setProof] = useState("");
   const [businessDetailsOpen, setBusinessDetailsOpen] = useState(false);
   const [sitePurpose, setSitePurpose] = useState<SitePurpose | null>(null);
+  // Archetype yang dipilih user lewat chip "jenis usaha" (jalur Usaha). Ini PETUNJUK lunak,
+  // terpisah dari `archetype` (hasil klasifikasi) karena `archetype` sengaja dikosongkan
+  // setiap kali inferensi AI belum yakin. Deskripsi yang jelas boleh mengoreksinya.
+  const [archetypeHint, setArchetypeHint] = useState("");
+  const archetypeHintRef = useRef("");
   const [mood, setMood] = useState("");
   const [siteLanguage, setSiteLanguage] = useState<"id" | "en" | null>(null);
 
@@ -723,6 +734,45 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }, 300);
   };
 
+  /**
+   * Jalur Usaha: bila user sudah memilih jenis usaha (petunjuk archetype) tetapi AI belum
+   * bisa memutuskan kategori, jangan jatuh ke picker Bidang penuh. Persempit ke sub-tipe
+   * archetype pilihan user (jalur "type-only" yang sama dengan hasil inferensi sebagian).
+   * Mengembalikan false bila tidak ada petunjuk valid, supaya pemanggil memakai picker manual.
+   */
+  const showHintedSubtypePicker = (): boolean => {
+    const hint = archetypeHintRef.current;
+    if (!hint || !isKnownArchetype(hint)) return false;
+    const legacyType = archetypeToLegacyType(hint);
+    if (!legacyType) return false;
+
+    setBusinessType(legacyType);
+    setBusinessSubType("");
+    businessSubTypeRef.current = "";
+    setTypeWasInferred(false);
+    setArchetype(hint);
+    archetypeRef.current = hint;
+    setIndustryId("");
+    industryIdRef.current = "";
+    setSelectedBidang(null);
+    setManualPicker(false);
+    setInferenceResult({ type: legacyType, confidence: "medium" } as InferenceResult);
+    setChatStage("type");
+
+    setTimeout(() => {
+      typeMessage(
+        t("dashboard.wizard.descriptionHintSubtype", "Bagus! Supaya lebih tepat, pilih jenis usaha Anda di bawah:"),
+        () => {
+          setMessages((prev) => [
+            ...prev,
+            { id: `widget-subtype-chips-${Date.now()}`, sender: "ai", text: "", widget: "subtype-chips" as const },
+          ]);
+        }
+      );
+    }, 300);
+    return true;
+  };
+
   const handleSelectType = (type: string) => {
     setBusinessType(type);
     setBusinessSubType("");
@@ -1144,6 +1194,30 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }
   };
 
+  /** Chip jenis usaha (jalur Usaha). `archetypeId` kosong = "Belum yakin". */
+  const handleSelectBusinessKind = (archetypeId: string) => {
+    if (purposeLockRef.current) return;
+    purposeLockRef.current = true;
+
+    const hint = archetypeId && isKnownArchetype(archetypeId) ? archetypeId : "";
+    setArchetypeHint(hint);
+    archetypeHintRef.current = hint;
+
+    // Prompt deskripsi mengikuti jenis usaha; tanpa petunjuk memakai prompt Usaha umum.
+    const kindPrompt = descriptionPromptForArchetype(hint);
+    const promptText = kindPrompt
+      ? `${t(kindPrompt.key, kindPrompt.fallback)}\n[SKIP]`
+      : descriptionPromptForPurpose("business", undefined);
+
+    setTimeout(() => {
+      typeMessage(promptText, () => {
+        setChatStage("description");
+        purposeLockRef.current = false;
+        setTimeout(() => inputRef.current?.focus(), 80);
+      });
+    }, 300);
+  };
+
   const handleSelectPurpose = (purpose: SitePurpose, subGoal?: PortfolioGoal) => {
     if (purposeLockRef.current) return;
     purposeLockRef.current = true;
@@ -1202,6 +1276,32 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       setEntityState({ value: "organization", source: "inferred" });
       entityRef.current = "organization";
       entitySourceRef.current = "inferred";
+    }
+
+    // Hanya jalur Usaha: tanyakan jenis usahanya dulu (chip dari API). Profil perusahaan,
+    // Instansi, dan Lainnya langsung ke deskripsi.
+    if (purpose === "business" && archetypeChipsForPurpose("business").length > 0) {
+      setArchetypeHint("");
+      archetypeHintRef.current = "";
+      setTimeout(() => {
+        typeMessage(
+          t("dashboard.wizard.businessKindPrompt", "Usaha seperti apa yang Anda jalankan?"),
+          () => {
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: `widget-business-kind-${Date.now()}`,
+                sender: "ai",
+                text: "",
+                widget: "business-kind-chips" as const,
+              },
+            ]);
+            setChatStage("business-kind");
+            purposeLockRef.current = false;
+          }
+        );
+      }, 300);
+      return;
     }
 
     setTimeout(() => {
@@ -1340,6 +1440,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         const aiRes = await processBusinessDescription("", currentBizName, locale, {
           purpose: sitePurposeRef.current || undefined,
           entity: entityRef.current || undefined,
+          archetypeHint: archetypeHintRef.current || undefined,
         });
         const d = aiRes?.data;
         if (d && (d.confidence === "high" || d.confidence === "medium")) {
@@ -1443,9 +1544,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
             return;
           }
 
-          // Tidak cukup yakin — tampilkan picker manual (Bidang → Spesialisasi)
+          // Tidak cukup yakin — bila user sudah memilih jenis usaha, persempit ke archetype itu;
+          // selain itu tampilkan picker manual (Bidang → Spesialisasi).
           setIsAnalyzingDescription(false);
-          showManualPicker();
+          if (!showHintedSubtypePicker()) showManualPicker();
           return;
         }
       } catch (err) {
@@ -1456,7 +1558,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
       // Fallback for truly non-descriptive business names (e.g. "Abc", "Delta", "123") -> show manual category picker
       setInferenceResult({ confidence: "low" } as InferenceResult);
-      showManualPicker();
+      if (!showHintedSubtypePicker()) showManualPicker();
       return;
     }
 
@@ -1541,6 +1643,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         const aiRes = await processBusinessDescription(val, businessNameRef.current, locale, {
           purpose: sitePurposeRef.current || undefined,
           entity: entityRef.current || undefined,
+          archetypeHint: archetypeHintRef.current || undefined,
         });
         if (aiRes && aiRes.data) {
           const aiLoc = aiRes.data.location?.trim();
@@ -1743,7 +1846,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       return;
     }
 
-    // When confidence is low or medium (no exact subtype match): show manual category picker
+    // When confidence is low or medium (no exact subtype match): narrow to the archetype the
+    // user picked (if any), otherwise show the manual category picker.
+    if (showHintedSubtypePicker()) return;
     showManualPicker({ aiFailed });
   };
 
@@ -1906,6 +2011,11 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setBusinessDetailsOpen(false);
     setSitePurpose(snap.sitePurpose ?? null);
     sitePurposeRef.current = snap.sitePurpose ?? null;
+    {
+      const restoredHint = snap.archetypeHint && isKnownArchetype(snap.archetypeHint) ? snap.archetypeHint : "";
+      setArchetypeHint(restoredHint);
+      archetypeHintRef.current = restoredHint;
+    }
     sellingPointsRef.current = Array.isArray(snap.sellingPoints) ? snap.sellingPoints : [];
     taglineRef.current = snap.tagline ?? "";
     proofRef.current = snap.proof ?? "";
@@ -1986,6 +2096,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setProof("");
     setBusinessDetailsOpen(false);
     setSitePurpose(null);
+    setArchetypeHint("");
+    archetypeHintRef.current = "";
     setMood("");
     setBrandLogoUrlState(null);
     setBrandLogoPaletteState(null);
@@ -2109,6 +2221,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setSitePurpose,
     sitePurposeRef,
     handleSelectPurpose,
+    archetypeHint,
+    archetypeHintRef,
+    handleSelectBusinessKind,
     sellingPoints,
     setSellingPoints,
     sellingPointsRef,

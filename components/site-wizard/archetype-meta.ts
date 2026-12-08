@@ -15,10 +15,22 @@
 
 export interface ArchetypeMetaInput {
   id: string;
+  /** Label in the request language (GET /ai/public/taxonomy/v2?lang=). */
+  label?: string;
   legacy_type?: string;
   context_type?: string;
   entity?: string;
   default_sections?: string[];
+  /** Wizard purposes under which this archetype is offered as a sub-chip. */
+  purpose_groups?: string[];
+  /** Chip order within a purpose (1 = first). */
+  purpose_rank?: number;
+}
+
+/** One onboarding sub-chip, e.g. "Usaha → Makanan & Minuman" = food_venue. */
+export interface ArchetypeChip {
+  id: string;
+  label: string;
 }
 
 export interface ArchetypeMeta {
@@ -45,7 +57,23 @@ const FALLBACK: Record<string, ArchetypeMeta> = {
   software_product:     { legacyType: "Company Profile",     contextType: "Software Product",    entity: "",             defaultSections: ["hero", "about", "benefits", "stats", "catalog", "testimonials", "faq", "cta", "contact"] },
 };
 
+// Sub-chip metadata lives beside (not inside) ArchetypeMeta so the lookups above
+// keep their shape. FALLBACK_CHIPS mirrors PurposeGroups/PurposeRank in
+// api/internal/taxonomy/archetypes.go and is used only until /taxonomy/v2 loads.
+interface ChipInfo {
+  label: string;
+  groups: string[];
+  rank: number;
+}
+const FALLBACK_CHIPS: Record<string, ChipInfo> = {
+  food_venue:      { label: "Makanan & Minuman", groups: ["business"], rank: 1 },
+  retail_catalog:  { label: "Toko & Jualan",     groups: ["business"], rank: 2 },
+  booking_service: { label: "Jasa & Booking",    groups: ["business"], rank: 3 },
+  lodging:         { label: "Penginapan",        groups: ["business"], rank: 4 },
+};
+
 let byID: Record<string, ArchetypeMeta> = FALLBACK;
+let chipByID: Record<string, ChipInfo> = FALLBACK_CHIPS;
 let reverseByContext: Record<string, string> = {};
 let reverseByLegacy: Record<string, string> = {};
 
@@ -78,6 +106,7 @@ buildReverse(
 export function setArchetypeMeta(list?: ArchetypeMetaInput[] | null): void {
   if (!Array.isArray(list) || list.length === 0) {
     byID = FALLBACK;
+    chipByID = FALLBACK_CHIPS;
     buildReverse(
       Object.entries(FALLBACK).map(([id, m]) => ({
         id,
@@ -105,6 +134,25 @@ export function setArchetypeMeta(list?: ArchetypeMetaInput[] | null): void {
   }
   byID = next;
   buildReverse(list, next);
+
+  // The API is authoritative for chips: an archetype it lists without
+  // purpose_groups is NOT a chip, even if FALLBACK_CHIPS has it. An older API
+  // build that omits the field on every archetype keeps the fallback chips.
+  const apiHasChips = list.some((e) => e && Array.isArray(e.purpose_groups));
+  if (!apiHasChips) {
+    chipByID = FALLBACK_CHIPS;
+    return;
+  }
+  const chips: Record<string, ChipInfo> = {};
+  for (const entry of list) {
+    if (!entry || !entry.id || !Array.isArray(entry.purpose_groups) || entry.purpose_groups.length === 0) continue;
+    chips[entry.id] = {
+      label: entry.label || FALLBACK_CHIPS[entry.id]?.label || entry.id,
+      groups: entry.purpose_groups.filter((g) => typeof g === "string"),
+      rank: typeof entry.purpose_rank === "number" && entry.purpose_rank > 0 ? entry.purpose_rank : 999,
+    };
+  }
+  chipByID = chips;
 }
 
 /** Metadata for an archetype ID. Unknown IDs return an empty record. */
@@ -152,4 +200,22 @@ export function fallbackArchetypeForEntity(entity: EntityValue): string {
 /** Default v1 type matching fallbackArchetypeForEntity. */
 export function fallbackTypeForEntity(entity: EntityValue): string {
   return entity === "individual" ? "Portofolio" : "Layanan & Reservasi";
+}
+
+/**
+ * Archetypes offered as sub-chips under a wizard purpose (e.g. "business"),
+ * best first. Driven by the API (purpose_groups / purpose_rank), so a new chip
+ * needs no frontend change. Returns [] for purposes without sub-chips.
+ */
+export function archetypeChipsForPurpose(purpose?: string | null): ArchetypeChip[] {
+  if (!purpose) return [];
+  return Object.entries(chipByID)
+    .filter(([, info]) => info.groups.includes(purpose))
+    .sort((a, b) => a[1].rank - b[1].rank || a[0].localeCompare(b[0]))
+    .map(([id, info]) => ({ id, label: info.label }));
+}
+
+/** True when `id` is a known archetype (guards persisted / client-side hints). */
+export function isKnownArchetype(id?: string | null): boolean {
+  return !!id && Object.prototype.hasOwnProperty.call(byID, id);
 }

@@ -12,6 +12,7 @@ const STEP_MAP: Record<string, number> = {
   name:               1,
   purpose:            2,
   "personal-subgoal": 2,
+  "business-kind":    2,
   description:        3,
   type:               3,
   language:           4,

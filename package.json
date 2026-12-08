@@ -36,6 +36,7 @@
     "test:mood-recommendations": "node --test --experimental-strip-types scripts/mood-recommendations.test.mjs",
     "test:portfolio-goal": "node --test --experimental-strip-types --experimental-loader ./scripts/ts-extension-loader.mjs scripts/portfolio-goal.test.mjs",
     "test:archetype-meta": "node --test --experimental-strip-types scripts/archetype-meta.test.mjs",
+    "test:business-kind": "node --test --experimental-strip-types scripts/business-kind.test.mjs",
     "test:brand-color": "node --test --experimental-strip-types scripts/brand-color.test.mjs",
     "test:theme-overrides": "node --test --experimental-strip-types scripts/theme-overrides.test.mjs",
     "test:theme-presets": "node --test --experimental-strip-types scripts/theme-presets.test.mjs",

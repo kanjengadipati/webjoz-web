@@ -1,9 +1,24 @@
 "use client";
 
 import React from "react";
-import { Briefcase, Building2, Landmark, User, Handshake, Award, MoreHorizontal } from "lucide-react";
+import {
+  Briefcase,
+  Building2,
+  Landmark,
+  User,
+  Handshake,
+  Award,
+  MoreHorizontal,
+  UtensilsCrossed,
+  ShoppingBag,
+  CalendarCheck,
+  BedDouble,
+  Store,
+  HelpCircle,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PortfolioGoal, SitePurpose } from "../types";
+import type { ArchetypeChip } from "../archetype-meta";
 
 interface PurposeChipsWidgetProps {
   isLocked: boolean;
@@ -133,6 +148,87 @@ export function PersonalSubgoalChipsWidget({
             </button>
           );
         })}
+    </div>
+  );
+}
+
+/** Ikon chip jenis usaha per archetype. Archetype baru tanpa ikon memakai Store. */
+const BUSINESS_KIND_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  food_venue: UtensilsCrossed,
+  retail_catalog: ShoppingBag,
+  booking_service: CalendarCheck,
+  lodging: BedDouble,
+};
+
+/** Fallback teks chip bila terjemahan `dashboard.wizard.archetypeChip.<id>` belum ada. */
+export function businessKindLabel(
+  chip: ArchetypeChip,
+  t: (key: string, fallback?: string) => string
+): string {
+  return t(`dashboard.wizard.archetypeChip.${chip.id}`, chip.label);
+}
+
+/**
+ * Chip jenis usaha untuk "Usaha" (chat ke-3, hanya jalur Usaha). Daftar chip berasal dari
+ * API (purpose_groups/purpose_rank). Memilih chip menyimpan archetype sebagai petunjuk
+ * lunak; "Belum yakin" lanjut tanpa petunjuk dan AI menyimpulkan dari deskripsi.
+ */
+export function BusinessKindChipsWidget({
+  isLocked,
+  selectedKind,
+  chips,
+  t,
+  onSelect,
+}: {
+  isLocked: boolean;
+  /** Archetype yang tersimpan (petunjuk). null = belum memilih / memilih "Belum yakin". */
+  selectedKind: string | null;
+  chips: ArchetypeChip[];
+  t: (key: string, fallback?: string) => string;
+  /** archetype ID, atau "" untuk "Belum yakin". */
+  onSelect: (archetypeId: string) => void;
+}) {
+  const [clicked, setClicked] = React.useState<string | null>(null);
+  const locked = isLocked || clicked !== null;
+  const active = clicked ?? selectedKind;
+
+  const options: { id: string; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
+    ...chips.map((c) => ({ id: c.id, label: businessKindLabel(c, t), Icon: BUSINESS_KIND_ICONS[c.id] ?? Store })),
+    { id: "", label: t("dashboard.wizard.businessKindUnsure", "Belum yakin"), Icon: HelpCircle },
+  ];
+
+  return (
+    <div
+      role="group"
+      aria-label={t("dashboard.wizard.businessKindPrompt", "Usaha seperti apa yang Anda jalankan?")}
+      className="animate-in fade-in slide-in-from-bottom-2 duration-300 flex flex-wrap gap-2"
+    >
+      {options.map(({ id, label, Icon }) => {
+        const isSelected = active !== null && active === id;
+        return (
+          <button
+            key={id || "unsure"}
+            type="button"
+            disabled={locked}
+            onClick={() => {
+              if (locked) return;
+              setClicked(id);
+              onSelect(id);
+            }}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-all duration-200 focus:outline-none",
+              isSelected
+                ? "border-white bg-white text-slate-950 shadow-sm"
+                : locked
+                ? "border-white/10 bg-white/[0.03] text-slate-500 opacity-50 cursor-not-allowed"
+                : "border-white/[0.10] bg-white/[0.05] text-slate-100 hover:bg-white/[0.10] hover:border-white/25 cursor-pointer active:scale-[0.98]"
+            )}
+          >
+            <Icon className={cn("h-3.5 w-3.5 shrink-0", isSelected ? "text-slate-950" : "text-slate-400")} aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

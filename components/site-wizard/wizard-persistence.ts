@@ -32,6 +32,8 @@ export interface WizardResumeChat {
   manualPicker?: boolean;
   selectedBidang?: string | null;
   suggestedIndustryId?: string;
+  /** Archetype yang dipilih user lewat chip jenis usaha (petunjuk lunak, bukan hasil klasifikasi). */
+  archetypeHint?: string;
   // Brand logo & palette
   brandLogoUrl?: string | null;
   brandLogoPalette?: Record<string, string> | null;
@@ -74,7 +76,7 @@ export interface WizardResumeSnapshot {
 }
 
 const VALID_PURPOSES: SitePurpose[] = ["business", "company_profile", "institution", "personal", "other"];
-const VALID_STAGES: ChatStage[] = ["name", "purpose", "personal-subgoal", "description", "type", "language", "mood", "brand-logo", "done"];
+const VALID_STAGES: ChatStage[] = ["name", "purpose", "personal-subgoal", "business-kind", "description", "type", "language", "mood", "brand-logo", "done"];
 
 const VALID_GOALS: PortfolioGoal[] = ["hire", "clients", "both"];
 
@@ -141,6 +143,9 @@ export function loadWizardSnapshot(): WizardResumeSnapshot | null {
         chatStage,
         sitePurpose: VALID_PURPOSES.includes(parsed.chat.sitePurpose as SitePurpose)
           ? (parsed.chat.sitePurpose as SitePurpose)
+          : undefined,
+        archetypeHint: typeof parsed.chat.archetypeHint === "string" && parsed.chat.archetypeHint.trim()
+          ? parsed.chat.archetypeHint.trim()
           : undefined,
         portfolioGoal: VALID_GOALS.includes(parsed.chat.portfolioGoal as PortfolioGoal)
           ? (parsed.chat.portfolioGoal as PortfolioGoal)

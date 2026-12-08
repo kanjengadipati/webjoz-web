@@ -323,6 +323,7 @@ export function WizardChatInput({
   const isSelectionStage =
     chat.chatStage === "purpose" ||
     chat.chatStage === "personal-subgoal" ||
+    chat.chatStage === "business-kind" ||
     chat.chatStage === "type" ||
     chat.chatStage === "language" ||
     chat.chatStage === "mood" ||

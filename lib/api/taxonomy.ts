@@ -98,6 +98,10 @@ export interface TaxonomyV2Archetype {
   recommended_moods?: string[];
   /** Canonical sections generated for this archetype. */
   default_sections?: string[];
+  /** Wizard purposes under which the archetype is a sub-chip, e.g. ["business"]. */
+  purpose_groups?: string[];
+  /** Chip order within a purpose (1 = first). */
+  purpose_rank?: number;
 }
 
 /** Full v2 taxonomy response from GET /ai/public/taxonomy/v2 */

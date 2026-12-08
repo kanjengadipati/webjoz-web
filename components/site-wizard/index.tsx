@@ -156,7 +156,8 @@ import { WizardResumeBanner } from "./chat/wizard-resume-banner";
 import { WizardChatFooter } from "./chat/wizard-chat-footer";
 import { WizardChatInput } from "./chat/wizard-chat-input";
 import { BrandLogoWidget } from "./chat/brand-logo-widget";
-import { PurposeChipsWidget, PersonalSubgoalChipsWidget } from "./chat/purpose-chips-widget";
+import { PurposeChipsWidget, PersonalSubgoalChipsWidget, BusinessKindChipsWidget } from "./chat/purpose-chips-widget";
+import { archetypeChipsForPurpose } from "./archetype-meta";
 import { PortfolioDetailsSheet } from "./portfolio-details-sheet";
 import { isIndividualWizard, portfolioPayload, recommendPortfolioGoal } from "./portfolio-goal";
 
@@ -1454,6 +1455,7 @@ export function SiteWizard({
         brandLogoPalette: chat.brandLogoPalette || undefined,
         brandLogoThemeMode: chat.brandLogoThemeMode || undefined,
         sitePurpose: chat.sitePurpose || undefined,
+        archetypeHint: chat.archetypeHint || undefined,
         portfolioGoal: chat.portfolioGoal || "hire",
         portfolioDetails: chat.portfolioDetails,
         portfolioDetailsConfirmed: chat.portfolioDetailsConfirmed,
@@ -1503,6 +1505,7 @@ export function SiteWizard({
     chat.brandLogoPalette,
     chat.brandLogoThemeMode,
     chat.sitePurpose,
+    chat.archetypeHint,
     chat.portfolioGoal,
     chat.portfolioDetails,
     chat.portfolioDetailsConfirmed,
@@ -1869,6 +1872,21 @@ export function SiteWizard({
               );
             }
 
+            if (m.widget === "business-kind-chips") {
+              // Kunci mengikuti tahap chat, sama seperti sub-goal Pribadi.
+              const isLocked = chat.chatStage !== "business-kind";
+              return (
+                <BusinessKindChipsWidget
+                  key={m.id}
+                  isLocked={isLocked}
+                  selectedKind={chat.archetypeHint || null}
+                  chips={archetypeChipsForPurpose("business")}
+                  t={t}
+                  onSelect={(archetypeId) => !isLocked && chat.handleSelectBusinessKind(archetypeId)}
+                />
+              );
+            }
+
             if (m.widget === "name-confirm") {
               const isLocked = !chat.awaitingNameConfirm;
               return (
@@ -2053,7 +2071,15 @@ export function SiteWizard({
       );
       if (suggestedGroup) return suggestedGroup.id;
     }
-    // Tanpa industryId: tidak ada sinyal cukup — tampilkan step Bidang penuh
+    // Archetype diketahui (mis. dipilih lewat chip jenis usaha) dan semua industrinya ada di
+    // satu Bidang: langsung pilih Bidang itu, tanpa meminta user memilih Bidang dulu.
+    if (currentArchetype && archetypeIndustries.length > 0) {
+      const groupIds = taxonomyV2.groups
+        .filter((g) => g.industries.some((i) => industryHasArchetype(i, currentArchetype)))
+        .map((g) => g.id);
+      if (groupIds.length === 1) return groupIds[0];
+    }
+    // Tanpa sinyal cukup — tampilkan step Bidang penuh
     return null;
   };
   const effectiveSelectedBidang = getEffectiveSelectedBidang();

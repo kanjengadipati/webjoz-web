@@ -3664,6 +3664,19 @@ export interface Translations {
       purposeCompany: string;
       purposeInstitution: string;
       purposeOther: string;
+      businessKindPrompt: string;
+      businessKindUnsure: string;
+      archetypeChip: {
+        food_venue: string;
+        retail_catalog: string;
+        booking_service: string;
+        lodging: string;
+      };
+      descriptionHintSubtype: string;
+      descriptionPromptFoodVenue: string;
+      descriptionPromptRetail: string;
+      descriptionPromptBooking: string;
+      descriptionPromptLodging: string;
       descriptionSkipHint: string;
       descriptionSkipHintPersonal: string;
       descriptionSkipChip: string;
@@ -8292,6 +8305,23 @@ export const translations: Record<Locale, Translations> = {
         purposeCompany: "Profil perusahaan",
         purposeInstitution: "Instansi",
         purposeOther: "Lainnya",
+        businessKindPrompt: "Usaha seperti apa yang Anda jalankan?",
+        businessKindUnsure: "Belum yakin",
+        archetypeChip: {
+          food_venue: "Makanan & Minuman",
+          retail_catalog: "Jual Produk",
+          booking_service: "Jasa & Reservasi",
+          lodging: "Penginapan",
+        },
+        descriptionHintSubtype: "Bagus! Supaya lebih tepat, pilih jenis usaha Anda di bawah:",
+        descriptionPromptFoodVenue:
+          "Ceritakan usaha makanan atau minuman Anda — menu andalan, suasana, dan cara pelanggan memesan. Tak perlu lengkap — nanti AI bantu rapikan.",
+        descriptionPromptRetail:
+          "Ceritakan produk yang Anda jual — jenis barangnya, keunggulannya, dan cara pelanggan membeli. Tak perlu lengkap — nanti AI bantu rapikan.",
+        descriptionPromptBooking:
+          "Ceritakan layanan Anda — jenis layanan, area jangkauan, dan cara pelanggan memesan. Tak perlu lengkap — nanti AI bantu rapikan.",
+        descriptionPromptLodging:
+          "Ceritakan penginapan Anda — jenis kamar atau unit, fasilitas, dan lokasinya. Tak perlu lengkap — nanti AI bantu rapikan.",
         descriptionSkipHint: "(Boleh dilewati — ketuk Lewati)",
         descriptionSkipHintPersonal: "Belum ada ide? Lewati saja dulu.",
         descriptionSkipChip: "Lewati",
@@ -13103,6 +13133,23 @@ export const translations: Record<Locale, Translations> = {
         purposeCompany: "Company profile",
         purposeInstitution: "Institution",
         purposeOther: "Other",
+        businessKindPrompt: "What kind of business do you run?",
+        businessKindUnsure: "Not sure yet",
+        archetypeChip: {
+          food_venue: "Food & Drink",
+          retail_catalog: "Sell Products",
+          booking_service: "Services & Booking",
+          lodging: "Lodging",
+        },
+        descriptionHintSubtype: "Great! To be more precise, pick your business type below:",
+        descriptionPromptFoodVenue:
+          "Tell us about your food or drink business — signature menu, the vibe, and how customers order. No need to be complete — AI will help polish it.",
+        descriptionPromptRetail:
+          "Tell us about the products you sell — what kind of items, what makes them good, and how customers buy. No need to be complete — AI will help polish it.",
+        descriptionPromptBooking:
+          "Tell us about your service — what you offer, the area you cover, and how customers book. No need to be complete — AI will help polish it.",
+        descriptionPromptLodging:
+          "Tell us about your place — room or unit types, facilities, and location. No need to be complete — AI will help polish it.",
         descriptionSkipHint: "(Optional — tap Skip)",
         descriptionSkipHintPersonal: "No idea yet? Skip for now.",
         descriptionSkipChip: "Skip",

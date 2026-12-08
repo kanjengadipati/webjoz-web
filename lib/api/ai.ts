@@ -34,7 +34,7 @@ export async function processBusinessDescription(
   rawText: string,
   businessName?: string,
   language?: string,
-  opts?: { purpose?: string; entity?: string }
+  opts?: { purpose?: string; entity?: string; archetypeHint?: string }
 ) {
   // Normalize locale to 2-char ISO code: "id-ID" → "id", "en-US" → "en"
   const lang = (language || "id").split(/[-_]/)[0].toLowerCase();
@@ -46,6 +46,7 @@ export async function processBusinessDescription(
       language: lang,
       ...(opts?.purpose ? { purpose: opts.purpose } : {}),
       ...(opts?.entity ? { entity: opts.entity } : {}),
+      ...(opts?.archetypeHint ? { archetype_hint: opts.archetypeHint } : {}),
     }),
   });
 }
