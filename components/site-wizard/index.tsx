@@ -697,6 +697,48 @@ export function SiteWizard({
     ],
   );
 
+  // Debounced autosave — setiap kali ada progress baru di chat
+  React.useEffect(() => {
+    if (!resumeSnapshotProgress) return;
+    const timeoutId = setTimeout(() => {
+      const snapshot = buildCurrentSnapshot();
+      if (snapshot) saveWizardSnapshot(snapshot);
+    }, 600);
+    return () => clearTimeout(timeoutId);
+  }, [resumeSnapshotProgress, buildCurrentSnapshot]);
+
+  // Immediate save saat tema berubah supaya palette/font tidak hilang kalau user refresh
+  const prevAppliedRef = React.useRef(themeDraft.applied);
+  React.useEffect(() => {
+    if (prevAppliedRef.current !== themeDraft.applied) {
+      prevAppliedRef.current = themeDraft.applied;
+      syncCustomFontStorage(themeDraft.applied.typography);
+      const snapshot = buildCurrentSnapshot();
+      if (snapshot) {
+        saveWizardSnapshot(snapshot);
+        try {
+          const raw = localStorage.getItem(PENDING_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            parsed.previewDesignToken = snapshot.preview?.designToken ?? parsed.previewDesignToken;
+            localStorage.setItem(PENDING_KEY, JSON.stringify(parsed));
+          }
+        } catch { /* noop */ }
+      }
+    }
+  }, [themeDraft.applied, buildCurrentSnapshot]);
+
+  // Flush snapshot on beforeunload — jangan simpan ulang kalau sedang navigasi setelah save
+  React.useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (savedAndNavigatingRef.current) return;
+      const snapshot = buildCurrentSnapshot();
+      if (snapshot) saveWizardSnapshot(snapshot);
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [buildCurrentSnapshot]);
+
   const {
     handleBack,
     handleLogoApplied,
