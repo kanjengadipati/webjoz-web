@@ -29,13 +29,14 @@ test("no hint, unknown, or prototype keys fall back to the generic prompt (null)
   assert.equal(descriptionPromptForArchetype("constructor"), null);
 });
 
-test("manual picker prompt: one question per purpose, same lead line, newline-separated", async () => {
+test("manual picker prompt: one question per purpose, single line", async () => {
   const { pickFieldPromptForPurpose } = await import("../components/site-wizard/business-kind.ts");
   const lead = "Agar kontennya sesuai, mari tentukan bidangnya.";
   const keys = new Set();
   for (const purpose of ["business", "company_profile", "institution", "other", "personal", null, undefined]) {
     const p = pickFieldPromptForPurpose(purpose);
-    assert.ok(p.fallback.startsWith(`${lead}\n`), `${purpose} lead line`);
+    assert.ok(p.fallback.startsWith(`${lead} `), `${purpose} lead line`);
+    assert.ok(!p.fallback.includes("\n"), `${purpose} must be a single line`);
     assert.match(p.key, /^dashboard\.wizard\.pickFieldPrompt(Business|Company|Institution|Other)$/);
     keys.add(p.key);
   }

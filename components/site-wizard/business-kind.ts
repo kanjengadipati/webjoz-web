@@ -54,12 +54,12 @@ export function pickFieldPromptForPurpose(purpose?: string | null): DescriptionP
   const line1 = "Agar kontennya sesuai, mari tentukan bidangnya.";
   switch (purpose) {
     case "business":
-      return { key: "dashboard.wizard.pickFieldPromptBusiness", fallback: `${line1}\nUsaha Anda bergerak di bidang apa?` };
+      return { key: "dashboard.wizard.pickFieldPromptBusiness", fallback: `${line1} Usaha Anda bergerak di bidang apa?` };
     case "company_profile":
-      return { key: "dashboard.wizard.pickFieldPromptCompany", fallback: `${line1}\nPerusahaan Anda bergerak di bidang apa?` };
+      return { key: "dashboard.wizard.pickFieldPromptCompany", fallback: `${line1} Perusahaan Anda bergerak di bidang apa?` };
     case "institution":
-      return { key: "dashboard.wizard.pickFieldPromptInstitution", fallback: `${line1}\nInstansi Anda menangani bidang apa?` };
+      return { key: "dashboard.wizard.pickFieldPromptInstitution", fallback: `${line1} Instansi Anda menangani bidang apa?` };
     default:
-      return { key: "dashboard.wizard.pickFieldPromptOther", fallback: `${line1}\nWebsite ini berkaitan dengan bidang apa?` };
+      return { key: "dashboard.wizard.pickFieldPromptOther", fallback: `${line1} Website ini berkaitan dengan bidang apa?` };
   }
 }
