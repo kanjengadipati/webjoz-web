@@ -202,8 +202,8 @@ export default function TestimonialsGoogleReviews({
                         <p style={{ color: "var(--dt-text-muted)", fontSize: "0.75rem", margin: 0, lineHeight: 1.3 }}>
                           <InlineText section="testimonials" fieldKey={`items.${idx}.role`} value={item.role ?? ""} placeholder={L.rolePosition} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />{(item.company || isEditorMode) && (
                           <span>
-                            <span> · </span>
-                            <InlineText section="testimonials" fieldKey={`items.${idx}.company`} value={item.company ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+                            {item.company ? " · " : ""}
+                            <InlineText section="testimonials" fieldKey={`items.${idx}.company`} value={item.company ?? ""} placeholder={L.company} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
                           </span>
                         )}
                         </p>
@@ -218,7 +218,7 @@ export default function TestimonialsGoogleReviews({
 
                 {/* Quote */}
                 <p style={{ color: "var(--dt-text-muted)", fontSize: "0.875rem", lineHeight: 1.6, margin: 0, flexGrow: 1, fontStyle: "italic" }}>
-                  &ldquo;<InlineText section="testimonials" fieldKey={`items.${idx}.quote`} value={item.quote ?? ""} placeholder={L.clientTestimonial} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" multiline collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />&rdquo;
+                  &ldquo;<InlineText section="testimonials" fieldKey={`items.${idx}.quote`} value={item.quote ?? ""} placeholder={L.clientTestimonial} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" multiline wrapperClassName="inline!" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />&rdquo;
                 </p>
               </div>
             );

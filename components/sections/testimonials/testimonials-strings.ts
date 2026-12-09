@@ -5,6 +5,7 @@ export interface TestimonialsStaticStrings {
   clientTestimonial: string;
   client: string;
   closeVideo: string;
+  company: string;
   customerName: string;
   noTestimonials: string;
   noTestimonialsDesc: string;
@@ -28,6 +29,7 @@ const ID: TestimonialsStaticStrings = {
   clientTestimonial: "Testimoni pelanggan...",
   client: "Pelanggan",
   closeVideo: "Tutup video",
+  company: "Perusahaan",
   customerName: "Nama Pelanggan",
   noTestimonials: "Belum ada testimoni",
   noTestimonialsDesc: "Belum ada testimoni. Tambahkan data testimoni asli.",
@@ -51,6 +53,7 @@ const EN: TestimonialsStaticStrings = {
   clientTestimonial: "Client testimonial...",
   client: "Client",
   closeVideo: "Close video",
+  company: "Company",
   customerName: "Customer name",
   noTestimonials: "No testimonials yet",
   noTestimonialsDesc: "No testimonials yet. Add genuine customer feedback.",
