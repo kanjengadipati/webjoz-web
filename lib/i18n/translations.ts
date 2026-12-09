@@ -3638,11 +3638,12 @@ export interface Translations {
       descriptionInferenceHigh: string;
       descriptionInferenceMedium: string;
       descriptionInferenceTypeOnly: string;
-      descriptionInferenceNone: string;
       descriptionInferenceSuggest: string;
-      descriptionAiFailed: string;
       pickFieldPrompt: string;
-      pickFieldAiFailed: string;
+      pickFieldPromptBusiness: string;
+      pickFieldPromptCompany: string;
+      pickFieldPromptInstitution: string;
+      pickFieldPromptOther: string;
       analyzingDescription: string;
       descriptionRefinedIntro: string;
       selectMoodPrompt: string;
@@ -8277,13 +8278,13 @@ export const translations: Record<Locale, Translations> = {
           "Sepertinya bidang Anda adalah {type}. Bisa pilih yang lebih spesifik?",
         descriptionInferenceTypeOnly:
           "Bagus! Bisnis Anda masuk kategori {category}. Lebih spesifiknya, pilih jenis yang paling pas di bawah:",
-        descriptionInferenceNone: "Baik, silakan pilih kategori Anda:",
         descriptionInferenceSuggest: "Rekomendasi kategori untuk Anda:",
         pickFieldPrompt:
           "Saya belum bisa memastikan jenis usahanya. Pilih bidang yang paling sesuai:",
-        pickFieldAiFailed: "Koneksi ke AI bermasalah. Pilih bidang usaha Anda:",
-        descriptionAiFailed:
-          "Koneksi ke AI bermasalah. Silakan pilih kategori Anda:",
+        pickFieldPromptBusiness: "Agar kontennya sesuai, mari tentukan bidangnya.\nUsaha Anda bergerak di bidang apa?",
+        pickFieldPromptCompany: "Agar kontennya sesuai, mari tentukan bidangnya.\nPerusahaan Anda bergerak di bidang apa?",
+        pickFieldPromptInstitution: "Agar kontennya sesuai, mari tentukan bidangnya.\nInstansi Anda menangani bidang apa?",
+        pickFieldPromptOther: "Agar kontennya sesuai, mari tentukan bidangnya.\nWebsite ini berkaitan dengan bidang apa?",
         analyzingDescription: "Menganalisis profil Anda...",
         descriptionRefinedIntro: "Siap! Deskripsi Anda:",
         selectMoodPrompt: "Website Anda nanti mau tampil seperti apa?",
@@ -13104,14 +13105,13 @@ export const translations: Record<Locale, Translations> = {
           "Looks like your field is {type}. Could you pick a more specific category?",
         descriptionInferenceTypeOnly:
           "Great! Your business belongs to {category}. More specifically, please choose the best match below:",
-        descriptionInferenceNone: "Alright, please select your category:",
         descriptionInferenceSuggest: "Recommended category for you:",
         pickFieldPrompt:
           "I couldn't tell your business type for sure. Pick the field that fits best:",
-        pickFieldAiFailed:
-          "The AI connection failed. Pick your business field:",
-        descriptionAiFailed:
-          "AI is having trouble. Please select your category manually:",
+        pickFieldPromptBusiness: "To keep the content on point, let's pick your field.\nWhat field does your business operate in?",
+        pickFieldPromptCompany: "To keep the content on point, let's pick your field.\nWhat field does your company operate in?",
+        pickFieldPromptInstitution: "To keep the content on point, let's pick your field.\nWhat field does your institution cover?",
+        pickFieldPromptOther: "To keep the content on point, let's pick your field.\nWhat field is this website about?",
         analyzingDescription: "Analyzing your profile...",
         descriptionRefinedIntro: "Got it! Here's your summary:",
         selectMoodPrompt: "How do you want your website to look?",

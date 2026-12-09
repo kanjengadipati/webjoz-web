@@ -44,3 +44,22 @@ export function descriptionPromptForArchetype(archetypeId?: string | null): Desc
     ? DESCRIPTION_PROMPTS[archetypeId]
     : null;
 }
+
+/**
+ * Pertanyaan "bidang apa?" untuk picker manual (Bidang → spesialisasi), disesuaikan dengan
+ * purpose: usaha, perusahaan, instansi, atau netral. Dipakai saat user melewati deskripsi,
+ * AI belum yakin, maupun AI gagal (satu kalimat yang sama untuk ketiganya).
+ */
+export function pickFieldPromptForPurpose(purpose?: string | null): DescriptionPrompt {
+  const line1 = "Agar kontennya sesuai, mari tentukan bidangnya.";
+  switch (purpose) {
+    case "business":
+      return { key: "dashboard.wizard.pickFieldPromptBusiness", fallback: `${line1}\nUsaha Anda bergerak di bidang apa?` };
+    case "company_profile":
+      return { key: "dashboard.wizard.pickFieldPromptCompany", fallback: `${line1}\nPerusahaan Anda bergerak di bidang apa?` };
+    case "institution":
+      return { key: "dashboard.wizard.pickFieldPromptInstitution", fallback: `${line1}\nInstansi Anda menangani bidang apa?` };
+    default:
+      return { key: "dashboard.wizard.pickFieldPromptOther", fallback: `${line1}\nWebsite ini berkaitan dengan bidang apa?` };
+  }
+}

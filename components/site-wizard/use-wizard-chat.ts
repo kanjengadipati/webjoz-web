@@ -25,7 +25,7 @@ import {
   archetypeChipsForPurpose,
   isKnownArchetype,
 } from "./archetype-meta";
-import { descriptionPromptForArchetype } from "./business-kind";
+import { descriptionPromptForArchetype, pickFieldPromptForPurpose } from "./business-kind";
 import { useI18n } from "@/lib/i18n/context";
 import { useToast } from "@/components/toast-provider";
 import { refineTranscript, processBusinessDescription } from "@/lib/api/ai";
@@ -712,7 +712,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     return cancel;
   };
 
-  const showManualPicker = (opts?: { aiFailed?: boolean }) => {
+  // `aiFailed` dipertahankan agar pemanggil tidak berubah; teksnya kini sama untuk semua alasan.
+  const showManualPicker = (_opts?: { aiFailed?: boolean }) => {
     setBusinessType("");
     setBusinessSubType("");
     setArchetype(""); archetypeRef.current = "";
@@ -723,11 +724,12 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setInferenceResult({ confidence: "low" } as InferenceResult);
     setChatStage("type");
     setTimeout(() => {
-      const msg = opts?.aiFailed
-        ? t("dashboard.wizard.pickFieldAiFailed", "Koneksi ke AI bermasalah. Pilih bidang usaha Anda:")
-        : suggestedIndustryRef.current
-          ? t("dashboard.wizard.descriptionInferenceSuggest", "Rekomendasi kategori untuk Anda:")
-          : t("dashboard.wizard.descriptionInferenceNone", "Baik, silakan pilih kategori Anda:");
+      // Kegagalan AI sengaja tidak punya kalimat sendiri: user hanya perlu tahu apa yang harus
+      // dipilih, jadi dilewati, AI belum yakin, dan AI gagal memakai pertanyaan yang sama.
+      const fieldPrompt = pickFieldPromptForPurpose(sitePurposeRef.current);
+      const msg = suggestedIndustryRef.current
+        ? t("dashboard.wizard.descriptionInferenceSuggest", "Rekomendasi kategori untuk Anda:")
+        : t(fieldPrompt.key, fieldPrompt.fallback);
       typeMessage(msg, () => {
         setMessages((prev) => [
           ...prev,
