@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Spinner } from "webjoz-ui";
 
 import { useAuthToken, useAuthReady } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
@@ -405,28 +406,52 @@ export default function PublicWizardPage() {
   );
 }
 
-function WizardLoadingScreen() {
-  // Hanya tampilkan "Resuming..." jika ada snapshot resume yang valid.
-  // Jika tidak ada (flow generate baru), render null — skeleton wizard
-  // sudah ditangani oleh komponen di dalam chunk.
-  const [isResume] = React.useState(() => {
-    try {
-      const raw = localStorage.getItem(WIZARD_RESUME_KEY);
-      if (!raw) return false;
-      // "Resuming..." paling relevan ketika snapshot punya preview — artinya
-      // user sudah pernah generate dan wizard akan me-restore hasilnya.
-      // Draft di stage awal (name) tanpa preview tidak butuh loading screen.
-      if (raw.includes('"preview":{') || raw.includes('"preview": {')) return true;
-      const idx = raw.indexOf('"chatStage"');
-      if (idx === -1) return false;
-      const slice = raw.slice(idx + 12, idx + 40);
-      const match = slice.match(/"([^"]+)"/);
-      const stage = match?.[1];
-      return Boolean(stage && stage !== "name");
-    } catch {
-      return false;
+type WizardFallbackMode = "resume" | "loading";
+
+/**
+ * Tentukan apakah fallback route /create harus tampil sebagai "Resuming...".
+ *
+ * "Resuming..." hanya untuk SATU kasus: user me-refresh halaman yang sudah
+ * punya hasil generate (snapshot berisi preview). Selain itu — generate baru,
+ * alur simpan setelah login (?action=save), atau navigasi client-side — pakai
+ * loading umum tanpa teks agar tidak menyesatkan.
+ */
+function detectWizardFallbackMode(): WizardFallbackMode {
+  if (typeof window === "undefined") return "loading";
+  try {
+    // Alur simpan setelah login (?action=save) bukan resume.
+    if (new URLSearchParams(window.location.search).get("action") === "save") {
+      return "loading";
     }
-  });
+
+    // Hanya refresh halaman (reload) yang dianggap resume. Masuk dari landing,
+    // redirect login, atau navigasi internal punya tipe "navigate".
+    const navEntry = performance.getEntriesByType?.("navigation")?.[0] as
+      | PerformanceNavigationTiming
+      | undefined;
+    const navType = navEntry?.type;
+    const legacyType = (performance as unknown as { navigation?: { type?: number } }).navigation?.type;
+    const wasReload = navType ? navType === "reload" : legacyType === 1;
+    if (!wasReload) return "loading";
+
+    // Snapshot harus valid dan sudah punya hasil generate (preview).
+    const snapshot = loadWizardSnapshot();
+    if (!snapshot?.preview?.content) return "loading";
+    return "resume";
+  } catch {
+    return "loading";
+  }
+}
+
+function WizardLoadingScreen() {
+  // Mulai dari "loading" agar SSR dan render pertama klien identik (hindari
+  // hydration mismatch), lalu naikkan ke "resume" setelah mount hanya bila
+  // memang refresh halaman dengan preview hasil generate.
+  const [mode, setMode] = React.useState<WizardFallbackMode>("loading");
+  React.useEffect(() => {
+    setMode(detectWizardFallbackMode());
+  }, []);
+  const isResume = mode === "resume";
   const [progress, setProgress] = React.useState(0);
 
   React.useEffect(() => {
@@ -456,7 +481,14 @@ function WizardLoadingScreen() {
     return () => cancelAnimationFrame(raf);
   }, [isResume]);
 
-  if (!isResume) return null;
+  if (!isResume) {
+    // Loading umum tanpa teks untuk alur generate/save/navigasi biasa.
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "#000" }}>
+        <Spinner size="lg" className="text-white" />
+      </div>
+    );
+  }
 
   return (
     <div
