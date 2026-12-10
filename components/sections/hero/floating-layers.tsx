@@ -66,59 +66,63 @@ export default function HeroFloatingLayers({
           {/* Kolom Kiri: Headline & CTA (lg:col-span-6) */}
           <div className="flex flex-col items-start lg:col-span-6">
             {(h.eyebrow || isEditorMode) && (
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
-                  padding: "0.35rem 0.85rem",
-                  background: "color-mix(in srgb, var(--dt-primary) 15%, transparent)",
-                  color: "var(--dt-primary)",
-                  borderRadius: "9999px",
-                  fontSize: "0.75rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                  marginBottom: "1.25rem",
-                  border: "1px solid color-mix(in srgb, var(--dt-primary) 30%, transparent)",
-                }}
-              >
-                <Layers className="size-3.5" />
-                <InlineText
-                  section="hero"
-                  fieldKey="eyebrow"
-                  value={h.eyebrow ?? ""}
-                  onUpdateField={onUpdateField}
-                  isEditorMode={isEditorMode}
-                  isSelected={isSelected}
-                  as="span"
-                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                  onEditingStateChange={handleEditingStateChange}
-                />
-              </span>
+              <div className="mb-5">
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    padding: "0.35rem 0.85rem",
+                    background: "color-mix(in srgb, var(--dt-primary) 15%, transparent)",
+                    color: "var(--dt-primary)",
+                    borderRadius: "9999px",
+                    fontSize: "0.75rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.06em",
+                    textTransform: "uppercase",
+                    border: "1px solid color-mix(in srgb, var(--dt-primary) 30%, transparent)",
+                  }}
+                >
+                  <Layers className="size-3.5" />
+                  <InlineText
+                    section="hero"
+                    fieldKey="eyebrow"
+                    value={h.eyebrow ?? ""}
+                    onUpdateField={onUpdateField}
+                    isEditorMode={isEditorMode}
+                    isSelected={isSelected}
+                    as="span"
+                    collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                    onEditingStateChange={handleEditingStateChange}
+                  />
+                </span>
+              </div>
             )}
-
-            <InlineText
-              section="hero"
-              fieldKey="headline"
-              value={h.headline}
-              onUpdateField={onUpdateField}
-              isEditorMode={isEditorMode}
-              isSelected={isSelected}
-              as="h1"
-              style={{
-                fontFamily: "var(--dt-heading-font)",
-                fontWeight: "var(--dt-heading-weight)" as any,
-                fontStyle: "var(--dt-heading-style)" as any,
-                fontSize: "clamp(2.4rem, 5.5vw, 4.2rem)",
-                lineHeight: 1.1,
-                color: "var(--dt-text)",
-                letterSpacing: "-0.03em",
-                margin: 0,
-              }}
-              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-              onEditingStateChange={handleEditingStateChange}
-            />
+            <div className="w-full">
+              <InlineText
+                section="hero"
+                fieldKey="headline"
+                value={h.headline}
+                onUpdateField={onUpdateField}
+                isEditorMode={isEditorMode}
+                isSelected={isSelected}
+                as="h1"
+                multiline
+                style={{
+                  fontFamily: "var(--dt-heading-font)",
+                  fontWeight: "var(--dt-heading-weight)" as any,
+                  fontStyle: "var(--dt-heading-style)" as any,
+                  fontSize: "clamp(2.4rem, 5.5vw, 4.2rem)",
+                  lineHeight: 1.1,
+                  color: "var(--dt-text)",
+                  letterSpacing: "-0.03em",
+                  margin: 0,
+                  display: "block",
+                }}
+                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                onEditingStateChange={handleEditingStateChange}
+              />
+            </div>
 
             <div className="mt-5 max-w-xl">
               <InlineText

@@ -71,37 +71,40 @@ export default function HeroProofBar({
         >
           <div>
             {(h.eyebrow || isEditorMode) && (
+              <div className="mb-4">
+                <InlineText
+                  {...common}
+                  fieldKey="eyebrow"
+                  value={h.eyebrow}
+                  placeholder={hs.shortLabel}
+                  style={{
+                    display: "block",
+                    fontSize: "0.75rem",
+                    letterSpacing: "0.16em",
+                    textTransform: "uppercase",
+                    color: "var(--dt-primary)",
+                  }}
+                />
+              </div>
+            )}
+            <div className="w-full">
               <InlineText
                 {...common}
-                fieldKey="eyebrow"
-                value={h.eyebrow}
-                placeholder={hs.shortLabel}
+                fieldKey="headline"
+                value={h.headline}
+                as="h1"
+                multiline
+                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                onEditingStateChange={onEditingStateChange}
                 style={{
-                  display: "block",
-                  fontSize: "0.75rem",
-                  letterSpacing: "0.16em",
-                  textTransform: "uppercase",
-                  color: "var(--dt-primary)",
-                  marginBottom: "1rem",
-                }}
-              />
-            )}
-            <InlineText
-              {...common}
-              fieldKey="headline"
-              value={h.headline}
-              as="h1"
-              multiline
-              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-              onEditingStateChange={onEditingStateChange}
-              style={{
-                fontFamily: "var(--dt-heading-font)",
-                fontSize: "clamp(2.2rem, 5vw, 3.8rem)",
-                lineHeight: 1.08,
+                  fontFamily: "var(--dt-heading-font)",
+                  fontSize: "clamp(2.2rem, 5vw, 3.8rem)",
+                  lineHeight: 1.08,
                 margin: 0,
                 color: "var(--dt-text)",
               }}
             />
+            </div>
             <InlineText
               {...common}
               fieldKey="subheadline"

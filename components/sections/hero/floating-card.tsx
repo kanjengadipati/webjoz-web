@@ -63,31 +63,34 @@ export default function HeroFloatingCard({
           }}
         >
           {(h.eyebrow || isEditorMode) && (
+            <div className="mb-3">
+              <InlineText
+                {...common}
+                fieldKey="eyebrow"
+                value={h.eyebrow}
+                placeholder={s.shortLabel}
+                style={{
+                  display: "block",
+                  fontSize: "0.75rem",
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  color: "var(--dt-primary)",
+                }}
+              />
+            </div>
+          )}
+          <div className="w-full">
             <InlineText
               {...common}
-              fieldKey="eyebrow"
-              value={h.eyebrow}
-              placeholder={s.shortLabel}
-              style={{
-                display: "block",
-                fontSize: "0.75rem",
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                color: "var(--dt-primary)",
-                marginBottom: "0.75rem",
-              }}
+              fieldKey="headline"
+              value={h.headline}
+              as="h1"
+              multiline
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              onEditingStateChange={onEditingStateChange}
+              style={{ fontFamily: "var(--dt-heading-font)", fontSize: "clamp(2rem, 4.2vw, 3.2rem)", lineHeight: 1.1, margin: 0 }}
             />
-          )}
-          <InlineText
-            {...common}
-            fieldKey="headline"
-            value={h.headline}
-            as="h1"
-            multiline
-            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            onEditingStateChange={onEditingStateChange}
-            style={{ fontFamily: "var(--dt-heading-font)", fontSize: "clamp(2rem, 4.2vw, 3.2rem)", lineHeight: 1.1, margin: 0 }}
-          />
+          </div>
           <InlineText
             {...common}
             fieldKey="subheadline"

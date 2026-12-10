@@ -85,53 +85,59 @@ export default function HeroBentoGrid({
             }}
           >
             {(h.eyebrow || isEditorMode) && (
-              <span
-                style={{
-                  display: "inline-block",
-                  padding: "0.25rem 0.7rem",
-                  background: "color-mix(in srgb, var(--dt-primary) 12%, transparent)",
-                  color: "var(--dt-primary)",
-                  borderRadius: "9999px",
-                  fontSize: "0.6rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.12em",
-                  textTransform: "uppercase",
-                  width: "fit-content",
-                }}
-              >
-                <InlineText
-                  section="hero"
-                  fieldKey="eyebrow"
-                  value={h.eyebrow ?? ""}
-                  onUpdateField={onUpdateField}
-                  isEditorMode={isEditorMode}
-                  isSelected={isSelected}
-                  as="span"
-                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                  onEditingStateChange={handleEditingStateChange}
-                />
-              </span>
+              <div className="mb-3">
+                <span
+                  style={{
+                    display: "inline-block",
+                    padding: "0.25rem 0.7rem",
+                    background: "color-mix(in srgb, var(--dt-primary) 12%, transparent)",
+                    color: "var(--dt-primary)",
+                    borderRadius: "9999px",
+                    fontSize: "0.6rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.12em",
+                    textTransform: "uppercase",
+                    width: "fit-content",
+                  }}
+                >
+                  <InlineText
+                    section="hero"
+                    fieldKey="eyebrow"
+                    value={h.eyebrow ?? ""}
+                    onUpdateField={onUpdateField}
+                    isEditorMode={isEditorMode}
+                    isSelected={isSelected}
+                    as="span"
+                    collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                    onEditingStateChange={handleEditingStateChange}
+                  />
+                </span>
+              </div>
             )}
-            <InlineText
-              section="hero"
-              fieldKey="headline"
-              value={h.headline}
-              onUpdateField={onUpdateField}
-              isEditorMode={isEditorMode}
-              isSelected={isSelected}
-              as="h1"
-              style={{
-                fontFamily: "var(--dt-heading-font)",
-                fontWeight: "var(--dt-heading-weight)" as any,
-                fontStyle: "var(--dt-heading-style)" as any,
-                fontSize: HERO_HEADING_SIZE.md,
-                lineHeight: 1.1,
-                color: "var(--dt-text)",
-                margin: 0,
-              }}
-              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-              onEditingStateChange={handleEditingStateChange}
-            />
+            <div className="w-full">
+              <InlineText
+                section="hero"
+                fieldKey="headline"
+                value={h.headline}
+                onUpdateField={onUpdateField}
+                isEditorMode={isEditorMode}
+                isSelected={isSelected}
+                as="h1"
+                multiline
+                style={{
+                  fontFamily: "var(--dt-heading-font)",
+                  fontWeight: "var(--dt-heading-weight)" as any,
+                  fontStyle: "var(--dt-heading-style)" as any,
+                  fontSize: HERO_HEADING_SIZE.md,
+                  lineHeight: 1.1,
+                  color: "var(--dt-text)",
+                  margin: 0,
+                  display: "block",
+                }}
+                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                onEditingStateChange={handleEditingStateChange}
+              />
+            </div>
             <InlineText
               section="hero"
               fieldKey="subheadline"

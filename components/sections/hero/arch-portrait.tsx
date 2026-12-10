@@ -40,29 +40,31 @@ export default function HeroArchPortrait({
           transition={{ duration: reduce ? 0 : 0.6 }}
         >
           {(h.eyebrow || isEditorMode) && (
+            <div className="mb-4">
+              <InlineText
+                {...common}
+                fieldKey="eyebrow"
+                value={h.eyebrow}
+                placeholder={s.shortLabel}
+                style={{
+                  display: "block",
+                  fontSize: "0.75rem",
+                  letterSpacing: "0.16em",
+                  textTransform: "uppercase",
+                  color: "var(--dt-primary)",
+                }}
+              />
+            </div>
+          )}
+          <div className="w-full">
             <InlineText
               {...common}
-              fieldKey="eyebrow"
-              value={h.eyebrow}
-              placeholder={s.shortLabel}
-              style={{
-                display: "block",
-                fontSize: "0.75rem",
-                letterSpacing: "0.16em",
-                textTransform: "uppercase",
-                color: "var(--dt-primary)",
-                marginBottom: "1rem",
-              }}
-            />
-          )}
-          <InlineText
-            {...common}
-            fieldKey="headline"
-            value={h.headline}
-            as="h1"
-            multiline
-            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            onEditingStateChange={onEditingStateChange}
+              fieldKey="headline"
+              value={h.headline}
+              as="h1"
+              multiline
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              onEditingStateChange={onEditingStateChange}
             style={{
               fontFamily: "var(--dt-heading-font)",
               fontSize: "clamp(2.2rem, 5vw, 3.8rem)",
@@ -71,6 +73,7 @@ export default function HeroArchPortrait({
               color: "var(--dt-text)",
             }}
           />
+          </div>
           <InlineText
             {...common}
             fieldKey="subheadline"
