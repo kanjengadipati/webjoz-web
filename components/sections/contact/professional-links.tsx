@@ -89,11 +89,17 @@ export default function ProfessionalLinks({
   const tiles: Tile[] = [];
 
   if (c.email || isEditorMode)
-    tiles.push({ icon: Mail,  label: "Email",    value: c.email  || "nama@email.com", href: c.email ? `mailto:${c.email}` : "#", primary: true });
+    tiles.push({ icon: Mail,  label: "Email",    value: c.email  || "nama@email.com", href: c.email ? `mailto:${c.email}` : "#" });
   if (c.phone || isEditorMode)
     tiles.push({ icon: Phone, label: isEN ? "Phone / WhatsApp" : "Telepon / WhatsApp", value: c.phone || "+62 ...", href: (c.phone || "").replace(/\D/g, "") ? `https://wa.me/${(c.phone || "").replace(/\D/g, "")}` : "#" });
   if (cvUrl || isEditorMode)
     tiles.push({ icon: FileText, label: cvLabel || (isEN ? "Download CV" : "Unduh CV"), value: isEN ? "Resume / CV" : "Resume / CV", href: cvUrl || "#" });
+
+  // Tile utama = tile pertama yang benar-benar terisi; bila belum ada yang
+  // terisi (mode editor), tile pertama. Dulu selalu Email walau kosong.
+  const filled = (t: Tile) => t.href !== "#";
+  const primaryIdx = Math.max(0, tiles.findIndex(filled));
+  if (tiles[primaryIdx]) tiles[primaryIdx].primary = true;
 
   // ── Social link cards ─────────────────────────────────────────────────────
   const socials = socialLinks.filter((s) => s.url?.trim());

@@ -23,6 +23,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
 > - **Form Editor (`app/dashboard/sites/[id]/forms/`)**: Form section sidebar didekomposisi per-tab di dalam subfolder `forms/` dengan `BaseSectionFormProps` dari `forms/types.ts`. Komponen input bersama diimpor dari `forms/shared.tsx`. Jangan menumpuk kode form inline ribuan baris di `SectionForms.tsx`.
 
 
+> [!IMPORTANT]
+> **Tiga tahap situs (Preview Wizard → Editor → Publish)**: komponen section dirender di ketiganya.
+> Placeholder dan konten contoh yang hanya boleh terlihat di preview/editor harus berada di balik
+> `isEditorMode` atau bertanda contoh agar dibuang saat publish. Penjelasan lengkap ada di
+> `docs/SITE_STAGES.md` pada repo `webjoz-api`.
+
 # Feature Work Checklist (WAJIB dicek di SETIAP fitur section/komponen baru)
 
 > [!IMPORTANT]
