@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { CustomSelect, SparkleGenAI, Button } from "webjoz-ui";
 import { SUB_TYPE_ICONS, BIDANG_ICONS } from "./icons-map";
-import { generateDescriptionFromBusinessName, sanitizeWizardText } from "./helpers";
+import { generateDescriptionFromBusinessName, prefersReducedMotion, sanitizeWizardText } from "./helpers";
 import { isIndividualWizard } from "./portfolio-goal";
 import { WIZARD_MAX_DESCRIPTION, WIZARD_MAX_NAME, WIZARD_MAX_SHORT_TEXT } from "./types";
 
@@ -92,7 +92,7 @@ export function InferenceConfirmWidget({
   };
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-400 space-y-2">
+    <div className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-400 space-y-2">
       {/* Category breadcrumb */}
       {categoryLabel && selectedChip && (
         <div className="flex items-center gap-1 text-[10px] text-slate-500 mb-1">
@@ -433,7 +433,8 @@ export function InferenceConfirmCard({
     return t(isPortfolioContext ? "dashboard.wizard.cardPortfolioName" : "dashboard.wizard.cardName");
   })();
 
-  if (!isLocked && !isCategoryResolved) return null;
+  // Jangan `return null` di sini: hook di bawah harus selalu terpanggil dengan urutan yang sama.
+  const isHidden = !isLocked && !isCategoryResolved;
 
   const activeLang: "id" | "en" =
     (chat.siteLanguageRef?.current ?? chat.siteLanguage) === "en"
@@ -448,10 +449,14 @@ export function InferenceConfirmCard({
     ? (isEN ? "You can review and edit the details below." : "Anda dapat meninjau dan mengubah detail di bawah.")
     : t("dashboard.wizard.capturedInfo");
   const fullHeaderText = `${cardTitle}\n${subText}`;
-  const noAnim = skipAnimation || isLocked || isEditingAll;
+  const noAnim = skipAnimation || isLocked || isEditingAll || prefersReducedMotion();
   const [typedCount, setTypedCount] = useState(() => (noAnim ? fullHeaderText.length : 0));
 
   useEffect(() => {
+    if (isHidden) {
+      setTypedCount(0);
+      return;
+    }
     if (noAnim) {
       setTypedCount(fullHeaderText.length);
       return;
@@ -473,26 +478,28 @@ export function InferenceConfirmCard({
       window.clearTimeout(delayId);
       if (intervalId !== undefined) window.clearInterval(intervalId);
     };
-  }, [fullHeaderText, noAnim]);
+  }, [fullHeaderText, noAnim, isHidden]);
 
   const typingDone = typedCount >= fullHeaderText.length;
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!typingDone || noAnim) return;
+    if (!typingDone || noAnim || isHidden) return;
     const raf = window.requestAnimationFrame(() => {
       cardRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     });
     return () => window.cancelAnimationFrame(raf);
-  }, [typingDone, noAnim]);
+  }, [typingDone, noAnim, isHidden]);
   const typedTitle = cardTitle.slice(0, Math.min(typedCount, cardTitle.length));
   const typedSub =
     typedCount > cardTitle.length + 1
       ? subText.slice(0, typedCount - (cardTitle.length + 1))
       : "";
 
+  if (isHidden) return null;
+
   return (
-    <div className={`${noAnim ? "" : "animate-in fade-in zoom-in-[0.98] slide-in-from-bottom-3 duration-400 ease-out "}w-full max-w-lg mx-auto space-y-3`}>
+    <div className={`${noAnim ? "" : "animate-in motion-reduce:animate-none fade-in zoom-in-[0.98] slide-in-from-bottom-3 duration-400 ease-out "}w-full max-w-lg mx-auto space-y-3`}>
       {/* AI Chat Bubble: Title + Captured Info (2 lines, typewriter) */}
       <div className="flex gap-2.5 justify-start">
         <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0 mt-0.5 text-slate-900 shadow-xs">
@@ -502,11 +509,11 @@ export function InferenceConfirmCard({
           className="rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm text-slate-200 leading-relaxed flex items-center gap-2.5"
           style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.07)" }}
         >
-          <span className={`relative w-8 h-8 rounded-full bg-white/[0.14] border border-white/25 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(255,255,255,0.16)] ${noAnim ? "" : "animate-in zoom-in-50 fade-in duration-300 ease-out"}`}>
+          <span className={`relative w-8 h-8 rounded-full bg-white/[0.14] border border-white/25 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(255,255,255,0.16)] ${noAnim ? "" : "animate-in motion-reduce:animate-none zoom-in-50 fade-in duration-300 ease-out"}`}>
             {!noAnim && (
               <span className="absolute inset-0 rounded-full border border-white/30 animate-ping [animation-iteration-count:1] [animation-duration:700ms]" />
             )}
-            <Check className={`w-5 h-5 text-white stroke-[3] ${noAnim ? "" : "animate-in zoom-in-75 fade-in duration-300 delay-75"}`} />
+            <Check className={`w-5 h-5 text-white stroke-[3] ${noAnim ? "" : "animate-in motion-reduce:animate-none zoom-in-75 fade-in duration-300 delay-75"}`} />
           </span>
           <div className="min-w-0">
             <div className="text-slate-100">{typedTitle}</div>
@@ -519,7 +526,7 @@ export function InferenceConfirmCard({
       {typingDone && (
       <div
         ref={cardRef}
-        className={`${noAnim ? "" : "animate-in fade-in slide-in-from-bottom-2 duration-300 "}rounded-2xl border border-white/[0.08] bg-[#121316] p-4 sm:p-5 shadow-2xl relative overflow-hidden space-y-3.5`}
+        className={`${noAnim ? "" : "animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300 "}rounded-2xl border border-white/[0.08] bg-[#121316] p-4 sm:p-5 shadow-2xl relative overflow-hidden space-y-3.5`}
       >
         {isEditingAll ? (
           <div className="space-y-3">

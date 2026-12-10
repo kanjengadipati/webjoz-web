@@ -22,7 +22,7 @@ export function WizardResumeBanner({
   if (!resumeDraft) return null;
 
   return (
-    <div className="mx-3.5 sm:mx-4 mt-2.5 sm:mt-3 shrink-0 rounded-2xl border border-white/[0.09] bg-[#16191F]/95 p-3 sm:p-3.5 shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-300">
+    <div className="mx-3.5 sm:mx-4 mt-2.5 sm:mt-3 shrink-0 rounded-2xl border border-white/[0.09] bg-[#16191F]/95 p-3 sm:p-3.5 shadow-xl backdrop-blur-md animate-in motion-reduce:animate-none fade-in slide-in-from-top-2 duration-300">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 text-primary">

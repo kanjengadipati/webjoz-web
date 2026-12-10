@@ -24,7 +24,7 @@ export function buildWizardSnapshot(args: {
     businessName: chat.businessName,
     chat: {
       chatStage: chat.chatStage,
-      messages: chat.messages.filter((m: any) => m.id !== "typing"),
+      messages: chat.messages.filter((m: any) => m.id !== "typing" && !m.isTyping),
       businessName: chat.businessName,
       businessType: chat.businessType,
       businessSubType: chat.businessSubType,

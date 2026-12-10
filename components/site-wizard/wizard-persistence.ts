@@ -111,7 +111,8 @@ function sanitizeMessages(messages: Message[]): Message[] {
           m &&
           typeof m.text === "string" &&
           (m.sender === "ai" || m.sender === "user") &&
-          m.id !== "typing"
+          m.id !== "typing" &&
+          !m.isTyping
       )
     : [];
 }

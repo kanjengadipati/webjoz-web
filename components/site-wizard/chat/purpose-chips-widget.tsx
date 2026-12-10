@@ -67,7 +67,7 @@ export function PurposeChipsWidget({
   const activeSelected = selectedPurpose ?? clickedPurpose;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300">
       <div className="flex flex-wrap gap-2">
         {PURPOSE_OPTIONS
           .map((opt) => {
@@ -119,7 +119,7 @@ export function PersonalSubgoalChipsWidget({
   const activeGoal = selectedGoal ?? clickedGoal;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 flex flex-wrap gap-2">
+    <div className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300 flex flex-wrap gap-2">
       {PERSONAL_SUB_OPTIONS
         .map((sub) => {
           const SubIcon = sub.icon;
@@ -201,7 +201,7 @@ export function BusinessKindChipsWidget({
     <div
       role="group"
       aria-label={t("dashboard.wizard.businessKindPrompt", "Usaha seperti apa yang Anda jalankan?")}
-      className="animate-in fade-in slide-in-from-bottom-2 duration-300 flex flex-wrap gap-2"
+      className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300 flex flex-wrap gap-2"
     >
       {options.map(({ id, label, Icon }) => {
         const isSelected = active !== null && active === id;

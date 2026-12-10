@@ -101,6 +101,19 @@ export function formatText(text: string, isUser: boolean) {
   });
 }
 
+/** True bila user meminta animasi dikurangi (OS / browser). */
+export function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+let _uidSeq = 0;
+/** Id pesan unik; `Date.now()` saja bisa kembar bila dua pesan dibuat dalam milidetik yang sama. */
+export function uid(prefix = "m"): string {
+  _uidSeq += 1;
+  return `${prefix}-${Date.now()}-${_uidSeq}`;
+}
+
 export function capitalizeWords(val: string): string {
   return val
     .split(/\s+/)

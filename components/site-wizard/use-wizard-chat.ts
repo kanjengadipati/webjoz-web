@@ -5,7 +5,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { INITIAL_MESSAGE, NAME_ACK_VARIANTS, NAME_CONFIRM_VARIANTS, DESCRIPTION_PROMPT, DESCRIPTION_SKIP_KEYWORD, DESCRIPTION_INFERENCE_HIGH, DESCRIPTION_INFERENCE_MEDIUM, DESCRIPTION_INFERENCE_NONE } from "./constants";
 
 const INITIAL_MESSAGE_WORDS = INITIAL_MESSAGE.split(" ");
-import { capitalizeWords, pickVariant, isLikelyGibberish, extractLocationFromDescription, generateDescriptionFromBusinessName } from "./helpers";
+import { capitalizeWords, pickVariant, isLikelyGibberish, extractLocationFromDescription, generateDescriptionFromBusinessName, prefersReducedMotion, uid } from "./helpers";
 import {
   DEFAULT_PORTFOLIO_OWNER_DETAILS,
   type Message,
@@ -443,6 +443,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
     // AI Refine Processing State
     setIsProcessingAudio(true);
+    const voiceRunId = runIdRef.current;
     const minDelay = new Promise((resolve) => setTimeout(resolve, 800));
 
     let refinedText = rawTranscript;
@@ -472,9 +473,11 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       setIsProcessingAudio(false);
     }
 
+    if (voiceRunId !== runIdRef.current) return; // chat di-reset saat transkrip diproses
+
     // Directly submit the spoken description into chat & classification flow:
     // tampilkan transkrip mentah di bubble chat, gunakan hasil refine untuk ringkasan AI.
-    processDescriptionSubmission(refinedText || rawTranscript, inferredResult, rawTranscript);
+    void submitDescription(refinedText || rawTranscript, inferredResult, rawTranscript);
   };
 
   const cancelRecording = () => {
@@ -519,6 +522,18 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const entitySourceRef = useRef<EntitySource>(null);
   const siteLanguageRef = useRef<"id" | "en" | null>(null);
   const activeTypingCancellerRef = useRef<(() => void) | null>(null);
+  // Menyelesaikan animasi mengetik seketika (klik bubble) — memanggil onComplete seperti biasa.
+  const activeTypingFinisherRef = useRef<(() => void) | null>(null);
+  // Naik setiap chat di-reset / di-resume; respons async dari run lama dibuang.
+  const runIdRef = useRef(0);
+  // Mencegah submit deskripsi ganda (Enter ganda, chip Lewati, suara) selama analisis berjalan.
+  const submittingRef = useRef(false);
+  // Chip jenis usaha sudah pernah dipilih → klik ulang pilihan yang sama diabaikan.
+  const kindChosenRef = useRef(false);
+  // Mencegah prompt mood ganda bila kartu konfirmasi ditekan dua kali.
+  const moodPromptLockRef = useRef(false);
+  const moodSelectLockRef = useRef(false);
+  const generationStartedRef = useRef(false);
 
   useEffect(() => { businessNameRef.current = businessName; }, [businessName]);
   useEffect(() => { archetypeRef.current = archetype; }, [archetype]);
@@ -552,12 +567,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   useEffect(() => { sitePurposeRef.current = sitePurpose; }, [sitePurpose]);
   useEffect(() => { siteLanguageRef.current = siteLanguage; }, [siteLanguage]);
 
-  // Chat auto-scroll
-  useEffect(() => {
-    setTimeout(() => {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
-  }, [messages, chatStage, isAnalyzingDescription]);
+  // Auto-scroll chat dipindah ke WizardMessageList (satu rAF, ikut-dasar-saja, tanpa smooth saat mengetik).
 
   // Initial typing animation & locale sync
   useEffect(() => {
@@ -668,48 +678,83 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   }, [isAiTyping, chatStage]);
 
   const typeMessage = (fullText: string, onComplete: () => void): (() => void) => {
+    // Hanya satu animasi mengetik aktif pada satu waktu.
     if (activeTypingCancellerRef.current) {
       activeTypingCancellerRef.current();
     }
 
-    let idx = 0;
-    let cancelled = false;
-    const typingId = 'typing';
-    setIsAiTyping(true);
+    const typingId = uid("ai");
+    // Penanda [SKIP]/[HINT] tidak ikut "diketik" (sebelumnya "[SKI" sempat terlihat);
+    // keduanya baru muncul di teks final.
+    const visibleText = fullText.replace(/\n\[(?:SKIP|HINT)\]/g, "");
+    const THINK_MS = 200; // titik-titik "AI sedang menyiapkan" sebelum huruf pertama
+    const TICK_MS = 30;
+    const TARGET_MS = 1400; // durasi total maksimum, berapa pun panjang teksnya
+    const charsPerTick = Math.max(1, Math.ceil(visibleText.length / (TARGET_MS / TICK_MS)));
 
-    const interval = setInterval(() => {
-      if (cancelled) {
-        clearInterval(interval);
-        return;
-      }
-      idx++;
-      const partial = fullText.slice(0, idx);
+    let cancelled = false;
+    let finished = false;
+    let thinkTimer: ReturnType<typeof setTimeout> | undefined;
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const clearTimers = () => {
+      if (thinkTimer !== undefined) clearTimeout(thinkTimer);
+      if (interval !== undefined) clearInterval(interval);
+    };
+
+    setIsAiTyping(true);
+    // Satu id sepanjang hidup bubble (typing → final) supaya React tidak remount di akhir.
+    setMessages((prev) => [...prev, { id: typingId, sender: "ai", text: "", isTyping: true }]);
+
+    const finish = () => {
+      if (cancelled || finished) return;
+      finished = true;
+      clearTimers();
       setMessages((prev) => {
-        const filtered = prev.filter((m) => m.id !== typingId);
-        return [...filtered, { id: typingId, sender: "ai", text: partial }];
+        const done: Message = { id: typingId, sender: "ai", text: fullText };
+        return prev.some((m) => m.id === typingId)
+          ? prev.map((m) => (m.id === typingId ? done : m))
+          : [...prev, done];
       });
-      if (idx >= fullText.length) {
-        clearInterval(interval);
-        setMessages((prev) => {
-          const filtered = prev.filter((m) => m.id !== typingId);
-          return [...filtered, { id: Date.now().toString(), sender: "ai", text: fullText }];
-        });
-        setIsAiTyping(false);
-        activeTypingCancellerRef.current = null;
-        onComplete();
-      }
-    }, 30);
+      setIsAiTyping(false);
+      if (activeTypingFinisherRef.current === finish) activeTypingFinisherRef.current = null;
+      activeTypingCancellerRef.current = null;
+      onComplete();
+    };
 
     const cancel = () => {
+      if (cancelled || finished) return;
       cancelled = true;
-      clearInterval(interval);
-      if (activeTypingCancellerRef.current === cancel) {
-        activeTypingCancellerRef.current = null;
-      }
+      clearTimers();
+      setMessages((prev) => prev.filter((m) => m.id !== typingId));
+      if (activeTypingCancellerRef.current === cancel) activeTypingCancellerRef.current = null;
+      if (activeTypingFinisherRef.current === finish) activeTypingFinisherRef.current = null;
     };
 
     activeTypingCancellerRef.current = cancel;
+    activeTypingFinisherRef.current = finish;
+
+    if (visibleText.length === 0 || prefersReducedMotion()) {
+      finish();
+      return cancel;
+    }
+
+    thinkTimer = setTimeout(() => {
+      let idx = 0;
+      interval = setInterval(() => {
+        if (cancelled) return;
+        idx = Math.min(visibleText.length, idx + charsPerTick);
+        const partial = visibleText.slice(0, idx);
+        setMessages((prev) => prev.map((m) => (m.id === typingId ? { ...m, text: partial } : m)));
+        if (idx >= visibleText.length) finish();
+      }, TICK_MS);
+    }, THINK_MS);
+
     return cancel;
+  };
+
+  /** Klik bubble yang sedang mengetik: tampilkan teks penuh sekarang. */
+  const skipTyping = () => {
+    activeTypingFinisherRef.current?.();
   };
 
   // `aiFailed` dipertahankan agar pemanggil tidak berubah; teksnya kini sama untuk semua alasan.
@@ -721,6 +766,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setTypeWasInferred(false);
     setSelectedBidang(null);
     setManualPicker(true);
+    moodPromptLockRef.current = false;
     setInferenceResult({ confidence: "low" } as InferenceResult);
     setChatStage("type");
     setTimeout(() => {
@@ -761,6 +807,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     industryIdRef.current = "";
     setSelectedBidang(null);
     setManualPicker(false);
+    moodPromptLockRef.current = false;
     setInferenceResult({ type: legacyType, confidence: "medium" } as InferenceResult);
     setChatStage("type");
 
@@ -821,7 +868,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
     setMessages((prev) => [
       ...prev,
-      { id: Date.now().toString(), sender: "user", text: t(`dashboard.wizard.subtypes.${subType}`, subType) },
+      { id: uid("user"), sender: "user", text: t(`dashboard.wizard.subtypes.${subType}`, subType) },
     ]);
 
     showInferenceConfirmCard();
@@ -839,6 +886,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
   /** Langsung lanjut ke pemilihan mood dengan default bahasa UI (tanpa step chat bahasa terpisah). */
   const continueToLanguage = () => {
+    if (moodPromptLockRef.current) return;
+    moodPromptLockRef.current = true;
     if (!siteLanguageRef.current) {
       const defaultLang: "id" | "en" = locale === "en" ? "en" : "id";
       siteLanguageRef.current = defaultLang;
@@ -954,6 +1003,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     selectedMood: string,
     onGenerate: (name: string, type: string, overrides: any) => void
   ) => {
+    if (moodSelectLockRef.current) return;
+    moodSelectLockRef.current = true;
     setMood(selectedMood);
     setInputValue("");
 
@@ -1061,7 +1112,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     continueToBrandLogo();
   };
   const handleSkipDescription = () => {
-    processDescriptionSubmission("");
+    void submitDescription("");
   };
 
   const handleSkipPortfolioDetails = () => {
@@ -1099,6 +1150,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const handleStartGeneration = (
     onGenerate: (name: string, type: string, overrides: any) => void
   ) => {
+    if (generationStartedRef.current) return;
+    generationStartedRef.current = true;
     setMessages((prev) => [
       ...prev,
       { id: `ai-${Date.now()}`, sender: "ai", text: t("dashboard.wizard.preparingWebsite", "Baik, AI sedang menyiapkan website Anda..."), isPreparing: true },
@@ -1202,9 +1255,12 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   /** Chip jenis usaha (jalur Usaha). `archetypeId` kosong = "Belum yakin". */
   const handleSelectBusinessKind = (archetypeId: string) => {
     if (purposeLockRef.current) return;
-    purposeLockRef.current = true;
 
     const hint = archetypeId && isKnownArchetype(archetypeId) ? archetypeId : "";
+    // Klik ulang jenis usaha yang sama tidak boleh mengulang prompt deskripsi.
+    if (kindChosenRef.current && archetypeHintRef.current === hint) return;
+    purposeLockRef.current = true;
+    kindChosenRef.current = true;
 
     // Jika user mengganti pilihan jenis usaha, hapus bubble description sebelumnya
     if (archetypeHintRef.current !== hint) {
@@ -1240,7 +1296,30 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
   const handleSelectPurpose = (purpose: SitePurpose, subGoal?: PortfolioGoal) => {
     if (purposeLockRef.current) return;
+
+    // Klik ulang pilihan yang sama: prompt berikutnya sudah ada, jangan diulang.
+    let repickGoal = false;
+    if (sitePurposeRef.current === purpose) {
+      if (purpose !== "personal" || !subGoal) return;
+      if (chatStage === "description") {
+        if (subGoal === portfolioGoalRef.current) return;
+        repickGoal = true; // ganti sub-fokus: buang prompt deskripsi lama, lalu tanya ulang
+      }
+    }
     purposeLockRef.current = true;
+    kindChosenRef.current = false;
+
+    if (repickGoal) {
+      if (activeTypingCancellerRef.current) {
+        activeTypingCancellerRef.current();
+        activeTypingCancellerRef.current = null;
+      }
+      setMessages((prev) => {
+        const idx = prev.findIndex((m) => m.widget === "personal-subgoal-chips");
+        return idx === -1 ? prev : prev.slice(0, idx + 1);
+      });
+      setIsAiTyping(false);
+    }
 
     // Jika user mengganti pilihan (bukan pilihan pertama), hapus semua messages
     // setelah purpose-chips widget dan reset state downstream agar chat bersih.
@@ -1412,7 +1491,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
           setBusinessName(capitalized);
           businessNameRef.current = capitalized;
         }
-        setMessages((prev) => [...prev, { id: Date.now().toString(), sender: "user", text: val }]);
+        setMessages((prev) => [...prev, { id: uid("user"), sender: "user", text: val }]);
         setAwaitingNameConfirm(false);
         analyzeBusinessNameAndAdvance(confirmedName);
         return;
@@ -1444,7 +1523,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }
 
     if (chatStage === "description") {
-      processDescriptionSubmission(val);
+      void submitDescription(val);
     }
   };
 
@@ -1471,6 +1550,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     preInferred?: PreInferred | null,
     displayTextOverride?: string
   ) => {
+    const runId = runIdRef.current;
     const val = rawVal.trim();
     const isSkip = !val || val.toLowerCase() === DESCRIPTION_SKIP_KEYWORD || val.toLowerCase() === t("dashboard.wizard.descriptionSkipKeyword", "lewat").toLowerCase() || val.toLowerCase() === "skip";
 
@@ -1487,6 +1567,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
           entity: entityRef.current || undefined,
           archetypeHint: archetypeHintRef.current || undefined,
         });
+        if (runId !== runIdRef.current) return; // chat di-reset saat menunggu AI
         const d = aiRes?.data;
         if (d && (d.confidence === "high" || d.confidence === "medium")) {
           // B1: gunakan routeInference — jangan simpan archetype/industry_id bila needs_choice
@@ -1598,7 +1679,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       } catch (err) {
         console.warn("AI business name inference failed, falling back to manual chips", err);
       } finally {
-        setIsAnalyzingDescription(false);
+        if (runId === runIdRef.current) setIsAnalyzingDescription(false);
       }
 
       // Fallback for truly non-descriptive business names (e.g. "Abc", "Delta", "123") -> show manual category picker
@@ -1690,6 +1771,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
           entity: entityRef.current || undefined,
           archetypeHint: archetypeHintRef.current || undefined,
         });
+        if (runId !== runIdRef.current) return; // chat di-reset saat menunggu AI
         if (aiRes && aiRes.data) {
           const aiLoc = aiRes.data.location?.trim();
           if (aiLoc && !serviceArea) {
@@ -1783,7 +1865,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         console.warn("AI classification failed, showing manual category selection", err);
         aiFailed = true;
       } finally {
-        setIsAnalyzingDescription(false);
+        if (runId === runIdRef.current) setIsAnalyzingDescription(false);
       }
     }
 
@@ -1809,17 +1891,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
       const doInjectLanguage = (subType: string) => {
         if (subType) setBusinessSubType(subType);
-        setMessages((prev) => [
-          ...prev,
-          { id: `ai-lang-${Date.now()}`, sender: "ai", text: t("dashboard.wizard.selectLanguagePrompt", "Dalam bahasa apa website ini dibuat?") },
-        ]);
-        setChatStage("language");
-        setTimeout(() => {
-          setMessages((prev) => [
-            ...prev,
-            { id: `widget-language-chips-${Date.now()}`, sender: "ai", text: "", widget: "language-chips" as const },
-          ]);
-        }, 400);
+        continueToLanguage();
       };
       inferenceAutoConfirmRef.current = doInjectLanguage;
       setTimeout(() => {
@@ -1897,6 +1969,22 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     showManualPicker({ aiFailed });
   };
 
+  /** Pintu masuk tunggal untuk kirim / skip / suara: menolak submit kedua selama yang pertama berjalan. */
+  const submitDescription = async (
+    rawVal: string,
+    preInferred?: PreInferred | null,
+    displayTextOverride?: string
+  ) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    const runId = runIdRef.current;
+    try {
+      await processDescriptionSubmission(rawVal, preInferred, displayTextOverride);
+    } finally {
+      if (runId === runIdRef.current) submittingRef.current = false;
+    }
+  };
+
   const handleConfirmName = (confirmed: boolean) => {
     setAwaitingNameConfirm(false);
     setMessages((prev) => prev.filter((m) => m.widget !== "name-confirm"));
@@ -1904,7 +1992,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     if (confirmed) {
       setMessages((prev) => [
         ...prev,
-        { id: Date.now().toString(), sender: "user", text: t("dashboard.wizard.nameConfirmYes", "Ya") },
+        { id: uid("user"), sender: "user", text: t("dashboard.wizard.nameConfirmYes", "Ya") },
       ]);
       setTimeout(() => {
         analyzeBusinessNameAndAdvance(businessNameRef.current || businessName);
@@ -1914,7 +2002,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       businessNameRef.current = "";
       setMessages((prev) => [
         ...prev,
-        { id: Date.now().toString(), sender: "user", text: t("dashboard.wizard.nameConfirmChange", "Ganti") },
+        { id: uid("user"), sender: "user", text: t("dashboard.wizard.nameConfirmChange", "Ganti") },
       ]);
       setTimeout(() => {
         typeMessage(t("dashboard.wizard.nameChangePrompt", "Baik, silakan ketik nama bisnis yang ingin Anda gunakan:"), () => {
@@ -1988,8 +2076,60 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     if (overrides.entity !== undefined) entityRef.current = overrides.entity;
   };
 
+  /**
+   * Stage dimajukan sebelum widget-nya selesai dimunculkan (animasi mengetik), jadi snapshot yang
+   * tersimpan di tengah animasi bisa punya stage tanpa widget → user macet (input dinonaktifkan).
+   * Saat resume, pasang kembali prompt + widget yang hilang.
+   */
+  const ensureStageWidget = (msgs: Message[], stage: ChatStage): Message[] => {
+    const has = (...w: string[]) => msgs.some((m) => m.widget && w.includes(m.widget));
+    const add = (prompt: string | null, widget: NonNullable<Message["widget"]>): Message[] => {
+      const last = msgs[msgs.length - 1];
+      const promptAlready = !!prompt && last?.sender === "ai" && last.text.trim() === prompt.trim();
+      return [
+        ...msgs,
+        ...(prompt && !promptAlready ? [{ id: uid("ai"), sender: "ai" as const, text: prompt }] : []),
+        { id: uid("widget"), sender: "ai" as const, text: "", widget },
+      ];
+    };
+    switch (stage) {
+      case "purpose":
+        return has("purpose-chips") ? msgs : add(t("dashboard.wizard.purposePrompt", "Untuk apa website ini?"), "purpose-chips");
+      case "personal-subgoal":
+        return has("personal-subgoal-chips") ? msgs : add(t("dashboard.wizard.purposePersonalSubPrompt", "Fokus utama website pribadi Anda?"), "personal-subgoal-chips");
+      case "business-kind":
+        return has("business-kind-chips") ? msgs : add(t("dashboard.wizard.businessKindPrompt", "Usaha seperti apa yang Anda jalankan?"), "business-kind-chips");
+      case "type":
+        return has("subtype-chips", "type-chips", "inference-confirm", "inference-confirm-card") ? msgs : add(null, "subtype-chips");
+      case "mood":
+        return has("mood-chips") ? msgs : add(t("dashboard.wizard.selectMoodPrompt", "Website Anda nanti mau tampil seperti apa?"), "mood-chips");
+      case "brand-logo":
+        return has("brand-logo")
+          ? msgs
+          : add(t("dashboard.wizard.logoPrompt", "Punya logo brand? Upload supaya warna brandmu dipakai sejak awal. Kalau belum, lewati saja."), "brand-logo");
+      default:
+        return msgs;
+    }
+  };
+
   const hydrate = (snap: WizardResumeChat) => {
     purposeLockRef.current = false;
+    if (activeTypingCancellerRef.current) {
+      activeTypingCancellerRef.current();
+      activeTypingCancellerRef.current = null;
+    }
+    runIdRef.current += 1;
+    submittingRef.current = false;
+    moodPromptLockRef.current = false;
+    moodSelectLockRef.current = false;
+    generationStartedRef.current = false;
+    kindChosenRef.current =
+      snap.sitePurpose === "business" &&
+      snap.chatStage !== "name" &&
+      snap.chatStage !== "purpose" &&
+      snap.chatStage !== "business-kind";
+    setIsAiTyping(false);
+    setIsAnalyzingDescription(false);
     initialTypingDoneRef.current = true;
     setIsInitialTyping(false);
     setChatStage(snap.chatStage);
@@ -2018,9 +2158,12 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     };
 
     setMessages(
-      Array.isArray(snap.messages) && snap.messages.length > 0
-        ? sanitizeMessages(snap.messages)
-        : [{ id: "init", sender: "ai", text: initialMessageText }]
+      ensureStageWidget(
+        Array.isArray(snap.messages) && snap.messages.length > 0
+          ? sanitizeMessages(snap.messages)
+          : [{ id: "init", sender: "ai", text: initialMessageText }],
+        snap.chatStage
+      )
     );
     setInitialWordCount(initialMessageWords.length);
     setInitialChipsCount(3);
@@ -2101,6 +2244,12 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       activeTypingCancellerRef.current();
       activeTypingCancellerRef.current = null;
     }
+    runIdRef.current += 1; // buang respons AI yang masih berjalan
+    submittingRef.current = false;
+    kindChosenRef.current = false;
+    moodPromptLockRef.current = false;
+    moodSelectLockRef.current = false;
+    generationStartedRef.current = false;
     cleanupAudioStream();
     if (recognitionRef.current) {
       try {
@@ -2334,6 +2483,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     handleConfirmName,
     editMessage,
     typeMessage,
+    skipTyping,
     nameMessageId,
     descriptionMessageId,
     // Utilities

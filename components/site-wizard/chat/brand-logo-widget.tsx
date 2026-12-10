@@ -125,7 +125,7 @@ export function BrandLogoWidget({
   }
 
   return (
-    <div className="w-full max-w-md space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div className="w-full max-w-md space-y-3 animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300">
       <input
         ref={fileInputRef}
         type="file"

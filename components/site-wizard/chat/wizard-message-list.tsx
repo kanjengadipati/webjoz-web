@@ -32,7 +32,7 @@ import {
 } from "../entity";
 import { fallbackArchetypeForEntity, fallbackTypeForEntity } from "../archetype-meta";
 import { categoryI18nKey, normalizeLegacyType } from "../taxonomy";
-import { formatText } from "../helpers";
+import { formatText, prefersReducedMotion } from "../helpers";
 import { isIndividualWizard } from "../portfolio-goal";
 import { AnimatedCheck, AnimatedEllipsis, PURPOSE_ICON_MAP } from "../wizard-ui";
 import { MoodCard } from "../mood-card";
@@ -132,15 +132,72 @@ export function WizardMessageList({
   setShowPortfolioDetailsSheet,
   pushToast,
 }: WizardMessageListProps) {
+  // ── Auto-scroll ────────────────────────────────────────────────────────────
+  // Satu rAF per perubahan, tanpa smooth saat mengetik (smooth yang direstart tiap
+  // karakter membuat layar tertinggal). Hanya mengikuti bila user memang di dekat
+  // dasar chat, jadi membaca ke atas tidak "ditarik" turun.
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const stickRef = React.useRef(true);
+  const rafRef = React.useRef<number | null>(null);
+  const prevCountRef = React.useRef(chat.messages.length);
+
+  const scrollToBottom = React.useCallback((smooth: boolean) => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const el = scrollRef.current;
+      if (!el) return;
+      el.scrollTo({ top: el.scrollHeight, behavior: smooth && !prefersReducedMotion() ? "smooth" : "auto" });
+    });
+  }, []);
+
+  React.useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+    };
+    const follow = () => {
+      if (stickRef.current) scrollToBottom(false);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    // Keyboard mobile / input yang membesar mengubah tinggi area chat.
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(follow) : null;
+    ro?.observe(el);
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    vv?.addEventListener("resize", follow);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      ro?.disconnect();
+      vv?.removeEventListener("resize", follow);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, [scrollToBottom]);
+
+  React.useEffect(() => {
+    const msgs = chat.messages;
+    const last = msgs[msgs.length - 1];
+    const countChanged = msgs.length !== prevCountRef.current;
+    prevCountRef.current = msgs.length;
+    if (countChanged && last?.sender === "user") stickRef.current = true;
+    if (!stickRef.current) return;
+    scrollToBottom(countChanged && !last?.isTyping);
+  }, [chat.messages, chat.chatStage, chat.isAnalyzingDescription, scrollToBottom]);
+
+  // Deskripsi sudah dikirim / di-skip → chip tujuan & jenis usaha tidak boleh lagi diubah.
+  const descSubmitted =
+    chat.isAnalyzingDescription || chat.messages.some((msg) => msg.id.startsWith("user-desc-"));
+
   return (
-              <div className={`flex-1 overflow-y-auto px-4 py-5 space-y-4 ${device.isMobile ? (device.mobileScreen === "preview" ? "pb-28" : "pb-6") : "md:pb-8"}`}>
+              <div ref={scrollRef} className={`flex-1 overflow-y-auto px-4 py-5 space-y-4 ${device.isMobile ? (device.mobileScreen === "preview" ? "pb-28" : "pb-6") : "md:pb-8"}`}>
                 {chat.messages.map((m) => {
                   if (m.widget === "purpose-chips") {
                     const isLocked =
-                      chat.chatStage !== "purpose" &&
+                      (chat.chatStage !== "purpose" &&
                       chat.chatStage !== "business-kind" &&
                       chat.chatStage !== "personal-subgoal" &&
-                      chat.chatStage !== "description";
+                      chat.chatStage !== "description") ||
+                      descSubmitted;
                     return (
                       <PurposeChipsWidget
                         key={m.id}
@@ -154,7 +211,7 @@ export function WizardMessageList({
 
                   if (m.widget === "personal-subgoal-chips") {
                     // Tetap terbuka selama user belum mengirim/skip deskripsi.
-                    const isLocked = chat.chatStage !== "personal-subgoal" && chat.chatStage !== "description";
+                    const isLocked = (chat.chatStage !== "personal-subgoal" && chat.chatStage !== "description") || descSubmitted;
                     return (
                       <PersonalSubgoalChipsWidget
                         key={m.id}
@@ -168,7 +225,7 @@ export function WizardMessageList({
 
                   if (m.widget === "business-kind-chips") {
                     // Tetap terbuka selama user belum mengirim/skip deskripsi.
-                    const isLocked = chat.chatStage !== "business-kind" && chat.chatStage !== "description";
+                    const isLocked = (chat.chatStage !== "business-kind" && chat.chatStage !== "description") || descSubmitted;
                     return (
                       <BusinessKindChipsWidget
                         key={m.id}
@@ -184,7 +241,7 @@ export function WizardMessageList({
                   if (m.widget === "name-confirm") {
                     const isLocked = !chat.awaitingNameConfirm;
                     return (
-                      <div key={m.id} className="animate-in fade-in slide-in-from-bottom-2 duration-400 space-y-3">
+                      <div key={m.id} className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-400 space-y-3">
                         <div className="flex gap-2 mt-1">
                           <button
                             type="button"
@@ -247,8 +304,12 @@ export function WizardMessageList({
                     );
                   }
                   if (m.widget === "inference-confirm") {
-                    // Lock setelah user memilih bahasa
-                    const isLocked = !!chat.siteLanguage;
+                    // Lock begitu wizard maju ke langkah berikutnya (jangan pakai siteLanguage: sudah punya default)
+                    const isLocked =
+                      chat.chatStage === "language" ||
+                      chat.chatStage === "mood" ||
+                      chat.chatStage === "brand-logo" ||
+                      chat.chatStage === "done";
                     const inferredType = chat.businessType;
                     const inferredSubType = chat.businessSubType;
 
@@ -418,7 +479,7 @@ export function WizardMessageList({
                       }
                     }
                     return (
-                      <div key={m.id} className="animate-in fade-in slide-in-from-bottom-2 duration-400">
+                      <div key={m.id} className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-400">
                         {chat.typeWasInferred && (
                           <button
                             type="button"
@@ -492,7 +553,7 @@ export function WizardMessageList({
                         {/* Daftar sedang dipersempit ke satu archetype (chip jenis usaha / inferensi parsial) tanpa step
       Bidang: sediakan jalan keluar ke grid penuh, supaya petunjuk yang meleset tidak menjebak user. */}
                         {!!taxonomyV2 && !isLocked && !needsBidangStep && !!currentArchetype && archetypeIndustries.length > 0 && (
-                          <div className="flex items-center gap-2 mb-2 animate-in fade-in duration-200">
+                          <div className="flex items-center gap-2 mb-2 animate-in motion-reduce:animate-none fade-in duration-200">
                             <button
                               type="button"
                               onClick={() => {
@@ -510,7 +571,7 @@ export function WizardMessageList({
                         {effectiveSelectedBidang && !isLocked && needsBidangStep && (() => {
                           const bg = bidangChips.find((b) => b.value === effectiveSelectedBidang);
                           return (
-                            <div className="flex items-center gap-2 mb-2 animate-in fade-in duration-200">
+                            <div className="flex items-center gap-2 mb-2 animate-in motion-reduce:animate-none fade-in duration-200">
                               {bg && (
                                 <span className="text-[11px] font-medium text-slate-300 flex items-center gap-1">
                                   {(() => { const I = BIDANG_ICONS[bg.value] ?? Tag; return <I className="w-3 h-3 text-slate-400" />; })()}
@@ -696,7 +757,7 @@ export function WizardMessageList({
                     const visibleLangs = langs;
 
                     return (
-                      <div key={m.id} className="animate-in fade-in slide-in-from-bottom-2 duration-400 space-y-2">
+                      <div key={m.id} className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-400 space-y-2">
                         <div className="flex gap-2">
                           {visibleLangs.map((lang) => {
                             const isSelected = chat.siteLanguage === lang.value;
@@ -732,7 +793,7 @@ export function WizardMessageList({
                       "futuristic": "futuristic",
                     };
                     return (
-                      <div key={m.id} className="animate-in fade-in slide-in-from-bottom-2 duration-400 space-y-2">
+                      <div key={m.id} className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-400 space-y-2">
                         <div className="grid grid-cols-2 gap-2">
                           {sortMoodsByRecommendation(MOOD_OPTIONS, recommendedMoods).map((mo) => {
                             const moodKey = moodKeyMapChips[mo.value];
@@ -848,7 +909,7 @@ export function WizardMessageList({
                       }
                     }
                     return (
-                      <div key={m.id} className="animate-in fade-in slide-in-from-bottom-2 duration-400 space-y-2.5">
+                      <div key={m.id} className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-400 space-y-2.5">
                         <div className="flex flex-wrap gap-1.5 mt-1.5">
                           {(isLocked && chat.businessType
                             ? dynamicBusinessTypes.filter((bt) => bt.value === chat.businessType)
@@ -894,7 +955,7 @@ export function WizardMessageList({
                         </div>
 
                         {(subTypes || tcShowBidang) && !isLocked && (
-                          <div ref={chat.subTypeRef} className="animate-in fade-in slide-in-from-bottom-1 duration-300">
+                          <div ref={chat.subTypeRef} className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-1 duration-300">
 
                             {tcShowBidang && (
                               <>
@@ -920,7 +981,7 @@ export function WizardMessageList({
                             {tcEffectiveBidang && tcNeedsBidang && (() => {
                               const bg = tcBidangChips.find((b) => b.value === tcEffectiveBidang);
                               return (
-                                <div className="flex items-center gap-2 mb-2 animate-in fade-in duration-200">
+                                <div className="flex items-center gap-2 mb-2 animate-in motion-reduce:animate-none fade-in duration-200">
                                   {bg && <span className="text-[11px] font-medium text-slate-300 flex items-center gap-1">{(() => { const I = BIDANG_ICONS[bg.value] ?? Tag; return <I className="w-3 h-3 text-slate-400" />; })()}{bg.label}</span>}
                                   <button
                                     type="button"
@@ -1064,7 +1125,7 @@ export function WizardMessageList({
 
                   if (isEditing) {
                     return (
-                      <div key={m.id} className={`flex gap-2.5 ${isUser ? "justify-end" : "justify-start"} w-full animate-in fade-in duration-200`}>
+                      <div key={m.id} className={`flex gap-2.5 ${isUser ? "justify-end" : "justify-start"} w-full animate-in motion-reduce:animate-none fade-in duration-200`}>
                         {!isUser && (
                           <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0 mt-1 text-slate-900 shadow-xs">
                             <SparkleGenAI className="w-[21px] h-[21px]" />
@@ -1122,6 +1183,24 @@ export function WizardMessageList({
                     );
                   }
 
+                  if (m.isTyping && !m.text) {
+                    return (
+                      <div key={m.id} className="flex gap-2.5 justify-start animate-in motion-reduce:animate-none fade-in duration-200">
+                        <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0 mt-0.5 text-slate-900 shadow-xs">
+                          <SparkleGenAI className="w-[21px] h-[21px]" />
+                        </div>
+                        <div
+                          className="rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5"
+                          style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.07)" }}
+                        >
+                          <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.3s]" />
+                          <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.15s]" />
+                          <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce motion-reduce:animate-none" />
+                        </div>
+                      </div>
+                    );
+                  }
+
                   return (
                     <div key={m.id} className={`group flex gap-2 items-center ${isUser ? "justify-end" : "justify-start"}`}>
                       {!isUser && (
@@ -1144,7 +1223,9 @@ export function WizardMessageList({
                       )}
 
                       <div
-                        className={`max-w-[78%] rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${moodCfgMsg
+                        onClick={m.isTyping ? chat.skipTyping : undefined}
+                        title={m.isTyping ? "Klik untuk menampilkan teks lengkap" : undefined}
+                        className={`${m.isTyping ? "cursor-pointer " : ""}max-w-[78%] rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${moodCfgMsg
                             ? "overflow-hidden"
                             : isUser
                               ? "px-3.5 py-2.5 bg-white text-slate-900 font-medium rounded-tr-sm shadow-xs"
@@ -1194,14 +1275,14 @@ export function WizardMessageList({
                               <>
                                 {formatText(beforePart, isUser)}
                                 {chat.isInitialTyping && !afterPart && chipsCount === 0 && (
-                                  <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse rounded-full bg-slate-300" />
+                                  <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse motion-reduce:animate-none rounded-full bg-slate-300" />
                                 )}
                                 {chipsCount > 0 && (
                                   <span className="flex flex-nowrap items-center gap-1.5 my-2 overflow-x-auto no-scrollbar">
                                     {chipsCount >= 1 && (
                                       <Badge
                                         variant="outline"
-                                        className="shrink-0 gap-1 rounded-full border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10.5px] font-semibold normal-case tracking-normal text-slate-200 whitespace-nowrap animate-in fade-in zoom-in-95 slide-in-from-bottom-1 duration-300"
+                                        className="shrink-0 gap-1 rounded-full border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10.5px] font-semibold normal-case tracking-normal text-slate-200 whitespace-nowrap animate-in motion-reduce:animate-none fade-in zoom-in-95 slide-in-from-bottom-1 duration-300"
                                       >
                                         <AnimatedCheck animate={chat.isInitialTyping} />
                                         {t("dashboard.wizard.greetingChipFree", isIndonesian ? "Gratis" : "Free")}
@@ -1210,7 +1291,7 @@ export function WizardMessageList({
                                     {chipsCount >= 2 && (
                                       <Badge
                                         variant="outline"
-                                        className="shrink-0 gap-1 rounded-full border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10.5px] font-semibold normal-case tracking-normal text-slate-200 whitespace-nowrap animate-in fade-in zoom-in-95 slide-in-from-bottom-1 duration-300"
+                                        className="shrink-0 gap-1 rounded-full border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10.5px] font-semibold normal-case tracking-normal text-slate-200 whitespace-nowrap animate-in motion-reduce:animate-none fade-in zoom-in-95 slide-in-from-bottom-1 duration-300"
                                       >
                                         <AnimatedCheck animate={chat.isInitialTyping} />
                                         {t("dashboard.wizard.greetingChipFast", isIndonesian ? "Cepat" : "Fast")}
@@ -1219,7 +1300,7 @@ export function WizardMessageList({
                                     {chipsCount >= 3 && (
                                       <Badge
                                         variant="outline"
-                                        className="shrink-0 gap-1 rounded-full border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10.5px] font-semibold normal-case tracking-normal text-slate-200 whitespace-nowrap animate-in fade-in zoom-in-95 slide-in-from-bottom-1 duration-300"
+                                        className="shrink-0 gap-1 rounded-full border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10.5px] font-semibold normal-case tracking-normal text-slate-200 whitespace-nowrap animate-in motion-reduce:animate-none fade-in zoom-in-95 slide-in-from-bottom-1 duration-300"
                                       >
                                         <AnimatedCheck animate={chat.isInitialTyping} />
                                         {t("dashboard.wizard.greetingChipEasy", isIndonesian ? "Mudah" : "Easy")}
@@ -1231,7 +1312,7 @@ export function WizardMessageList({
                                   <>
                                     {formatText(afterPart, isUser)}
                                     {chat.isInitialTyping && (
-                                      <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse rounded-full bg-slate-300" />
+                                      <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse motion-reduce:animate-none rounded-full bg-slate-300" />
                                     )}
                                   </>
                                 ) : null}
@@ -1251,8 +1332,11 @@ export function WizardMessageList({
                                 <AnimatedEllipsis />
                               </>
                             ) : formatText(messageText, isUser)}
+                            {m.isTyping && (
+                              <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse motion-reduce:animate-none rounded-full bg-slate-300" />
+                            )}
                             {m.id === "init" && chat.isInitialTyping && (
-                              <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse rounded-full bg-slate-300" />
+                              <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse motion-reduce:animate-none rounded-full bg-slate-300" />
                             )}
                           </>
                         )}
@@ -1269,7 +1353,7 @@ export function WizardMessageList({
                             {t("dashboard.wizard.descriptionHint", "Tak perlu lengkap — nanti AI bantu rapikan.")}
                           </p>
                         )}
-                        {hasSkip && chat.chatStage === "description" && !chat.isInitialTyping && (
+                        {hasSkip && chat.chatStage === "description" && !chat.isInitialTyping && !descSubmitted && (
                           <div className="flex items-center justify-end gap-2 mt-2.5">
                             <span className="text-[11px] text-slate-400">
                               {t("dashboard.wizard.descriptionSkipHintPersonal", "Belum ada ide? Lewati saja dulu.")}
@@ -1286,7 +1370,7 @@ export function WizardMessageList({
                         )}
                       </div>
 
-                      {!isUser && isEditableDesc && !chat.isInitialTyping && m.id !== "typing" && !m.isPreparing && (
+                      {!isUser && isEditableDesc && !chat.isInitialTyping && !m.isTyping && !m.isPreparing && (
                         <button
                           type="button"
                           onClick={() => handleStartEdit(m.id, messageText)}
@@ -1302,7 +1386,7 @@ export function WizardMessageList({
                 })}
 
                 {chat.isAnalyzingDescription && (
-                  <div className="flex gap-2.5 justify-start animate-in fade-in duration-200">
+                  <div className="flex gap-2.5 justify-start animate-in motion-reduce:animate-none fade-in duration-200">
                     <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0 mt-0.5 text-slate-900 shadow-xs">
                       <SparkleGenAI className="w-[21px] h-[21px]" />
                     </div>
@@ -1310,9 +1394,9 @@ export function WizardMessageList({
                       className="rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5"
                       style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.07)" }}
                     >
-                      <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.3s]" />
-                      <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.15s]" />
-                      <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce" />
+                      <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.3s]" />
+                      <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.15s]" />
+                      <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce motion-reduce:animate-none" />
                     </div>
                   </div>
                 )}

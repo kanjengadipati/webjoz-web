@@ -30,6 +30,8 @@ export type Message = {
   isEdited?: boolean;
   isRefined?: boolean;
   isAiResponse?: boolean;
+  /** Bubble AI yang sedang diketik (animasi). Tidak pernah disimpan ke snapshot. */
+  isTyping?: boolean;
 };
 
 export type PreviewData = {
