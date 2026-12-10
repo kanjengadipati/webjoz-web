@@ -33,6 +33,7 @@ import {
 import { fallbackArchetypeForEntity, fallbackTypeForEntity } from "../archetype-meta";
 import { categoryI18nKey, normalizeLegacyType } from "../taxonomy";
 import { formatText, prefersReducedMotion } from "../helpers";
+import { TypingText } from "./typing-text";
 import { isIndividualWizard } from "../portfolio-goal";
 import { AnimatedCheck, AnimatedEllipsis, PURPOSE_ICON_MAP } from "../wizard-ui";
 import { MoodCard } from "../mood-card";
@@ -183,6 +184,11 @@ export function WizardMessageList({
     if (!stickRef.current) return;
     scrollToBottom(countChanged && !last?.isTyping);
   }, [chat.messages, chat.chatStage, chat.isAnalyzingDescription, scrollToBottom]);
+
+  // Dipanggil <TypingText> tiap teks bertambah (messages tidak lagi berubah per tick).
+  const followTyping = React.useCallback(() => {
+    if (stickRef.current) scrollToBottom(false);
+  }, [scrollToBottom]);
 
   // Deskripsi sudah dikirim / di-skip → chip tujuan & jenis usaha tidak boleh lagi diubah.
   const descSubmitted =
@@ -1183,24 +1189,6 @@ export function WizardMessageList({
                     );
                   }
 
-                  if (m.isTyping && !m.text) {
-                    return (
-                      <div key={m.id} className="flex gap-2.5 justify-start animate-in motion-reduce:animate-none fade-in duration-200">
-                        <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0 mt-0.5 text-slate-900 shadow-xs">
-                          <SparkleGenAI className="w-[21px] h-[21px]" />
-                        </div>
-                        <div
-                          className="rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5"
-                          style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.07)" }}
-                        >
-                          <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.3s]" />
-                          <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.15s]" />
-                          <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce motion-reduce:animate-none" />
-                        </div>
-                      </div>
-                    );
-                  }
-
                   return (
                     <div key={m.id} className={`group flex gap-2 items-center ${isUser ? "justify-end" : "justify-start"}`}>
                       {!isUser && (
@@ -1331,9 +1319,10 @@ export function WizardMessageList({
                                 {formatText(messageText.replace(/\.+$/, ""), isUser)}
                                 <AnimatedEllipsis />
                               </>
-                            ) : formatText(messageText, isUser)}
-                            {m.isTyping && (
-                              <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse motion-reduce:animate-none rounded-full bg-slate-300" />
+                            ) : m.isTyping ? (
+                              <TypingText id={m.id} isUser={isUser} onGrow={followTyping} />
+                            ) : (
+                              formatText(messageText, isUser)
                             )}
                             {m.id === "init" && chat.isInitialTyping && (
                               <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse motion-reduce:animate-none rounded-full bg-slate-300" />

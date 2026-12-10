@@ -5,6 +5,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { INITIAL_MESSAGE, NAME_ACK_VARIANTS, NAME_CONFIRM_VARIANTS, DESCRIPTION_PROMPT, DESCRIPTION_SKIP_KEYWORD, DESCRIPTION_INFERENCE_HIGH, DESCRIPTION_INFERENCE_MEDIUM, DESCRIPTION_INFERENCE_NONE } from "./constants";
 
 const INITIAL_MESSAGE_WORDS = INITIAL_MESSAGE.split(" ");
+import { typingStore } from "./typing-store";
 import { capitalizeWords, pickVariant, isLikelyGibberish, extractLocationFromDescription, generateDescriptionFromBusinessName, prefersReducedMotion, uid } from "./helpers";
 import {
   DEFAULT_PORTFOLIO_OWNER_DETAILS,
@@ -703,12 +704,14 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
     setIsAiTyping(true);
     // Satu id sepanjang hidup bubble (typing → final) supaya React tidak remount di akhir.
+    typingStore.set(typingId, "");
     setMessages((prev) => [...prev, { id: typingId, sender: "ai", text: "", isTyping: true }]);
 
     const finish = () => {
       if (cancelled || finished) return;
       finished = true;
       clearTimers();
+      typingStore.clear(typingId);
       setMessages((prev) => {
         const done: Message = { id: typingId, sender: "ai", text: fullText };
         return prev.some((m) => m.id === typingId)
@@ -725,6 +728,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       if (cancelled || finished) return;
       cancelled = true;
       clearTimers();
+      typingStore.clear(typingId);
       setMessages((prev) => prev.filter((m) => m.id !== typingId));
       if (activeTypingCancellerRef.current === cancel) activeTypingCancellerRef.current = null;
       if (activeTypingFinisherRef.current === finish) activeTypingFinisherRef.current = null;
@@ -743,8 +747,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       interval = setInterval(() => {
         if (cancelled) return;
         idx = Math.min(visibleText.length, idx + charsPerTick);
-        const partial = visibleText.slice(0, idx);
-        setMessages((prev) => prev.map((m) => (m.id === typingId ? { ...m, text: partial } : m)));
+        // Tidak lagi setMessages per tick: hanya <TypingText> yang ikut ter-render.
+        typingStore.set(typingId, visibleText.slice(0, idx));
         if (idx >= visibleText.length) finish();
       }, TICK_MS);
     }, THINK_MS);
