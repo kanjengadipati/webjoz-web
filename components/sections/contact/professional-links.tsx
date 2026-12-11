@@ -79,10 +79,10 @@ export default function ProfessionalLinks({
   const cvLabel      = (c as any).cv_label as string | undefined;
 
   const defaultEyebrow = isEN ? "Let's Work Together" : "Mari Berkolaborasi";
-  const defaultTitle   = isEN ? "Get in Touch" : "Hubungi Saya";
+  const defaultTitle   = isEN ? "Get in Touch" : "Mari Terhubung";
   const defaultSubtitle = isEN
-    ? "I'm open to freelance projects, full-time roles, and collaborations. Pick the best way to reach me."
-    : "Saya terbuka untuk proyek freelance, posisi full-time, maupun kolaborasi. Pilih cara terbaik untuk menghubungi saya.";
+    ? "Pick whichever way is easiest to get in touch."
+    : "Pilih cara yang paling mudah untuk terhubung.";
 
   // ── CTA tiles ──────────────────────────────────────────────────────────────
   type Tile = { icon: React.ComponentType<any>; label: string; value: string; href: string; primary?: boolean };
@@ -92,7 +92,7 @@ export default function ProfessionalLinks({
     tiles.push({ icon: Mail,  label: "Email",    value: c.email  || "nama@email.com", href: c.email ? `mailto:${c.email}` : "#" });
   if (c.phone || isEditorMode)
     tiles.push({ icon: Phone, label: isEN ? "Phone / WhatsApp" : "Telepon / WhatsApp", value: c.phone || "+62 ...", href: (c.phone || "").replace(/\D/g, "") ? `https://wa.me/${(c.phone || "").replace(/\D/g, "")}` : "#" });
-  if (cvUrl || isEditorMode)
+  if (cvUrl)
     tiles.push({ icon: FileText, label: cvLabel || (isEN ? "Download CV" : "Unduh CV"), value: isEN ? "Resume / CV" : "Resume / CV", href: cvUrl || "#" });
 
   // Tile utama = tile pertama yang benar-benar terisi; bila belum ada yang

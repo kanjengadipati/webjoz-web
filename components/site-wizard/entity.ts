@@ -4,7 +4,15 @@ import {
 } from "./archetype-meta.ts";
 
 export type Entity = "individual" | "organization" | null;
-export type EntitySource = "user" | "inferred" | null;
+/**
+ * "user" = toggle manual di picker; "purpose" = dari pilihan "website untuk apa".
+ * Keduanya tidak boleh ditimpa inferensi AI.
+ */
+export type EntitySource = "user" | "purpose" | "inferred" | null;
+
+export function isEntityLocked(source: EntitySource): boolean {
+  return source === "user" || source === "purpose";
+}
 
 export interface EntityState {
   value: Entity;
@@ -39,7 +47,7 @@ export function entityFromArchetype(archetype?: string | null): Entity {
  * pernah ditimpa. Archetype tak dikenal tidak mengubah apa pun.
  */
 export function nextEntityFromArchetype(state: EntityState, archetype?: string | null): EntityState {
-  if (state.source === "user") return state;
+  if (isEntityLocked(state.source)) return state;
   const inferred = entityFromArchetype(archetype);
   if (!inferred) return state;
   return { value: inferred, source: "inferred" };

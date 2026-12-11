@@ -38,6 +38,7 @@ import {
   type EntityState,
   nextEntityFromArchetype,
   toggleUserEntity,
+  isEntityLocked,
 } from "./entity";
 
 export function useWizardChat(prefillInput?: { businessType?: string; businessSubType?: string }) {
@@ -1398,12 +1399,13 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       entityRef.current = null;
       entitySourceRef.current = null;
     } else {
-      // "Usaha" / "Profil perusahaan" / "Instansi" hanya petunjuk entitas, bukan fakta:
-      // seorang freelancer pun bisa mengeklik "Usaha". Hanya toggle manual di picker
-      // yang bernilai "user"; deskripsi yang AI baca boleh mengoreksi petunjuk ini.
-      setEntityState({ value: "organization", source: "inferred" });
+      // "Profil perusahaan" dan "Instansi" adalah keputusan pengguna: selalu organisasi,
+      // apa pun gaya bahasa deskripsinya. "Usaha" tidak menyatakan pemiliknya
+      // perorangan atau badan, jadi tetap petunjuk yang boleh dikoreksi AI.
+      const source: EntitySource = purpose === "business" ? "inferred" : "purpose";
+      setEntityState({ value: "organization", source });
       entityRef.current = "organization";
-      entitySourceRef.current = "inferred";
+      entitySourceRef.current = source;
     }
 
     // Hanya jalur Usaha: tanyakan jenis usahanya dulu (chip dari API). Profil perusahaan,
@@ -1583,7 +1585,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
               setArchetype(d.archetype); archetypeRef.current = d.archetype;
               // Prefer AI-inferred entity over archetype-derived inference
               if (d.entity === "individual" || d.entity === "organization") {
-                setEntityState((prev) => prev.source === "user" ? prev : { value: d.entity as "individual" | "organization", source: "inferred" });
+                setEntityState((prev) => isEntityLocked(prev.source) ? prev : { value: d.entity as "individual" | "organization", source: "inferred" });
               } else {
                 setEntityState((prev) => nextEntityFromArchetype(prev, d.archetype));
               }
@@ -1595,7 +1597,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
             setSuggestedIndustryId(route === "suggest" ? (d.suggested_industry_id ?? "") : "");
             // Terapkan entity AI untuk semua route (pick/suggest) — bukan hanya confirm
             if (d.entity === "individual" || d.entity === "organization") {
-              setEntityState((prev) => prev.source === "user" ? prev : { value: d.entity as "individual" | "organization", source: "inferred" });
+              setEntityState((prev) => isEntityLocked(prev.source) ? prev : { value: d.entity as "individual" | "organization", source: "inferred" });
             }
           }
           if (d.industry_custom) {
@@ -1760,7 +1762,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
           setArchetype(preInferred.archetype);
           archetypeRef.current = preInferred.archetype;
           if (preInferred.entity === "individual" || preInferred.entity === "organization") {
-            setEntityState((prev) => prev.source === "user" ? prev : { value: preInferred.entity as "individual" | "organization", source: "inferred" });
+            setEntityState((prev) => isEntityLocked(prev.source) ? prev : { value: preInferred.entity as "individual" | "organization", source: "inferred" });
           } else {
             setEntityState((prev) => nextEntityFromArchetype(prev, preInferred.archetype));
           }
@@ -1837,7 +1839,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
               setArchetype(aiRes.data.archetype); archetypeRef.current = aiRes.data.archetype;
               // Prefer AI-inferred entity over archetype-derived inference
               if (aiRes.data.entity === "individual" || aiRes.data.entity === "organization") {
-                setEntityState((prev) => prev.source === "user" ? prev : { value: aiRes.data.entity as "individual" | "organization", source: "inferred" });
+                setEntityState((prev) => isEntityLocked(prev.source) ? prev : { value: aiRes.data.entity as "individual" | "organization", source: "inferred" });
               } else {
                 setEntityState((prev) => nextEntityFromArchetype(prev, aiRes.data.archetype));
               }
@@ -1849,7 +1851,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
             setSuggestedIndustryId(route === "suggest" ? (aiRes.data.suggested_industry_id ?? "") : "");
             // Terapkan entity AI untuk semua route (pick/suggest) — bukan hanya confirm
             if (aiRes.data.entity === "individual" || aiRes.data.entity === "organization") {
-              setEntityState((prev) => prev.source === "user" ? prev : { value: aiRes.data.entity as "individual" | "organization", source: "inferred" });
+              setEntityState((prev) => isEntityLocked(prev.source) ? prev : { value: aiRes.data.entity as "individual" | "organization", source: "inferred" });
             }
           }
           if (aiRes.data.industry_custom) {

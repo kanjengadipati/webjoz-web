@@ -35,6 +35,8 @@ export function isIndividualWizard(args: {
   archetype?: string | null;
   businessType?: string | null;
 }): boolean {
+  // Organisasi tidak pernah mendapat bingkai portofolio/CV.
+  if (args.entity === "organization") return false;
   return (
     args.entity === "individual" ||
     args.archetype === "portfolio_individual" ||

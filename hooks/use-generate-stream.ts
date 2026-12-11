@@ -73,6 +73,8 @@ export interface GenerateStreamRequest {
   industry_custom?: string;
   industry_custom_ai?: string;
   entity?: "individual" | "organization";
+  /** Pilihan "website untuk apa" di wizard. */
+  purpose?: string;
 }
 
 export interface UseGenerateStreamOptions {

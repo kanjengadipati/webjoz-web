@@ -14,7 +14,7 @@ import { isIndividualWizard, portfolioPayload } from "./portfolio-goal";
 import { goToEditorOrSave } from "./wizard-save";
 import { MAX_QUALITY_RETRIES, QUALITY_GATE_THRESHOLD, persistCustomFonts, pickCompatibleVariants } from "./wizard-theme-utils";
 import { fallbackArchetypeForEntity, fallbackTypeForEntity } from "./archetype-meta";
-import { nextEntityFromArchetype } from "./entity";
+import { archetypeForEntity, nextEntityFromArchetype } from "./entity";
 import { generateDescriptionFromBusinessName } from "./helpers";
 import { saveWizardSnapshot } from "./wizard-persistence";
 import { MOOD_OPTIONS, PENDING_KEY } from "./constants";
@@ -281,9 +281,15 @@ export function useWizardActions({
       // v2 fields: prefer direct chat state (archetype/industryId from classify v2),
       // fall back to derivation from v1 type/subType for old FE compatibility.
       ...(() => {
-        const arch = chat.archetypeRef.current ||
-          (!safePair.businessType ? fallbackArchetypeForEntity(ent) : undefined);
         const iid = chat.industryIdRef.current;
+        // Arketipe diturunkan ulang dari (industri, pemilik) tepat saat dikirim,
+        // supaya ganti industri/pemilik tidak meninggalkan arketipe lama.
+        const industry = iid
+          ? taxonomyV2?.groups?.flatMap((g: any) => g.industries).find((i: any) => i.id === iid)
+          : undefined;
+        const arch = (industry && archetypeForEntity(industry, ent)) ||
+          chat.archetypeRef.current ||
+          (!safePair.businessType ? fallbackArchetypeForEntity(ent) : undefined);
         const custom = chat.industryCustom || (!iid && safeBusinessSubType ? safeBusinessSubType : undefined);
         const base = (arch || iid)
           ? {
@@ -293,8 +299,11 @@ export function useWizardActions({
             industry_custom_ai: !iid && custom ? chat.aiIndustryCustom || undefined : undefined,
           }
           : enrichGeneratePayloadV2({ business_type: safeBusinessType, business_sub_type: safeBusinessSubType });
-        const explicitEntity = chat.entitySourceRef.current === "user" ? ent : undefined;
-        return { ...base, entity: explicitEntity || undefined };
+        return {
+          ...base,
+          entity: ent || undefined,
+          purpose: chat.sitePurposeRef.current || undefined,
+        };
       })(),
       // Portfolio goal & owner facts are wizard-only and individual-only.
       ...(isIndividualWizard({
