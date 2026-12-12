@@ -39,6 +39,8 @@ interface Order {
   paid_at?: string | null;
   items: OrderItem[];
   subtotal?: number | null;
+  shipping_fee?: number | null;
+  total?: number | null;
   status: string;
   source_url?: string;
   created_at: string;
@@ -114,6 +116,69 @@ function ShippingEditor({
         {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
         {locale === "en" ? "Save" : "Simpan"}
       </button>
+    </div>
+  );
+}
+
+/** Seller quotes the shipping fee. Empty fee (null) means the buyer is still waiting for it. */
+function ShippingFeeEditor({
+  order,
+  locale,
+  saving,
+  onSave,
+}: {
+  order: Order;
+  locale: string;
+  saving: boolean;
+  onSave: (fee: number) => void;
+}) {
+  const [value, setValue] = useState(order.shipping_fee != null ? String(Math.round(order.shipping_fee)) : "");
+  const parsed = value.trim() === "" ? NaN : Number(value);
+  const valid = Number.isFinite(parsed) && parsed >= 0 && parsed <= 100_000_000;
+  const locked = order.status === "cancelled" || order.payment_status === "paid" || order.payment_status === "refunded";
+  return (
+    <div className="rounded-xl border border-border/70 p-3 text-sm">
+      <div className="mb-2 flex items-center justify-between text-xs opacity-70">
+        <span>{locale === "en" ? "Shipping fee" : "Ongkos kirim"}</span>
+        {order.shipping_fee == null && (
+          <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-amber-700">
+            {locale === "en" ? "Buyer is waiting" : "Pembeli menunggu"}
+          </span>
+        )}
+      </div>
+      <div className="flex gap-2">
+        <input
+          type="number"
+          min={0}
+          max={100000000}
+          inputMode="numeric"
+          value={value}
+          disabled={locked}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="0"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs disabled:opacity-50"
+        />
+        <button
+          type="button"
+          onClick={() => onSave(Math.round(parsed))}
+          disabled={saving || locked || !valid}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50 cursor-pointer"
+        >
+          {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+          {locale === "en" ? "Save" : "Simpan"}
+        </button>
+      </div>
+      {order.total != null && (
+        <p className="mt-2 text-xs opacity-70">
+          {locale === "en" ? "Total to pay: " : "Total dibayar pembeli: "}
+          <strong>{fmtIDR(order.total)}</strong>
+        </p>
+      )}
+      <p className="mt-1 text-xs opacity-50">
+        {locale === "en"
+          ? "Enter 0 for free shipping. Locked once paid or an online payment exists."
+          : "Isi 0 untuk gratis ongkir. Terkunci setelah lunas atau ada transaksi pembayaran online."}
+      </p>
     </div>
   );
 }
@@ -572,6 +637,26 @@ export function OrdersManager({
     }
   };
 
+  const saveShippingFee = async (o: Order, fee: number) => {
+    if (!token || !activeTenantId) return;
+    try {
+      setShippingSaving(true);
+      const res = await request<Order>(`/orders/${o.id}/shipping-fee`, {
+        method: "PATCH",
+        headers: { "X-Tenant-ID": activeTenantId.toString() },
+        body: JSON.stringify({ shipping_fee: fee }),
+      }, token);
+      const updated = res.data;
+      setOrders((prev) => prev.map((x) => (x.id === o.id ? updated : x)));
+      if (activeOrder?.id === o.id) setActiveOrder(updated);
+      pushToast(locale === "en" ? "Shipping fee saved" : "Ongkos kirim disimpan", "success");
+    } catch (err) {
+      pushToast(errorMessage(err, locale === "en" ? "Failed to save shipping fee" : "Gagal menyimpan ongkos kirim"), "error");
+    } finally {
+      setShippingSaving(false);
+    }
+  };
+
   const OrderStatusPill = ({ status }: { status: string }) => {
     const meta = STATUS_META[status as OrderStatus] ?? { label: status, cls: "bg-gray-100 text-gray-700 border-gray-200" };
     return <Badge className={`border ${meta.cls}`}>{meta.label}</Badge>;
@@ -596,6 +681,18 @@ export function OrdersManager({
           <div className="flex justify-between gap-3 border-t border-border/60 pt-2 font-bold">
             <span>{itemCount} item / {totalQty} pcs</span>
             <span>{fmtIDR(o.subtotal)}</span>
+          </div>
+        )}
+        {o.shipping_fee != null && o.shipping_fee > 0 && (
+          <div className="flex justify-between gap-3">
+            <span>Ongkir</span>
+            <span>{fmtIDR(o.shipping_fee)}</span>
+          </div>
+        )}
+        {o.total != null && o.shipping_fee != null && o.shipping_fee > 0 && (
+          <div className="flex justify-between gap-3 font-bold">
+            <span>Total</span>
+            <span>{fmtIDR(o.total)}</span>
           </div>
         )}
       </div>
@@ -683,6 +780,13 @@ export function OrdersManager({
             token={token}
             tenantId={activeTenantId}
             locale={locale}
+          />
+          <ShippingFeeEditor
+            key={`fee-${o.id}-${o.shipping_fee ?? "null"}`}
+            order={o}
+            locale={locale}
+            saving={shippingSaving}
+            onSave={(fee) => saveShippingFee(o, fee)}
           />
           <ShippingEditor
             key={o.id}

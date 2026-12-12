@@ -9,6 +9,9 @@ interface PublicOrder {
   order_no: string;
   items: Array<{ name?: string; qty?: number; quantity?: number; price_display?: string | null }>;
   subtotal?: number | null;
+  shipping_fee?: number | null;
+  total?: number | null;
+  shipping_pending?: boolean;
   status: string;
   payment_status?: string;
   courier?: string;
@@ -303,7 +306,22 @@ export default function TrackOrderPage() {
               ))}
             </ul>
             {typeof order.subtotal === "number" && (
-              <div className="mt-3 flex justify-between border-t pt-2 font-bold"><span>Total</span><span>{fmtIDR(order.subtotal)}</span></div>
+              <div className="mt-3 space-y-1 border-t pt-2">
+                <div className="flex justify-between"><span>Subtotal</span><span>{fmtIDR(order.subtotal)}</span></div>
+                {order.shipping_pending ? (
+                  <div className="flex justify-between opacity-70"><span>Ongkos kirim</span><span>Menunggu penjual</span></div>
+                ) : (
+                  typeof order.shipping_fee === "number" && (
+                    <div className="flex justify-between"><span>Ongkos kirim</span><span>{order.shipping_fee > 0 ? fmtIDR(order.shipping_fee) : "Gratis"}</span></div>
+                  )
+                )}
+                {typeof order.total === "number" && (
+                  <div className="flex justify-between font-bold"><span>Total</span><span>{fmtIDR(order.total)}</span></div>
+                )}
+              </div>
+            )}
+            {order.shipping_pending && order.status !== "cancelled" && (
+              <p className="mt-2 text-xs opacity-70">Penjual akan menghitung ongkos kirim dulu. Tombol bayar muncul setelah total final.</p>
             )}
           </div>
           <p className="text-xs opacity-50">Diperbarui {new Date(order.updated_at).toLocaleString("id-ID")}</p>
