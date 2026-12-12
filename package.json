@@ -15,6 +15,7 @@
     "check:localization": "node scripts/check-section-localization.mjs",
     "sync:variants": "node scripts/sync-variant-pools.mjs",
     "check": "npm run check:hero && npm run check:variants && npm run check:editability && npm run check:localization",
+    "review:pack": "node --experimental-strip-types scripts/review-pack/run.mjs",
     "check:hidden-sections": "node scripts/check-hidden-sections.mjs",
     "check:subtype-map": "node scripts/check-subtype-map.mjs",
     "check:i18n-params": "node scripts/i18n-params-check.mjs",
