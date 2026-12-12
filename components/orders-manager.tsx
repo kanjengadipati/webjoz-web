@@ -7,7 +7,7 @@ import { request } from "@/lib/api/client";
 import {
   Loader2, Search, RefreshCw, Copy, Check, ShoppingBag,
   Phone, Mail, MessageSquare, User, Clock, ArrowRight,
-  MapPin, Truck, Save,
+  MapPin, Truck, Save, Download,
 } from "lucide-react";
 import { Badge, CustomSelect } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
@@ -255,6 +255,30 @@ function PaymentEditor({
   );
 }
 
+type Period = "all" | "7d" | "30d" | "month";
+
+/** Start of the selected period, or null for "all". */
+function periodStart(period: Period): Date | null {
+  const now = new Date();
+  if (period === "7d") return new Date(now.getTime() - 7 * 24 * 3600 * 1000);
+  if (period === "30d") return new Date(now.getTime() - 30 * 24 * 3600 * 1000);
+  if (period === "month") return new Date(now.getFullYear(), now.getMonth(), 1);
+  return null;
+}
+
+const NUMERIC_LIKE = /^[+-]?[\d\s().-]+$/;
+
+/**
+ * One CSV cell. Quotes are doubled, and text that a spreadsheet would run as a
+ * formula (starts with = + - @, tab or CR) is prefixed with an apostrophe;
+ * phone-number-like values such as +62812... are left alone.
+ */
+export function csvCell(value: unknown): string {
+  let text = value == null ? "" : String(value);
+  if (/^[=@\t\r]/.test(text) || (/^[+-]/.test(text) && !NUMERIC_LIKE.test(text))) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
 export interface OrdersManagerProps {
   /** When set, only this website's orders are shown (per-site dashboard). */
   siteId?: number;
@@ -284,6 +308,8 @@ export function OrdersManager({
 
   const [selectedSiteId, setSelectedSiteId] = useState(isScoped ? String(siteId) : "all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [paymentFilter, setPaymentFilter] = useState<string>("all");
+  const [period, setPeriod] = useState<Period>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
@@ -336,14 +362,17 @@ export function OrdersManager({
     : undefined;
 
   // Orders belonging to the selected website (all sites when "all").
-  const scopedOrders = useMemo(
-    () => orders.filter((o) => (selectedSiteId === "all" ? true : o.site_id === Number(selectedSiteId))),
-    [orders, selectedSiteId],
-  );
+  const scopedOrders = useMemo(() => {
+    const from = periodStart(period);
+    return orders
+      .filter((o) => (selectedSiteId === "all" ? true : o.site_id === Number(selectedSiteId)))
+      .filter((o) => (from ? new Date(o.created_at).getTime() >= from.getTime() : true));
+  }, [orders, selectedSiteId, period]);
 
   const filtered = useMemo(() => {
     return scopedOrders
       .filter((o) => (statusFilter === "all" ? true : o.status === statusFilter))
+      .filter((o) => (paymentFilter === "all" ? true : (o.payment_status || "unpaid") === paymentFilter))
       .filter((o) => {
         if (!searchQuery.trim()) return true;
         const q = searchQuery.toLowerCase();
@@ -354,11 +383,22 @@ export function OrdersManager({
         );
       })
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-  }, [scopedOrders, statusFilter, searchQuery]);
+  }, [scopedOrders, statusFilter, paymentFilter, searchQuery]);
 
   const stats = useMemo(() => {
     const count = (s: string) => scopedOrders.filter((o) => o.status === s).length;
-    return { all: scopedOrders.length, new: count("new"), processing: count("processing"), done: count("done"), total: scopedOrders.reduce((acc, o) => acc + (o.subtotal || 0), 0) };
+    // Cancelled orders never count towards money. Revenue is only what is
+    // marked paid; "unpaid" also covers a transfer claim nobody verified yet.
+    const live = scopedOrders.filter((o) => o.status !== "cancelled");
+    const sum = (list: Order[]) => list.reduce((acc, o) => acc + (o.subtotal || 0), 0);
+    return {
+      all: scopedOrders.length,
+      new: count("new"),
+      processing: count("processing"),
+      done: count("done"),
+      revenue: sum(live.filter((o) => o.payment_status === "paid")),
+      outstanding: sum(live.filter((o) => (o.payment_status || "unpaid") === "unpaid" || o.payment_status === "proof_submitted")),
+    };
   }, [scopedOrders]);
 
   const formatDate = (iso: string) => {
@@ -367,6 +407,44 @@ export function OrdersManager({
         day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
       });
     } catch { return iso; }
+  };
+
+  const exportCsv = () => {
+    const en = locale === "en";
+    const header = en
+      ? ["Order No.", "Date", "Website", "Name", "Phone", "Email", "Shipping address", "Items", "Subtotal", "Status", "Payment status", "Payment ref", "Paid at", "Courier", "Tracking no.", "Notes"]
+      : ["No. Pesanan", "Tanggal", "Website", "Nama", "Telepon", "Email", "Alamat kirim", "Item", "Subtotal", "Status", "Status bayar", "Ref. bayar", "Tgl bayar", "Kurir", "No. resi", "Catatan"];
+    const payLabel = (v: string) => (PAYMENT_META[v] ? (en ? PAYMENT_META[v].en : PAYMENT_META[v].id) : v);
+    const rows = filtered.map((o) =>
+      [
+        o.order_no,
+        new Date(o.created_at).toLocaleString(en ? "en-US" : "id-ID"),
+        resolveSiteName(o.site_id),
+        o.customer_name,
+        o.customer_phone,
+        o.email,
+        o.shipping_address,
+        (o.items ?? []).map((it) => `${it.name ?? ""} x${it.qty ?? 1}`).join("; "),
+        o.subtotal ?? "",
+        STATUS_META[o.status as OrderStatus]?.label ?? o.status,
+        payLabel(o.payment_status || "unpaid"),
+        o.payment_ref,
+        o.paid_at ? new Date(o.paid_at).toLocaleString(en ? "en-US" : "id-ID") : "",
+        o.courier,
+        o.tracking_number,
+        o.notes || o.message,
+      ]
+        .map(csvCell)
+        .join(","),
+    );
+    // BOM so Excel opens UTF-8 correctly; CRLF per RFC 4180.
+    const csv = "\uFEFF" + [header.map(csvCell).join(","), ...rows].join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${en ? "orders" : "pesanan"}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const copyToClipboard = (text: string, key: string) => {
@@ -581,24 +659,36 @@ export function OrdersManager({
               : (locale === "en" ? "Manage incoming orders from your websites." : "Kelola pesanan masuk dari website Anda.")}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={fetchData}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted/50 cursor-pointer disabled:opacity-50"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> {locale === "en" ? "Refresh" : "Segarkan"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={loading || filtered.length === 0}
+            title={locale === "en" ? "Download the orders currently shown as CSV" : "Unduh pesanan yang sedang tampil sebagai CSV"}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted/50 cursor-pointer disabled:opacity-50"
+          >
+            <Download className="w-4 h-4" /> {locale === "en" ? "Export CSV" : "Ekspor CSV"}
+          </button>
+          <button
+            type="button"
+            onClick={fetchData}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted/50 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> {locale === "en" ? "Refresh" : "Segarkan"}
+          </button>
+        </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-5">
         {[
           { label: locale === "en" ? "All" : "Semua", value: stats.all },
           { label: locale === "en" ? "New" : "Baru", value: stats.new },
           { label: locale === "en" ? "Processing" : "Diproses", value: stats.processing },
           { label: locale === "en" ? "Done" : "Selesai", value: stats.done },
-          { label: locale === "en" ? "Total" : "Total", value: fmtIDR(stats.total) },
+          { label: locale === "en" ? "Revenue (paid)" : "Omzet (lunas)", value: fmtIDR(stats.revenue) },
+          { label: locale === "en" ? "Unpaid" : "Belum dibayar", value: fmtIDR(stats.outstanding) },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border border-border bg-card p-3">
             <div className="text-xs opacity-60">{s.label}</div>
@@ -636,6 +726,33 @@ export function OrdersManager({
             />
           </div>
         )}
+        <div className="w-40">
+          <CustomSelect
+            value={period}
+            onChange={(v) => setPeriod(v as Period)}
+            options={[
+              { value: "all", label: locale === "en" ? "All time" : "Semua waktu" },
+              { value: "7d", label: locale === "en" ? "Last 7 days" : "7 hari terakhir" },
+              { value: "30d", label: locale === "en" ? "Last 30 days" : "30 hari terakhir" },
+              { value: "month", label: locale === "en" ? "This month" : "Bulan ini" },
+            ]}
+            size="sm"
+          />
+        </div>
+        <div className="w-44">
+          <CustomSelect
+            value={paymentFilter}
+            onChange={setPaymentFilter}
+            options={[
+              { value: "all", label: locale === "en" ? "All payments" : "Semua pembayaran" },
+              ...["unpaid", "proof_submitted", "paid", "refunded"].map((v) => ({
+                value: v,
+                label: PAYMENT_META[v] ? (locale === "en" ? PAYMENT_META[v].en : PAYMENT_META[v].id) : v,
+              })),
+            ]}
+            size="sm"
+          />
+        </div>
         <div className="w-44">
           <CustomSelect
             value={statusFilter}
