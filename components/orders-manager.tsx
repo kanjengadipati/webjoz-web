@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { request } from "@/lib/api/client";
@@ -257,6 +257,15 @@ function PaymentEditor({
 
 type Period = "all" | "7d" | "30d" | "month";
 
+const PAGE_SIZE = 20;
+
+interface OrderSummary {
+  total: number;
+  by_status: Record<string, number>;
+  revenue: number;
+  outstanding: number;
+}
+
 /** Start of the selected period, or null for "all". */
 function periodStart(period: Period): Date | null {
   const now = new Date();
@@ -264,19 +273,6 @@ function periodStart(period: Period): Date | null {
   if (period === "30d") return new Date(now.getTime() - 30 * 24 * 3600 * 1000);
   if (period === "month") return new Date(now.getFullYear(), now.getMonth(), 1);
   return null;
-}
-
-const NUMERIC_LIKE = /^[+-]?[\d\s().-]+$/;
-
-/**
- * One CSV cell. Quotes are doubled, and text that a spreadsheet would run as a
- * formula (starts with = + - @, tab or CR) is prefixed with an apostrophe;
- * phone-number-like values such as +62812... are left alone.
- */
-export function csvCell(value: unknown): string {
-  let text = value == null ? "" : String(value);
-  if (/^[=@\t\r]/.test(text) || (/^[+-]/.test(text) && !NUMERIC_LIKE.test(text))) text = `'${text}`;
-  return `"${text.replace(/"/g, '""')}"`;
 }
 
 export interface OrdersManagerProps {
@@ -317,30 +313,120 @@ export function OrdersManager({
   const [shippingSaving, setShippingSaving] = useState(false);
   const [paymentSaving, setPaymentSaving] = useState(false);
 
-  const fetchData = async () => {
-    if (!token || !activeTenantId) return;
-    try {
-      setLoading(true);
-      const ordersRes = await request<Order[]>("/orders", {
-        headers: { "X-Tenant-ID": activeTenantId.toString() }
-      }, token);
-      setOrders(ordersRes.data || []);
+  // Orders are filtered, counted and paged on the server.
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [summary, setSummary] = useState<OrderSummary | null>(null);
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [summaryTick, setSummaryTick] = useState(0);
+  const listRequest = useRef(0);
 
-      const sitesRes = await request<Site[]>("/sites", {
-        headers: { "X-Tenant-ID": activeTenantId.toString() }
-      }, token);
-      setSites(sitesRes.data || []);
+  /** Filters shared by the list, the export and (site + period only) the summary. */
+  const buildParams = useCallback(
+    (withListFilters: boolean) => {
+      const p = new URLSearchParams();
+      if (selectedSiteId !== "all") p.set("site_id", selectedSiteId);
+      const from = periodStart(period);
+      if (from) p.set("from", from.toISOString());
+      if (withListFilters) {
+        if (statusFilter !== "all") p.set("status", statusFilter);
+        if (paymentFilter !== "all") p.set("payment_status", paymentFilter);
+        if (debouncedQuery.trim()) p.set("q", debouncedQuery.trim());
+      }
+      return p;
+    },
+    [selectedSiteId, period, statusFilter, paymentFilter, debouncedQuery],
+  );
+
+  const tenantHeaders = useCallback(
+    () => ({ headers: { "X-Tenant-ID": String(activeTenantId) } }),
+    [activeTenantId],
+  );
+
+  const fetchData = () => setRefreshTick((n) => n + 1);
+
+  // Websites are only needed for names in the list and the site filter.
+  useEffect(() => {
+    if (!token || !activeTenantId) return;
+    request<Site[]>("/sites", tenantHeaders(), token)
+      .then((res) => setSites(res.data || []))
+      .catch(() => setSites([]));
+  }, [token, activeTenantId, tenantHeaders]);
+
+  // Debounce the search box so typing does not fire a request per keystroke.
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebouncedQuery(searchQuery), 300);
+    return () => window.clearTimeout(id);
+  }, [searchQuery]);
+
+  // First page, whenever any filter changes (latest request wins).
+  const loadFirstPage = useCallback(async () => {
+    if (!token || !activeTenantId) return;
+    const mine = ++listRequest.current;
+    const params = buildParams(true);
+    params.set("page", "1");
+    params.set("limit", String(PAGE_SIZE));
+    setLoading(true);
+    try {
+      const res = await request<Order[]>(`/orders?${params.toString()}`, tenantHeaders(), token);
+      if (mine !== listRequest.current) return;
+      setOrders(res.data || []);
+      setTotal(Number(res.meta?.total ?? (res.data || []).length));
+      setPage(1);
+    } catch (err) {
+      if (mine === listRequest.current) pushToast(errorMessage(err, t("dashboard.toast.ordersLoadFailed")), "error");
+    } finally {
+      if (mine === listRequest.current) setLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, activeTenantId, buildParams, tenantHeaders]);
+
+  useEffect(() => {
+    void loadFirstPage();
+  }, [loadFirstPage, refreshTick]);
+
+  // Overview cards: only site and period apply.
+  useEffect(() => {
+    if (!token || !activeTenantId) return;
+    let cancelled = false;
+    request<OrderSummary>(`/orders/summary?${buildParams(false).toString()}`, tenantHeaders(), token)
+      .then((res) => {
+        if (!cancelled) setSummary(res.data);
+      })
+      .catch(() => {
+        if (!cancelled) setSummary(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, activeTenantId, buildParams, tenantHeaders, refreshTick, summaryTick]);
+
+  const loadMore = async () => {
+    if (!token || !activeTenantId || loadingMore) return;
+    const mine = listRequest.current;
+    const next = page + 1;
+    const params = buildParams(true);
+    params.set("page", String(next));
+    params.set("limit", String(PAGE_SIZE));
+    setLoadingMore(true);
+    try {
+      const res = await request<Order[]>(`/orders?${params.toString()}`, tenantHeaders(), token);
+      if (mine !== listRequest.current) return; // filters changed meanwhile
+      setOrders((prev) => {
+        const seen = new Set(prev.map((o) => o.id));
+        return [...prev, ...(res.data || []).filter((o) => !seen.has(o.id))];
+      });
+      setTotal(Number(res.meta?.total ?? total));
+      setPage(next);
     } catch (err) {
       pushToast(errorMessage(err, t("dashboard.toast.ordersLoadFailed")), "error");
     } finally {
-      setLoading(false);
+      setLoadingMore(false);
     }
   };
-
-   
-  useEffect(() => {
-    if (activeTenantId) fetchData();
-  }, [activeTenantId]);
 
   // Keep the scope in sync when the parent route changes website.
    
@@ -361,45 +447,14 @@ export function OrdersManager({
     ? (siteName ?? sites.find((s) => s.id === siteId)?.name)
     : undefined;
 
-  // Orders belonging to the selected website (all sites when "all").
-  const scopedOrders = useMemo(() => {
-    const from = periodStart(period);
-    return orders
-      .filter((o) => (selectedSiteId === "all" ? true : o.site_id === Number(selectedSiteId)))
-      .filter((o) => (from ? new Date(o.created_at).getTime() >= from.getTime() : true));
-  }, [orders, selectedSiteId, period]);
-
-  const filtered = useMemo(() => {
-    return scopedOrders
-      .filter((o) => (statusFilter === "all" ? true : o.status === statusFilter))
-      .filter((o) => (paymentFilter === "all" ? true : (o.payment_status || "unpaid") === paymentFilter))
-      .filter((o) => {
-        if (!searchQuery.trim()) return true;
-        const q = searchQuery.toLowerCase();
-        return (
-          o.order_no?.toLowerCase().includes(q) ||
-          o.customer_name?.toLowerCase().includes(q) ||
-          o.customer_phone?.toLowerCase().includes(q)
-        );
-      })
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-  }, [scopedOrders, statusFilter, paymentFilter, searchQuery]);
-
-  const stats = useMemo(() => {
-    const count = (s: string) => scopedOrders.filter((o) => o.status === s).length;
-    // Cancelled orders never count towards money. Revenue is only what is
-    // marked paid; "unpaid" also covers a transfer claim nobody verified yet.
-    const live = scopedOrders.filter((o) => o.status !== "cancelled");
-    const sum = (list: Order[]) => list.reduce((acc, o) => acc + (o.subtotal || 0), 0);
-    return {
-      all: scopedOrders.length,
-      new: count("new"),
-      processing: count("processing"),
-      done: count("done"),
-      revenue: sum(live.filter((o) => o.payment_status === "paid")),
-      outstanding: sum(live.filter((o) => (o.payment_status || "unpaid") === "unpaid" || o.payment_status === "proof_submitted")),
-    };
-  }, [scopedOrders]);
+  const stats = {
+    all: summary?.total ?? 0,
+    new: summary?.by_status?.new ?? 0,
+    processing: summary?.by_status?.processing ?? 0,
+    done: summary?.by_status?.done ?? 0,
+    revenue: summary?.revenue ?? 0,
+    outstanding: summary?.outstanding ?? 0,
+  };
 
   const formatDate = (iso: string) => {
     try {
@@ -409,42 +464,37 @@ export function OrdersManager({
     } catch { return iso; }
   };
 
-  const exportCsv = () => {
-    const en = locale === "en";
-    const header = en
-      ? ["Order No.", "Date", "Website", "Name", "Phone", "Email", "Shipping address", "Items", "Subtotal", "Status", "Payment status", "Payment ref", "Paid at", "Courier", "Tracking no.", "Notes"]
-      : ["No. Pesanan", "Tanggal", "Website", "Nama", "Telepon", "Email", "Alamat kirim", "Item", "Subtotal", "Status", "Status bayar", "Ref. bayar", "Tgl bayar", "Kurir", "No. resi", "Catatan"];
-    const payLabel = (v: string) => (PAYMENT_META[v] ? (en ? PAYMENT_META[v].en : PAYMENT_META[v].id) : v);
-    const rows = filtered.map((o) =>
-      [
-        o.order_no,
-        new Date(o.created_at).toLocaleString(en ? "en-US" : "id-ID"),
-        resolveSiteName(o.site_id),
-        o.customer_name,
-        o.customer_phone,
-        o.email,
-        o.shipping_address,
-        (o.items ?? []).map((it) => `${it.name ?? ""} x${it.qty ?? 1}`).join("; "),
-        o.subtotal ?? "",
-        STATUS_META[o.status as OrderStatus]?.label ?? o.status,
-        payLabel(o.payment_status || "unpaid"),
-        o.payment_ref,
-        o.paid_at ? new Date(o.paid_at).toLocaleString(en ? "en-US" : "id-ID") : "",
-        o.courier,
-        o.tracking_number,
-        o.notes || o.message,
-      ]
-        .map(csvCell)
-        .join(","),
-    );
-    // BOM so Excel opens UTF-8 correctly; CRLF per RFC 4180.
-    const csv = "\uFEFF" + [header.map(csvCell).join(","), ...rows].join("\r\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${en ? "orders" : "pesanan"}-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  // The server builds the CSV for every matching order (not just the loaded pages).
+  const exportCsv = async () => {
+    if (!token || !activeTenantId || exporting) return;
+    const params = buildParams(true);
+    params.set("lang", locale === "en" ? "en" : "id");
+    setExporting(true);
+    try {
+      const res = await request<{ filename: string; csv: string; rows: number; truncated: boolean }>(
+        `/orders/export?${params.toString()}`,
+        tenantHeaders(),
+        token,
+      );
+      const url = URL.createObjectURL(new Blob([res.data.csv], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = res.data.filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      if (res.data.truncated) {
+        pushToast(
+          locale === "en"
+            ? `Only the newest ${res.data.rows} orders were exported. Narrow the period to export the rest.`
+            : `Hanya ${res.data.rows} pesanan terbaru yang diekspor. Persempit periode untuk sisanya.`,
+          "info",
+        );
+      }
+    } catch (err) {
+      pushToast(errorMessage(err, locale === "en" ? "Export failed." : "Ekspor gagal."), "error");
+    } finally {
+      setExporting(false);
+    }
   };
 
   const copyToClipboard = (text: string, key: string) => {
@@ -469,6 +519,7 @@ export function OrdersManager({
       }, token);
       const updated = res.data;
       setOrders((prev) => prev.map((x) => (x.id === o.id ? updated : x)));
+      setSummaryTick((n) => n + 1);
       if (activeOrder?.id === o.id) setActiveOrder(updated);
       pushToast(t("dashboard.toast.statusUpdated") + ": " + STATUS_META[status].label, "success");
     } catch (err) {
@@ -487,6 +538,7 @@ export function OrdersManager({
       }, token);
       const updated = res.data;
       setOrders((prev) => prev.map((x) => (x.id === o.id ? updated : x)));
+      setSummaryTick((n) => n + 1);
       if (activeOrder?.id === o.id) setActiveOrder(updated);
       pushToast(locale === "en" ? "Payment updated" : "Pembayaran diperbarui", "success");
     } catch (err) {
@@ -510,6 +562,7 @@ export function OrdersManager({
       }, token);
       const updated = res.data;
       setOrders((prev) => prev.map((x) => (x.id === o.id ? updated : x)));
+      setSummaryTick((n) => n + 1);
       if (activeOrder?.id === o.id) setActiveOrder(updated);
       pushToast(locale === "en" ? "Shipping details saved" : "Detail pengiriman disimpan", "success");
     } catch (err) {
@@ -663,11 +716,11 @@ export function OrdersManager({
           <button
             type="button"
             onClick={exportCsv}
-            disabled={loading || filtered.length === 0}
-            title={locale === "en" ? "Download the orders currently shown as CSV" : "Unduh pesanan yang sedang tampil sebagai CSV"}
+            disabled={loading || exporting || total === 0}
+            title={locale === "en" ? "Download all orders matching the filters as CSV" : "Unduh semua pesanan yang sesuai filter sebagai CSV"}
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted/50 cursor-pointer disabled:opacity-50"
           >
-            <Download className="w-4 h-4" /> {locale === "en" ? "Export CSV" : "Ekspor CSV"}
+            {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} {locale === "en" ? "Export CSV" : "Ekspor CSV"}
           </button>
           <button
             type="button"
@@ -769,13 +822,13 @@ export function OrdersManager({
       {/* List */}
       {loading ? (
         <div className="flex items-center justify-center py-24"><Loader2 className="w-6 h-6 animate-spin opacity-50" /></div>
-      ) : filtered.length === 0 ? (
+      ) : orders.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border py-20 text-center text-sm opacity-60">
           {locale === "en" ? "No orders found." : "Tidak ada pesanan ditemukan."}
         </div>
       ) : (
         <div className="space-y-2">
-          {filtered.map((o) => (
+          {orders.map((o) => (
             <div key={o.id} className="group flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-4 py-3 hover:border-primary/50 transition-colors">
               <button type="button" onClick={() => openOrder(o)} className="flex items-center gap-3 text-left flex-1 min-w-[200px] cursor-pointer">
                 <span className="font-bold">{o.order_no}</span>
@@ -797,6 +850,22 @@ export function OrdersManager({
               )}
             </div>
           ))}
+          <div className="flex flex-col items-center gap-2 pt-3">
+            <span className="text-xs opacity-60">
+              {locale === "en" ? `Showing ${orders.length} of ${total}` : `Menampilkan ${orders.length} dari ${total}`}
+            </span>
+            {orders.length < total && (
+              <button
+                type="button"
+                onClick={loadMore}
+                disabled={loadingMore}
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted/50 cursor-pointer disabled:opacity-50"
+              >
+                {loadingMore && <Loader2 className="w-4 h-4 animate-spin" />}
+                {locale === "en" ? "Load more" : "Muat lebih banyak"}
+              </button>
+            )}
+          </div>
         </div>
       )}
 
