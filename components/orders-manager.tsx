@@ -7,11 +7,12 @@ import { request } from "@/lib/api/client";
 import {
   Loader2, Search, RefreshCw, Copy, Check, ShoppingBag,
   Phone, Mail, MessageSquare, User, Clock, ArrowRight,
-  MapPin, Truck, Save, Download,
+  MapPin, Truck, Save, Download, Plus,
 } from "lucide-react";
 import { Badge, CustomSelect } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
+import { ManualOrderDialog } from "@/components/manual-order-dialog";
 
 interface OrderItem {
   id?: string;
@@ -383,6 +384,7 @@ export function OrdersManager({
   const [page, setPage] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
   const [summary, setSummary] = useState<OrderSummary | null>(null);
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [refreshTick, setRefreshTick] = useState(0);
@@ -819,6 +821,14 @@ export function OrdersManager({
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={() => setManualOpen(true)}
+            disabled={!token || !activeTenantId}
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 cursor-pointer disabled:opacity-50"
+          >
+            <Plus className="w-4 h-4" /> {locale === "en" ? "Create order" : "Buat pesanan"}
+          </button>
+          <button
+            type="button"
             onClick={exportCsv}
             disabled={loading || exporting || total === 0}
             title={locale === "en" ? "Download all orders matching the filters as CSV" : "Unduh semua pesanan yang sesuai filter sebagai CSV"}
@@ -998,6 +1008,25 @@ export function OrdersManager({
           </div>
           {detailDrawer(activeOrder)}
         </div>
+      )}
+      {manualOpen && token && activeTenantId && (
+        <ManualOrderDialog
+          token={token}
+          tenantId={activeTenantId}
+          sites={sites}
+          fixedSiteId={isScoped ? siteId : undefined}
+          locale={locale}
+          onClose={() => setManualOpen(false)}
+          onError={() => {}}
+          onCreated={(created) => {
+            setManualOpen(false);
+            pushToast(locale === "en" ? "Order created" : "Pesanan dibuat", "success");
+            fetchData();
+            setSummaryTick((n) => n + 1);
+            const o = created as Order;
+            if (o && typeof o.id === "number") openOrder(o);
+          }}
+        />
       )}
     </div>
   );

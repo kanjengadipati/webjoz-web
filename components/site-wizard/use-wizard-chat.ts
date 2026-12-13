@@ -1866,6 +1866,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
             ? { archetype: aiRes.data.archetype, industry_id: aiRes.data.industry_id, confidence: aiRes.data.confidence }
             : { confidence: "low" };
           result = classifyInference(result, null, aiResult);
+          if (Array.isArray(aiRes.data.alternatives) && aiRes.data.alternatives.length > 0) {
+            result = { ...result, alternatives: aiRes.data.alternatives };
+          }
         }
       } catch (err) {
         console.warn("AI classification failed, showing manual category selection", err);

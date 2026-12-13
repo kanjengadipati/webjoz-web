@@ -77,6 +77,7 @@ export type InferenceResult = {
   // v2 fields — present when classify v2 returned archetype/industry_id
   industryId?: string;
   industryLabel?: string;
+  alternatives?: string[];
 };
 
 export type PreviewState = "wireframe" | "loading" | "result";

@@ -404,6 +404,54 @@ export function WizardMessageList({
                     const currentArchetype = chat.archetypeRef.current || chat.archetype;
                     const hintId = chat.industryIdRef.current || chat.industryId || chat.suggestedIndustryId;
 
+                    // Jika AI memberikan saran alternatif (konflik/ragu) dan user belum minta pilih manual,
+                    // tampilkan 2–4 chip rekomendasi AI saja + tombol "Pilih kategori lain" untuk fallback.
+                    const rawAlts = chat.inferenceResult?.alternatives ?? [];
+                    if (taxonomyV2 && rawAlts.length > 0 && !chat.manualPicker) {
+                      const candidateIds = Array.from(new Set([...(hintId ? [hintId] : []), ...rawAlts])).slice(0, 4);
+                      const allIndustries = taxonomyV2.groups.flatMap((g) => g.industries);
+                      const altIndustries = candidateIds
+                        .map((id) => allIndustries.find((ind) => ind.id === id))
+                        .filter((ind): ind is NonNullable<typeof ind> => Boolean(ind));
+                      if (altIndustries.length > 0) {
+                        return (
+                          <div key={m.id} className="space-y-2.5 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                            <div className="flex flex-wrap gap-2">
+                              {altIndustries.map((ind) => {
+                                const label = uiLang === "en" ? (ind.label_en || ind.label_id) : (ind.label_id || ind.label_en);
+                                const isChosen = chat.industryId === ind.id;
+                                return (
+                                  <button
+                                    key={ind.id}
+                                    type="button"
+                                    disabled={isLocked}
+                                    onClick={() => !isLocked && handleSelectSubType(ind.id)}
+                                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                                      isChosen
+                                        ? "bg-white text-slate-900 shadow-xs"
+                                        : "bg-white/[0.08] text-slate-200 hover:bg-white/[0.15] border border-white/10"
+                                    } disabled:opacity-40`}
+                                  >
+                                    {ind.emoji && <span>{ind.emoji}</span>}
+                                    <span>{label}</span>
+                                  </button>
+                                );
+                              })}
+                              {!isLocked && (
+                                <button
+                                  type="button"
+                                  onClick={() => chat.setManualPicker(true)}
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium text-slate-400 hover:text-slate-200 bg-transparent hover:bg-white/[0.06] border border-dashed border-white/15 transition-all cursor-pointer"
+                                >
+                                  <span>{uiLang === "en" ? "Other categories" : "Pilih kategori lain"}</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      }
+                    }
+
                     // Hitung kandidat industri dari archetype (sebelum memutuskan perlu step Bidang atau tidak)
                     const archetypeIndustries = (currentArchetype && taxonomyV2)
                       ? taxonomyV2.groups.flatMap((g) => g.industries).filter((i) => industryHasArchetype(i, currentArchetype))
