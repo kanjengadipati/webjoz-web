@@ -223,13 +223,14 @@ export default function LandingPageClient() {
     const { time, kind } = lastScrollInputRef.current;
     const bleed = kind === "touch" ? SCROLL_BLEED_MS_TOUCH : SCROLL_BLEED_MS_WHEEL;
     if (performance.now() - time < bleed) return;
-    if (!item) { router.push("/create"); return; }
+    // Hard navigation agar WebKit iOS melepas memori landing page sebelum memuat /create (mencegah OOM crash).
+    if (!item) { window.location.assign("/create"); return; }
     // Hanya bawa design token (visual/style) — kategori bisnis tidak di-prefill
     // agar chat wizard tetap berjalan natural dari awal tanpa pre-selected type.
     const dtParam = encodeDesignTokenParam(item.design_token);
     const params = new URLSearchParams();
     if (dtParam) params.set("dt", dtParam);
-    router.push(`/create?${params.toString()}`);
+    window.location.assign(`/create?${params.toString()}`);
   }
 
   return (
