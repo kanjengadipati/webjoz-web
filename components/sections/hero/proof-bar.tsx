@@ -6,18 +6,6 @@ import { InlineText, InlineImage } from "../../templates/shared";
 import { HeroCta } from "./primitives";
 import { heroStrings } from "./hero-strings";
 
-const DEFAULT_STATS_ID = [
-  { value: "500+", label: "Klien Puas" },
-  { value: "10+", label: "Tahun Pengalaman" },
-  { value: "98%", label: "Kepuasan Klien" },
-];
-
-const DEFAULT_STATS_EN = [
-  { value: "500+", label: "Happy Clients" },
-  { value: "10+", label: "Years Experience" },
-  { value: "98%", label: "Client Satisfaction" },
-];
-
 /**
  * Proof Bar — headline tegas + baris angka pencapaian dan jam buka.
  * ImageNeed: None. Cocok: jasa profesional, bengkel, klinik, kontraktor.
@@ -55,8 +43,9 @@ export default function HeroProofBar({
     }))
     .filter((s) => s.value || s.label);
 
-  const defaultStats = language === "en" ? DEFAULT_STATS_EN : DEFAULT_STATS_ID;
-  const displayStats = (parsedStats.length > 0 ? parsedStats : defaultStats).slice(0, 4);
+  // Angka tidak pernah dikarang. Editor mendapat slot kosong untuk diisi pemilik.
+  const emptySlots = isEditorMode ? [0, 1, 2].map(() => ({ value: "", label: "" })) : [];
+  const displayStats = (parsedStats.length > 0 ? parsedStats : emptySlots).slice(0, 4);
   const hasImage = Boolean(h.image_url) || Boolean(isEditorMode);
 
   return (
@@ -173,7 +162,7 @@ export default function HeroProofBar({
           )}
         </div>
 
-        <dl
+        {displayStats.length > 0 && <dl
           className="mt-12 grid grid-cols-2 gap-6 border-t pt-8 lg:grid-cols-4"
           style={{ borderColor: "color-mix(in srgb, var(--dt-text) 14%, transparent)" }}
         >
@@ -207,7 +196,7 @@ export default function HeroProofBar({
               </dt>
             </div>
           ))}
-        </dl>
+        </dl>}
 
         {(h.opening_hours || isEditorMode) && (
           <InlineText

@@ -8,7 +8,7 @@ import {
 } from "./shared";
 import { BlogPostsSection } from "./blog-section";
 
-import { buildCssVars, resolveSiteTheme, loadGoogleFont, filterEmptySections, getSectionVariant, withoutHidden } from "./helpers";
+import { buildCssVars, resolveSiteTheme, loadGoogleFont, filterEmptySections, getSectionVariant, withoutHidden, retargetWorksLinks } from "./helpers";
 import type { TemplateProps, DesignToken, ContentSection } from "./types";
 import { SiteLoadingScreen, resolvePreloaderConfig } from "webjoz-ui";
 
@@ -109,9 +109,14 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
   const rawSections = normalizeContent(content, dt);
   const resolvedSections = React.useMemo(() => {
     const order = rawSections.map((s) => s.type);
-    const filteredOrder = filterEmptySections(order, content, editorChrome ?? isEditorMode);
-    return rawSections.filter((s) => filteredOrder.includes(s.type));
-  }, [rawSections, content, isEditorMode, editorChrome]);
+    const editing = editorChrome ?? isEditorMode;
+    const filteredOrder = filterEmptySections(order, content, editing);
+    const visible = rawSections.filter((s) => filteredOrder.includes(s.type));
+    if (editing || filteredOrder.includes("works")) return visible;
+    return visible.map((s) =>
+      s.type === "hero" || s.type === "cta" ? { ...s, data: retargetWorksLinks(s.data, language) } : s,
+    );
+  }, [rawSections, content, isEditorMode, editorChrome, language]);
   const sectionOrder = resolvedSections.map((s) => s.type);
 
   React.useEffect(() => {

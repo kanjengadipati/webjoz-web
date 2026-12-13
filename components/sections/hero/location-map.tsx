@@ -198,7 +198,7 @@ export default function HeroLocationMap({
         >
           {canRenderMap ? (
             <InlineMapPicker
-              mapsUrl={c?.maps_url}
+              address={c?.address} serviceArea={c?.service_area as string | undefined} mapsUrl={c?.maps_url}
               tileStyle={c?.map_tile_style}
               style={{ height: "100%", width: "100%" }}
               isEditorMode={isEditorMode}

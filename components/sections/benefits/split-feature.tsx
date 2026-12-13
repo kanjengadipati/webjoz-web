@@ -32,7 +32,6 @@ export default function BenefitsSplitFeature({
   const L = benefitsStrings(language);
   const items = b?.items ?? [];
   const primaryItem = items[0];
-  const supportingItems = items.slice(1);
 
   const handleDeleteItem = (indexToDelete: number) => {
     if (!onUpdateField) return;
@@ -41,6 +40,10 @@ export default function BenefitsSplitFeature({
   };
 
   const visualImage = b?.image_url || primaryItem?.image_url;
+  // Item pertama hanya "dipakai" panel visual bila tidak ada gambar; kalau ada
+  // gambar, judul dan deskripsinya harus tetap tampil di daftar.
+  const listOffset = visualImage ? 0 : 1;
+  const supportingItems = items.slice(listOffset);
 
   return (
     <section
@@ -267,7 +270,7 @@ export default function BenefitsSplitFeature({
               <InlineText
                 section="benefits"
                 fieldKey="subtitle"
-                value={b?.subtitle || primaryItem?.description || ""}
+                value={b?.subtitle || (listOffset ? primaryItem?.description : "") || ""}
                 placeholder={L.subtitleSplitFeature}
                 onUpdateField={onUpdateField}
                 isEditorMode={isEditorMode}
@@ -283,7 +286,7 @@ export default function BenefitsSplitFeature({
             {supportingItems.length > 0 && (
               <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 {supportingItems.map((item, idx) => {
-                  const realIdx = idx + 1;
+                  const realIdx = idx + listOffset;
                   return (
                     <div
                       key={realIdx}

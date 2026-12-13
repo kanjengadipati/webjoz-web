@@ -12,6 +12,8 @@ const LocationPicker = dynamic(() => import("@/components/location-picker"), {
 
 interface InlineMapPickerProps {
   mapsUrl?: string | null;
+  address?: string | null;
+  serviceArea?: string | null;
   tileStyle?: string | null;
   filter?: string;
   invertTiles?: boolean;
@@ -32,6 +34,8 @@ interface InlineMapPickerProps {
  */
 export default function InlineMapPicker({
   mapsUrl,
+  address,
+  serviceArea,
   tileStyle,
   filter,
   invertTiles,
@@ -52,6 +56,9 @@ export default function InlineMapPicker({
     <div style={{ position: "relative", width: "100%", height: "100%" }}>
       <LeafletMap
         mapsUrl={mapsUrl}
+        address={address}
+        serviceArea={serviceArea}
+        language={language}
         tileStyle={tileStyle}
         filter={filter}
         invertTiles={invertTiles}

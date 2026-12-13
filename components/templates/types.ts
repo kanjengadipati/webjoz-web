@@ -467,6 +467,8 @@ export interface TemplateProps {
       image_url?: string | null;
       image_credit?: ImageCredit | null;
       maps_url?: string | null;
+      /** Kota/area layanan; dipakai peta saat lokasi belum dipilih. */
+      service_area?: string | null;
       opening_hours?: string;
       align?: "left" | "center" | "right" | null;
       form_position?: "right" | "left" | "stack" | null;

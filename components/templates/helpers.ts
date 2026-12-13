@@ -560,7 +560,11 @@ export function filterEmptySections(sectionOrder: string[], content: any, isEdit
       return true;
     }
     if (key === "gallery") return (content.gallery?.items?.length ?? 0) > 0;
-    if (key === "works") return (content.works?.items?.length ?? 0) > 0;
+    if (key === "works") {
+      if ((content.works?.items?.length ?? 0) === 0) return false;
+      // WorksSection merender null untuk contoh di publik; menu dan CTA harus ikut.
+      return !(content.works?._is_example === true && !isEditorMode);
+    }
     if (key === "menu") return (content.menu?.categories?.length ?? 0) > 0;
     if (key === "catalog") return (content.catalog?.categories?.length ?? 0) > 0;
     if (key === "stats") {
@@ -581,6 +585,26 @@ export function filterEmptySections(sectionOrder: string[], content: any, isEdit
   });
 }
 
+
+/**
+ * Publik saja: tombol "#works" diarahkan ke kontak bila section Portofolio tidak
+ * tampil, supaya tidak ada tombol yang tidak menuju ke mana pun.
+ */
+export function retargetWorksLinks<T extends Record<string, any>>(data: T, language?: string): T {
+  const contact = language === "en" ? "Get in touch" : "Hubungi";
+  const out: Record<string, any> = { ...data };
+  for (const [url, label] of [["cta_url", "cta_text"], ["button_url", "button_text"]] as const) {
+    if (out[url] === "#works") {
+      out[url] = "#contact";
+      out[label] = contact;
+    }
+  }
+  if (out.cta_secondary_url === "#works") {
+    out.cta_secondary_url = "";
+    out.cta_secondary_text = "";
+  }
+  return out as T;
+}
 
 /** Urutan section tanpa yang disembunyikan (design_token.layout.hidden_sections). Dipakai untuk menu nav header. */
 export function withoutHidden(

@@ -5,9 +5,11 @@ import { InlineText, InlineImage } from "../../templates/shared";
 import PhotoCredit from "../PhotoCredit";
 import type { AboutVariantProps } from "./classic";
 import { EditableActionLink } from "../../inline-edit";
+import { benefitsStrings } from "../benefits/benefits-strings";
 
 export default function AboutBentoGrid({
   about: a,
+  language,
   onUpdateField,
   isEditorMode,
   isSelected,
@@ -21,6 +23,9 @@ export default function AboutBentoGrid({
   // "10+ Tahun": angka karangan tidak boleh tayang di situs publik.
   const hasStat1 = Boolean(a.highlight_stat_1?.value || a.highlight_stat_1?.label);
   const hasStat2 = Boolean(a.highlight_stat_2?.value || a.highlight_stat_2?.label);
+  const hasStat3 = Boolean(a.highlight_stat_3?.value || a.highlight_stat_3?.label);
+  // Tanpa kartu lain, gambar mengisi lebar penuh supaya tidak ada kolom kosong.
+  const imageAlone = !isEditorMode && !hasStat1 && !hasStat2 && !hasStat3;
   const emptyStat = { value: "—", label: "" };
   const stat1 = hasStat1 ? a.highlight_stat_1! : emptyStat;
   const stat2 = hasStat2 ? a.highlight_stat_2! : emptyStat;
@@ -180,7 +185,7 @@ export default function AboutBentoGrid({
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Card 1: Visual Image (Top Left) */}
           <div
-            className="relative overflow-hidden min-h-[220px] sm:min-h-[240px] flex items-center justify-center"
+            className={`relative overflow-hidden min-h-[220px] sm:min-h-[240px] flex items-center justify-center ${imageAlone ? "sm:col-span-2" : ""}`}
             style={{
               borderRadius: "var(--dt-radius-lg, 1rem)",
               background: "var(--dt-surface, #f8fafc)",
@@ -239,6 +244,7 @@ export default function AboutBentoGrid({
           </div>
 
           {/* Card 2: Feature / Innovation Card (Top Right) */}
+          {(hasStat3 || isEditorMode) && (
           <div
             className="p-6 flex flex-col justify-between"
             style={{
@@ -270,8 +276,8 @@ export default function AboutBentoGrid({
                 <InlineText
                   section="about"
                   fieldKey="highlight_stat_3.label"
-                  value={a.highlight_stat_3?.label || "Inovasi Tanpa Batas"}
-                  placeholder="Inovasi Tanpa Batas"
+                  value={a.highlight_stat_3?.label ?? ""}
+                  placeholder={benefitsStrings(language as "id" | "en" | undefined).itemTitlePlaceholder}
                   onUpdateField={onUpdateField}
                   isEditorMode={isEditorMode}
                   isSelected={isSelected}
@@ -291,7 +297,7 @@ export default function AboutBentoGrid({
                 <InlineText
                   section="about"
                   fieldKey="highlight_stat_3.value"
-                  value={a.highlight_stat_3?.value || "Selalu mengadopsi standar terkini untuk memastikan hasil terbaik dan berkelanjutan."}
+                  value={a.highlight_stat_3?.value ?? ""}
                   placeholder="Deskripsi keunggulan..."
                   onUpdateField={onUpdateField}
                   isEditorMode={isEditorMode}
@@ -303,6 +309,7 @@ export default function AboutBentoGrid({
               </p>
             </div>
           </div>
+          )}
 
           {/* Card 3: Highlight Stat 1 (Bottom Left) */}
           {(hasStat1 || isEditorMode) && (

@@ -31,7 +31,7 @@ export default function DarkSplit({ contact: c, onSubmitLead, leadSubmitting, le
 
           {showMap && (
             <div style={{ borderRadius: "0.75rem", overflow: "hidden", border: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)", height: "11rem", position: "relative" }}>
-              <InlineMapPicker mapsUrl={c.maps_url} tileStyle={c.map_tile_style} invertTiles opacity={0.6} style={{ height: "100%" }} isEditorMode={isEditorMode} onPickLocation={handlePickLocation} language={language} />
+              <InlineMapPicker address={c.address} serviceArea={c.service_area as string | undefined} mapsUrl={c.maps_url} tileStyle={c.map_tile_style} invertTiles opacity={0.6} style={{ height: "100%" }} isEditorMode={isEditorMode} onPickLocation={handlePickLocation} language={language} />
               {c.address && (
                 <a href={`https://maps.google.com/?q=${encodeURIComponent(c.address)}`} target="_blank" rel="noopener noreferrer"
                   style={{ position: "absolute", bottom: "0.5rem", right: "0.5rem", padding: "0.375rem 0.75rem", borderRadius: "0.5rem", background: "color-mix(in srgb, var(--dt-bg) 95%, transparent)", border: "1px solid color-mix(in srgb, var(--dt-primary) 15%, transparent)", color: "var(--dt-text-muted)", textDecoration: "none", fontSize: "0.6rem", display: "flex", alignItems: "center", gap: "0.25rem" }}>

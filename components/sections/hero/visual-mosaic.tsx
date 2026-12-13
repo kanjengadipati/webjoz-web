@@ -109,7 +109,9 @@ export default function HeroVisualMosaic({
               fontFamily: "var(--dt-heading-font)",
               fontWeight: "var(--dt-heading-weight)" as any,
               fontStyle: "var(--dt-heading-style)" as any,
-              fontSize: "clamp(3.2rem, 8vw, 6.5rem)",
+              // Judul hanya menempati separuh layar di desktop, jadi skalanya lebih kecil dari vw penuh.
+              fontSize: "clamp(2.6rem, 5vw, 5rem)",
+              overflowWrap: "break-word",
               lineHeight: 0.95,
               color: "var(--dt-text)",
               letterSpacing: "-0.04em",
@@ -186,6 +188,7 @@ export default function HeroVisualMosaic({
           {/* Kolom Kiri Mosaik (Slot 0, 2, 4) */}
           <div className="flex flex-col gap-2 sm:gap-2.5">
             {/* Foto 0: Landscape sedang */}
+            {(isEditorMode || mosaicSlots[0].src) && (
             <div className="relative h-44 sm:h-56 lg:h-64 rounded-lg overflow-hidden bg-slate-900 border border-white/5">
               <HeroImage
                 src={mosaicSlots[0].src}
@@ -200,8 +203,10 @@ export default function HeroVisualMosaic({
                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
               />
             </div>
+            )}
 
             {/* Foto 2: Vertikal tinggi */}
+            {(isEditorMode || mosaicSlots[2].src) && (
             <div className="relative flex-1 min-h-[220px] rounded-lg overflow-hidden bg-slate-900 border border-white/5">
               <HeroImage
                 src={mosaicSlots[2].src}
@@ -216,8 +221,10 @@ export default function HeroVisualMosaic({
                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
               />
             </div>
+            )}
 
             {/* Foto 4: Landscape kecil */}
+            {(isEditorMode || mosaicSlots[4].src) && (
             <div className="relative h-32 sm:h-40 rounded-lg overflow-hidden bg-slate-900 border border-white/5">
               <HeroImage
                 src={mosaicSlots[4].src}
@@ -232,11 +239,13 @@ export default function HeroVisualMosaic({
                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
               />
             </div>
+            )}
           </div>
 
           {/* Kolom Kanan Mosaik (Slot 1, 3, 5) */}
           <div className="flex flex-col gap-2 sm:gap-2.5">
             {/* Foto 1: Vertikal tinggi */}
+            {(isEditorMode || mosaicSlots[1].src) && (
             <div className="relative flex-1 min-h-[240px] rounded-lg overflow-hidden bg-slate-900 border border-white/5">
               <HeroImage
                 src={mosaicSlots[1].src}
@@ -251,8 +260,10 @@ export default function HeroVisualMosaic({
                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
               />
             </div>
+            )}
 
             {/* Foto 3: Landscape sedang */}
+            {(isEditorMode || mosaicSlots[3].src) && (
             <div className="relative h-44 sm:h-52 lg:h-60 rounded-lg overflow-hidden bg-slate-900 border border-white/5">
               <HeroImage
                 src={mosaicSlots[3].src}
@@ -267,8 +278,10 @@ export default function HeroVisualMosaic({
                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
               />
             </div>
+            )}
 
             {/* Foto 5: Kotak / Square */}
+            {(isEditorMode || mosaicSlots[5].src) && (
             <div className="relative h-36 sm:h-44 rounded-lg overflow-hidden bg-slate-900 border border-white/5">
               <HeroImage
                 src={mosaicSlots[5].src}
@@ -283,6 +296,7 @@ export default function HeroVisualMosaic({
                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
               />
             </div>
+            )}
           </div>
         </div>
       </div>

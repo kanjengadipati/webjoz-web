@@ -248,7 +248,7 @@ export default function BentoGrid({
             }}
           >
             <InlineMapPicker
-              mapsUrl={c.maps_url}
+              address={c.address} serviceArea={c.service_area as string | undefined} mapsUrl={c.maps_url}
               tileStyle={c.map_tile_style}
               filter="grayscale(1)"
               opacity={0.8}

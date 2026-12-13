@@ -1,4 +1,5 @@
 "use client";
+import LeafletMap from "../sections/contact/leaflet-map";
 import type { ProductKind } from "../sections/product/kind-config";
 import { KIND_CONFIG, useProductKind } from "../sections/product/kind-config";
 
@@ -4255,70 +4256,6 @@ export function parseGoogleMapsCoords(url?: string | null): { lat: number; lng: 
 
 // ─── Contact Section ───────────────────────────────────────────────────────────
 
-const TILE_STYLES: Record<string, { url: string; label: string }> = {
-  default: { url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", label: "OSM" },
-  cyclosm: { url: "https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png", label: "CyclOSM" },
-  light: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", label: "Terang" },
-  dark: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", label: "Gelap" },
-  esri: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", label: "Esri Street" },
-  satelit: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", label: "Satelit" },
-};
-
-function MapEmbed({ lat, lng, tileStyle }: { lat: number; lng: number; tileStyle?: string | null }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const initRef = useRef(false);
-  const mapRef = useRef<any>(null);
-  const tileRef = useRef<any>(null);
-  const markerRef = useRef<any>(null);
-
-  useEffect(() => {
-    if (!ref.current || initRef.current) return;
-    initRef.current = true;
-    let sizeTimer: ReturnType<typeof setTimeout> | null = null;
-    import("leaflet").then((L) => {
-      import("leaflet/dist/leaflet.css");
-      if (!ref.current) return;
-      delete (L.Icon.Default.prototype as any)._getIconUrl;
-      L.Icon.Default.mergeOptions({
-        iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
-        iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
-        shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-      });
-      const map = L.map(ref.current, { zoomControl: false, scrollWheelZoom: false }).setView([lat, lng], 15);
-      mapRef.current = map;
-      const info = TILE_STYLES[tileStyle || "default"] || TILE_STYLES.default;
-      tileRef.current = L.tileLayer(info.url, { attribution: "" }).addTo(map);
-      markerRef.current = L.marker([lat, lng]).addTo(map);
-      sizeTimer = setTimeout(() => { if (mapRef.current) map.invalidateSize(); }, 200);
-    });
-    return () => {
-      if (sizeTimer !== null) clearTimeout(sizeTimer);
-      if (mapRef.current) { mapRef.current.remove(); mapRef.current = null; markerRef.current = null; initRef.current = false; }
-    };
-  }, [lat, lng]);
-
-  // The init effect above is intentionally mount-once, so a location chosen later
-  // has to be applied imperatively or the map stays on the default coords.
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    map.setView([lat, lng], map.getZoom(), { animate: false });
-    markerRef.current?.setLatLng([lat, lng]);
-  }, [lat, lng]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !tileRef.current) return;
-    import("leaflet").then((L) => {
-      map.removeLayer(tileRef.current);
-      const info = TILE_STYLES[tileStyle || "default"] || TILE_STYLES.default;
-      tileRef.current = L.tileLayer(info.url, { attribution: "" }).addTo(map);
-    });
-  }, [tileStyle]);
-
-  return <div ref={ref} className="w-full h-[220px] rounded-xl overflow-hidden" />;
-}
-
 interface ContactSectionProps {
   title?: string | null;
   address?: string | null;
@@ -4389,8 +4326,8 @@ const SharedContactSection: React.FC<ContactSectionProps> = ({
 
   // Track mapsUrl so picking a new location in the sidebar moves the map here
   // too; deriving it once at mount left it pinned to the default coords.
-  const urlCoords = parseGoogleMapsCoords(mapsUrl);
-  const mapCoords = urlCoords || { lat: -6.2088, lng: 106.8456 };
+  const mapLink = mapsUrl?.trim()
+    || (address?.trim() ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : null);
 
   // Dummy fallbacks — real data replaces when user fills via editor
   const displayAddress = address || "Alamat Anda";
@@ -4408,12 +4345,16 @@ const SharedContactSection: React.FC<ContactSectionProps> = ({
   const MapBlock = (
     <div className={`space-y-2 w-full ${isMapFull ? "max-w-none" : ""}`}>
       <div className={`overflow-hidden border w-full ${isMapFull ? "h-72 md:h-80 rounded-none" : "rounded-xl"}`} style={{ borderColor: `${accentColor}20` }}>
-        <MapEmbed lat={mapCoords.lat} lng={mapCoords.lng} tileStyle={mapTileStyle} />
+        <div className="w-full h-[220px]">
+          <LeafletMap mapsUrl={mapsUrl} address={address} language={language} tileStyle={mapTileStyle} />
+        </div>
       </div>
-      <a href={`https://www.google.com/maps/place/@${mapCoords.lat},${mapCoords.lng}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[11px] font-medium hover:underline" style={{ color: accentColor }}>
+      {mapLink && (
+      <a href={mapLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[11px] font-medium hover:underline" style={{ color: accentColor }}>
         <Globe className="w-3.5 h-3.5" />
         Buka di Google Maps
       </a>
+      )}
     </div>
   );
 

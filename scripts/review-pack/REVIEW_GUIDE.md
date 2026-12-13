@@ -31,6 +31,9 @@ Tampilan
   labelnya terlihat jelas dan contohnya relevan, jangan dihitung sebagai klaim karangan.
 - Tombol mengambang (WhatsApp, mode gelap) muncul di tengah `*-1.jpg` karena posisinya
   relatif ke layar; itu bukan bug. Gambar rusak dari peta atau CDN bisa karena jaringan.
+- Section berjudul `[CONTOH: tersembunyi di publik]` sengaja tidak muncul di screenshot.
+  Screenshot tidak menerapkan aturan publish, jadi harga menu, jam buka, dan galeri
+  contoh bisa terlihat di sini padahal dibuang saat publish.
 - Kasus `mock` atau `partial` adalah hasil fallback: laporkan terpisah dari hasil AI.
 - `needs_choice = true` berarti user harus memilih kategori sendiri di wizard.
 - Cek otomatis bisa salah; verifikasi lewat teks dan screenshot.

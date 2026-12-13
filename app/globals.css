@@ -644,6 +644,13 @@ body::after {
   color: var(--primary-foreground);
 }
 
+/* webjoz-ui/styles punya `a { color: inherit }` di luar layer, sehingga kelas warna
+   Tailwind pada link (text-white dll.) kalah: teks tombol jadi gelap di atas
+   warna utama. Kembalikan urutan layer (utilities > base). */
+a {
+  color: revert-layer;
+}
+
 @layer base {
   a {
     color: inherit;

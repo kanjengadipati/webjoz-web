@@ -28,7 +28,7 @@ export function toMarkdown(title, content, order = []) {
     .filter((k) => content[k] && typeof content[k] === "object" && !k.startsWith("_"));
   const out = [`# ${title}`, "", "Teks bertanda [CONTOH] adalah isi contoh yang dibuang saat publish."];
   for (const key of keys) {
-    out.push("", `## ${key}${content[key]._sample ? " [CONTOH]" : ""}`, "");
+    out.push("", `## ${key}${content[key]._sample ? " [CONTOH]" : content[key]._is_example ? " [CONTOH: tersembunyi di publik]" : ""}`, "");
     for (const [k, v] of Object.entries(content[key])) walk(v, k, content[key], 0, out);
   }
   return out.join("\n") + "\n";

@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef } from "react";
+import { resolveMapLocation } from "@/lib/map-location";
 
 // Same tile URLs as shared.tsx TILE_STYLES
 export const TILE_URLS: Record<string, string> = {
@@ -25,27 +26,15 @@ interface LeafletMapProps {
   invertTiles?: boolean;
   /** Google Maps URL chosen in the editor; its coordinates drive the map */
   mapsUrl?: string | null;
-  /** Explicit coordinates; takes precedence over mapsUrl when both are given */
-  lat?: number;
-  lng?: number;
-}
-
-const FALLBACK = { lat: -6.2088, lng: 106.8456 };
-
-function parseCoords(url?: string | null): { lat: number; lng: number } | null {
-  if (!url) return null;
-  const m = url.match(/@?(-?\d+\.\d+),(-?\d+\.\d+)/);
-  if (!m) return null;
-  const lat = parseFloat(m[1]);
-  const lng = parseFloat(m[2]);
-  if (isNaN(lat) || isNaN(lng)) return null;
-  return { lat, lng };
+  /** Used to find the city when no coordinates were picked */
+  address?: string | null;
+  serviceArea?: string | null;
+  language?: "id" | "en";
 }
 
 /**
- * Leaflet-based map centred on the location picked in the editor.
- * Falls back to Jakarta when no location has been chosen yet, and follows the
- * URL when it changes. Respects the editor's "Gaya Peta" tile style setting.
+ * Leaflet-based map centred on the location picked in the editor. Without one it
+ * shows the city (or Indonesia) with no pin, see resolveMapLocation. Respects the editor's "Gaya Peta" tile style setting.
  */
 export default function LeafletMap({
   style,
@@ -53,19 +42,21 @@ export default function LeafletMap({
   tileStyle,
   filter,
   opacity = 1,
-  zoom = 15,
+  zoom: pinnedZoom,
   invertTiles = false,
   mapsUrl,
-  lat,
-  lng,
+  address,
+  serviceArea,
+  language = "id",
 }: LeafletMapProps) {
   const ref = useRef<HTMLDivElement>(null);
   const initRef = useRef(false);
   const mapRef = useRef<any>(null);
   const tileRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
-  const coords =
-    lat !== undefined && lng !== undefined ? { lat, lng } : parseCoords(mapsUrl) || FALLBACK;
+  const coords = resolveMapLocation({ mapsUrl, address, serviceArea });
+  // A variant's preferred zoom only makes sense around a real pin.
+  const zoom = coords.pinned ? pinnedZoom ?? coords.zoom : coords.zoom;
 
   useEffect(() => {
     if (!ref.current || initRef.current) return;
@@ -103,7 +94,7 @@ export default function LeafletMap({
       layer.addTo(map);
       tileRef.current = layer;
 
-      markerRef.current = L.marker([coords.lat, coords.lng]).addTo(map);
+      if (coords.pinned) markerRef.current = L.marker([coords.lat, coords.lng]).addTo(map);
       sizeTimer = setTimeout(() => { if (mapRef.current) map.invalidateSize(); }, 200);
     });
 
@@ -115,16 +106,7 @@ export default function LeafletMap({
     // map down on every tile-style or filter tweak. They are applied by the
     // effects below instead.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coords.lat, coords.lng]);
-
-  // Init is mount-once, so a location picked after mount has to be applied
-  // imperatively or the map stays on the previous centre.
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    map.setView([coords.lat, coords.lng], map.getZoom(), { animate: false });
-    markerRef.current?.setLatLng([coords.lat, coords.lng]);
-  }, [coords.lat, coords.lng]);
+  }, [coords.lat, coords.lng, coords.pinned]);
 
   // Hot-swap tile layer when tileStyle changes (editor "Gaya Peta" toggle)
   useEffect(() => {
@@ -152,5 +134,20 @@ export default function LeafletMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tileStyle]);
 
-  return <div ref={ref} style={{ width: "100%", height: "100%", ...style }} className={className} />;
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%", ...style }} className={className}>
+      <div ref={ref} style={{ width: "100%", height: "100%" }} />
+      {coords.area && (
+        <span
+          style={{
+            position: "absolute", left: 8, bottom: 8, zIndex: 500, padding: "0.25rem 0.625rem",
+            borderRadius: 999, background: "rgba(255,255,255,0.92)", color: "#1e293b",
+            fontSize: "0.7rem", fontWeight: 600,
+          }}
+        >
+          {language === "en" ? `Serving ${coords.area}` : `Melayani area ${coords.area}`}
+        </span>
+      )}
+    </div>
+  );
 }
