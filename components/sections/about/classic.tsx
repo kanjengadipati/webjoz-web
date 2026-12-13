@@ -28,6 +28,10 @@ export default function AboutClassic({
 }: AboutVariantProps) {
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
   const alignStyle = a.textAlign ? { textAlign: a.textAlign as React.CSSProperties['textAlign'] } : {};
+  // Kartu dekoratif hanya menampilkan statistik milik pemilik. Tidak ada teks
+  // karangan seperti "Dedikasi & Integritas" / "kualitas terbaik" di situs publik.
+  const stat = a.highlight_stat_1;
+  const hasStat = Boolean(stat?.value || stat?.label);
   return (
     <section id="about" style={{ ...py, padding: `var(--dt-spacing) 1.5rem`, background: "var(--dt-bg)" }}>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center" style={{ maxWidth: "72rem", margin: "0 auto" }}>
@@ -103,14 +107,37 @@ export default function AboutClassic({
                 </InlineIcon>
               </span>
             </div>
+            {(hasStat || isEditorMode) && (
             <div style={{ position: "relative", zIndex: 1, maxWidth: "260px" }}>
               <p style={{ color: "var(--dt-text)", fontWeight: 700, fontSize: "1.1rem", margin: "0 0 0.25rem 0", fontFamily: "var(--dt-heading-font)" }}>
-                {a.eyebrow || "Dedikasi & Integritas"}
+                <InlineText
+                  section="about"
+                  fieldKey="highlight_stat_1.value"
+                  value={stat?.value ?? ""}
+                  placeholder="—"
+                  onUpdateField={onUpdateField}
+                  isEditorMode={isEditorMode}
+                  isSelected={isSelected}
+                  as="span"
+                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                  onEditingStateChange={onEditingStateChange}
+                />
               </p>
               <p style={{ color: "var(--dt-text-muted)", fontSize: "0.85rem", margin: 0, lineHeight: 1.5 }}>
-                {a.highlight_stat_1?.label || "Fokus pada kualitas terbaik dan kepuasan jangka panjang."}
+                <InlineText
+                  section="about"
+                  fieldKey="highlight_stat_1.label"
+                  value={stat?.label ?? ""}
+                  onUpdateField={onUpdateField}
+                  isEditorMode={isEditorMode}
+                  isSelected={isSelected}
+                  as="span"
+                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                  onEditingStateChange={onEditingStateChange}
+                />
               </p>
             </div>
+            )}
           </div>
         </div>
       </div>

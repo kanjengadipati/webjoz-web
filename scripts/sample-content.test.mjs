@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   listSamples, sampleKeys, confirmSample, removeSamples, stampSample, isSampleItem,
-  rememberAutoValue, carryAutoSample, fingerprint,
+  rememberAutoValue, carryAutoSample, fingerprint, SAMPLE_KEY,
 } from "../lib/sample-content.ts";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/sample_fixtures.json", import.meta.url), "utf8"));
@@ -38,6 +38,24 @@ test("removing a sample price keeps the menu item", () => {
   const item = removeSamples(full.menu, entries).categories[0].items[0];
   assert.equal(item.name, "Nasi");
   assert.equal(item.price, undefined);
+});
+
+test("a label without digits is not treated as a sample price", () => {
+  const item = stampSample("catalog.prices", { name: "Paket", price: "Rp 10.000" });
+  const prev = { categories: [{ items: [item] }] };
+  rememberAutoValue("Hubungi Kami");
+  const labelled = { categories: [{ items: [{ ...item, price: "Hubungi Kami" }] }] };
+  assert.deepEqual(sampleKeys({ catalog: carryAutoSample("catalog", prev, labelled) }), []);
+
+  rememberAutoValue("Rp 20.000");
+  const repriced = { categories: [{ items: [{ ...item, price: "Rp 20.000" }] }] };
+  assert.deepEqual(sampleKeys({ catalog: carryAutoSample("catalog", prev, repriced) }), ["catalog.prices"]);
+});
+
+test("a stale marker on a non-price label is ignored", () => {
+  const item = { name: "Paket", price: "Konsultasi Fitur" };
+  item[SAMPLE_KEY] = fingerprint(item, ["name", "price"]);
+  assert.deepEqual(sampleKeys({ catalog: { categories: [{ items: [item] }] } }), []);
 });
 
 test("AI rewrite or random photo keeps a sample a sample; typing does not", () => {

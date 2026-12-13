@@ -22,12 +22,18 @@ interface SampleRule {
   hashed?: string[];
   /** Bila diisi, hanya field ini yang tidak terbit; item tetap tayang. */
   strip?: string[];
+  /** Field yang memuat klaim (harga/angka) untuk aturan strip. */
+  value?: string;
+  /** Hanya nilai yang lolos klaim ini yang dianggap contoh (mis. ada digit). */
+  claim?: (value: string) => boolean;
   /** Aturan foto stok; hashed[0] adalah field URL fotonya. */
   photo?: boolean;
 }
 
 const PRICE_FIELDS = ["price", "price_amount", "price_display", "price_label", "price_note",
   "promo_price", "promo_price_amount", "promo_price_display", "discount_label", "badge", "variant_groups"];
+
+const hasDigit = (s: string) => /\d/.test(s);
 
 const list = (key: string, section: string, path: string[], hashed: string[], strip?: string[]): SampleRule =>
   ({ key, section, kind: "list", path, hashed, strip });
@@ -57,8 +63,8 @@ export const SAMPLE_RULES: SampleRule[] = [
   field("hero.opening_hours", "hero", "opening_hours"),
   field("contact.opening_hours", "contact", "opening_hours"),
   list("benefits.stats", "benefits", ["items"], ["stat", "stat_label"], ["stat", "stat_label"]),
-  list("menu.prices", "menu", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS),
-  list("catalog.prices", "catalog", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS),
+  { ...list("menu.prices", "menu", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS), value: "price", claim: hasDigit },
+  { ...list("catalog.prices", "catalog", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS), value: "price", claim: hasDigit },
   { ...list("gallery.photos", "gallery", ["items"], ["image_url"]), photo: true },
   { ...list("works.photos", "works", ["items"], ["image_url"]), photo: true },
   { ...list("about.team_photos", "about", ["team_members"], ["photo_url"], ["photo_url", "photo_credit"]), photo: true },
@@ -108,8 +114,11 @@ const markKey = (rule: SampleRule) => (rule.photo ? SAMPLE_PHOTO_KEY : SAMPLE_KE
 const unitPrint = (rule: SampleRule, unit: Obj) =>
   rule.photo ? fingerprint(unit[rule.hashed![0]]) : fingerprint(unit, rule.hashed);
 
-const isSampleUnit = (rule: SampleRule, unit: unknown): boolean =>
-  isObj(unit) && !!unit[markKey(rule)] && unit[markKey(rule)] === unitPrint(rule, unit);
+const isSampleUnit = (rule: SampleRule, unit: unknown): boolean => {
+  if (!isObj(unit)) return false;
+  if (rule.value && rule.claim && !rule.claim(canonical(unit[rule.value]))) return false;
+  return !!unit[markKey(rule)] && unit[markKey(rule)] === unitPrint(rule, unit);
+};
 
 const isSampleFieldValue = (section: Obj, name: string): boolean => {
   const mark = section[SAMPLE_FIELDS_KEY]?.[name];
@@ -327,6 +336,7 @@ export function carryAutoSample(section: string, prev: Obj, next: Obj): Obj {
     if (before === after || !isObj(before) || !isObj(after)) continue;
     const changed = (rule.hashed ?? []).flatMap((f) => changedLeaves(before[f], after[f]));
     if (!changed.length || !changed.every(isAutoValue)) continue;
+    if (rule.value && rule.claim && !rule.claim(canonical(after[rule.value]))) continue;
     const mark = unitPrint(rule, after);
     out = entry.path.length
       ? editAt(out, entry.path, (parent, last) => {
