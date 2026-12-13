@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Membuat "Review Pack" (ZIP) dari hasil generate Webjoz. Panduan: USAGE.md
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { buildFullContent } from "../../lib/build-full-content.ts";
@@ -14,6 +16,8 @@ const args = Object.fromEntries(process.argv.slice(2).join(" ").split("--").filt
 
 const API = (process.env.API_URL || "http://localhost:8080").replace(/\/$/, "");
 const WEB = (process.env.WEB_URL || "http://localhost:3000").replace(/\/$/, "");
+const API_DIR = path.resolve(HERE, "../../../api");
+const useMock = Boolean(args.mock);
 const FAKE_SITE_ID = 999999; // tidak pernah disimpan; respons API-nya dipalsukan di browser
 const VIEWPORTS = [
   { name: "desktop", width: 1366, height: 768, slice: 1800 },
@@ -21,7 +25,7 @@ const VIEWPORTS = [
 ];
 const SOURCE = { 1: "ai", 2: "mock", 3: "partial" };
 
-if (/api\.webjoz\.com/.test(API) && !args["allow-prod"]) {
+if (!useMock && /api\.webjoz\.com/.test(API) && !args["allow-prod"]) {
   console.error("API_URL mengarah ke produksi. Pakai lokal/staging, atau tambahkan --allow-prod.");
   process.exit(1);
 }
@@ -33,7 +37,7 @@ if (!cases.length) { console.error("Tidak ada kasus yang cocok."); process.exit(
 
 const tag = args.only ? "custom" : `batch${args.batch || 1}`;
 const stamp = new Date().toLocaleDateString("sv-SE"); // tanggal lokal YYYY-MM-DD
-const run = String(args.run || `${stamp}-${tag}`);
+const run = String(args.run || `${stamp}-${useMock ? "mock" : tag}`);
 const outRoot = path.resolve(HERE, "../../review-packs");
 const work = path.join(outRoot, run);
 const cacheDir = path.join(outRoot, ".cache", run);
@@ -43,8 +47,83 @@ if (args.fresh) for (const f of fs.readdirSync(cacheDir)) fs.rmSync(path.join(ca
 
 const writeJson = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
 
-async function post(route, body) {
-  const res = await fetch(API + route, {
+// --mock: API sementara dengan AI_PROVIDER=mock, supaya mockengine bisa direview
+// tanpa token AI dan tanpa mengubah API yang sedang jalan di :8080. Satu instance
+// per kasus: rate limit preview (10/jam/IP) disimpan in-memory, jadi instance baru
+// selalu bersih dan batch besar tidak pernah kena 429.
+const mockLog = path.join(cacheDir, "mock-api.log");
+const cleanups = new Set();
+let cleanedUp = false;
+function cleanUp() {
+  if (cleanedUp) return;
+  cleanedUp = true;
+  for (const fn of cleanups) { try { fn(); } catch {} }
+  cleanups.clear();
+}
+process.on("exit", cleanUp);
+process.on("SIGINT", () => { cleanUp(); process.exit(130); });
+process.on("SIGTERM", () => { cleanUp(); process.exit(143); });
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.on("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const { port } = srv.address();
+      srv.close(() => resolve(port));
+    });
+  });
+}
+
+async function startMockApi() {
+  if (!fs.existsSync(path.join(API_DIR, "go.mod"))) {
+    throw new Error(`--mock butuh source API lokal; tidak ditemukan di ${API_DIR}.`);
+  }
+  const port = await freePort();
+  const url = `http://localhost:${port}`;
+  const logFd = fs.openSync(mockLog, "a");
+  const child = spawn("go", ["run", "./cmd/api"], {
+    cwd: API_DIR,
+    env: { ...process.env, PORT: String(port), AI_PROVIDER: "mock" },
+    stdio: ["ignore", logFd, logFd],
+    detached: true, // grup proses sendiri, supaya kill ikut mematikan binary hasil `go run`
+  });
+  fs.closeSync(logFd);
+  const kill = () => {
+    if (process.platform === "win32") {
+      // Windows tidak punya process group negatif; matikan pohon proses lewat taskkill.
+      try { spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }); } catch {}
+      return;
+    }
+    try { process.kill(-child.pid, "SIGTERM"); } catch {}
+  };
+  const stop = () => { kill(); cleanups.delete(stop); };
+  cleanups.add(stop);
+
+  await new Promise((resolve, reject) => {
+    child.once("spawn", resolve);
+    child.once("error", (e) => reject(new Error(`Gagal menjalankan "go run ./cmd/api": ${e.message}`)));
+  });
+
+  const deadline = Date.now() + 180_000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) {
+      stop();
+      throw new Error(`API mock berhenti (exit ${child.exitCode}); lihat ${mockLog}`);
+    }
+    try {
+      const res = await fetch(`${url}/health`, { signal: AbortSignal.timeout(1500) });
+      if (res.ok) return { url, stop };
+    } catch { /* belum siap */ }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  stop();
+  throw new Error(`API mock tidak siap setelah 180 detik; lihat ${mockLog}`);
+}
+
+async function post(route, body, base = API) {
+  const res = await fetch(base + route, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -66,30 +145,36 @@ async function generate(c) {
     const saved = JSON.parse(fs.readFileSync(cache, "utf8"));
     if (JSON.stringify(saved.input) === JSON.stringify(c)) return saved;
   }
-  const base = {
-    business_name: c.business_name, description: c.description, language: c.language,
-    purpose: c.purpose, entity: c.entity,
-  };
-  // Klasifikasi dicatat untuk menilai deteksi kategori, seperti yang dialami user di wizard.
-  let detected = null;
+  // Cache miss: dengan --mock, jalankan API mock khusus kasus ini.
+  const api = useMock ? await startMockApi() : { url: API, stop: () => {} };
   try {
-    const { description, ...rest } = base;
-    detected = await post("/ai/public/process-business-description", { ...rest, raw_text: description });
-  } catch (e) {
-    detected = { error: e.message };
+    const base = {
+      business_name: c.business_name, description: c.description, language: c.language,
+      purpose: c.purpose, entity: c.entity,
+    };
+    // Klasifikasi dicatat untuk menilai deteksi kategori, seperti yang dialami user di wizard.
+    let detected = null;
+    try {
+      const { description, ...rest } = base;
+      detected = await post("/ai/public/process-business-description", { ...rest, raw_text: description }, api.url);
+    } catch (e) {
+      detected = { error: e.message };
+    }
+    const request = {
+      ...base,
+      industry_id: c.industry_id || (c.industry_custom ? "" : detected?.industry_id || ""),
+      industry_custom: c.industry_custom || (c.industry_id ? "" : detected?.industry_custom || ""),
+      archetype: c.industry_id || c.industry_custom ? "" : detected?.archetype || "",
+      whatsapp: "6281200000000",
+    };
+    const started = Date.now();
+    const response = await post("/ai/public/generate-preview", request, api.url);
+    const saved = { input: c, detected, request, response, duration_ms: Date.now() - started };
+    writeJson(cache, saved);
+    return saved;
+  } finally {
+    api.stop();
   }
-  const request = {
-    ...base,
-    industry_id: c.industry_id || (c.industry_custom ? "" : detected?.industry_id || ""),
-    industry_custom: c.industry_custom || (c.industry_id ? "" : detected?.industry_custom || ""),
-    archetype: c.industry_id || c.industry_custom ? "" : detected?.archetype || "",
-    whatsapp: "6281200000000",
-  };
-  const started = Date.now();
-  const response = await post("/ai/public/generate-preview", request);
-  const saved = { input: c, detected, request, response, duration_ms: Date.now() - started };
-  writeJson(cache, saved);
-  return saved;
 }
 
 async function capture(browser, payload, dir, language) {
@@ -159,6 +244,7 @@ async function capture(browser, payload, dir, language) {
 }
 
 const browser = await chromium.launch();
+if (useMock) console.log(`--mock: API sementara (AI_PROVIDER=mock) dijalankan per kasus; ${API} tidak dipakai. Log: ${mockLog}`);
 const rows = [];
 let stopped = "";
 for (const [n, c] of cases.entries()) {
