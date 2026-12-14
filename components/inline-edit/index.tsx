@@ -924,11 +924,15 @@ export function InlineImage({
     collapseSheetForInlineEdit?.();
     setIsPickingRandom(true);
     try {
+      const industryQuery = imageCtx.industryId
+        ? imageCtx.industryId.replace(/^[^.]+\./, "").replace(/_/g, " ")
+        : undefined;
       const picked = await pickStockPhoto({
         siteId: imageCtx.siteId,
         archetype: imageCtx.archetype,
         section,
         field: fieldKey,
+        query: industryQuery,
         orientation,
         currentUrl: src ?? undefined,
       });
