@@ -385,7 +385,7 @@ export function GalleryAddTile({
 
   return (
     <div
-      className="group flex flex-col items-center justify-center gap-2 border border-dashed rounded-xl transition-all duration-200 cursor-pointer px-4 py-2.5 select-none min-h-[52px] self-start w-full max-w-[260px] md:opacity-0 md:hover:opacity-100 md:focus-within:opacity-100"
+      className="group flex flex-col items-center justify-center gap-2 border border-dashed rounded-xl transition-all duration-200 cursor-pointer px-4 py-2.5 select-none min-h-[52px] self-start w-full max-w-[260px] md:opacity-0 md:[section:hover_&]:opacity-100 md:focus-within:opacity-100"
       style={{
         ...style,
         aspectRatio: undefined,
