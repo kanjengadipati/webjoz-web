@@ -219,7 +219,12 @@ export default function TrackOrderPage() {
             <div className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700">
               <p className="font-semibold">Pesanan dibatalkan.</p>
               {payStatus === "paid" && <p className="mt-1">Pembayaran Anda sudah tercatat. Hubungi penjual untuk pengembalian dana.</p>}
-              {payStatus !== "paid" && payStatus !== "refunded" && <p className="mt-1">Jika waktu pembayaran (2 jam) habis, pesanan dibatalkan otomatis. Silakan pesan kembali.</p>}
+              {payStatus === "proof_submitted" && (
+                <p className="mt-1">Klaim transfer Anda belum diverifikasi penjual dalam 24 jam, sehingga pesanan dibatalkan otomatis. Jika Anda sudah transfer, hubungi penjual dengan bukti transfer.</p>
+              )}
+              {payStatus !== "paid" && payStatus !== "refunded" && payStatus !== "proof_submitted" && (
+                <p className="mt-1">Jika waktu pembayaran (2 jam) habis, pesanan dibatalkan otomatis. Silakan pesan kembali.</p>
+              )}
             </div>
           ) : (
             <ol className="space-y-3">
