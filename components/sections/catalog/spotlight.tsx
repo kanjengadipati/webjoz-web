@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Utensils, Image as ImageIcon } from "lucide-react";
-import { MenuCatalogCard, InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../../templates/shared";
+import { MenuCatalogCard, InlineText, InlineImage, ProductQuickView, toQuickViewItem, isPlaceholderPrice } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { SectionHeader } from "../section-header";
 import { AddToCartButton } from "@/components/cart";
@@ -60,6 +60,95 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
     addItem: isEN ? "Add Item" : "Tambah Item",
     empty: isEN ? "No products yet." : "Belum ada produk.",
   };
+
+  // Produk di luar blok unggulan, per kategori.
+  const remaining = categories.map((category, catIdx) => ({
+    category,
+    catIdx,
+    items: (category.items || [])
+      .map((item, itemIdx) => ({ item, itemIdx }))
+      .filter(({ itemIdx }) => !(catIdx === heroCatIdx && itemIdx === heroItemIdx)),
+  }));
+  // Bila tiap kategori tinggal 1 produk, satu grid bersama agar baris tidak kosong.
+  const filled = remaining.filter((g) => g.items.length > 0);
+  const merged = filled.length >= 2 && filled.every((g) => g.items.length === 1);
+
+  const categoryHeading = (catIdx: number, name: string) => (
+    <>
+      <InlineText
+        section="catalog"
+        fieldKey={"categories." + catIdx + ".name"}
+        value={name}
+        onUpdateField={onUpdateField}
+        isEditorMode={isEditorMode}
+        isSelected={isSelected}
+        collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+        onEditingStateChange={onEditingStateChange}
+        as="h3"
+        className="text-sm uppercase tracking-widest font-semibold"
+        style={{ color: "var(--dt-accent)", fontFamily: "var(--dt-heading-font)" }}
+      />
+      {isEditorMode && onDeleteCategory && (
+        <InlineDeleteButton compact onDelete={() => onDeleteCategory(catIdx)} title={isEN ? "Delete Category" : "Hapus Kategori"} />
+      )}
+    </>
+  );
+
+  const renderCard = (
+    category: (typeof categories)[number],
+    catIdx: number,
+    item: (typeof categories)[number]["items"][number],
+    itemIdx: number,
+  ) => (
+        <MenuCatalogCard
+          key={item.id || `${catIdx}_${itemIdx}`}
+          item={{
+            id: item.id || `cat-sp-${catIdx}-${itemIdx}`,
+            name: item.name,
+            price: item.price,
+            priceAmount: item.price_amount,
+            priceDisplay: item.price_display,
+            promoPriceAmount: item.promo_price_amount,
+            promoPriceDisplay: item.promo_price_display,
+            discountLabel: item.discount_label,
+            description: item.description,
+            category: category.name,
+            image_url: item.image_url,
+            image_urls: item.image_urls,
+            image_credit: item.image_credit,
+            badge: item.badge,
+            is_available: item.is_available,
+            variant_groups: item.variant_groups,
+            features: item.features,
+            maxFeatures: 2,
+            capacity: item.capacity,
+            tags: item.tags,
+            delivery_platforms: item.delivery_platforms,
+          }}
+          icon={Icon}
+          layout="grid"
+          styles={{
+            className: "group transition-all duration-300 flex flex-col h-full justify-between",
+            style: { background: "var(--dt-surface)", border: "1px solid var(--dt-border)", borderRadius: "var(--dt-radius)", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" },
+            image: { className: "w-full aspect-[4/5] object-cover transition-transform duration-500 group-hover:scale-105" },
+            placeholder: { className: "w-full aspect-[4/5] flex items-center justify-center", style: { background: "color-mix(in srgb, var(--dt-primary) 8%, transparent)" }, iconClassName: "w-12 h-12", iconStyle: { color: "color-mix(in srgb, var(--dt-primary) 30%, transparent)", opacity: 0.6 } },
+            content: { className: "p-4 flex flex-col flex-1 justify-between min-w-0" },
+            header: { className: "flex items-start justify-between gap-2 mb-2 min-w-0" },
+            title: { className: "font-bold text-sm leading-tight line-clamp-2", style: { color: "var(--dt-text)", fontFamily: "var(--dt-heading-font)" } },
+            description: { className: "text-xs leading-relaxed line-clamp-2", style: { color: "var(--dt-text-muted)" } },
+            price: { className: "shrink-0 text-xs font-bold px-2.5 py-1 rounded-full", style: { background: "color-mix(in srgb, var(--dt-primary) 12%, transparent)", color: "var(--dt-primary)" } },
+            button: { className: "mt-auto w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer transition-all duration-200 hover:brightness-110 hover:shadow-md", style: { background: "var(--dt-primary)", color: "var(--dt-primary-foreground)", border: "none" } },
+          }}
+          editSection="catalog"
+          pathBase={`categories.${catIdx}.items.${itemIdx}`}
+          onUpdateField={onUpdateField}
+          isEditorMode={isEditorMode}
+          isSelected={isSelected}
+          collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+          onEditingStateChange={onEditingStateChange}
+          onDelete={isEditorMode && onDeleteItem ? () => onDeleteItem(catIdx, itemIdx) : undefined}
+        />
+  );
 
   return (
     <section
@@ -129,7 +218,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
               onEditingStateChange={onEditingStateChange}
               as="span"
               className="text-xs uppercase tracking-widest font-semibold mb-2 block"
-              style={{ color: "var(--dt-accent)" }}
+              style={{ color: "rgba(255,255,255,0.85)" }}
             />
 
             <InlineText
@@ -188,7 +277,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
             </div>
 
             <div className="flex flex-wrap items-center gap-4 mt-6" onClick={(e) => e.stopPropagation()}>
-              {(heroItem.price || isEditorMode) && (
+              {(isEditorMode || !isPlaceholderPrice(heroItem.price_display || heroItem.price)) && (
                 <div className="flex flex-col">
                   {typeof heroItem.promo_price_amount === "number" && heroItem.promo_price_amount > 0 && (
                     <InlineText
@@ -272,91 +361,40 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
           <p className="text-center text-sm py-10" style={{ color: "var(--dt-text-muted)" }}>{labels.empty}</p>
         )}
 
-        {categories.map((category, catIdx) => {
-          const items = (category.items || [])
-            .map((item, itemIdx) => ({ item, itemIdx }))
-            .filter(({ itemIdx }) => !(catIdx === heroCatIdx && itemIdx === heroItemIdx));
-          if (items.length === 0 && !isEditorMode) return null;
-          return (
-            <div key={catIdx} className="mb-12">
-              <div className="flex items-center gap-2 mb-5 pb-2 border-b" style={{ borderColor: "var(--dt-border)" }}>
-                <InlineText
-                  section="catalog"
-                  fieldKey={"categories." + catIdx + ".name"}
-                  value={category.name ?? ""}
-                  onUpdateField={onUpdateField}
-                  isEditorMode={isEditorMode}
-                  isSelected={isSelected}
-                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                  onEditingStateChange={onEditingStateChange}
-                  as="h3"
-                  className="text-sm uppercase tracking-widest font-semibold"
-                  style={{ color: "var(--dt-accent)", fontFamily: "var(--dt-heading-font)" }}
-                />
-                {isEditorMode && onDeleteCategory && (
-                  <InlineDeleteButton compact onDelete={() => onDeleteCategory(catIdx)} title={isEN ? "Delete Category" : "Hapus Kategori"} />
-                )}
+        {merged ? (
+          <div className="flex flex-col gap-6 sm:grid sm:grid-cols-2 lg:grid-cols-3 mb-12">
+            {filled.map(({ category, catIdx, items }) => (
+              <div key={catIdx} className="flex flex-col">
+                <div className="flex items-center gap-2 mb-3 pb-2 border-b" style={{ borderColor: "var(--dt-border)" }}>
+                  {categoryHeading(catIdx, category.name ?? "")}
+                </div>
+                <div className="flex-1">{renderCard(category, catIdx, items[0].item, items[0].itemIdx)}</div>
               </div>
+            ))}
+            {isEditorMode && onAddItem && (
+              <InlineAddTile label={labels.addItem} variant="card" className="rounded-2xl" onClick={() => onAddItem(filled[0].catIdx)} />
+            )}
+          </div>
+        ) : (
+          remaining.map(({ category, catIdx, items }) => {
+            if (items.length === 0 && !isEditorMode) return null;
+            return (
+              <div key={catIdx} className="mb-12">
+                <div className="flex items-center gap-2 mb-5 pb-2 border-b" style={{ borderColor: "var(--dt-border)" }}>
+                  {categoryHeading(catIdx, category.name ?? "")}
+                </div>
 
-              <div className="flex flex-col gap-6 sm:grid sm:grid-cols-2 lg:grid-cols-3">
-                {items.map(({ item, itemIdx }) => (
-                  <MenuCatalogCard
-                    key={item.id || `${catIdx}_${itemIdx}`}
-                    item={{
-                      id: item.id || `cat-sp-${catIdx}-${itemIdx}`,
-                      name: item.name,
-                      price: item.price,
-                      priceAmount: item.price_amount,
-                      priceDisplay: item.price_display,
-                      promoPriceAmount: item.promo_price_amount,
-                      promoPriceDisplay: item.promo_price_display,
-                      discountLabel: item.discount_label,
-                      description: item.description,
-                      category: category.name,
-                      image_url: item.image_url,
-                      image_urls: item.image_urls,
-                      image_credit: item.image_credit,
-                      badge: item.badge,
-                      is_available: item.is_available,
-                      variant_groups: item.variant_groups,
-                      features: item.features,
-                      maxFeatures: 2,
-                      capacity: item.capacity,
-                      tags: item.tags,
-                      delivery_platforms: item.delivery_platforms,
-                    }}
-                    icon={Icon}
-                    layout="grid"
-                    styles={{
-                      className: "group transition-all duration-300 flex flex-col h-full justify-between",
-                      style: { background: "var(--dt-surface)", border: "1px solid var(--dt-border)", borderRadius: "var(--dt-radius)", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" },
-                      image: { className: "w-full aspect-[4/5] object-cover transition-transform duration-500 group-hover:scale-105" },
-                      placeholder: { className: "w-full aspect-[4/5] flex items-center justify-center", style: { background: "color-mix(in srgb, var(--dt-primary) 8%, transparent)" }, iconClassName: "w-12 h-12", iconStyle: { color: "color-mix(in srgb, var(--dt-primary) 30%, transparent)", opacity: 0.6 } },
-                      content: { className: "p-4 flex flex-col flex-1 justify-between min-w-0" },
-                      header: { className: "flex items-start justify-between gap-2 mb-2 min-w-0" },
-                      title: { className: "font-bold text-sm leading-tight line-clamp-2", style: { color: "var(--dt-text)", fontFamily: "var(--dt-heading-font)" } },
-                      description: { className: "text-xs leading-relaxed line-clamp-2", style: { color: "var(--dt-text-muted)" } },
-                      price: { className: "shrink-0 text-xs font-bold px-2.5 py-1 rounded-full", style: { background: "color-mix(in srgb, var(--dt-primary) 12%, transparent)", color: "var(--dt-primary)" } },
-                      button: { className: "mt-auto w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer transition-all duration-200 hover:brightness-110 hover:shadow-md", style: { background: "var(--dt-primary)", color: "var(--dt-primary-foreground)", border: "none" } },
-                    }}
-                    editSection="catalog"
-                    pathBase={`categories.${catIdx}.items.${itemIdx}`}
-                    onUpdateField={onUpdateField}
-                    isEditorMode={isEditorMode}
-                    isSelected={isSelected}
-                    collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                    onEditingStateChange={onEditingStateChange}
-                    onDelete={isEditorMode && onDeleteItem ? () => onDeleteItem(catIdx, itemIdx) : undefined}
-                  />
-                ))}
+                <div className="flex flex-col gap-6 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map(({ item, itemIdx }) => renderCard(category, catIdx, item, itemIdx))}
 
-                {isEditorMode && onAddItem && (
-                  <InlineAddTile label={labels.addItem} variant="card" className="rounded-2xl" onClick={() => onAddItem(catIdx)} />
-                )}
+                  {isEditorMode && onAddItem && (
+                    <InlineAddTile label={labels.addItem} variant="card" className="rounded-2xl" onClick={() => onAddItem(catIdx)} />
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
 
         {isEditorMode && onAddCategory && (
           <div className="flex justify-center mt-2">

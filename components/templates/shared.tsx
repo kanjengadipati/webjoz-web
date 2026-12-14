@@ -1290,9 +1290,13 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
   const resolvedDesignVariant = testimonials?.variant || designVariant || "standard";
 
   const wrapperClasses = `py-20 px-5 sm:px-6 ${wrapperClass}`;
+  // Kurang dari 3 testimoni: kolom mengikuti jumlahnya dan berada di tengah.
+  const itemCount = testimonials?.items?.length ?? 0;
   const gridClass = variant === "compact" ? "grid grid-cols-1 md:grid-cols-2 gap-4" :
     variant === "carousel" ? "flex overflow-x-auto snap-x snap-mandatory gap-6 pb-4" :
-      "grid grid-cols-1 md:grid-cols-3 gap-6";
+      itemCount === 1 ? "grid grid-cols-1 gap-6 max-w-md mx-auto" :
+        itemCount === 2 ? "grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto" :
+          "grid grid-cols-1 md:grid-cols-3 gap-6";
   const eyebrowClasses = `text-xs font-bold uppercase tracking-widest block ${eyebrowClass}`;
   const titleClasses = `text-3xl md:text-4xl font-bold ${titleClass}`;
 
