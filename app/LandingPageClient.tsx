@@ -50,6 +50,37 @@ function MockupSkeleton() {
   );
 }
 
+function LazyTemplateShowcase({ onStart }: { onStart: (item?: DesignTokenLibraryItem) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || visible) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  return (
+    <div ref={ref}>
+      {visible ? <LandingTemplateShowcase onStart={onStart} /> : <ShowcaseSkeleton />}
+    </div>
+  );
+}
+
 function ShowcaseSkeleton() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse" aria-hidden>
@@ -617,7 +648,7 @@ export default function LandingPageClient() {
             </p>
           </div>
 
-          <LandingTemplateShowcase onStart={(item) => startWizard(item)} />
+          <LazyTemplateShowcase onStart={(item) => startWizard(item)} />
         </div>
       </section>
 
