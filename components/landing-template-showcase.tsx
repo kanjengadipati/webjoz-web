@@ -424,7 +424,8 @@ export function LandingTemplateShowcase({ onStart }: { onStart: (item: GalleryIt
     // critique, sisanya diisi token ber-score tinggi sebagai fallback.
     fetchDesignTokenLibrary(100).then((raw) => {
       if (cancelled) return;
-      setItems(buildCuratedGalleryItems(raw.length > 30 ? raw.slice(0, 30) : raw));
+      const maxItems = typeof window !== "undefined" && window.innerWidth < 640 ? 6 : 30;
+      setItems(buildCuratedGalleryItems(raw.length > maxItems ? raw.slice(0, maxItems) : raw));
     });
     return () => { cancelled = true; };
   }, []);
