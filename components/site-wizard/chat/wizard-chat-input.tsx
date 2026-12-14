@@ -308,6 +308,66 @@ export function WizardChatInput({
           ];
     }
     if (chat.sitePurpose === "business") {
+      if (chat.archetypeHint === "retail_catalog") {
+        if (chat.onlineOnly) {
+          return isEN
+            ? [
+                {
+                  label: "Online store description",
+                  text: "We sell BPOM-certified skincare & beauty products with nationwide shipping, COD available, and official warranty.",
+                },
+              ]
+            : [
+                {
+                  label: "Template deskripsi toko online",
+                  text: "Kami menjual produk skincare & kosmetik BPOM original, melayani pengiriman ke seluruh Indonesia, bisa COD, dan garansi produk asli.",
+                },
+              ];
+        }
+        return isEN
+          ? [
+              {
+                label: "Retail store description",
+                text: "We are a complete building materials & hardware store in Semarang, open daily 08:00–17:00 with ready stock and delivery.",
+              },
+            ]
+          : [
+              {
+                label: "Template deskripsi toko retail",
+                text: "Kami toko bahan bangunan & perlengkapan rumah di Semarang, buka setiap hari 08.00–17.00 dengan stok lengkap dan siap antar.",
+              },
+            ];
+      }
+      if (chat.archetypeHint === "booking_service") {
+        return isEN
+          ? [
+              {
+                label: "Service description",
+                text: "We provide home AC repair & maintenance in Jakarta with experienced technicians, transparent pricing, and service warranty.",
+              },
+            ]
+          : [
+              {
+                label: "Template deskripsi jasa",
+                text: "Kami melayani jasa servis & cuci AC panggilan area Jabodetabek dengan teknisi berpengalaman, harga transparan, dan bergaransi.",
+              },
+            ];
+      }
+      if (chat.archetypeHint === "lodging") {
+        return isEN
+          ? [
+              {
+                label: "Lodging description",
+                text: "Cozy family villa with private pool in Ubud, available for daily and weekly stays near popular attractions.",
+              },
+            ]
+          : [
+              {
+                label: "Template deskripsi penginapan",
+                text: "Villa keluarga nyaman dengan kolam renang pribadi di Jogja, tersedia sewa harian & mingguan dekat pusat wisata.",
+              },
+            ];
+      }
       return isEN
         ? [
             {
