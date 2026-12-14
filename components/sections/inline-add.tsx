@@ -2,6 +2,8 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useEditorChromeEnabled } from "./editor-chrome-context";
+import { useToast } from "@/components/toast-provider";
+import { useI18n } from "@/lib/i18n/context";
 
 const NANOID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
@@ -234,13 +236,17 @@ export function CategoryAddButton({
  */
 export function InlineDeleteButton({
   onDelete,
-  title = "Hapus item",
+  onUndo,
+  undoLabel,
+  title,
   className = "",
   compact = false,
   style,
   groupName,
 }: {
   onDelete: () => void;
+  onUndo?: () => void;
+  undoLabel?: string;
   title?: string;
   className?: string;
   compact?: boolean;
@@ -248,6 +254,10 @@ export function InlineDeleteButton({
   groupName?: "item";
 }) {
   const chromeEnabled = useEditorChromeEnabled();
+  const { pushToast } = useToast();
+  const { locale } = useI18n();
+  const resolvedTitle = title ?? (locale === "en" ? "Delete item" : "Hapus item");
+  const resolvedUndoLabel = undoLabel ?? (locale === "en" ? "Undo" : "Urungkan");
   if (!chromeEnabled) return null;
   return (
     <button
@@ -256,6 +266,13 @@ export function InlineDeleteButton({
         stop(e);
         e.preventDefault();
         onDelete();
+        if (onUndo) {
+          pushToast(resolvedTitle, "info", {
+            actionLabel: resolvedUndoLabel,
+            onAction: onUndo,
+            durationMs: 5000,
+          });
+        }
       }}
       onPointerDown={stop}
       onTouchStart={stop}
