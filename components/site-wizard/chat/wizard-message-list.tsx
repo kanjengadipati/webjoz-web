@@ -236,7 +236,12 @@ export function WizardMessageList({
                       <BusinessKindChipsWidget
                         key={m.id}
                         isLocked={isLocked}
-                        selectedKind={chat.onlineOnly === false ? "retail_catalog_physical" : chat.archetypeHint || null}
+                        selectedKind={
+                          chat.archetypeHint === "retail_catalog"
+                            // Draf lama tanpa pilihan online/retail: jangan tampil seolah "Toko Online" dipilih.
+                            ? chat.onlineOnly === false ? "retail_catalog_physical" : chat.onlineOnly === true ? "retail_catalog" : null
+                            : chat.archetypeHint || null
+                        }
                         chips={archetypeChipsForPurpose("business")}
                         t={t}
                         onSelect={(archetypeId) => !isLocked && chat.handleSelectBusinessKind(archetypeId)}

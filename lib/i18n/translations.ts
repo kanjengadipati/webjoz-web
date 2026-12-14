@@ -3667,6 +3667,7 @@ export interface Translations {
       purposeOther: string;
       businessKindPrompt: string;
       businessKindUnsure: string;
+      businessKindRetailPhysical: string;
       archetypeChip: {
         food_venue: string;
         retail_catalog: string;
@@ -8308,6 +8309,7 @@ export const translations: Record<Locale, Translations> = {
         purposeOther: "Lainnya",
         businessKindPrompt: "Usaha seperti apa yang Anda jalankan?",
         businessKindUnsure: "Belum yakin",
+        businessKindRetailPhysical: "Toko Retail",
         archetypeChip: {
           food_venue: "Makanan & Minuman",
           retail_catalog: "Toko Online",
@@ -13135,9 +13137,10 @@ export const translations: Record<Locale, Translations> = {
         purposeOther: "Other",
         businessKindPrompt: "What kind of business do you run?",
         businessKindUnsure: "Not sure yet",
+        businessKindRetailPhysical: "Physical Store",
         archetypeChip: {
           food_venue: "Food & Drink",
-          retail_catalog: "Sell Products",
+          retail_catalog: "Online Store",
           booking_service: "Services & Booking",
           lodging: "Lodging",
         },
