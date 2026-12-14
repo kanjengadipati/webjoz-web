@@ -101,17 +101,21 @@ export function useGalleryUpload({
     collapseSheetForInlineEdit?.();
     setIsPickingRandom(true);
     try {
+      const industryQuery = imageCtx.industryId
+        ? imageCtx.industryId.replace(/^[^.]+\./, "").replace(/_/g, " ")
+        : undefined;
       const picked = await pickStockPhoto({
         siteId: imageCtx.siteId,
         archetype: imageCtx.archetype,
         section: "gallery",
         field: "items",
+        query: industryQuery,
       });
       onUrl(picked.url);
     } finally {
       setIsPickingRandom(false);
     }
-  }, [collapseSheetForInlineEdit, onUrl, isPickingRandom, imageCtx.siteId, imageCtx.archetype]);
+  }, [collapseSheetForInlineEdit, onUrl, isPickingRandom, imageCtx.siteId, imageCtx.archetype, imageCtx.industryId]);
 
   const openUrlInput = useCallback((currentUrl?: string) => {
     collapseSheetForInlineEdit?.();
