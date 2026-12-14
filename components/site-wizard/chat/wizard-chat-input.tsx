@@ -32,6 +32,7 @@ interface WizardChatInputProps {
     chatStage: string;
     sitePurpose?: SitePurpose | null;
     portfolioGoal?: PortfolioGoal;
+    archetypeHint?: string;
     messages: { widget?: string }[];
   };
   isKeyboardOpen: boolean;
@@ -132,6 +133,50 @@ export function WizardChatInput({
           ];
     }
     if (chat.sitePurpose === "business") {
+      if (chat.archetypeHint === "food_venue") {
+        return isEN
+          ? [
+              "e.g. Specialty coffee shop in Jakarta, dine-in & takeaway",
+              "e.g. Authentic Nusantara restaurant & catering service",
+            ]
+          : [
+              "Cth: Kedai kopi spesialti di Jogja, dine-in & pesan antar",
+              "Cth: Warung makan masakan Nusantara & terima pesanan katering",
+            ];
+      }
+      if (chat.archetypeHint === "retail_catalog") {
+        return isEN
+          ? [
+              "e.g. Handmade leather shoes & bags, shipping nationwide",
+              "e.g. Official smartphone & gadget store with warranty",
+            ]
+          : [
+              "Cth: Toko sepatu & tas kulit handmade, kirim ke seluruh Indonesia",
+              "Cth: Toko gadget & aksesoris bergaransi resmi, bisa COD",
+            ];
+      }
+      if (chat.archetypeHint === "booking_service") {
+        return isEN
+          ? [
+              "e.g. Home AC repair & maintenance service in Jakarta",
+              "e.g. Bridal makeup artist (MUA) & wedding package",
+            ]
+          : [
+              "Cth: Jasa servis & cuci AC panggilan area Jabodetabek",
+              "Cth: Jasa rias pengantin (MUA) & paket pernikahan lengkap",
+            ];
+      }
+      if (chat.archetypeHint === "lodging") {
+        return isEN
+          ? [
+              "e.g. Private pool villa near Ubud, daily & weekly stay",
+              "e.g. Cozy guesthouse & homestay near city center",
+            ]
+          : [
+              "Cth: Villa keluarga dengan kolam renang pribadi di Ubud",
+              "Cth: Homestay nyaman dekat pusat kota, sewa harian & mingguan",
+            ];
+      }
       return isEN
         ? [
             "e.g. Specialty coffee shop in Jakarta, dine-in & wholesale beans",
@@ -155,7 +200,7 @@ export function WizardChatInput({
           "Contoh: Desainer UI/UX & ilustrator lepas berbasis di Jakarta",
           "Contoh: Jasa renovasi rumah & desain interior area Jabodetabek",
         ];
-  }, [locale, chat.sitePurpose, chat.portfolioGoal]);
+  }, [locale, chat.sitePurpose, chat.portfolioGoal, chat.archetypeHint]);
 
   const [isTemplateUntouched, setIsTemplateUntouched] = React.useState(false);
 
@@ -278,7 +323,7 @@ export function WizardChatInput({
             text: "Saya fokus di bidang desain kreatif, menawarkan jasa pembuatan logo & website untuk UMKM.",
           },
         ];
-  }, [locale, chat.sitePurpose, chat.portfolioGoal]);
+  }, [locale, chat.sitePurpose, chat.portfolioGoal, chat.archetypeHint]);
 
   const handleApplyTemplate = (templateText: string) => {
     chat.setInputValue(templateText);

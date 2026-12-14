@@ -8310,7 +8310,7 @@ export const translations: Record<Locale, Translations> = {
         businessKindUnsure: "Belum yakin",
         archetypeChip: {
           food_venue: "Makanan & Minuman",
-          retail_catalog: "Jual Produk",
+          retail_catalog: "Toko Online",
           booking_service: "Jasa & Layanan",
           lodging: "Penginapan",
         },

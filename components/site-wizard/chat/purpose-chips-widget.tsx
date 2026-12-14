@@ -63,8 +63,37 @@ export function PurposeChipsWidget({
   onSelect,
 }: PurposeChipsWidgetProps) {
   const [clickedPurpose, setClickedPurpose] = React.useState<SitePurpose | null>(null);
+  const [expanded, setExpanded] = React.useState(false);
   const locked = isLocked;
   const activeSelected = selectedPurpose ?? clickedPurpose;
+
+  if (activeSelected && !expanded) {
+    const selectedOpt = PURPOSE_OPTIONS.find((o) => o.value === activeSelected);
+    if (selectedOpt) {
+      const Icon = selectedOpt.icon;
+      return (
+        <div className="animate-in motion-reduce:animate-none fade-in duration-200 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={locked}
+            onClick={() => !locked && setExpanded(true)}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-full border border-white bg-white text-slate-950 px-3.5 py-2 text-[13px] font-semibold shadow-sm transition-all duration-200 focus:outline-none",
+              locked ? "cursor-default" : "cursor-pointer hover:bg-white/90"
+            )}
+          >
+            <Icon className="h-3.5 w-3.5 shrink-0" />
+            <span>{t(selectedOpt.labelKey, selectedOpt.fallback)}</span>
+            {!locked && (
+              <span className="text-[11px] font-medium text-slate-500 ml-0.5">
+                · {t("dashboard.wizard.changeChoice", "Ubah")}
+              </span>
+            )}
+          </button>
+        </div>
+      );
+    }
+  }
 
   return (
     <div className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300">
@@ -80,6 +109,7 @@ export function PurposeChipsWidget({
                 disabled={locked}
                 onClick={() => {
                   if (locked) return;
+                  setExpanded(false);
                   setClickedPurpose(opt.value);
                   onSelect(opt.value);
                 }}
@@ -189,6 +219,7 @@ export function BusinessKindChipsWidget({
   onSelect: (archetypeId: string) => void;
 }) {
   const [clicked, setClicked] = React.useState<string | null>(null);
+  const [expanded, setExpanded] = React.useState(false);
   const locked = isLocked;
   const active = clicked ?? selectedKind;
 
@@ -196,6 +227,34 @@ export function BusinessKindChipsWidget({
     ...chips.map((c) => ({ id: c.id, label: businessKindLabel(c, t), Icon: BUSINESS_KIND_ICONS[c.id] ?? Store })),
     { id: "", label: t("dashboard.wizard.businessKindUnsure", "Belum yakin"), Icon: HelpCircle },
   ];
+
+  if (active !== null && !expanded) {
+    const selectedOpt = options.find((o) => o.id === active);
+    if (selectedOpt) {
+      const { Icon, label } = selectedOpt;
+      return (
+        <div className="animate-in motion-reduce:animate-none fade-in duration-200 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={locked}
+            onClick={() => !locked && setExpanded(true)}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-full border border-white bg-white text-slate-950 px-3.5 py-2 text-[13px] font-semibold shadow-sm transition-all duration-200 focus:outline-none",
+              locked ? "cursor-default" : "cursor-pointer hover:bg-white/90"
+            )}
+          >
+            <Icon className="h-3.5 w-3.5 shrink-0" />
+            <span>{label}</span>
+            {!locked && (
+              <span className="text-[11px] font-medium text-slate-500 ml-0.5">
+                · {t("dashboard.wizard.changeChoice", "Ubah")}
+              </span>
+            )}
+          </button>
+        </div>
+      );
+    }
+  }
 
   return (
     <div
@@ -212,6 +271,7 @@ export function BusinessKindChipsWidget({
             disabled={locked}
             onClick={() => {
               if (locked) return;
+              setExpanded(false);
               setClicked(id);
               onSelect(id);
             }}
