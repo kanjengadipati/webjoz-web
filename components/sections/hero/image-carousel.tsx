@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowRight, ChevronLeft, ChevronRight, Plus, Trash2, Clock, Pause, Play } from "lucide-react";
+import { useToast } from "@/components/toast-provider";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import type { HeroVariantProps } from "./types";
 import { InlineText, InlineImage, HeroAccessory } from "../../templates/shared";
@@ -92,14 +93,37 @@ export default function HeroImageCarousel({
     setCurrentIndex(slides.length);
   };
 
+  const { pushToast } = useToast();
   const handleDeleteCurrentSlide = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (slides.length <= 1) return;
     const slide = slideList[safeIndex];
     if (!slide) return;
     if (!onUpdateField) return;
+    const prevSlides = h.images ? [...h.images] : [];
+    const prevCredits = h.image_credits ? [...h.image_credits] : [];
+    const prevCaptions = h.image_captions ? [...h.image_captions] : [];
+    const prevHidden = h.image_hidden ? [...h.image_hidden] : [];
+    const prevImageUrl = h.image_url ?? "";
+    const prevCredit = h.image_credit ?? null;
+    const prevIdx = safeIndex;
     writeHeroPatch(onUpdateField, removeHeroSlide(h, slide.index));
     setCurrentIndex((prev) => (prev >= slides.length - 1 ? slides.length - 2 : prev));
+    pushToast(isEN ? "Slide deleted" : "Slide dihapus", "info", {
+      actionLabel: isEN ? "Undo" : "Urungkan",
+      durationMs: 5000,
+      onAction: () => {
+        writeHeroPatch(onUpdateField, {
+          images: prevSlides,
+          image_credits: prevCredits,
+          image_captions: prevCaptions,
+          image_hidden: prevHidden,
+          image_url: prevImageUrl,
+          image_credit: prevCredit,
+        });
+        setCurrentIndex(prevIdx);
+      },
+    });
   };
 
   const isEN = language === "en";
