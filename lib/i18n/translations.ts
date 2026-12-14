@@ -8311,7 +8311,7 @@ export const translations: Record<Locale, Translations> = {
         archetypeChip: {
           food_venue: "Makanan & Minuman",
           retail_catalog: "Jual Produk",
-          booking_service: "Jasa & Reservasi",
+          booking_service: "Jasa & Layanan",
           lodging: "Penginapan",
         },
         descriptionHintSubtype: "Bagus! Supaya lebih tepat, pilih jenis usaha Anda di bawah:",

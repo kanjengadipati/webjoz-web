@@ -124,9 +124,9 @@ export const ARCHETYPE_GROUPS: ArchetypeGroup[] = [
   {
     key: "jasa_reservasi",
     emoji: "🔧",
-    labelId: "Jasa & Reservasi",
+    labelId: "Jasa & Layanan",
     labelEn: "Services & Booking",
-    shortId: "Jasa & Reservasi",
+    shortId: "Jasa & Layanan",
     shortEn: "Services",
     archetypes: ["booking_service", "lodging", "destination"],
   },
