@@ -829,7 +829,7 @@ export function InlineImage({
     ...(imgFilter !== undefined ? { filter: imgFilter } : {}),
   };
 
-  const overlayPos = explicitOverlayPosition ?? (isBackground ? "top-right" : "center");
+  const overlayPos = explicitOverlayPosition ?? (isBackground ? (section === "hero" ? "bottom-right" : "top-right") : "center");
   const positionClasses = {
     center: "items-center justify-center p-4",
     "top-right": "items-start justify-end p-4 sm:p-6",

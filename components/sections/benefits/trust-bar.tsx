@@ -2,6 +2,7 @@
 import React from "react";
 import { ShieldCheck } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
+import { InlineIcon } from "@/components/inline-edit";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings } from "./benefits-strings";
 import type { TemplateProps, DesignToken } from "../../templates/types";
@@ -156,11 +157,13 @@ export default function BenefitsTrustBar({
                   boxShadow: "0 2px 8px color-mix(in srgb, var(--dt-primary) 8%, transparent)",
                 }}
               >
-                <DynamicIcon
-                  name={item.icon}
-                  defaultIcon={ShieldCheck}
-                  className="w-5 h-5"
-                />
+                <InlineIcon section="benefits" fieldKey={`items.${idx}.icon`} iconName={item.icon} onUpdateField={onUpdateField} isEditorMode={isEditorMode}>
+                  <DynamicIcon
+                    name={item.icon}
+                    defaultIcon={ShieldCheck}
+                    className="w-5 h-5"
+                  />
+                </InlineIcon>
               </div>
 
               {/* Content: Title & Short Reassuring Description */}
