@@ -385,11 +385,13 @@ export function GalleryAddTile({
 
   return (
     <div
-      className="group flex flex-col items-center justify-center gap-2 border border-dashed rounded-xl transition-all duration-200 cursor-pointer px-4 py-3 select-none min-h-[56px] md:opacity-20 md:hover:opacity-100 md:focus-within:opacity-100"
+      className="group flex flex-col items-center justify-center gap-2 border border-dashed rounded-xl transition-all duration-200 cursor-pointer px-4 py-2.5 select-none min-h-[52px] self-start w-full max-w-[260px] md:opacity-0 md:hover:opacity-100 md:focus-within:opacity-100"
       style={{
+        ...style,
+        aspectRatio: undefined,
+        height: "auto",
         borderColor: "color-mix(in srgb, var(--dt-primary, #6366f1) 30%, rgba(100, 116, 139, 0.3))",
         background: "color-mix(in srgb, var(--dt-primary, #6366f1) 3%, rgba(100, 116, 139, 0.02))",
-        ...style,
       }}
       onClick={(e) => { stop(e); openPicker(); }}
       onPointerDown={stop}
