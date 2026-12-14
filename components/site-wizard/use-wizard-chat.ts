@@ -117,8 +117,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   // terpisah dari `archetype` (hasil klasifikasi) karena `archetype` sengaja dikosongkan
   // setiap kali inferensi AI belum yakin. Deskripsi yang jelas boleh mengoreksinya.
   const [archetypeHint, setArchetypeHint] = useState("");
-  const [onlineOnly, setOnlineOnly] = useState(false);
-  const onlineOnlyRef = useRef(false);
+  const [onlineOnly, setOnlineOnly] = useState<boolean | null>(null);
+  const onlineOnlyRef = useRef<boolean | null>(null);
   const archetypeHintRef = useRef("");
   const [mood, setMood] = useState("");
   const [siteLanguage, setSiteLanguage] = useState<"id" | "en" | null>(null);
@@ -1265,7 +1265,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
     const isRetailPhysical = archetypeId === "retail_catalog_physical";
     const normalizedId = isRetailPhysical ? "retail_catalog" : archetypeId;
-    const isOnline = normalizedId === "retail_catalog" && !isRetailPhysical;
+    const isOnline = normalizedId === "retail_catalog" ? !isRetailPhysical : null;
     const hint = normalizedId && isKnownArchetype(normalizedId) ? normalizedId : "";
     // Klik ulang jenis usaha yang sama tidak boleh mengulang prompt deskripsi.
     if (kindChosenRef.current && archetypeHintRef.current === hint && onlineOnlyRef.current === isOnline) return;
@@ -1349,6 +1349,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       // Reset semua state downstream
       setArchetypeHint("");
       archetypeHintRef.current = "";
+      setOnlineOnly(null);
+      onlineOnlyRef.current = null;
       setPortfolioGoal("hire");
       portfolioGoalRef.current = "hire";
       setEntityState({ value: null, source: null });
@@ -1420,6 +1422,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     if (purpose === "business" && archetypeChipsForPurpose("business").length > 0) {
       setArchetypeHint("");
       archetypeHintRef.current = "";
+      setOnlineOnly(null);
+      onlineOnlyRef.current = null;
       setTimeout(() => {
         typeMessage(
           t("dashboard.wizard.businessKindPrompt", "Usaha seperti apa yang Anda jalankan?"),
@@ -2219,6 +2223,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       const restoredHint = snap.archetypeHint && isKnownArchetype(snap.archetypeHint) ? snap.archetypeHint : "";
       setArchetypeHint(restoredHint);
       archetypeHintRef.current = restoredHint;
+      const restoredOnline = typeof snap.onlineOnly === "boolean" ? snap.onlineOnly : null;
+      setOnlineOnly(restoredOnline);
+      onlineOnlyRef.current = restoredOnline;
     }
     sellingPointsRef.current = Array.isArray(snap.sellingPoints) ? snap.sellingPoints : [];
     taglineRef.current = snap.tagline ?? "";
@@ -2308,6 +2315,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setSitePurpose(null);
     setArchetypeHint("");
     archetypeHintRef.current = "";
+    setOnlineOnly(null);
+    onlineOnlyRef.current = null;
     setMood("");
     setBrandLogoUrlState(null);
     setBrandLogoPaletteState(null);

@@ -316,20 +316,22 @@ export default function BentoGrid({
                   </p>
                 </div>
               </div>
-              <a
-                href={mapsDirUrl(c)}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  padding: "0.375rem",
-                  borderRadius: "0.5rem",
-                  background: "color-mix(in srgb, var(--dt-primary) 8%, transparent)",
-                  color: "var(--dt-primary)",
-                  flexShrink: 0,
-                }}
-              >
-                <ExternalLink style={{ width: 14, height: 14 }} />
-              </a>
+              {c.address && (
+                <a
+                  href={mapsDirUrl(c)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    padding: "0.375rem",
+                    borderRadius: "0.5rem",
+                    background: "color-mix(in srgb, var(--dt-primary) 8%, transparent)",
+                    color: "var(--dt-primary)",
+                    flexShrink: 0,
+                  }}
+                >
+                  <ExternalLink style={{ width: 14, height: 14 }} />
+                </a>
+              )}
             </div>
           </div>
         )}

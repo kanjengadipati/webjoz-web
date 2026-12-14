@@ -34,6 +34,8 @@ export interface WizardResumeChat {
   suggestedIndustryId?: string;
   /** Archetype yang dipilih user lewat chip jenis usaha (petunjuk lunak, bukan hasil klasifikasi). */
   archetypeHint?: string;
+  /** Pilihan "Toko Online" (true) / "Toko Retail" (false); kosong bila tidak ditanya. */
+  onlineOnly?: boolean;
   // Brand logo & palette
   brandLogoUrl?: string | null;
   brandLogoPalette?: Record<string, string> | null;
@@ -152,6 +154,7 @@ export function loadWizardSnapshot(): WizardResumeSnapshot | null {
         archetypeHint: typeof parsed.chat.archetypeHint === "string" && parsed.chat.archetypeHint.trim()
           ? parsed.chat.archetypeHint.trim()
           : undefined,
+        onlineOnly: typeof parsed.chat.onlineOnly === "boolean" ? parsed.chat.onlineOnly : undefined,
         portfolioGoal: VALID_GOALS.includes(parsed.chat.portfolioGoal as PortfolioGoal)
           ? (parsed.chat.portfolioGoal as PortfolioGoal)
           : undefined,

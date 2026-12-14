@@ -236,7 +236,7 @@ export function WizardMessageList({
                       <BusinessKindChipsWidget
                         key={m.id}
                         isLocked={isLocked}
-                        selectedKind={chat.archetypeHint || null}
+                        selectedKind={chat.onlineOnly === false ? "retail_catalog_physical" : chat.archetypeHint || null}
                         chips={archetypeChipsForPurpose("business")}
                         t={t}
                         onSelect={(archetypeId) => !isLocked && chat.handleSelectBusinessKind(archetypeId)}

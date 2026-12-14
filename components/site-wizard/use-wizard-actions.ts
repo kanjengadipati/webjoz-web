@@ -298,14 +298,12 @@ export function useWizardActions({
             industry_custom: custom,
             industry_custom_ai: !iid && custom ? chat.aiIndustryCustom || undefined : undefined,
           }
-          : {
-              ...enrichGeneratePayloadV2({ business_type: safeBusinessType, business_sub_type: safeBusinessSubType }),
-              ...(chat.onlineOnlyRef.current ? { online_only: true } : {}),
-            };
+          : enrichGeneratePayloadV2({ business_type: safeBusinessType, business_sub_type: safeBusinessSubType });
         return {
           ...base,
           entity: ent || undefined,
           purpose: chat.sitePurposeRef.current || undefined,
+          online_only: chat.onlineOnlyRef.current ?? undefined,
         };
       })(),
       // Portfolio goal & owner facts are wizard-only and individual-only.
@@ -468,7 +466,7 @@ export function useWizardActions({
         const nextContact = { ...(nextContent.contact || {}) };
         if (whatsapp) nextContact.phone = whatsapp;
         if (extra?.email) nextContact.email = extra.email;
-        if (serviceArea) nextContact.address = serviceArea;
+        if (serviceArea) nextContact.service_area = serviceArea;
         nextContent.contact = nextContact;
         return { ...prev, content: nextContent };
       });

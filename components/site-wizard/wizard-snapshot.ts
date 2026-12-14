@@ -50,6 +50,7 @@ export function buildWizardSnapshot(args: {
       brandLogoThemeMode: chat.brandLogoThemeMode || undefined,
       sitePurpose: chat.sitePurpose || undefined,
       archetypeHint: chat.archetypeHint || undefined,
+      onlineOnly: chat.onlineOnly ?? undefined,
       portfolioGoal: chat.portfolioGoal || "hire",
       portfolioDetails: chat.portfolioDetails,
       portfolioDetailsConfirmed: chat.portfolioDetailsConfirmed,

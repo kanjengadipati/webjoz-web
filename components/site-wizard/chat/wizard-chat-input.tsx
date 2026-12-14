@@ -33,7 +33,7 @@ interface WizardChatInputProps {
     sitePurpose?: SitePurpose | null;
     portfolioGoal?: PortfolioGoal;
     archetypeHint?: string;
-    onlineOnly?: boolean;
+    onlineOnly?: boolean | null;
     messages: { widget?: string }[];
   };
   isKeyboardOpen: boolean;
