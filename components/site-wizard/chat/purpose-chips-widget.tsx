@@ -224,7 +224,16 @@ export function BusinessKindChipsWidget({
   const active = clicked ?? selectedKind;
 
   const options: { id: string; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
-    ...chips.map((c) => ({ id: c.id, label: businessKindLabel(c, t), Icon: BUSINESS_KIND_ICONS[c.id] ?? Store })),
+    ...chips.flatMap((c) => {
+      const base = { id: c.id, label: businessKindLabel(c, t), Icon: BUSINESS_KIND_ICONS[c.id] ?? Store };
+      if (c.id === "retail_catalog") {
+        return [
+          base,
+          { id: "retail_catalog_physical", label: t("dashboard.wizard.businessKindRetailPhysical", "Toko Retail"), Icon: Store },
+        ];
+      }
+      return [base];
+    }),
     { id: "", label: t("dashboard.wizard.businessKindUnsure", "Belum yakin"), Icon: HelpCircle },
   ];
 

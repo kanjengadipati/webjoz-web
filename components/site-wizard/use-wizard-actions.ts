@@ -298,7 +298,10 @@ export function useWizardActions({
             industry_custom: custom,
             industry_custom_ai: !iid && custom ? chat.aiIndustryCustom || undefined : undefined,
           }
-          : enrichGeneratePayloadV2({ business_type: safeBusinessType, business_sub_type: safeBusinessSubType });
+          : {
+              ...enrichGeneratePayloadV2({ business_type: safeBusinessType, business_sub_type: safeBusinessSubType }),
+              ...(chat.onlineOnlyRef.current ? { online_only: true } : {}),
+            };
         return {
           ...base,
           entity: ent || undefined,

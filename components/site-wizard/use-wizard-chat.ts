@@ -117,6 +117,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   // terpisah dari `archetype` (hasil klasifikasi) karena `archetype` sengaja dikosongkan
   // setiap kali inferensi AI belum yakin. Deskripsi yang jelas boleh mengoreksinya.
   const [archetypeHint, setArchetypeHint] = useState("");
+  const [onlineOnly, setOnlineOnly] = useState(false);
+  const onlineOnlyRef = useRef(false);
   const archetypeHintRef = useRef("");
   const [mood, setMood] = useState("");
   const [siteLanguage, setSiteLanguage] = useState<"id" | "en" | null>(null);
@@ -1261,9 +1263,14 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const handleSelectBusinessKind = (archetypeId: string) => {
     if (purposeLockRef.current) return;
 
-    const hint = archetypeId && isKnownArchetype(archetypeId) ? archetypeId : "";
+    const isRetailPhysical = archetypeId === "retail_catalog_physical";
+    const normalizedId = isRetailPhysical ? "retail_catalog" : archetypeId;
+    const isOnline = normalizedId === "retail_catalog" && !isRetailPhysical;
+    const hint = normalizedId && isKnownArchetype(normalizedId) ? normalizedId : "";
     // Klik ulang jenis usaha yang sama tidak boleh mengulang prompt deskripsi.
-    if (kindChosenRef.current && archetypeHintRef.current === hint) return;
+    if (kindChosenRef.current && archetypeHintRef.current === hint && onlineOnlyRef.current === isOnline) return;
+    setOnlineOnly(isOnline);
+    onlineOnlyRef.current = isOnline;
     purposeLockRef.current = true;
     kindChosenRef.current = true;
 
@@ -2426,6 +2433,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     handleSelectPurpose,
     archetypeHint,
     archetypeHintRef,
+    onlineOnly,
+    setOnlineOnly,
+    onlineOnlyRef,
     handleSelectBusinessKind,
     sellingPoints,
     setSellingPoints,

@@ -33,6 +33,7 @@ interface WizardChatInputProps {
     sitePurpose?: SitePurpose | null;
     portfolioGoal?: PortfolioGoal;
     archetypeHint?: string;
+    onlineOnly?: boolean;
     messages: { widget?: string }[];
   };
   isKeyboardOpen: boolean;
@@ -145,14 +146,25 @@ export function WizardChatInput({
             ];
       }
       if (chat.archetypeHint === "retail_catalog") {
+        if (chat.onlineOnly) {
+          return isEN
+            ? [
+                "e.g. Skincare & cosmetics store, nationwide shipping & COD",
+                "e.g. Handmade fashion & bags, order via WhatsApp & marketplace",
+              ]
+            : [
+                "Cth: Toko skincare & kosmetik BPOM, kirim seluruh Indonesia, bisa COD",
+                "Cth: Toko sepatu & tas handmade, order online seluruh Indonesia",
+              ];
+        }
         return isEN
           ? [
-              "e.g. Handmade leather shoes & bags, shipping nationwide",
-              "e.g. Official smartphone & gadget store with warranty",
+              "e.g. Building materials & hardware store in Jakarta, open daily",
+              "e.g. Official smartphone & gadget store with physical showroom",
             ]
           : [
-              "Cth: Toko sepatu & tas kulit handmade, kirim ke seluruh Indonesia",
-              "Cth: Toko gadget & aksesoris bergaransi resmi, bisa COD",
+              "Cth: Toko bahan bangunan lengkap di Semarang, buka 08.00–17.00",
+              "Cth: Toko gadget & aksesoris bergaransi resmi di Jogja",
             ];
       }
       if (chat.archetypeHint === "booking_service") {
@@ -200,7 +212,7 @@ export function WizardChatInput({
           "Contoh: Desainer UI/UX & ilustrator lepas berbasis di Jakarta",
           "Contoh: Jasa renovasi rumah & desain interior area Jabodetabek",
         ];
-  }, [locale, chat.sitePurpose, chat.portfolioGoal, chat.archetypeHint]);
+  }, [locale, chat.sitePurpose, chat.portfolioGoal, chat.archetypeHint, chat.onlineOnly]);
 
   const [isTemplateUntouched, setIsTemplateUntouched] = React.useState(false);
 
@@ -323,7 +335,7 @@ export function WizardChatInput({
             text: "Saya fokus di bidang desain kreatif, menawarkan jasa pembuatan logo & website untuk UMKM.",
           },
         ];
-  }, [locale, chat.sitePurpose, chat.portfolioGoal, chat.archetypeHint]);
+  }, [locale, chat.sitePurpose, chat.portfolioGoal, chat.archetypeHint, chat.onlineOnly]);
 
   const handleApplyTemplate = (templateText: string) => {
     chat.setInputValue(templateText);
