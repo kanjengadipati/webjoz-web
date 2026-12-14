@@ -20,6 +20,23 @@ interface Line {
   price: string;
 }
 
+/** An existing order being edited (items and discount only). */
+export interface EditableOrder {
+  id: number;
+  order_no: string;
+  site_id: number;
+  items: Array<{
+    base_id?: string;
+    id?: string;
+    name?: string;
+    qty?: number;
+    quantity?: number;
+    price_amount?: number | null;
+    custom?: boolean;
+    discount?: boolean;
+  }>;
+}
+
 export interface ManualOrderSite {
   id: number;
   name: string;
@@ -64,6 +81,7 @@ export function ManualOrderDialog({
   sites,
   fixedSiteId,
   locale,
+  editOrder,
   onClose,
   onCreated,
   onError,
@@ -72,13 +90,20 @@ export function ManualOrderDialog({
   tenantId: number;
   sites: ManualOrderSite[];
   fixedSiteId?: number;
+  /** When set the dialog edits this order's items instead of creating one. */
+  editOrder?: EditableOrder;
   locale: string;
   onClose: () => void;
   onCreated: (order: unknown) => void;
   onError: (message: string) => void;
 }) {
   const en = locale === "en";
-  const [siteId, setSiteId] = useState<number | null>(fixedSiteId ?? sites[0]?.id ?? null);
+  const editing = !!editOrder;
+  const [siteId, setSiteId] = useState<number | null>(editOrder?.site_id ?? fixedSiteId ?? sites[0]?.id ?? null);
+  const [discount, setDiscount] = useState(() => {
+    const d = editOrder?.items.find((i) => i.discount);
+    return d && typeof d.price_amount === "number" && d.price_amount < 0 ? String(-d.price_amount) : "";
+  });
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
   const [lines, setLines] = useState<Line[]>([newLine()]);
@@ -90,8 +115,9 @@ export function ManualOrderDialog({
   const [fee, setFee] = useState("");
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  const [prefilled, setPrefilled] = useState(!editOrder);
 
-  const effectiveSiteId = fixedSiteId ?? siteId;
+  const effectiveSiteId = editOrder?.site_id ?? fixedSiteId ?? siteId;
 
   useEffect(() => {
     if (!effectiveSiteId) return;
@@ -114,6 +140,24 @@ export function ManualOrderDialog({
 
   const byId = useMemo(() => new Map(catalog.map((c) => [c.id, c])), [catalog]);
 
+  // Edit mode: turn the stored items into form lines once the catalog is loaded.
+  useEffect(() => {
+    if (!editOrder || prefilled || loadingCatalog) return;
+    const next: Line[] = [];
+    for (const it of editOrder.items) {
+      if (it.discount) continue;
+      const qty = String(it.qty ?? it.quantity ?? 1);
+      const id = it.base_id || it.id || "";
+      if (!it.custom && id && byId.has(id)) {
+        next.push({ ...newLine(false), baseId: id, qty });
+      } else {
+        next.push({ ...newLine(true), name: it.name ?? "", qty, price: typeof it.price_amount === "number" ? String(it.price_amount) : "" });
+      }
+    }
+    setLines(next.length ? next : [newLine()]);
+    setPrefilled(true);
+  }, [editOrder, prefilled, loadingCatalog, byId]);
+
   const patchLine = (key: number, patch: Partial<Line>) =>
     setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)));
 
@@ -127,15 +171,22 @@ export function ManualOrderDialog({
     const price = byId.get(l.baseId)?.price;
     return price ? sum + price * q : sum;
   }, 0);
+  const discountNum = discount.trim() === "" ? 0 : Number(discount);
+  const discountValid = Number.isFinite(discountNum) && discountNum >= 0;
+  const previewTotal = Math.max(0, preview - (discountValid ? discountNum : 0));
   const feeNum = fee.trim() === "" ? null : Number(fee);
   const feeValid = feeNum == null || (Number.isFinite(feeNum) && feeNum >= 0 && feeNum <= 100_000_000);
 
   const submit = async () => {
     setFormError("");
     if (!effectiveSiteId) return setFormError(en ? "Choose a website" : "Pilih website");
-    if (name.trim().length < 2) return setFormError(en ? "Enter the buyer's name" : "Isi nama pembeli");
-    if (!phone.trim()) return setFormError(en ? "Enter the buyer's phone" : "Isi nomor telepon pembeli");
-    if (!feeValid) return setFormError(en ? "Invalid shipping fee" : "Ongkos kirim tidak valid");
+    if (!editing) {
+      if (name.trim().length < 2) return setFormError(en ? "Enter the buyer's name" : "Isi nama pembeli");
+      if (!phone.trim()) return setFormError(en ? "Enter the buyer's phone" : "Isi nomor telepon pembeli");
+      if (!feeValid) return setFormError(en ? "Invalid shipping fee" : "Ongkos kirim tidak valid");
+    } else if (!discountValid || !Number.isInteger(discountNum)) {
+      return setFormError(en ? "Discount must be a whole number" : "Diskon harus berupa bilangan bulat");
+    }
     const items = [];
     for (const l of lines) {
       const qty = Number(l.qty);
@@ -153,11 +204,11 @@ export function ManualOrderDialog({
     try {
       setSaving(true);
       const res = await request<unknown>(
-        "/orders/manual",
+        editing ? `/orders/${editOrder!.id}/items` : "/orders/manual",
         {
-          method: "POST",
+          method: editing ? "PATCH" : "POST",
           headers: { "X-Tenant-ID": String(tenantId) },
-          body: JSON.stringify({
+          body: JSON.stringify(editing ? { items, discount: discountNum } : {
             site_id: effectiveSiteId,
             customer_name: name.trim(),
             customer_phone: phone.trim(),
@@ -184,14 +235,16 @@ export function ManualOrderDialog({
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4" role="dialog" aria-modal="true">
       <div className="my-8 w-full max-w-2xl rounded-2xl border border-border bg-card p-5 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold">{en ? "Create order" : "Buat pesanan"}</h2>
+          <h2 className="text-lg font-bold">
+            {editing ? (en ? `Edit items · ${editOrder!.order_no}` : `Edit item · ${editOrder!.order_no}`) : (en ? "Create order" : "Buat pesanan")}
+          </h2>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 hover:bg-muted/50 cursor-pointer" aria-label="Close">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="space-y-4 text-sm">
-          {fixedSiteId == null && sites.length > 1 && (
+          {!editing && fixedSiteId == null && sites.length > 1 && (
             <label className="block">
               <span className="mb-1 block text-xs opacity-60">Website</span>
               <select
@@ -209,14 +262,18 @@ export function ManualOrderDialog({
             </label>
           )}
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder={en ? "Buyer name *" : "Nama pembeli *"} maxLength={255} />
-            <input className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={en ? "Phone / WhatsApp *" : "Telepon / WhatsApp *"} maxLength={50} inputMode="tel" />
-            <input className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" maxLength={255} type="email" />
-            <input className={inputCls} value={fee} onChange={(e) => setFee(e.target.value)} placeholder={en ? "Shipping fee (optional)" : "Ongkos kirim (opsional)"} inputMode="numeric" />
-          </div>
-          <textarea className={inputCls} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={en ? "Shipping address (leave empty for pickup)" : "Alamat pengiriman (kosongkan jika ambil di tempat)"} rows={2} maxLength={500} />
-          <textarea className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={en ? "Notes" : "Catatan"} rows={2} maxLength={2000} />
+          {!editing && (
+            <>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder={en ? "Buyer name *" : "Nama pembeli *"} maxLength={255} />
+                <input className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={en ? "Phone / WhatsApp *" : "Telepon / WhatsApp *"} maxLength={50} inputMode="tel" />
+                <input className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" maxLength={255} type="email" />
+                <input className={inputCls} value={fee} onChange={(e) => setFee(e.target.value)} placeholder={en ? "Shipping fee (optional)" : "Ongkos kirim (opsional)"} inputMode="numeric" />
+              </div>
+              <textarea className={inputCls} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={en ? "Shipping address (leave empty for pickup)" : "Alamat pengiriman (kosongkan jika ambil di tempat)"} rows={2} maxLength={500} />
+              <textarea className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={en ? "Notes" : "Catatan"} rows={2} maxLength={2000} />
+            </>
+          )}
 
           <div>
             <div className="mb-2 flex items-center justify-between">
@@ -272,10 +329,23 @@ export function ManualOrderDialog({
             </button>
           </div>
 
+          {editing && (
+            <label className="block">
+              <span className="mb-1 block text-xs opacity-60">{en ? "Discount (rupiah off the items total)" : "Diskon (rupiah, dipotong dari total item)"}</span>
+              <input className={inputCls} value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="numeric" placeholder="0" />
+            </label>
+          )}
           <div className="flex items-center justify-between border-t pt-3">
             <span className="text-xs opacity-60">{en ? "Estimated subtotal (final price is set by the server)" : "Perkiraan subtotal (harga final dihitung server)"}</span>
-            <strong>{fmtIDR(preview)}</strong>
+            <strong>{fmtIDR(editing ? previewTotal : preview)}</strong>
           </div>
+          {editing && (
+            <p className="text-xs opacity-60">
+              {en
+                ? "Stock is returned for the old items and reserved for the new ones. Shipping fee is unchanged."
+                : "Stok item lama dikembalikan dan stok item baru dipesan. Ongkos kirim tidak berubah."}
+            </p>
+          )}
           {formError && <p className="text-xs text-rose-600">{formError}</p>}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} className="rounded-lg border border-border px-3 py-2 text-sm cursor-pointer hover:bg-muted/50">
@@ -284,11 +354,11 @@ export function ManualOrderDialog({
             <button
               type="button"
               onClick={submit}
-              disabled={saving || !effectiveSiteId}
+              disabled={saving || !effectiveSiteId || !prefilled}
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50 cursor-pointer"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-              {en ? "Create order" : "Buat pesanan"}
+              {editing ? (en ? "Save changes" : "Simpan perubahan") : (en ? "Create order" : "Buat pesanan")}
             </button>
           </div>
         </div>

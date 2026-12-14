@@ -6,6 +6,8 @@ export interface DocItem {
   quantity?: number;
   price_display?: string | null;
   price_amount?: number | null;
+  /** A negative line added by an order edit; not a physical item. */
+  discount?: boolean;
 }
 
 export interface DocOrder {
@@ -142,6 +144,7 @@ export function buildInvoiceHtml(o: DocOrder, shopName: string): string {
 /** Packing slip: what to pack and where it goes. No prices, so it can go in the parcel. */
 export function buildPackingSlipHtml(o: DocOrder, shopName: string): string {
   const rows = o.items
+    .filter((it) => !it.discount)
     .map((it) => `<tr><td>☐</td><td>${escapeHtml(it.name ?? "Item")}</td><td class="r">${qtyOf(it)}</td></tr>`)
     .join("");
   const body = `

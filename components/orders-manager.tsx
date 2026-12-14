@@ -12,7 +12,7 @@ import {
 import { Badge, CustomSelect } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
-import { ManualOrderDialog } from "@/components/manual-order-dialog";
+import { ManualOrderDialog, type EditableOrder } from "@/components/manual-order-dialog";
 import { buildInvoiceHtml, buildPackingSlipHtml, buildWaMessage, buildWaUrl, printHtml, suggestWaKind } from "@/lib/order-docs";
 
 interface OrderItem {
@@ -21,6 +21,9 @@ interface OrderItem {
   qty?: number;
   price_display?: string | null;
   price_amount?: number | null;
+  base_id?: string;
+  custom?: boolean;
+  discount?: boolean;
 }
 
 interface Order {
@@ -451,6 +454,7 @@ export function OrdersManager({
   const [loadingMore, setLoadingMore] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<EditableOrder | null>(null);
   const [summary, setSummary] = useState<OrderSummary | null>(null);
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [refreshTick, setRefreshTick] = useState(0);
@@ -843,6 +847,11 @@ export function OrdersManager({
                 <button type="button" onClick={() => print(buildPackingSlipHtml(o, shop))} className={btn}>
                   <Printer className="w-3.5 h-3.5" /> Packing slip
                 </button>
+                {["new", "confirmed", "processing"].includes(o.status) && ["", "unpaid", "proof_submitted"].includes(o.payment_status ?? "") && (
+                  <button type="button" onClick={() => setEditTarget({ id: o.id, order_no: o.order_no, site_id: o.site_id, items: o.items })} className={btn}>
+                    <Save className="w-3.5 h-3.5" /> {locale === "en" ? "Edit items" : "Edit item"}
+                  </button>
+                )}
               </>
             );
           })()}
@@ -1150,6 +1159,27 @@ export function OrdersManager({
             setSummaryTick((n) => n + 1);
             const o = created as Order;
             if (o && typeof o.id === "number") openOrder(o);
+          }}
+        />
+      )}
+      {editTarget && token && activeTenantId && (
+        <ManualOrderDialog
+          token={token}
+          tenantId={activeTenantId}
+          sites={sites}
+          editOrder={editTarget}
+          locale={locale}
+          onClose={() => setEditTarget(null)}
+          onError={() => {}}
+          onCreated={(saved) => {
+            setEditTarget(null);
+            pushToast(locale === "en" ? "Order updated" : "Pesanan diperbarui", "success");
+            const updated = saved as Order;
+            if (updated && typeof updated.id === "number") {
+              setOrders((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+              if (activeOrder?.id === updated.id) setActiveOrder(updated);
+            }
+            setSummaryTick((n) => n + 1);
           }}
         />
       )}
