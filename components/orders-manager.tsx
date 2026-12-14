@@ -7,12 +7,13 @@ import { request } from "@/lib/api/client";
 import {
   Loader2, Search, RefreshCw, Copy, Check, ShoppingBag,
   Phone, Mail, MessageSquare, User, Clock, ArrowRight,
-  MapPin, Truck, Save, Download, Plus,
+  MapPin, Truck, Save, Download, Plus, Printer,
 } from "lucide-react";
 import { Badge, CustomSelect } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { ManualOrderDialog } from "@/components/manual-order-dialog";
+import { buildInvoiceHtml, buildPackingSlipHtml, buildWaMessage, buildWaUrl, printHtml, suggestWaKind } from "@/lib/order-docs";
 
 interface OrderItem {
   id?: string;
@@ -728,6 +729,37 @@ export function OrdersManager({
               className="w-36"
             />
           </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          {(() => {
+            const shop = resolveSiteName(o.site_id);
+            const trackUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/track/${encodeURIComponent(o.order_no)}`;
+            const wa = buildWaUrl(o.customer_phone, buildWaMessage(suggestWaKind(o), o, shop, trackUrl));
+            const btn = "inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium hover:bg-muted/50 cursor-pointer";
+            const print = (html: string) => {
+              if (!printHtml(html)) pushToast(locale === "en" ? "Allow pop-ups to print" : "Izinkan pop-up untuk mencetak", "error");
+            };
+            return (
+              <>
+                {wa ? (
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className={btn}>
+                    <MessageSquare className="w-3.5 h-3.5" /> {locale === "en" ? "WhatsApp buyer" : "Kirim WA ke pembeli"}
+                  </a>
+                ) : (
+                  <span className={`${btn} opacity-50 cursor-not-allowed`} title={locale === "en" ? "Phone number is not valid for WhatsApp" : "Nomor telepon tidak valid untuk WhatsApp"}>
+                    <MessageSquare className="w-3.5 h-3.5" /> {locale === "en" ? "WhatsApp buyer" : "Kirim WA ke pembeli"}
+                  </span>
+                )}
+                <button type="button" onClick={() => print(buildInvoiceHtml(o, shop))} className={btn}>
+                  <Printer className="w-3.5 h-3.5" /> Invoice
+                </button>
+                <button type="button" onClick={() => print(buildPackingSlipHtml(o, shop))} className={btn}>
+                  <Printer className="w-3.5 h-3.5" /> Packing slip
+                </button>
+              </>
+            );
+          })()}
         </div>
 
         <div className="space-y-3 mt-4">
