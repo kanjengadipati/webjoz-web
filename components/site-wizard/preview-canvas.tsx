@@ -214,7 +214,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
         )}
       </div>
       {isSwitchingTemplate && (
-        <div className="absolute inset-0 z-30 overflow-hidden bg-background/70 backdrop-blur-[2px]">
+        <div className="absolute inset-0 z-30 overflow-hidden bg-background">
           <Wireframe
             businessName={chat.businessName}
             businessType={chat.businessType}
