@@ -220,7 +220,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
             businessType={chat.businessType}
             businessSubType={chat.businessSubType}
             description={wireframeDescription}
-            chatStage="done"
+            chatStage="name"
             language={siteLang}
             logoUrl={chat.brandLogoUrl}
           />
