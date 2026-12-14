@@ -39,6 +39,9 @@ interface Order {
   payment_status?: string;
   payment_ref?: string;
   paid_at?: string | null;
+  refunded_at?: string | null;
+  refund_note?: string;
+  internal_note?: string;
   items: OrderItem[];
   subtotal?: number | null;
   shipping_fee?: number | null;
@@ -263,10 +266,11 @@ function PaymentEditor({
   order: Order;
   locale: string;
   saving: boolean;
-  onSave: (status: string, ref: string) => void;
+  onSave: (status: string, ref: string, refundNote?: string) => void;
 }) {
   const current = order.payment_status || "unpaid";
   const [ref, setRef] = useState(order.payment_ref ?? "");
+  const [refundNote, setRefundNote] = useState(order.refund_note ?? "");
   const label = (s: string) => (PAYMENT_META[s] ? (locale === "en" ? PAYMENT_META[s].en : PAYMENT_META[s].id) : s);
   const paidAt = order.paid_at ? new Date(order.paid_at).toLocaleString(locale === "en" ? "en-US" : "id-ID") : null;
 
@@ -279,6 +283,13 @@ function PaymentEditor({
         </span>
         {paidAt && <span className="text-xs opacity-60">{paidAt}</span>}
       </div>
+      {current === "refunded" && (
+        <p className="mb-2 text-xs opacity-70">
+          {locale === "en" ? "Refund recorded" : "Refund dicatat"}
+          {order.refunded_at ? ` · ${new Date(order.refunded_at).toLocaleString(locale === "en" ? "en-US" : "id-ID")}` : ""}
+          {order.refund_note ? ` · ${order.refund_note}` : ""}
+        </p>
+      )}
       <input
         value={ref}
         onChange={(e) => setRef(e.target.value)}
@@ -286,6 +297,15 @@ function PaymentEditor({
         placeholder={locale === "en" ? "Transfer reference / payer name" : "Referensi transfer / nama pengirim"}
         className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs"
       />
+      {current === "paid" && (
+        <input
+          value={refundNote}
+          onChange={(e) => setRefundNote(e.target.value)}
+          maxLength={500}
+          placeholder={locale === "en" ? "Refund note (how it was returned), optional" : "Catatan refund (cara pengembalian), opsional"}
+          className="mt-2 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs"
+        />
+      )}
       <div className="mt-2 flex flex-wrap gap-2">
         {current !== "paid" && (
           <button
@@ -311,13 +331,58 @@ function PaymentEditor({
           <button
             type="button"
             disabled={saving}
-            onClick={() => onSave("refunded", ref)}
+            onClick={() => onSave("refunded", ref, refundNote)}
             className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
           >
             {locale === "en" ? "Mark refunded" : "Tandai dikembalikan"}
           </button>
         )}
       </div>
+      {current === "paid" && (
+        <p className="mt-2 text-xs opacity-50">
+          {locale === "en"
+            ? "This only records the refund. Return the money yourself (bank transfer or the Midtrans dashboard)."
+            : "Ini hanya mencatat refund. Kembalikan uangnya sendiri (transfer bank atau dashboard Midtrans)."}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Private seller note on an order. Buyers never see it. */
+function InternalNoteEditor({
+  order,
+  locale,
+  saving,
+  onSave,
+}: {
+  order: Order;
+  locale: string;
+  saving: boolean;
+  onSave: (note: string) => void;
+}) {
+  const [note, setNote] = useState(order.internal_note ?? "");
+  const dirty = note.trim() !== (order.internal_note ?? "").trim();
+  return (
+    <div className="rounded-xl border border-border/70 p-3 text-sm">
+      <div className="text-xs opacity-50 mb-2">{locale === "en" ? "Internal note (only you can see this)" : "Catatan internal (hanya Anda yang melihat)"}</div>
+      <textarea
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        maxLength={2000}
+        rows={3}
+        placeholder={locale === "en" ? "e.g. buyer asked to ship after the 20th" : "mis. pembeli minta dikirim setelah tanggal 20"}
+        className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs"
+      />
+      <button
+        type="button"
+        onClick={() => onSave(note)}
+        disabled={saving || !dirty}
+        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50 cursor-pointer"
+      >
+        {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+        {locale === "en" ? "Save note" : "Simpan catatan"}
+      </button>
     </div>
   );
 }
@@ -595,14 +660,35 @@ export function OrdersManager({
     }
   };
 
-  const savePayment = async (o: Order, paymentStatus: string, ref: string) => {
+  const [noteSaving, setNoteSaving] = useState(false);
+  const saveNote = async (o: Order, note: string) => {
+    if (!token || !activeTenantId) return;
+    try {
+      setNoteSaving(true);
+      const res = await request<Order>(`/orders/${o.id}/note`, {
+        method: "PATCH",
+        headers: { "X-Tenant-ID": activeTenantId.toString() },
+        body: JSON.stringify({ note: note.trim() }),
+      }, token);
+      const updated = res.data;
+      setOrders((prev) => prev.map((x) => (x.id === o.id ? updated : x)));
+      if (activeOrder?.id === o.id) setActiveOrder(updated);
+      pushToast(locale === "en" ? "Note saved" : "Catatan disimpan", "success");
+    } catch (err) {
+      pushToast(errorMessage(err, locale === "en" ? "Failed to save note" : "Gagal menyimpan catatan"), "error");
+    } finally {
+      setNoteSaving(false);
+    }
+  };
+
+  const savePayment = async (o: Order, paymentStatus: string, ref: string, refundNote?: string) => {
     if (!token || !activeTenantId) return;
     try {
       setPaymentSaving(true);
       const res = await request<Order>(`/orders/${o.id}/payment`, {
         method: "PATCH",
         headers: { "X-Tenant-ID": activeTenantId.toString() },
-        body: JSON.stringify({ payment_status: paymentStatus, payment_ref: ref.trim() }),
+        body: JSON.stringify({ payment_status: paymentStatus, payment_ref: ref.trim(), refund_note: (refundNote ?? "").trim() }),
       }, token);
       const updated = res.data;
       setOrders((prev) => prev.map((x) => (x.id === o.id ? updated : x)));
@@ -806,7 +892,7 @@ export function OrdersManager({
             order={o}
             locale={locale}
             saving={paymentSaving}
-            onSave={(status, ref) => savePayment(o, status, ref)}
+            onSave={(status, ref, refundNote) => savePayment(o, status, ref, refundNote)}
           />
           <PaymentAttempts
             orderId={o.id}
@@ -814,6 +900,13 @@ export function OrdersManager({
             token={token}
             tenantId={activeTenantId}
             locale={locale}
+          />
+          <InternalNoteEditor
+            key={`note-${o.id}-${o.internal_note ?? ""}`}
+            order={o}
+            locale={locale}
+            saving={noteSaving}
+            onSave={(note) => saveNote(o, note)}
           />
           <ShippingFeeEditor
             key={`fee-${o.id}-${o.shipping_fee ?? "null"}`}
