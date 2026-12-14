@@ -385,10 +385,10 @@ export function GalleryAddTile({
 
   return (
     <div
-      className="group flex flex-col items-center justify-center gap-3 border-2 border-dashed transition-all duration-200 cursor-pointer p-5 select-none hover:shadow-md min-h-[180px]"
+      className="group flex flex-col items-center justify-center gap-2 border border-dashed rounded-xl transition-all duration-200 cursor-pointer px-4 py-3 select-none min-h-[56px] md:opacity-20 md:hover:opacity-100 md:focus-within:opacity-100"
       style={{
-        borderColor: "color-mix(in srgb, var(--dt-primary, #6366f1) 45%, rgba(100, 116, 139, 0.4))",
-        background: "color-mix(in srgb, var(--dt-primary, #6366f1) 6%, rgba(100, 116, 139, 0.04))",
+        borderColor: "color-mix(in srgb, var(--dt-primary, #6366f1) 30%, rgba(100, 116, 139, 0.3))",
+        background: "color-mix(in srgb, var(--dt-primary, #6366f1) 3%, rgba(100, 116, 139, 0.02))",
         ...style,
       }}
       onClick={(e) => { stop(e); openPicker(); }}
@@ -398,29 +398,30 @@ export function GalleryAddTile({
       <input type="file" ref={fileInputRef} accept="image/*" onChange={handleFile} className="hidden" />
       {cropModal}
 
-      {/* Prominent Plus Icon Circle */}
-      <div
-        className="flex items-center justify-center w-12 h-12 rounded-full transition-transform duration-200 group-hover:scale-110 shadow-sm"
-        style={{
-          background: "color-mix(in srgb, var(--dt-primary, #6366f1) 18%, rgba(100, 116, 139, 0.12))",
-          color: "var(--dt-primary, #6366f1)",
-          border: "1px solid color-mix(in srgb, var(--dt-primary, #6366f1) 30%, transparent)",
-        }}
-      >
-        {uploading ? (
-          <Loader2 className="w-6 h-6 animate-spin" />
-        ) : (
-          <Plus className="w-6 h-6 stroke-[2.5]" />
-        )}
-      </div>
+      <div className="flex items-center gap-2">
+        <div
+          className="flex items-center justify-center w-7 h-7 rounded-full transition-transform duration-200 group-hover:scale-105"
+          style={{
+            background: "color-mix(in srgb, var(--dt-primary, #6366f1) 14%, rgba(100, 116, 139, 0.1))",
+            color: "var(--dt-primary, #6366f1)",
+            border: "1px solid color-mix(in srgb, var(--dt-primary, #6366f1) 25%, transparent)",
+          }}
+        >
+          {uploading ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+          )}
+        </div>
 
-      {/* Label */}
-      <span
-        className="text-xs font-bold tracking-wide"
-        style={{ color: "var(--dt-text, currentColor)" }}
-      >
-        Tambah Foto
-      </span>
+        {/* Label */}
+        <span
+          className="text-xs font-semibold tracking-wide"
+          style={{ color: "var(--dt-text, currentColor)" }}
+        >
+          Tambah Foto
+        </span>
+      </div>
 
       {/* Quick Action Chips or URL input */}
       {showUrlInput ? (
