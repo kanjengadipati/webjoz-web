@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Code, Star, ShoppingBag, Utensils, LayoutDashboard, SearchIcon, ClipboardList } from "lucide-react";
+import { FileText, Code, Star, ShoppingBag, Utensils, LayoutDashboard, SearchIcon, Globe } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { encodeSiteId } from "@/lib/sqids";
 
@@ -39,6 +39,7 @@ export function SiteSubNav({ siteId, compact, hasCatalog, hasMenu, className = "
     { href: "/integrations" as const, label: t("dashboard.sites.linkIntegrations"), icon: Code },
     { href: "/testimonials" as const, label: t("dashboard.sites.linkTestimonials"), icon: Star },
     { href: "/seo" as const, label: t("dashboard.sites.linkSeo"), icon: SearchIcon },
+    { href: "/domain" as const, label: t("dashboard.sites.linkDomain", "Domain"), icon: Globe },
   ];
 
   return (
