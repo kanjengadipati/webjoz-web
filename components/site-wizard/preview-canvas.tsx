@@ -120,6 +120,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
   };
 
   const templatePreview = TemplateComponent ? (
+    <React.Suspense fallback={null}>
     <PreviewErrorBoundary resetKey={`${liveTemplateId}-${regenCount}-${historyIndex}`}>
     <EditorChromeProvider value={previewState === "result"}>
     {/* eslint-disable-next-line react-hooks/static-components */}
@@ -139,6 +140,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
     />
     </EditorChromeProvider>
     </PreviewErrorBoundary>
+    </React.Suspense>
   ) : (
     <Wireframe
       businessName={chat.businessName}
