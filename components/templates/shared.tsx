@@ -2390,36 +2390,36 @@ function MenuCatalogCard({
     return (
       <div
         className={`relative group cursor-pointer flex flex-col overflow-hidden aspect-[3/4] ${className || ""}`}
-        style={{ borderRadius: "20px", ...style }}
+        style={{ borderRadius: "20px", border: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)", ...style }}
         onClick={() => setQuickViewOpen(true)}
       >
         {isEditorMode && onDelete && (
           <InlineDeleteButton onDelete={onDelete} className="absolute top-3 right-3 z-40" />
         )}
 
-        {/* Image area — fullbleed, fills upper ~60%; override any aspect-ratio class from cardStyles */}
-        <div className="relative flex-1 min-h-0 overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full">
+        {/* Image area — fullbleed, fills upper portion; sembunyikan badge kecil dari imageNode, render badge besar sendiri */}
+        <div className="relative flex-1 min-h-0 overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_.absolute.top-2\\.5.left-2\\.5]:!hidden">
           {imageNode}
-          {/* Badge top-left — pill with flame icon */}
+          {/* Badge pill besar — override badge kecil dari imageNode */}
           {!isOutOfStock && badge && (
             <span
-              className="absolute top-3 left-3 z-20 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider px-3 py-1.5 select-none"
-              style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", borderRadius: "999px", boxShadow: "0 2px 8px rgba(0,0,0,0.25)" }}
+              className="absolute top-3 left-3 z-30 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-3 py-1.5 select-none pointer-events-none"
+              style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", borderRadius: "999px", boxShadow: "0 2px 8px rgba(0,0,0,0.2)" }}
             >
-              🔥 <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".badge" : ""} value={badge ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+              🔥 {badge}
             </span>
           )}
           {isOutOfStock && (
-            <span className="absolute top-3 left-3 z-20 inline-flex items-center text-[11px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full select-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff" }}>
+            <span className="absolute top-3 left-3 z-30 inline-flex items-center text-[11px] font-black uppercase tracking-wide px-3 py-1.5 rounded-full select-none pointer-events-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff" }}>
               {t("dashboard.sitesKatalog.outOfStock", "Habis")}
             </span>
           )}
         </div>
 
-        {/* Bottom info panel — dark, solid */}
+        {/* Bottom info panel — surface color, teks terbaca */}
         <div
-          className="relative z-10 flex flex-col px-4 pt-4 pb-4 gap-3"
-          style={{ background: "rgba(15,15,20,0.96)" }}
+          className="relative z-10 flex flex-col px-4 pt-3.5 pb-4 gap-2.5"
+          style={{ background: "var(--dt-bg, #fff)", borderTop: "1px solid color-mix(in srgb, var(--dt-text) 8%, transparent)" }}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Product name */}
@@ -2432,7 +2432,7 @@ function MenuCatalogCard({
             isSelected={isSelected}
             as="h4"
             className="font-black leading-tight"
-            style={{ color: "#fff", fontSize: "1.2rem", fontFamily: "var(--dt-heading-font, inherit)" }}
+            style={{ color: "var(--dt-text)", fontSize: "1.2rem", fontFamily: "var(--dt-heading-font, inherit)" }}
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
             onEditingStateChange={onEditingStateChange}
           />
@@ -2463,11 +2463,11 @@ function MenuCatalogCard({
                   isSelected={isSelected}
                   as="span"
                   className="font-black text-lg leading-none"
-                  style={{ color: "#fff" }}
+                  style={{ color: "var(--dt-primary)" }}
                   collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                   onEditingStateChange={onEditingStateChange}
                 />
-                <span className="text-sm font-medium line-through" style={{ color: "rgba(255,255,255,0.4)" }}>{displayPrice}</span>
+                <span className="text-sm font-medium line-through" style={{ color: "color-mix(in srgb, var(--dt-text) 40%, transparent)" }}>{displayPrice}</span>
               </div>
             ) : (
               <InlineText
@@ -2480,7 +2480,7 @@ function MenuCatalogCard({
                 isSelected={isSelected}
                 as="span"
                 className="font-black text-lg leading-none"
-                style={{ color: "#fff" }}
+                style={{ color: "var(--dt-primary)" }}
                 collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                 onEditingStateChange={onEditingStateChange}
               />
@@ -2488,7 +2488,7 @@ function MenuCatalogCard({
           )}
 
           {/* Divider */}
-          <div style={{ height: 1, background: "rgba(255,255,255,0.1)" }} />
+          <div style={{ height: 1, background: "color-mix(in srgb, var(--dt-text) 10%, transparent)" }} />
 
           {/* CTA Button */}
           <AddToCartButton
