@@ -31,13 +31,23 @@ export interface GalleryStaticStrings {
   slideCounter: string;
   // Empty/fallback
   emptyStateTitle: string;
+  // Additional gallery strings
+  galleryImage: string;
+  addCaptionPlaceholder: string;
+  previous: string;
+  slideLabel: string;
+  videoDialog: string;
 }
 
 const ID: GalleryStaticStrings = {
   prev: "Sebelumnya",
   next: "Berikutnya",
   close: "Tutup",
-  story: "Story",
+  galleryImage: "Gallery image",
+  addCaptionPlaceholder: "Tambah caption...",
+  previous: "Sebelumnya",
+  slideLabel: "Slide ${idx+1} of ${n}",
+  videoDialog: "Video player",
   addImage: "Unggah",
   addCaption: "Tambah caption...",
   addNarasi: "Tambah narasi...",
@@ -49,12 +59,17 @@ const ID: GalleryStaticStrings = {
   previewImage: "Preview gambar",
   slideCounter: "Slide ${idx+1} of ${n}",
   emptyStateTitle: "Gallery image",
-};
+}
 
 const EN: GalleryStaticStrings = {
   prev: "Previous",
   next: "Next",
   close: "Close",
+  galleryImage: "Gallery image",
+  addCaptionPlaceholder: "Add caption...",
+  previous: "Previous",
+  slideLabel: "Slide ${idx+1} of ${n}",
+  videoDialog: "Video player",
   addImage: "Upload",
   addCaption: "Add caption...",
   addNarasi: "Add narrative...",
@@ -62,12 +77,11 @@ const EN: GalleryStaticStrings = {
   photoCredit: "Credit: ...",
   photoCreditPlaceholder: "https://... (photo URL)",
   urlPlaceholder: "Enter photo URL",
-  story: "Story",
   video: "Video",
   previewImage: "Preview image",
   slideCounter: "Slide ${idx+1} of ${n}",
   emptyStateTitle: "Gallery image",
-};
+}
 
 export function galleryStrings(language?: "id" | "en"): GalleryStaticStrings {
   return language === "en" ? EN : ID;

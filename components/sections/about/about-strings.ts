@@ -36,6 +36,20 @@ export interface AboutStaticStrings {
   addLabelPlaceholder: string;
   addTimelineMilestone: string;
   journeyEyebrow: string;
+  // Brand manifesto specific
+  manifestoCta: string;
+  manifestoEyebrow: string;
+  // Founder spotlight specific
+  founderFallback: string;
+  founderRolePlaceholder: string;
+  fullProfile: string;
+  directConnect: string;
+  // Milestone showcase specific
+  yearPlaceholder: string;
+  addMilestone: string;
+  // Team grid specific
+  teamEyebrow: string;
+  addTeamMember: string;
   // About CTA labels
   learnMore: string;
   contactUs: string;
@@ -79,6 +93,24 @@ const ID: AboutStaticStrings = {
   addLabelPlaceholder: "Tambah label...",
   addTimelineMilestone: "Tambah milestone...",
   journeyEyebrow: "Perjalanan Kami",
+
+  // Brand manifesto specific
+  manifestoCta: "Lebih Lanjut",
+  manifestoEyebrow: "Tentang Kami",
+
+  // Founder spotlight specific
+  founderFallback: "Founder & Pemilik",
+  founderRolePlaceholder: "Founder & CEO",
+  fullProfile: "Profil Lengkap",
+  directConnect: "Terhubung Langsung",
+
+  // Milestone showcase specific
+  yearPlaceholder: "Tahun...",
+  addMilestone: "Tambah Milestone",
+
+  // Team grid specific
+  teamEyebrow: "Tim Kami",
+  addTeamMember: "Tambah Anggota",
 
   // About CTA labels
   learnMore: "Pelajari Lebih Lanjut",
@@ -125,6 +157,24 @@ const EN: AboutStaticStrings = {
   addLabelPlaceholder: "Add label...",
   addTimelineMilestone: "Add milestone...",
   journeyEyebrow: "Our Journey",
+
+  // Brand manifesto specific
+  manifestoCta: "Learn More",
+  manifestoEyebrow: "About",
+
+  // Founder spotlight specific
+  founderFallback: "Founder & Owner",
+  founderRolePlaceholder: "Founder & CEO",
+  fullProfile: "Full Profile",
+  directConnect: "Connect Directly",
+
+  // Milestone showcase specific
+  yearPlaceholder: "Year...",
+  addMilestone: "Add Milestone",
+
+  // Team grid specific
+  teamEyebrow: "Skills",
+  addTeamMember: "Add Team Member",
 
   // About CTA labels
   learnMore: "Learn More",

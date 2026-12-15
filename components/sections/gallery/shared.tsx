@@ -86,7 +86,7 @@ export function useGalleryUpload({
         setUploading(false);
       }
     },
-    [onUrl, deferUpload, pushToast, t]
+    [onUrl, deferUpload, pushToast]
   );
 
   const handleFile = useCallback(
@@ -255,7 +255,7 @@ export function GalleryTileOverlay({
                 cancelUrl();
               }
             }}
-            placeholder={L.photoUrlPlaceholder}
+            placeholder={L.urlPlaceholder}
             className="flex-1 bg-transparent text-white text-xs px-1 py-1 focus:outline-none placeholder:text-slate-400 min-w-0"
             autoFocus
           />
@@ -264,7 +264,7 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); submitUrl(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={L.saveUrl}
+            title={L.urlPlaceholder}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shrink-0 transition-colors active:scale-95 cursor-pointer shadow-sm"
           >
             <Check className="w-3.5 h-3.5" />
@@ -274,7 +274,7 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); cancelUrl(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={L.cancel}
+            title={L.close}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white shrink-0 transition-colors active:scale-95 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
@@ -291,15 +291,15 @@ export function GalleryTileOverlay({
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-900/90 text-white text-[11px] font-semibold shadow-xl border border-white/20 hover:bg-slate-950 active:scale-95 transition-all cursor-pointer disabled:opacity-50 backdrop-blur-sm"
           >
             {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <Camera className="w-3.5 h-3.5 text-white" />}
-            <span>{L.changePhoto}</span>
+            <span>{L.replaceRandom}</span>
           </button>
           <button
             type="button"
             onClick={(e) => { stop(e); random(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={L.replaceRandomPhotoUnsplash}
-            aria-label={L.replaceRandomPhoto}
+            title={L.replaceRandom}
+            aria-label={L.replaceRandom}
             className="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900/90 text-amber-300 hover:text-amber-200 shadow-xl border border-white/20 hover:bg-slate-950 active:scale-95 transition-all cursor-pointer backdrop-blur-sm"
           >
             <SparkleIcon className="w-3.5 h-3.5 text-amber-300" />
@@ -309,8 +309,8 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); openUrlInput(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={L.enterPhotoUrl}
-            aria-label={L.enterPhotoUrl}
+            title={L.urlPlaceholder}
+            aria-label={L.urlPlaceholder}
             className="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900/90 text-white/90 hover:text-white shadow-xl border border-white/20 hover:bg-slate-950 active:scale-95 transition-all cursor-pointer backdrop-blur-sm"
           >
             <Link2 className="w-3.5 h-3.5" />
@@ -325,8 +325,8 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); onMove?.(idx, -1); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={L.moveLeft}
-            aria-label={L.moveLeft}
+            title={L.prev}
+            aria-label={L.prev}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-colors cursor-pointer disabled:opacity-30"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
@@ -336,8 +336,8 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); onRemove?.(idx); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={L.deletePhoto}
-            aria-label={L.deletePhoto}
+            title={L.prev}
+            aria-label={L.prev}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-rose-500/80 text-white hover:bg-rose-500 transition-colors cursor-pointer"
           >
             <Trash2 className="w-3 h-3" />
@@ -348,8 +348,8 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); onMove?.(idx, 1); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={L.moveRight}
-            aria-label={L.moveRight}
+            title={L.next}
+            aria-label={L.next}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-colors cursor-pointer disabled:opacity-30"
           >
             <ChevronRight className="w-3.5 h-3.5" />
@@ -434,7 +434,7 @@ export function GalleryAddTile({
           className="text-xs font-semibold tracking-wide"
           style={{ color: "var(--dt-text, currentColor)" }}
         >
-          {L.addPhoto}
+          {L.addImage}
         </span>
       </div>
 
@@ -464,7 +464,7 @@ export function GalleryAddTile({
                 cancelUrl();
               }
             }}
-            placeholder={L.photoUrlPlaceholder}
+            placeholder={L.urlPlaceholder}
             className="flex-1 bg-transparent text-white text-xs px-1 py-1 focus:outline-none placeholder:text-slate-400 min-w-0"
             autoFocus
           />
@@ -473,7 +473,7 @@ export function GalleryAddTile({
             onClick={(e) => { stop(e); submitUrl(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={L.saveUrl}
+            title={L.urlPlaceholder}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shrink-0 transition-colors active:scale-95 cursor-pointer shadow-sm"
           >
             <Check className="w-3.5 h-3.5" />
@@ -483,7 +483,7 @@ export function GalleryAddTile({
             onClick={(e) => { stop(e); cancelUrl(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={L.cancel}
+            title={L.close}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white shrink-0 transition-colors active:scale-95 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
@@ -504,14 +504,14 @@ export function GalleryAddTile({
             }}
           >
             <Camera className="w-3.5 h-3.5" />
-            <span>{L.upload}</span>
+            <span>{L.addImage}</span>
           </button>
           <button
             type="button"
             onClick={(e) => { stop(e); openUrlInput(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={L.enterPhotoUrl}
+            title={L.urlPlaceholder}
             className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
             style={{
               background: "color-mix(in srgb, var(--dt-text, currentColor) 10%, rgba(100, 116, 139, 0.08))",
@@ -520,14 +520,14 @@ export function GalleryAddTile({
             }}
           >
             <Link2 className="w-3.5 h-3.5" />
-            <span>{L.url}</span>
+            <span>{L.urlPlaceholder}</span>
           </button>
           <button
             type="button"
             onClick={(e) => { stop(e); random(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={L.randomPhotoUnsplash}
+            title={L.replaceRandom}
             className="flex items-center justify-center w-7 h-6 rounded-full text-amber-500 sdark:text-amber-400 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
             style={{
               background: "color-mix(in srgb, var(--dt-text, currentColor) 10%, rgba(100, 116, 139, 0.08))",
@@ -601,7 +601,7 @@ export function GalleryAddButton({
               cancelUrl();
             }
           }}
-          placeholder={L.photoUrlPlaceholder}
+          placeholder={L.urlPlaceholder}
           className="flex-1 bg-transparent text-white text-xs px-1 py-1 focus:outline-none placeholder:text-slate-400 min-w-0"
           autoFocus
         />
@@ -610,7 +610,7 @@ export function GalleryAddButton({
           onClick={(e) => { stop(e); submitUrl(); }}
           onPointerDown={stop}
           onTouchStart={stop}
-          title={L.saveUrl}
+          title={L.urlPlaceholder}
           className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shrink-0 transition-colors active:scale-95 cursor-pointer shadow-sm"
         >
           <Check className="w-3.5 h-3.5" />
@@ -620,7 +620,7 @@ export function GalleryAddButton({
           onClick={(e) => { stop(e); cancelUrl(); }}
           onPointerDown={stop}
           onTouchStart={stop}
-          title={L.cancel}
+          title={L.close}
           className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white shrink-0 transition-colors active:scale-95 cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
@@ -648,7 +648,7 @@ export function GalleryAddButton({
       ) : (
         <Plus className="w-4 h-4 stroke-[2.5]" />
       )}
-      <span>{L.addPhoto}</span>
+      <span>{L.addImage}</span>
       <span
         className="w-px h-3.5"
         style={{ background: "color-mix(in srgb, var(--dt-primary, currentColor) 25%, transparent)" }}
@@ -658,8 +658,8 @@ export function GalleryAddButton({
         onClick={(e) => { stop(e); openUrlInput(); }}
         onPointerDown={stop}
         onTouchStart={stop}
-        title={L.enterPhotoUrl}
-        aria-label={L.enterPhotoUrl}
+        title={L.urlPlaceholder}
+        aria-label={L.urlPlaceholder}
         className="hover:opacity-80 transition-opacity cursor-pointer"
         style={{ color: "var(--dt-primary, currentColor)" }}
       >
@@ -701,7 +701,7 @@ export function GallerySectionHeader({
               section="gallery"
               fieldKey="eyebrow"
               value={gallery.eyebrow || ""}
-              placeholder={L.addEyebrowPlaceholder}
+              placeholder={""}
               onUpdateField={onUpdateField}
               isEditorMode={isEditorMode}
               isSelected={isSelected}
@@ -807,7 +807,7 @@ export function Lightbox({
             type="button"
             onClick={(e) => { e.stopPropagation(); prev(); }}
             className="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors cursor-pointer z-10"
-            aria-label={L.previous}
+            aria-label={L.prev}
           >
             <ChevronLeft className="w-8 h-8" />
           </button>
