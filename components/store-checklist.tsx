@@ -7,6 +7,7 @@ import { request } from "@/lib/api/client";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { encodeSiteId } from "@/lib/sqids";
+import { useI18n } from "@/lib/i18n/context";
 
 type Step = { key: string; label: string; hint: string; done: boolean; href?: string; optional?: boolean };
 
@@ -40,6 +41,7 @@ export function paymentsReady(content: any): boolean {
  * katalog; hilang otomatis saat semua langkah wajib selesai, atau bila ditutup.
  */
 export function StoreChecklist({ siteId }: { siteId: number }) {
+  const { t } = useI18n();
   const token = useAuthToken();
   const { activeTenantId, activeTenant } = useActiveTenant();
   const plan = activeTenant?.tenant?.plan;
@@ -86,37 +88,35 @@ export function StoreChecklist({ siteId }: { siteId: number }) {
     return [
       {
         key: "products",
-        label: "Tambah produk dengan harga",
-        hint: "Isi nama, foto, dan harga tiap produk. Isi stok agar pesanan tidak melebihi persediaan.",
+        label: t("dashboard.storeChecklist.products"),
+        hint: t("dashboard.storeChecklist.productsHint"),
         done: countSellableItems(content) > 0,
         href: `${base}/katalog`,
       },
       {
         key: "payments",
-        label: "Lengkapi pembayaran, ongkir, dan retur",
-        hint: "Isi nomor rekening atau QRIS, lalu cek teks pengiriman dan kebijakan retur. Isi awalnya contoh dan belum tampil di situs.",
+        label: t("dashboard.storeChecklist.payments"),
+        hint: t("dashboard.storeChecklist.paymentsHint"),
         done: paymentsReady(content),
         href: `${base}/katalog`,
       },
       {
         key: "gateway",
-        label: "Hubungkan Midtrans (opsional)",
-        hint: paid
-          ? "Pembeli bisa membayar otomatis dan status pesanan ikut terbarui."
-          : "Tersedia di paket berbayar. Tanpa ini pembeli transfer manual dan Anda memverifikasi bukti bayar.",
+        label: t("dashboard.storeChecklist.gateway"),
+        hint: paid ? t("dashboard.storeChecklist.gatewayHintPaid") : t("dashboard.storeChecklist.gatewayHintFree"),
         done: gatewayOn,
         href: `${base}/integrations`,
         optional: true,
       },
       {
         key: "order",
-        label: "Coba satu pesanan",
-        hint: "Pesan dari situs Anda sendiri dan pastikan muncul di Pesanan, lalu batalkan bila hanya uji coba.",
+        label: t("dashboard.storeChecklist.testOrder"),
+        hint: t("dashboard.storeChecklist.testOrderHint"),
         done: orders > 0,
         href: `${base}/orders`,
       },
     ];
-  }, [content, gatewayOn, orders, paid, siteId]);
+  }, [content, gatewayOn, orders, paid, siteId, t]);
 
   if (!loaded || dismissed) return null;
   // Situs tanpa katalog bukan toko: tidak perlu daftar ini.
@@ -127,15 +127,15 @@ export function StoreChecklist({ siteId }: { siteId: number }) {
   const doneCount = required.filter((s) => s.done).length;
 
   return (
-    <section className="rounded-xl border border-border bg-card p-4" aria-label="Checklist toko">
+    <section className="rounded-xl border border-border bg-card p-4" aria-label={t("dashboard.storeChecklist.aria")}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold">Siapkan toko Anda ({doneCount}/{required.length})</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Selesaikan langkah ini agar pembeli bisa memesan dan membayar.</p>
+          <h2 className="text-sm font-semibold">{t("dashboard.storeChecklist.title", undefined, { done: String(doneCount), total: String(required.length) })}</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">{t("dashboard.storeChecklist.subtitle")}</p>
         </div>
         <button
           type="button"
-          aria-label="Tutup checklist"
+          aria-label={t("dashboard.storeChecklist.close")}
           className="text-muted-foreground hover:text-foreground"
           onClick={() => {
             setDismissed(true);

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Loader2, Plus, Trash2, X } from "lucide-react";
 import { request } from "@/lib/api/client";
+import { useI18n } from "@/lib/i18n/context";
 
 interface CatalogItem {
   id: string;
@@ -97,6 +98,7 @@ export function ManualOrderDialog({
   onCreated: (order: unknown) => void;
   onError: (message: string) => void;
 }) {
+  const { t } = useI18n();
   const en = locale === "en";
   const editing = !!editOrder;
   const [siteId, setSiteId] = useState<number | null>(editOrder?.site_id ?? fixedSiteId ?? sites[0]?.id ?? null);
@@ -179,25 +181,25 @@ export function ManualOrderDialog({
 
   const submit = async () => {
     setFormError("");
-    if (!effectiveSiteId) return setFormError(en ? "Choose a website" : "Pilih website");
+    if (!effectiveSiteId) return setFormError(t("dashboard.manualOrder.chooseWebsite", "Pilih website"));
     if (!editing) {
-      if (name.trim().length < 2) return setFormError(en ? "Enter the buyer's name" : "Isi nama pembeli");
-      if (!phone.trim()) return setFormError(en ? "Enter the buyer's phone" : "Isi nomor telepon pembeli");
-      if (!feeValid) return setFormError(en ? "Invalid shipping fee" : "Ongkos kirim tidak valid");
+      if (name.trim().length < 2) return setFormError(t("dashboard.manualOrder.buyerNameRequired", "Isi nama pembeli"));
+      if (!phone.trim()) return setFormError(t("dashboard.manualOrder.buyerPhoneRequired", "Isi nomor telepon pembeli"));
+      if (!feeValid) return setFormError(t("dashboard.manualOrder.invalidShipping", "Ongkos kirim tidak valid"));
     } else if (!discountValid || !Number.isInteger(discountNum)) {
-      return setFormError(en ? "Discount must be a whole number" : "Diskon harus berupa bilangan bulat");
+      return setFormError(t("dashboard.manualOrder.discountWhole", "Diskon harus berupa bilangan bulat"));
     }
     const items = [];
     for (const l of lines) {
       const qty = Number(l.qty);
-      if (!Number.isInteger(qty) || qty < 1 || qty > 10000) return setFormError(en ? "Quantity must be 1–10000" : "Jumlah harus 1–10000");
+      if (!Number.isInteger(qty) || qty < 1 || qty > 10000) return setFormError(t("dashboard.manualOrder.qtyRange", "Jumlah harus 1–10000"));
       if (l.custom) {
         const price = Number(l.price);
-        if (!l.name.trim()) return setFormError(en ? "Name the custom item" : "Isi nama item kustom");
-        if (l.price.trim() === "" || !Number.isInteger(price) || price < 0) return setFormError(en ? "Enter a valid price" : "Isi harga yang valid");
+        if (!l.name.trim()) return setFormError(t("dashboard.manualOrder.customNameRequired", "Isi nama item kustom"));
+        if (l.price.trim() === "" || !Number.isInteger(price) || price < 0) return setFormError(t("dashboard.manualOrder.invalidPrice", "Isi harga yang valid"));
         items.push({ custom: true, name: l.name.trim(), qty, price_amount: price });
       } else {
-        if (!l.baseId) return setFormError(en ? "Choose a product for every line" : "Pilih produk di setiap baris");
+        if (!l.baseId) return setFormError(t("dashboard.manualOrder.pickProductRequired", "Pilih produk di setiap baris"));
         items.push({ base_id: l.baseId, qty });
       }
     }
@@ -223,7 +225,7 @@ export function ManualOrderDialog({
       );
       onCreated(res.data);
     } catch (err) {
-      const msg = err instanceof Error && err.message ? err.message : en ? "Failed to create order" : "Gagal membuat pesanan";
+      const msg = err instanceof Error && err.message ? err.message : t("dashboard.manualOrder.failed", "Gagal membuat pesanan");
       setFormError(msg);
       onError(msg);
     } finally {
@@ -236,7 +238,7 @@ export function ManualOrderDialog({
       <div className="my-8 w-full max-w-2xl rounded-2xl border border-border bg-card p-5 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">
-            {editing ? (en ? `Edit items · ${editOrder!.order_no}` : `Edit item · ${editOrder!.order_no}`) : (en ? "Create order" : "Buat pesanan")}
+            {editing ? t("dashboard.manualOrder.editTitle", `Edit item · ${editOrder!.order_no}`, { orderNo: editOrder!.order_no }) : t("dashboard.manualOrder.createTitle", "Buat pesanan")}
           </h2>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 hover:bg-muted/50 cursor-pointer" aria-label="Close">
             <X className="h-4 w-4" />
@@ -268,10 +270,10 @@ export function ManualOrderDialog({
                 <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder={en ? "Buyer name *" : "Nama pembeli *"} maxLength={255} />
                 <input className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={en ? "Phone / WhatsApp *" : "Telepon / WhatsApp *"} maxLength={50} inputMode="tel" />
                 <input className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" maxLength={255} type="email" />
-                <input className={inputCls} value={fee} onChange={(e) => setFee(e.target.value)} placeholder={en ? "Shipping fee (optional)" : "Ongkos kirim (opsional)"} inputMode="numeric" />
+                <input className={inputCls} value={fee} onChange={(e) => setFee(e.target.value)} placeholder={t("dashboard.manualOrder.shippingFee", "Ongkos kirim (Rp)")} inputMode="numeric" />
               </div>
-              <textarea className={inputCls} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={en ? "Shipping address (leave empty for pickup)" : "Alamat pengiriman (kosongkan jika ambil di tempat)"} rows={2} maxLength={500} />
-              <textarea className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={en ? "Notes" : "Catatan"} rows={2} maxLength={2000} />
+              <textarea className={inputCls} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("dashboard.manualOrder.address", "Alamat pengiriman")} rows={2} maxLength={500} />
+              <textarea className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("dashboard.manualOrder.notes", "Catatan")} rows={2} maxLength={2000} />
             </>
           )}
 
@@ -285,7 +287,7 @@ export function ManualOrderDialog({
                 <div key={l.key} className="rounded-xl border border-border/70 p-2">
                   <div className="flex gap-2">
                     {l.custom ? (
-                      <input className={inputCls} value={l.name} onChange={(e) => patchLine(l.key, { name: e.target.value })} placeholder={en ? "Item name" : "Nama item"} maxLength={200} />
+                      <input className={inputCls} value={l.name} onChange={(e) => patchLine(l.key, { name: e.target.value })} placeholder={t("dashboard.manualOrder.itemName", "Nama item")} maxLength={200} />
                     ) : (
                       <select className={inputCls} value={l.baseId} onChange={(e) => patchLine(l.key, { baseId: e.target.value })}>
                         <option value="">{en ? "Choose product…" : "Pilih produk…"}</option>
@@ -331,7 +333,7 @@ export function ManualOrderDialog({
 
           {editing && (
             <label className="block">
-              <span className="mb-1 block text-xs opacity-60">{en ? "Discount (rupiah off the items total)" : "Diskon (rupiah, dipotong dari total item)"}</span>
+              <span className="mb-1 block text-xs opacity-60">{t("dashboard.manualOrder.discount", "Diskon (Rp)")}</span>
               <input className={inputCls} value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="numeric" placeholder="0" />
             </label>
           )}
@@ -349,7 +351,7 @@ export function ManualOrderDialog({
           {formError && <p className="text-xs text-rose-600">{formError}</p>}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} className="rounded-lg border border-border px-3 py-2 text-sm cursor-pointer hover:bg-muted/50">
-              {en ? "Cancel" : "Batal"}
+              {t("dashboard.manualOrder.cancel", "Batal")}
             </button>
             <button
               type="button"
@@ -358,7 +360,7 @@ export function ManualOrderDialog({
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50 cursor-pointer"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-              {editing ? (en ? "Save changes" : "Simpan perubahan") : (en ? "Create order" : "Buat pesanan")}
+              {editing ? t("dashboard.manualOrder.save", "Simpan") : t("dashboard.manualOrder.create", "Buat pesanan")}
             </button>
           </div>
         </div>

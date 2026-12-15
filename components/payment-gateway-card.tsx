@@ -7,6 +7,7 @@ import { request } from "@/lib/api/client";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { useToast } from "@/components/toast-provider";
+import { useI18n } from "@/lib/i18n/context";
 
 interface GatewayState {
   configured: boolean;
@@ -28,6 +29,7 @@ const INPUT = "w-full rounded-lg border border-border bg-background px-2.5 py-1.
  * only ever returns a masked hint.
  */
 export function PaymentGatewayCard({ siteId }: { siteId: number }) {
+  const { t } = useI18n();
   const token = useAuthToken();
   const { activeTenantId, activeTenant } = useActiveTenant();
   const { pushToast } = useToast();
@@ -77,7 +79,7 @@ export function PaymentGatewayCard({ siteId }: { siteId: number }) {
       if (g) apply(g);
       if (okMsg) pushToast(okMsg, "success");
     } catch (err: any) {
-      pushToast(err?.message || "Terjadi kesalahan", "error");
+      pushToast(err?.message || t("dashboard.paymentGateway.genericError", "Terjadi kesalahan"), "error");
     } finally {
       setBusy(null);
     }
@@ -98,36 +100,36 @@ export function PaymentGatewayCard({ siteId }: { siteId: number }) {
             token,
           )
         ).data,
-      "Pengaturan disimpan. Jalankan tes koneksi untuk mengaktifkan.",
+      t("dashboard.paymentGateway.saved", "Pengaturan disimpan. Jalankan tes koneksi untuk mengaktifkan."),
     );
 
   const test = () =>
-    call("test", async () => (await request<GatewayState>(`/sites/${siteId}/payment-gateway/test`, { method: "POST", headers }, token)).data, "Koneksi Midtrans berhasil");
+    call("test", async () => (await request<GatewayState>(`/sites/${siteId}/payment-gateway/test`, { method: "POST", headers }, token)).data, t("dashboard.paymentGateway.testOk", "Koneksi Midtrans berhasil"));
 
   const toggle = (enabled: boolean) =>
     call(
       "toggle",
       async () =>
         (await request<GatewayState>(`/sites/${siteId}/payment-gateway/enabled`, { method: "PATCH", headers, body: JSON.stringify({ enabled }) }, token)).data,
-      enabled ? "Pembayaran online diaktifkan" : "Pembayaran online dinonaktifkan",
+      enabled ? t("dashboard.paymentGateway.enabled", "Pembayaran online diaktifkan") : t("dashboard.paymentGateway.disabled", "Pembayaran online dinonaktifkan"),
     );
 
   const remove = () => {
-    if (typeof window !== "undefined" && !window.confirm("Putuskan Midtrans dan hapus server key tersimpan?")) return;
+    if (typeof window !== "undefined" && !window.confirm(t("dashboard.paymentGateway.disconnectConfirm", "Putuskan Midtrans dan hapus server key tersimpan?"))) return;
     call("delete", async () => {
       await request(`/sites/${siteId}/payment-gateway`, { method: "DELETE", headers }, token);
       const res = await request<GatewayState>(`/sites/${siteId}/payment-gateway`, { headers }, token);
       return res.data;
-    }, "Midtrans diputuskan");
+    }, t("dashboard.paymentGateway.disconnected", "Midtrans diputuskan"));
   };
 
   const copyWebhook = async () => {
     if (!state?.webhook_url) return;
     try {
       await navigator.clipboard.writeText(state.webhook_url);
-      pushToast("URL webhook disalin", "success");
+      pushToast(t("dashboard.paymentGateway.copied", "URL webhook disalin"), "success");
     } catch {
-      pushToast("Gagal menyalin, salin manual", "error");
+      pushToast(t("dashboard.paymentGateway.copyFailed", "Gagal menyalin, salin manual"), "error");
     }
   };
 
@@ -136,7 +138,7 @@ export function PaymentGatewayCard({ siteId }: { siteId: number }) {
       <CardHeader>
         <CardTitle className="text-sm font-bold flex items-center gap-2">
           <CreditCard className="w-5 h-5 text-primary" />
-          Pembayaran Online (Midtrans)
+          {t("dashboard.paymentGateway.title", "Pembayaran Online (Midtrans)")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -145,39 +147,39 @@ export function PaymentGatewayCard({ siteId }: { siteId: number }) {
         ) : !paid ? (
           <div className="flex items-start gap-2 rounded-lg border border-border/70 p-3 text-sm">
             <Lock className="w-4 h-4 mt-0.5 shrink-0" />
-            <p>Pembayaran online tersedia untuk paket berbayar. Upgrade paket untuk menghubungkan akun Midtrans Anda.</p>
+            <p>{t("dashboard.paymentGateway.locked", "Pembayaran online tersedia untuk paket berbayar. Upgrade paket untuk menghubungkan akun Midtrans Anda.")}</p>
           </div>
         ) : (
           <>
             <p className="text-xs text-muted-foreground">
-              Hubungkan akun Midtrans milik Anda. Pembeli membayar langsung ke akun Anda; Webjoz tidak menyimpan dana. Biaya transaksi mengikuti tarif Midtrans Anda.
+              {t("dashboard.paymentGateway.desc", "Hubungkan akun Midtrans milik Anda. Pembeli membayar langsung ke akun Anda; Webjoz tidak menyimpan dana. Biaya transaksi mengikuti tarif Midtrans Anda.")}
             </p>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-semibold">
-                Environment
+                {t("dashboard.paymentGateway.environment", "Environment")}
                 <select value={environment} onChange={(e) => setEnvironment(e.target.value as any)} className={`${INPUT} mt-1`}>
-                  <option value="sandbox">Sandbox (uji coba)</option>
-                  <option value="production">Production</option>
+                  <option value="sandbox">{t("dashboard.paymentGateway.sandbox", "Sandbox (uji coba)")}</option>
+                  <option value="production">{t("dashboard.paymentGateway.production", "Production")}</option>
                 </select>
               </label>
               <label className="text-xs font-semibold">
-                Merchant ID (opsional)
+                {t("dashboard.paymentGateway.merchantId", "Merchant ID (opsional)")}
                 <input value={merchantId} onChange={(e) => setMerchantId(e.target.value)} maxLength={64} className={`${INPUT} mt-1`} />
               </label>
               <label className="text-xs font-semibold">
-                Client key
+                {t("dashboard.paymentGateway.clientKey", "Client key")}
                 <input value={clientKey} onChange={(e) => setClientKey(e.target.value)} maxLength={128} placeholder={environment === "sandbox" ? "SB-Mid-client-…" : "Mid-client-…"} className={`${INPUT} mt-1`} />
               </label>
               <label className="text-xs font-semibold">
-                Server key
+                {t("dashboard.paymentGateway.serverKey", "Server key")}
                 <input
                   type="password"
                   autoComplete="off"
                   value={serverKey}
                   onChange={(e) => setServerKey(e.target.value)}
                   maxLength={256}
-                  placeholder={state?.configured ? `${state.server_key_hint} (kosongkan untuk tetap memakai)` : environment === "sandbox" ? "SB-Mid-server-…" : "Mid-server-…"}
+                  placeholder={state?.configured ? t("dashboard.paymentGateway.keepCurrent", "{hint} (kosongkan untuk tetap memakai)", { hint: state.server_key_hint }) : environment === "sandbox" ? "SB-Mid-server-…" : "Mid-server-…"}
                   className={`${INPUT} mt-1`}
                 />
               </label>
@@ -185,15 +187,15 @@ export function PaymentGatewayCard({ siteId }: { siteId: number }) {
 
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={save} disabled={busy !== null} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50 cursor-pointer">
-                {busy === "save" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} Simpan
+                {busy === "save" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} {t("dashboard.paymentGateway.save", "Simpan")}
               </button>
               {state?.configured && (
                 <>
                   <button type="button" onClick={test} disabled={busy !== null} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer">
-                    {busy === "test" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plug className="w-3.5 h-3.5" />} Tes koneksi
+                    {busy === "test" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plug className="w-3.5 h-3.5" />} {t("dashboard.paymentGateway.test", "Tes koneksi")}
                   </button>
                   <button type="button" onClick={remove} disabled={busy !== null} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50 cursor-pointer">
-                    <Trash2 className="w-3.5 h-3.5" /> Putuskan
+                    <Trash2 className="w-3.5 h-3.5" /> {t("dashboard.paymentGateway.disconnect", "Putuskan")}
                   </button>
                 </>
               )}
@@ -205,15 +207,15 @@ export function PaymentGatewayCard({ siteId }: { siteId: number }) {
                   <div className="flex items-center gap-1.5 text-xs">
                     {state.last_test_ok ? (
                       <>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Koneksi terverifikasi
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600" /> {t("dashboard.paymentGateway.verified", "Koneksi terverifikasi")}
                       </>
                     ) : (
-                      <span className="opacity-70">Belum terverifikasi. Jalankan tes koneksi.</span>
+                      <span className="opacity-70">{t("dashboard.paymentGateway.notVerified", "Belum terverifikasi. Jalankan tes koneksi.")}</span>
                     )}
                   </div>
                   <label className="inline-flex items-center gap-2 text-xs font-semibold">
                     <input type="checkbox" checked={state.enabled} disabled={busy !== null || (!state.enabled && !state.last_test_ok)} onChange={(e) => toggle(e.target.checked)} />
-                    Aktifkan pembayaran online
+                    {t("dashboard.paymentGateway.enable", "Aktifkan pembayaran online")}
                   </label>
                 </div>
                 <div>

@@ -752,6 +752,89 @@ export interface Translations {
       customDomainLinkLabel: string;
       customDomainLinkHint: string;
     };
+    storeChecklist: {
+      title: string;
+      subtitle: string;
+      close: string;
+      aria: string;
+      products: string;
+      productsHint: string;
+      payments: string;
+      paymentsHint: string;
+      gateway: string;
+      gatewayHintPaid: string;
+      gatewayHintFree: string;
+      testOrder: string;
+      testOrderHint: string;
+    };
+    paymentGateway: {
+      title: string;
+      locked: string;
+      desc: string;
+      environment: string;
+      sandbox: string;
+      production: string;
+      merchantId: string;
+      clientKey: string;
+      serverKey: string;
+      keepCurrent: string;
+      save: string;
+      test: string;
+      disconnect: string;
+      disconnectConfirm: string;
+      verified: string;
+      notVerified: string;
+      enable: string;
+      webhookTitle: string;
+      copied: string;
+      copyFailed: string;
+      saved: string;
+      testOk: string;
+      enabled: string;
+      disabled: string;
+      disconnected: string;
+      genericError: string;
+    };
+    manualOrder: {
+      createTitle: string;
+      editTitle: string;
+      close: string;
+      website: string;
+      addProduct: string;
+      addCustom: string;
+      catalogLoading: string;
+      pickProduct: string;
+      itemName: string;
+      price: string;
+      qty: string;
+      remove: string;
+      discount: string;
+      discountHint: string;
+      total: string;
+      catalogNote: string;
+      name: string;
+      phone: string;
+      email: string;
+      address: string;
+      notes: string;
+      shippingFee: string;
+      shippingFeeHint: string;
+      cancel: string;
+      save: string;
+      create: string;
+      chooseWebsite: string;
+      buyerNameRequired: string;
+      buyerPhoneRequired: string;
+      invalidShipping: string;
+      discountWhole: string;
+      qtyRange: string;
+      customNameRequired: string;
+      invalidPrice: string;
+      pickProductRequired: string;
+      failed: string;
+      editStockNote: string;
+      createStockNote: string;
+    };
     leads: {
       loadFailed: string;
       loading: string;
@@ -5032,6 +5115,89 @@ export const translations: Record<Locale, Translations> = {
         customDomainLinkLabel: "🔗 Hubungkan Custom Domain",
         customDomainLinkHint:
           "Ingin pakai domain sendiri? Hubungkan domain kustom Anda ke website ini.",
+      },
+      storeChecklist: {
+        title: "Siapkan toko Anda ({done}/{total})",
+        subtitle: "Selesaikan langkah ini agar pembeli bisa memesan dan membayar.",
+        close: "Tutup checklist",
+        aria: "Checklist toko",
+        products: "Tambah produk dengan harga",
+        productsHint: "Isi nama, foto, dan harga tiap produk. Isi stok agar pesanan tidak melebihi persediaan.",
+        payments: "Lengkapi pembayaran, ongkir, dan retur",
+        paymentsHint: "Isi nomor rekening atau QRIS, lalu cek teks pengiriman dan kebijakan retur. Isi awalnya contoh dan belum tampil di situs.",
+        gateway: "Hubungkan Midtrans (opsional)",
+        gatewayHintPaid: "Pembeli bisa membayar otomatis dan status pesanan ikut terbarui.",
+        gatewayHintFree: "Tersedia di paket berbayar. Tanpa ini pembeli transfer manual dan Anda memverifikasi bukti bayar.",
+        testOrder: "Coba satu pesanan",
+        testOrderHint: "Pesan dari situs Anda sendiri dan pastikan muncul di Pesanan, lalu batalkan bila hanya uji coba.",
+      },
+      paymentGateway: {
+        title: "Pembayaran Online (Midtrans)",
+        locked: "Pembayaran online tersedia untuk paket berbayar. Upgrade paket untuk menghubungkan akun Midtrans Anda.",
+        desc: "Hubungkan akun Midtrans milik Anda. Pembeli membayar langsung ke akun Anda; Webjoz tidak menyimpan dana. Biaya transaksi mengikuti tarif Midtrans Anda.",
+        environment: "Environment",
+        sandbox: "Sandbox (uji coba)",
+        production: "Production",
+        merchantId: "Merchant ID (opsional)",
+        clientKey: "Client key",
+        serverKey: "Server key",
+        keepCurrent: "{hint} (kosongkan untuk tetap memakai)",
+        save: "Simpan",
+        test: "Tes koneksi",
+        disconnect: "Putuskan",
+        disconnectConfirm: "Putuskan Midtrans dan hapus server key tersimpan?",
+        verified: "Koneksi terverifikasi",
+        notVerified: "Belum terverifikasi. Jalankan tes koneksi.",
+        enable: "Aktifkan pembayaran online",
+        webhookTitle: "Notification / Webhook URL (atur di dashboard Midtrans)",
+        copied: "URL webhook disalin",
+        copyFailed: "Gagal menyalin, salin manual",
+        saved: "Pengaturan disimpan. Jalankan tes koneksi untuk mengaktifkan.",
+        testOk: "Koneksi Midtrans berhasil",
+        enabled: "Pembayaran online diaktifkan",
+        disabled: "Pembayaran online dinonaktifkan",
+        disconnected: "Midtrans diputuskan",
+        genericError: "Terjadi kesalahan",
+      },
+      manualOrder: {
+        createTitle: "Buat pesanan",
+        editTitle: "Edit item · {orderNo}",
+        close: "Tutup",
+        website: "Website",
+        addProduct: "Tambah produk dari daftar",
+        addCustom: "Tambah item kustom",
+        catalogLoading: "Memuat katalog...",
+        pickProduct: "Pilih produk...",
+        itemName: "Nama item",
+        price: "Harga",
+        qty: "Qty",
+        remove: "Hapus",
+        discount: "Diskon (Rp)",
+        discountHint: "Potongan dari total harga item (bukan ongkir).",
+        total: "Total",
+        catalogNote: "Harga diambil dari katalog saat ini.",
+        name: "Nama",
+        phone: "No. telepon",
+        email: "Email",
+        address: "Alamat pengiriman",
+        notes: "Catatan",
+        shippingFee: "Ongkos kirim (Rp)",
+        shippingFeeHint: "Kosongkan jika belum ditentukan.",
+        cancel: "Batal",
+        save: "Simpan",
+        create: "Buat pesanan",
+        chooseWebsite: "Pilih website",
+        buyerNameRequired: "Isi nama pembeli",
+        buyerPhoneRequired: "Isi nomor telepon pembeli",
+        invalidShipping: "Ongkos kirim tidak valid",
+        discountWhole: "Diskon harus berupa bilangan bulat",
+        qtyRange: "Jumlah harus 1–10000",
+        customNameRequired: "Isi nama item kustom",
+        invalidPrice: "Isi harga yang valid",
+        pickProductRequired: "Pilih produk di setiap baris",
+        failed: "Gagal membuat pesanan",
+        editStockNote: "Stok item lama dikembalikan dan stok item baru dipesan. Ongkos kirim tidak berubah.",
+        createStockNote: "Stok langsung dipesan (seperti pesanan biasa). Gunakan diskon 100% untuk gratis/kompensasi. Pembayaran bisa dicatat dari detail pesanan.",
       },
       leads: {
         loadFailed: "Gagal memuat inbox leads",
@@ -9875,6 +10041,89 @@ export const translations: Record<Locale, Translations> = {
         customDomainLinkLabel: "🔗 Connect Custom Domain",
         customDomainLinkHint:
           "Want to use your own domain? Connect a custom domain to this website.",
+      },
+      storeChecklist: {
+        title: "Get your store ready ({done}/{total})",
+        subtitle: "Finish these steps so customers can place and pay for orders.",
+        close: "Dismiss checklist",
+        aria: "Store checklist",
+        products: "Add products with prices",
+        productsHint: "Add a name, photo, and price for each product. Set stock to prevent overselling.",
+        payments: "Complete payment, shipping, and returns",
+        paymentsHint: "Add your bank/QRIS details, then review shipping and return text. Defaults are samples and not shown on the site.",
+        gateway: "Connect Midtrans (optional)",
+        gatewayHintPaid: "Customers can pay automatically and order status updates for you.",
+        gatewayHintFree: "Available on paid plans. Without it, customers pay manually and you verify proof of payment.",
+        testOrder: "Place a test order",
+        testOrderHint: "Order from your own site and make sure it appears in Orders, then cancel it if it was just a test.",
+      },
+      paymentGateway: {
+        title: "Online Payments (Midtrans)",
+        locked: "Online payments are available on paid plans. Upgrade to connect your Midtrans account.",
+        desc: "Connect your own Midtrans account. Customers pay directly to you; Webjoz never holds funds. Transaction fees follow your Midtrans rates.",
+        environment: "Environment",
+        sandbox: "Sandbox (testing)",
+        production: "Production",
+        merchantId: "Merchant ID (optional)",
+        clientKey: "Client key",
+        serverKey: "Server key",
+        keepCurrent: "{hint} (leave empty to keep current)",
+        save: "Save",
+        test: "Test connection",
+        disconnect: "Disconnect",
+        disconnectConfirm: "Disconnect Midtrans and remove the saved server key?",
+        verified: "Connection verified",
+        notVerified: "Not verified yet. Run a connection test.",
+        enable: "Enable online payments",
+        webhookTitle: "Notification / Webhook URL (set this in Midtrans dashboard)",
+        copied: "Webhook URL copied",
+        copyFailed: "Failed to copy, please copy manually",
+        saved: "Settings saved. Run a connection test to enable.",
+        testOk: "Midtrans connection successful",
+        enabled: "Online payments enabled",
+        disabled: "Online payments disabled",
+        disconnected: "Midtrans disconnected",
+        genericError: "Something went wrong",
+      },
+      manualOrder: {
+        createTitle: "Create order",
+        editTitle: "Edit items · {orderNo}",
+        close: "Close",
+        website: "Website",
+        addProduct: "Add product from list",
+        addCustom: "Add custom item",
+        catalogLoading: "Loading catalog...",
+        pickProduct: "Choose a product...",
+        itemName: "Item name",
+        price: "Price",
+        qty: "Qty",
+        remove: "Remove",
+        discount: "Discount (IDR)",
+        discountHint: "Deducted from item total (not shipping).",
+        total: "Total",
+        catalogNote: "Prices are taken from the current catalog.",
+        name: "Name",
+        phone: "Phone number",
+        email: "Email",
+        address: "Shipping address",
+        notes: "Notes",
+        shippingFee: "Shipping fee (IDR)",
+        shippingFeeHint: "Leave empty if not determined yet.",
+        cancel: "Cancel",
+        save: "Save",
+        create: "Create order",
+        chooseWebsite: "Choose a website",
+        buyerNameRequired: "Enter the buyer's name",
+        buyerPhoneRequired: "Enter the buyer's phone number",
+        invalidShipping: "Invalid shipping fee",
+        discountWhole: "Discount must be a whole number",
+        qtyRange: "Quantity must be 1–10000",
+        customNameRequired: "Name the custom item",
+        invalidPrice: "Enter a valid price",
+        pickProductRequired: "Choose a product for every line",
+        failed: "Failed to create order",
+        editStockNote: "Old items release their reserved stock and new items reserve stock. Shipping fee is unchanged.",
+        createStockNote: "Stock is reserved now (like a real order). Use a 100% discount for comps/giveaways. You can record payment from the order detail.",
       },
       leads: {
         loadFailed: "Failed to load leads inbox",
