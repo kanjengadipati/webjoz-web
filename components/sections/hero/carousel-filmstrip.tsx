@@ -281,7 +281,7 @@ export default function HeroCarouselFilmstrip({
             ease: "linear",
             repeat: Infinity,
           }}
-          className="flex gap-4 sm:gap-6 w-max px-4"
+          className="group/filmstrip flex gap-4 sm:gap-6 w-max px-4"
         >
           {displayCards.map((imgUrl, idx) => {
             const originalIndex = slides.length > 0 ? idx % slides.length : 0;
@@ -360,7 +360,7 @@ export default function HeroCarouselFilmstrip({
 
         {/* Editor Controls Bar */}
         {isEditorMode && slides.length < 8 && (
-          <div className="flex justify-center items-center gap-3 mt-4">
+          <div className="flex justify-center items-center gap-3 mt-4 md:opacity-0 md:[.group\/filmstrip:hover_&]:opacity-100 md:focus-within:opacity-100 transition-opacity">
             <InlineAddTile
               variant="bar"
               label={isEN ? "Add Filmstrip Slide" : "Tambah Foto Slide"}
