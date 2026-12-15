@@ -1,4 +1,5 @@
 "use client";
+import { InlineAddTile } from "../inline-add";
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion } from "motion/react";
@@ -360,14 +361,11 @@ export default function HeroCarouselFilmstrip({
         {/* Editor Controls Bar */}
         {isEditorMode && slides.length < 8 && (
           <div className="flex justify-center items-center gap-3 mt-4">
-            <button
-              type="button"
-              onClick={handleAddSlide}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-primary-foreground shadow"
-            >
-              <Plus style={{ width: 14, height: 14 }} />
-              <span>{isEN ? "Add Filmstrip Slide" : "Tambah Foto Slide"}</span>
-            </button>
+            <InlineAddTile
+              variant="pill"
+              label={isEN ? "Add Filmstrip Slide" : "Tambah Foto Slide"}
+              onClick={() => (handleAddSlide as () => void)()}
+            />
           </div>
         )}
       </div>

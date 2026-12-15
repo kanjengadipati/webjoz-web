@@ -36,7 +36,7 @@ export function InlineAddTile({
   label: string;
   onClick: () => void;
   compact?: boolean;
-  variant?: "card" | "bar";
+  variant?: "card" | "bar" | "pill";
   style?: React.CSSProperties;
   className?: string;
 }) {
@@ -91,6 +91,26 @@ export function InlineAddTile({
   // Structural "add item" chrome is not part of the wizard's inline-edit scope.
   const chromeEnabled = useEditorChromeEnabled();
   if (!chromeEnabled) return null;
+
+  if (variant === "pill") {
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          stop(e);
+          e.preventDefault();
+          onClick();
+        }}
+        onPointerDown={stop}
+        onTouchStart={stop}
+        className={`inline-flex items-center gap-1.5 rounded-full bg-slate-950 text-white px-4 py-2 text-xs font-semibold shadow-md border border-white/15 hover:bg-slate-900 active:scale-95 transition-all cursor-pointer select-none ${className ?? ""}`}
+        style={style}
+      >
+        <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+        <span>{label}</span>
+      </button>
+    );
+  }
 
   if (variant === "card" && !compact) {
     return (
