@@ -362,9 +362,10 @@ export default function HeroCarouselFilmstrip({
         {isEditorMode && slides.length < 8 && (
           <div className="flex justify-center items-center gap-3 mt-4">
             <InlineAddTile
-              variant="pill"
+              variant="bar"
               label={isEN ? "Add Filmstrip Slide" : "Tambah Foto Slide"}
               onClick={() => (handleAddSlide as () => void)()}
+              className="max-w-xs"
             />
           </div>
         )}
