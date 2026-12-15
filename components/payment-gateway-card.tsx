@@ -8,6 +8,7 @@ import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
+import { usePermissions } from "@/hooks/use-permissions";
 
 interface GatewayState {
   configured: boolean;
@@ -33,9 +34,11 @@ export function PaymentGatewayCard({ siteId }: { siteId: number }) {
   const token = useAuthToken();
   const { activeTenantId, activeTenant } = useActiveTenant();
   const { pushToast } = useToast();
+  const { profile } = usePermissions();
   const headers = { "X-Tenant-ID": activeTenantId?.toString() ?? "" };
   const plan = activeTenant?.tenant?.plan;
-  const paid = !!plan && plan !== "free";
+  const isSuperAdmin = profile?.role === "superadmin";
+  const paid = isSuperAdmin || (!!plan && plan !== "free");
 
   const [state, setState] = useState<GatewayState | null>(null);
   const [loading, setLoading] = useState(true);
