@@ -166,6 +166,7 @@ async function generate(c) {
       industry_custom: c.industry_custom || (c.industry_id ? "" : detected?.industry_custom || ""),
       archetype: c.industry_id || c.industry_custom ? "" : detected?.archetype || "",
       whatsapp: "6281200000000",
+      ...(typeof c.online_only === "boolean" ? { online_only: c.online_only } : {}),
     };
     const started = Date.now();
     const response = await post("/ai/public/generate-preview", request, api.url);
