@@ -103,7 +103,7 @@ export function InlineAddTile({
         }}
         onPointerDown={stop}
         onTouchStart={stop}
-        className={`inline-flex items-center gap-1.5 rounded-full bg-slate-950 text-white px-4 py-2 text-xs font-semibold shadow-md border border-white/15 hover:bg-slate-900 active:scale-95 transition-all cursor-pointer select-none ${className ?? ""}`}
+        className={`inline-flex items-center gap-1.5 rounded-full bg-slate-950 text-white px-4 py-2 text-xs font-semibold shadow-md border border-white/15 hover:bg-slate-900 active:scale-95 transition-all cursor-pointer select-none md:opacity-0 md:[section:hover_&]:opacity-100 md:focus-within:opacity-100 ${className ?? ""}`}
         style={style}
       >
         <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
