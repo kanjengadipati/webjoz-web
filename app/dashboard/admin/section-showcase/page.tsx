@@ -23,8 +23,7 @@ import { SparkleIcon } from "@/components/sparkle-icon";
 import { toJpeg } from "html-to-image";
 import { request } from "@/lib/api/client";
 import { CartProvider } from "@/components/cart";
-import { buildCssVars, loadGoogleFont, resolveSiteTheme } from "@/components/templates/helpers";
-import type { DesignToken } from "@/components/templates/types";
+import { buildCssVars, loadGoogleFont, resolveSiteTheme } from "@/components/templates/helpers";import type { DesignToken } from "@/components/templates/types";
 import {
   SECTION_VARIANT_OPTIONS,
   getVariantLabel,
@@ -53,6 +52,7 @@ const SECTION_CONFIG_LIST: SectionConfigItem[] = [
   { id: "benefits", name: "Benefits" },
   { id: "menu", name: "Menu (F&B)" },
   { id: "catalog", name: "Catalog (Produk)" },
+  { id: "catalog-card-styles", name: "↳ Card Styles" },
   { id: "works", name: "Works / Portfolio" },
   { id: "gallery", name: "Gallery" },
   { id: "stats", name: "Stats / Numbers" },
@@ -641,6 +641,19 @@ export default function SectionShowcasePage() {
                 })}
 
                 {availableVariants.length === 0 && (
+                  selectedSection === "catalog-card-styles" ? (
+                    <div
+                      className={`${viewportWidthClass} overflow-hidden bg-background border border-border/40 shadow-xs rounded-lg`}
+                      data-site-theme={resolveSiteTheme(currentToken)}
+                      style={buildCssVars(currentToken) as React.CSSProperties}
+                    >
+                      <SectionRenderer
+                        sectionKey="catalog-card-styles"
+                        variantKey="grid"
+                        designToken={currentToken}
+                      />
+                    </div>
+                  ) : (
                   <div className="bg-card border border-border/80 rounded-xl p-10 text-center text-muted-foreground space-y-2">
                     <p className="text-sm font-medium">
                       {statusFilter === "hidden"
@@ -655,6 +668,7 @@ export default function SectionShowcasePage() {
                       Reset filter
                     </button>
                   </div>
+                  )
                 )}
               </div>
             ) : (

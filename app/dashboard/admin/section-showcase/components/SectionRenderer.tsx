@@ -146,6 +146,61 @@ export function SectionRenderer({
       );
     }
 
+    case "catalog-card-styles": {
+      const CARD_STYLES = [
+        { key: "standard",   label: "Standard",   desc: "Foto atas, teks di bawah — grid default" },
+        { key: "overlay",    label: "Overlay",     desc: "Panel info di bawah foto, badge 🔥" },
+        { key: "magazine",   label: "Magazine",    desc: "Foto portrait kiri, info kanan" },
+        { key: "horizontal", label: "Horizontal",  desc: "Landscape, foto kiri, features 1-col" },
+        { key: "minimal",    label: "Minimal",     desc: "Clean, tanpa feature pills" },
+      ];
+      // Use first catalog item for preview
+      const previewItem = d.catalog.categories[0]?.items[0];
+      if (!previewItem) return <div className="p-8 text-center text-muted-foreground text-sm">No catalog data</div>;
+
+      return (
+        <ProductKindProvider kind="product">
+          <div className="py-10 px-6 space-y-10" style={{ background: "var(--dt-bg)", color: "var(--dt-text)" }}>
+            <div className="text-center space-y-2 max-w-xl mx-auto">
+              <h2 className="text-2xl font-black" style={{ color: "var(--dt-text)", fontFamily: "var(--dt-heading-font)" }}>Card Styles Preview</h2>
+              <p className="text-sm" style={{ color: "color-mix(in srgb, var(--dt-text) 60%, transparent)" }}>
+                Semua card_style dirender dengan produk yang sama. Pilih via Design Token → layout.card_style.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+              {CARD_STYLES.map(({ key, label, desc }) => {
+                const token = {
+                  ...designToken,
+                  layout: { ...(designToken.layout ?? {}), card_style: key as any, section_variants: { ...(designToken.layout?.section_variants ?? {}), catalog: variantKey as any } },
+                };
+                return (
+                  <div key={key} className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-full" style={{ background: "color-mix(in srgb, var(--dt-primary) 15%, transparent)", color: "var(--dt-primary)" }}>{label}</span>
+                      <span className="text-[11px]" style={{ color: "color-mix(in srgb, var(--dt-text) 50%, transparent)" }}>{desc}</span>
+                    </div>
+                    <CatalogSectionInner
+                      catalog={{
+                        eyebrow: "Card Style",
+                        title: label,
+                        categories: [{
+                          id: "preview",
+                          name: "Preview",
+                          items: [previewItem],
+                        }],
+                      } as any}
+                      design_token={token}
+                      isEditorMode={false}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </ProductKindProvider>
+      );
+    }
+
     case "works":
       return (
         <WorksSection
