@@ -5,6 +5,7 @@ import { InlineText, InlineImage } from "../../templates/shared";
 import PhotoCredit from "../PhotoCredit";
 import type { AboutVariantProps } from "./classic";
 import { EditableActionLink } from "../../inline-edit";
+import { aboutStrings } from "./about-strings";
 
 export default function AboutFounderSpotlight({
   about: a,
@@ -13,13 +14,15 @@ export default function AboutFounderSpotlight({
   isSelected,
   collapseSheetForInlineEdit,
   onEditingStateChange,
+  language,
 }: AboutVariantProps) {
+  const L = aboutStrings(language);
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
 
   // Nama & posisi founder (fallback ke team_members[0] jika ada, atau default nama pemilik)
   const firstMember = a.team_members?.[0];
-  const founderName = firstMember?.name || a.eyebrow || "Founder & Pemilik";
-  const founderRole = firstMember?.role || "Pemilik";
+  const founderName = firstMember?.name || a.eyebrow || L.founderFallback;
+  const founderRole = firstMember?.role || L.founderFallback;
 
   return (
     <section
@@ -168,8 +171,8 @@ export default function AboutFounderSpotlight({
             <InlineText
               section="about"
               fieldKey="team_members.0.role"
-              value={firstMember?.role || "Pemilik"}
-              placeholder="Founder & CEO"
+              value={firstMember?.role || L.founderFallback}
+              placeholder={L.founderRolePlaceholder}
               onUpdateField={onUpdateField}
               isEditorMode={isEditorMode}
               isSelected={isSelected}
@@ -224,8 +227,8 @@ export default function AboutFounderSpotlight({
                 <InlineText
                   section="about"
                   fieldKey="cv_label"
-                  value={a.cv_label?.trim() || "Profil Lengkap"}
-                  placeholder="Profil Lengkap"
+                  value={a.cv_label?.trim() || L.fullProfile}
+                  placeholder={L.fullProfile}
                   onUpdateField={onUpdateField}
                   isEditorMode={isEditorMode}
                   isSelected={isSelected}
@@ -254,8 +257,8 @@ export default function AboutFounderSpotlight({
                 <InlineText
                   section="about"
                   fieldKey="cv_label"
-                  value={a.cv_label?.trim() || "Terhubung Langsung"}
-                  placeholder="Terhubung Langsung"
+                  value={a.cv_label?.trim() || L.directConnect}
+                  placeholder={L.directConnect}
                   onUpdateField={onUpdateField}
                   isEditorMode={isEditorMode}
                   isSelected={isSelected}

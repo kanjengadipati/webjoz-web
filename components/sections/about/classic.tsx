@@ -5,6 +5,7 @@ import { DynamicIcon, InlineText, InlineImage } from "../../templates/shared";
 import { InlineIcon } from "@/components/inline-edit";
 import PhotoCredit from "../PhotoCredit";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { aboutStrings } from "./about-strings";
 
 export interface AboutVariantProps {
   about: TemplateProps["content"]["about"];
@@ -15,7 +16,7 @@ export interface AboutVariantProps {
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
   onAddItem?: () => void;
-  language?: string;
+  language?: "id" | "en";
 }
 
 export default function AboutClassic({
@@ -25,7 +26,9 @@ export default function AboutClassic({
   isSelected,
   collapseSheetForInlineEdit,
   onEditingStateChange,
+  language,
 }: AboutVariantProps) {
+  const L = aboutStrings(language);
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
   const alignStyle = a.textAlign ? { textAlign: a.textAlign as React.CSSProperties['textAlign'] } : {};
   // Kartu dekoratif hanya menampilkan statistik milik pemilik. Tidak ada teks
@@ -37,7 +40,7 @@ export default function AboutClassic({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center" style={{ maxWidth: "72rem", margin: "0 auto" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", ...alignStyle }}>
         <div className="mb-3">
-          <span style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-primary)" }}><InlineText section="about" fieldKey="eyebrow" value={a.eyebrow || "Mengenal Kami"} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
+          <span style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-primary)" }}><InlineText section="about" fieldKey="eyebrow" value={a.eyebrow || L.eyebrowDefault} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
         </div>
         <div className="w-full">
           <InlineText
@@ -90,7 +93,7 @@ export default function AboutClassic({
               onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
             >
               <FileText style={{ width: 15, height: 15 }} />
-              <span>{a.cv_label || "Unduh CV / Resume"}</span>
+              <span>{a.cv_label || L.downloadCv}</span>
             </a>
           </div>
         )}

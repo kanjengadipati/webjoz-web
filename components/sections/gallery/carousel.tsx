@@ -5,10 +5,12 @@ import type { GalleryItem } from "@/components/templates/types";
 import PhotoCredit from "../PhotoCredit";
 import { InlineText } from "../../templates/shared";
 import { GalleryTileOverlay } from "./shared";
+import { galleryStrings } from "./gallery-strings";
 
 interface CarouselProps {
   items: GalleryItem[];
   radius: string;
+  language?: "id" | "en";
   setLightboxIndex: (i: number) => void;
   autoplaySpeed: number;
   showDots: boolean;
@@ -25,12 +27,13 @@ interface CarouselProps {
 }
 
 export default function GalleryCarousel({
-  items, radius, setLightboxIndex,
+  items, radius, language, setLightboxIndex,
   autoplaySpeed, showDots, showArrows,
   isEditorMode, isSelected, onUpdateCaption, onUpdateCredit,
   collapseSheetForInlineEdit, onEditingStateChange,
   onReplaceImage, onRemoveItem, onMoveItem,
 }: CarouselProps) {
+  const L = galleryStrings(language);
   const [current, setCurrent] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -77,7 +80,7 @@ export default function GalleryCarousel({
             {item.image_url && (
               <img
                 src={item.image_url}
-                alt={item.alt_text || item.caption || "Gallery image"}
+                alt={item.alt_text || item.caption || L.galleryImage}
                 className="w-full h-full object-cover"
                 onError={(e) => { e.currentTarget.style.display = "none"; }}
               />
@@ -89,7 +92,7 @@ export default function GalleryCarousel({
                     section="gallery"
                     fieldKey={`items.${idx}.caption`}
                     value={item.caption || ""}
-                    placeholder="Tambah caption..."
+                    placeholder={L.addCaptionPlaceholder}
                     onUpdateField={(_, __, val) => onUpdateCaption?.(idx, val)}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}
@@ -126,6 +129,7 @@ export default function GalleryCarousel({
                 onRemove={onRemoveItem}
                 onMove={onMoveItem}
                 collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                language={language}
               />
             )}
           </ItemTag>
@@ -138,7 +142,7 @@ export default function GalleryCarousel({
             type="button"
             onClick={(e) => { e.stopPropagation(); prev(); }}
             className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors cursor-pointer z-10"
-            aria-label="Sebelumnya"
+            aria-label={L.previous}
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -146,7 +150,7 @@ export default function GalleryCarousel({
             type="button"
             onClick={(e) => { e.stopPropagation(); next(); }}
             className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors cursor-pointer z-10"
-            aria-label="Berikutnya"
+            aria-label={L.next}
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -163,7 +167,7 @@ export default function GalleryCarousel({
               className={`w-2 h-2 rounded-full transition-all cursor-pointer ${
                 idx === current ? "bg-white w-5" : "bg-white/50 hover:bg-white/70"
               }`}
-              aria-label={`Slide ${idx + 1}`}
+              aria-label={L.slideLabel(idx + 1)}
             />
           ))}
         </div>

@@ -5,6 +5,7 @@ import type { GalleryItem } from "@/components/templates/types";
 import PhotoCredit from "../PhotoCredit";
 import { InlineText } from "../../templates/shared";
 import type { GalleryVariantProps } from "./shared";
+import { galleryStrings } from "./gallery-strings";
 import {
   GallerySectionHeader,
   GalleryTileOverlay,
@@ -14,13 +15,6 @@ import {
   getVideoEmbedUrl,
 } from "./shared";
 
-type VideoGridStrings = {
-  playVideo: string;
-  close: string;
-  videoDialog: string;
-  imageAlt: string;
-};
-
 type GalleryVideoGridProps = Omit<GalleryVariantProps, "gallery"> & {
   gallery?: GalleryVariantProps["gallery"];
   items?: GalleryItem[];
@@ -29,7 +23,6 @@ type GalleryVideoGridProps = Omit<GalleryVariantProps, "gallery"> & {
   onUpdateCaption?: (idx: number, val: string) => void;
   onUpdateCredit?: (idx: number, val: string) => void;
   language?: "id" | "en";
-  isEN?: boolean;
 };
 
 const RAW_VIDEO_RE = /\.(mp4|webm|ogg|mov)(\?.*)?$/i;
@@ -44,19 +37,24 @@ function VideoModal({
   onUpdateCredit,
   collapseSheetForInlineEdit,
   onEditingStateChange,
-  strings,
+  language,
 }: {
   items: GalleryItem[];
   index: number;
-  onClose: () => void;
-  isEditorMode?: boolean;
-  isSelected?: boolean;
+  onClose: (
+    isEditorMode: boolean,
+    isSelected: boolean,
+  ) => void;
+  isEditorMode: boolean;
+  isSelected: boolean;
   onUpdateCaption?: (idx: number, val: string) => void;
   onUpdateCredit?: (idx: number, val: string) => void;
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
-  strings: VideoGridStrings;
+  language?: "id" | "en";
 }) {
+  const L = galleryStrings(language);
+
   const [current, setCurrent] = useState(index);
 
   const videoIndices = items
@@ -93,13 +91,13 @@ function VideoModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={strings.videoDialog}
+      aria-label={L.videoDialog}
     >
       <button
         type="button"
         onClick={onClose}
         className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors cursor-pointer"
-        aria-label={strings.close}
+        aria-label={L.close}
       >
         <X className="w-6 h-6" />
       </button>
@@ -110,7 +108,7 @@ function VideoModal({
             type="button"
             onClick={(e) => { e.stopPropagation(); goTo(-1); }}
             className="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors cursor-pointer z-10"
-            aria-label={strings.close}
+            aria-label={L.close}
           >
             <ChevronLeft className="w-8 h-8" />
           </button>
@@ -118,7 +116,7 @@ function VideoModal({
             type="button"
             onClick={(e) => { e.stopPropagation(); goTo(1); }}
             className="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors cursor-pointer z-10"
-            aria-label={strings.close}
+            aria-label={L.close}
           >
             <ChevronRight className="w-8 h-8" />
           </button>
@@ -140,7 +138,7 @@ function VideoModal({
         ) : embedUrl ? (
           <iframe
             src={embedUrl}
-            title={item?.caption || strings.videoDialog}
+            title={item?.caption || L.videoDialog}
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
             className="rounded-lg shadow-2xl bg-black"
@@ -212,14 +210,6 @@ export default function GalleryVideoGrid(props: GalleryVideoGridProps) {
 
   const [videoIndex, setVideoIndex] = useState<number | null>(null);
   const [internalLightbox, setInternalLightbox] = useState<number | null>(null);
-
-  const isEN = props.isEN ?? props.language === "en";
-  const strings: VideoGridStrings = {
-    playVideo: isEN ? "Play video" : "Putar video",
-    close: isEN ? "Close" : "Tutup",
-    videoDialog: isEN ? "Video player" : "Pemutar video",
-    imageAlt: isEN ? "Gallery image" : "Gambar galeri",
-  };
 
   const galleryData = gallery ?? { title: "", items: [] };
   const items = props.items ?? galleryData.items ?? [];
@@ -332,14 +322,14 @@ export default function GalleryVideoGrid(props: GalleryVideoGridProps) {
                 key={idx}
                 {...(!isEditorMode ? { type: "button" as const } : {})}
                 onClick={() => handleOpen(idx)}
-                aria-label={hasVideo ? strings.playVideo : item.caption || strings.imageAlt}
+                aria-label={hasVideo ? L.playVideo : item.caption || L.imageAlt}
                 className="group relative overflow-hidden bg-cover bg-center shadow-sm hover:shadow-lg transition-all duration-300 text-left cursor-pointer p-0 border-0 w-full"
                 style={{ borderRadius: radius, aspectRatio: "4 / 3", background: "var(--dt-surface, #f1f5f9)" }}
               >
                 {item.image_url && (
                   <img
                     src={item.image_url}
-                    alt={item.alt_text || item.caption || strings.imageAlt}
+                    alt={item.alt_text || item.caption || L.imageAlt}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     onError={(e) => { e.currentTarget.style.display = "none"; }}
                   />

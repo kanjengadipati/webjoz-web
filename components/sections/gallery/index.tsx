@@ -16,6 +16,7 @@ const GalleryVideoGrid = dynamic(() => import("./video-grid"));
 export default function GallerySection({
   gallery,
   design_token,
+  language,
   sectionStyle,
   onUpdateField,
   isEditorMode,
@@ -108,6 +109,7 @@ const onUpdateCredit = useCallback(
       <GalleryBeforeAfterSlider
         gallery={gallery}
         design_token={design_token}
+        language={language}
         sectionStyle={sectionStyle}
         onUpdateField={onUpdateField}
         isEditorMode={isEditorMode}
@@ -127,6 +129,7 @@ const onUpdateCredit = useCallback(
   const headerProps = {
     gallery,
     design_token: dt,
+    language,
     isEditorMode,
     isSelected,
     onUpdateField,
@@ -141,6 +144,7 @@ const onUpdateCredit = useCallback(
   const variantProps = {
     items: gallery.items || [],
     radius,
+    language,
     setLightboxIndex,
     isEditorMode,
     isSelected,
@@ -172,6 +176,7 @@ const onUpdateCredit = useCallback(
             <GalleryAddTile
               onAdd={onAddItem}
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              language={language}
               style={{ borderRadius: radius, aspectRatio: "4 / 3" }}
             />
           </div>
@@ -190,6 +195,7 @@ const onUpdateCredit = useCallback(
           <GalleryLightboxStory
             items={gallery.items}
             radius={radius}
+            language={language}
             isEditorMode={isEditorMode}
             isSelected={isSelected}
             onUpdateCaption={onUpdateCaption}
@@ -216,6 +222,7 @@ const onUpdateCredit = useCallback(
           onUpdateCredit={onUpdateCredit}
           collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           onEditingStateChange={onEditingStateChange}
+          language={language}
         />
       )}
     </section>

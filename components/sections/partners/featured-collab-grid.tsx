@@ -3,6 +3,7 @@ import React from "react";
 import { Handshake } from "lucide-react";
 import { InlineText, InlineImage } from "../../templates/shared";
 import type { PartnersVariantProps } from "./index";
+import { partnersStrings } from "./partners-strings";
 
 export default function PartnersFeaturedCollabGrid({
   partners,
@@ -14,7 +15,7 @@ export default function PartnersFeaturedCollabGrid({
   onEditingStateChange,
 }: PartnersVariantProps) {
   if (!partners?.items?.length) return null;
-  const isEN = language === "en";
+  const L = partnersStrings(language);
 
   const handleUpdateItem = (index: number, field: string, value: string) => {
     const next = [...(partners.items || [])];
@@ -47,12 +48,12 @@ export default function PartnersFeaturedCollabGrid({
               {isEditorMode ? (
                 <InlineText
                   section="partners" fieldKey="title" value={partners.title || ""}
-                  placeholder={isEN ? "Brand Collaborations..." : "Kolaborasi Brand..."}
+                  placeholder={L.collabTitlePlaceholder}
                   onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected}
                   collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange}
                   as="span"
                 />
-              ) : (partners.title || (isEN ? "Brands We've Worked With" : "Brand yang Pernah Berkolaborasi"))}
+              ) : (partners.title || L.collabDefaultTitle)}
             </h2>
           </div>
         )}
@@ -106,7 +107,7 @@ export default function PartnersFeaturedCollabGrid({
                   {isEditorMode ? (
                     <InlineText
                       section="partners" fieldKey={`items.${idx}.category`} value={item.category || ""}
-                      placeholder={isEN ? "Role..." : "Peran..."}
+                      placeholder={L.collabRolePlaceholder}
                       onUpdateField={(_, __, val) => handleUpdateItem(idx, "category", val)}
                       isEditorMode={isEditorMode} isSelected={isSelected}
                       collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange}

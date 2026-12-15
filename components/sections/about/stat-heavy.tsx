@@ -3,6 +3,7 @@ import { Award, TrendingUp, Users, Target } from "lucide-react";
 import { DynamicIcon, InlineText, InlineImage } from "../../templates/shared";
 import PhotoCredit from "../PhotoCredit";
 import type { AboutVariantProps } from "./classic";
+import { aboutStrings } from "./about-strings";
 
 const statIcons = [TrendingUp, Users, Target];
 
@@ -13,7 +14,9 @@ export default function AboutStatHeavy({
   isSelected,
   collapseSheetForInlineEdit,
   onEditingStateChange,
+  language,
 }: AboutVariantProps) {
+  const L = aboutStrings(language);
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
   const stats = [a.highlight_stat_1, a.highlight_stat_2, a.highlight_stat_3];
   const hasAnyStat = stats.some(Boolean);
@@ -41,7 +44,7 @@ export default function AboutStatHeavy({
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", textAlign: "center", alignItems: "center", maxWidth: "48rem", margin: "0 auto" }}>
         <div className="mb-3">
-          <span style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-primary)" }}><InlineText section="about" fieldKey="eyebrow" value={a.eyebrow || "Mengenal Kami"} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
+          <span style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-primary)" }}><InlineText section="about" fieldKey="eyebrow" value={a.eyebrow || L.eyebrowDefault} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
         </div>
         <div className="w-full">
           <InlineText
@@ -78,7 +81,7 @@ export default function AboutStatHeavy({
             section="about"
             fieldKey="image_url"
             src={a.image_url}
-            alt="About"
+            alt={L.aboutImageAltShort}
             onUpdateField={onUpdateField}
             isEditorMode={isEditorMode}
             isSelected={isSelected}

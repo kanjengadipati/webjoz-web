@@ -7,6 +7,7 @@ import { useEditorChromeEnabled } from "../editor-chrome-context";
 import { resolveVariant } from "../variant-meta";
 import { CATALOG_VARIANTS } from "./variants";
 import { ProductKindProvider, resolveKind } from "../product/kind-config";
+import { catalogStrings } from "./catalog-strings";
 
 export type CatalogVariantProps = {
   catalog: TemplateProps["content"]["catalog"];
@@ -55,16 +56,16 @@ export default function CatalogSection({
       if (!categories[catIdx]) return;
       const items = [...(categories[catIdx].items ?? [])];
       const itemNumber = items.length + 1;
-      const isEN = language === "en";
+      const L = catalogStrings(language);
       const existingFeatures = items.find((it) => it.features && it.features.length > 0)?.features;
       const defaultFeatures = existingFeatures && existingFeatures.length > 0
-        ? existingFeatures.map((_, i) => (isEN ? `Feature ${i + 1}` : `Fitur ${i + 1}`))
+        ? existingFeatures.map((_, i) => L.featureLabel(i + 1))
         : [];
 
       items.push({
         id: genId(),
         name: `Item ${itemNumber}`,
-        description: isEN ? "Item description" : "Deskripsi item",
+        description: L.defaultItemDescription,
         price: "",
         price_display: "",
         price_amount: null,
@@ -101,9 +102,10 @@ export default function CatalogSection({
     if (!onUpdateField) return;
     const categories = [...(catalog?.categories ?? [])];
     const number = categories.length + 1;
+    const L = catalogStrings(language);
     categories.push({
       id: genId(),
-      name: language === "en" ? `Category ${number}` : `Kategori ${number}`,
+      name: L.categoryLabel(number),
       items: [],
       sort_order: categories.length,
     });

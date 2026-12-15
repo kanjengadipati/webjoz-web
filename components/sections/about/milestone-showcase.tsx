@@ -5,6 +5,7 @@ import { InlineText, DynamicIcon } from "../../templates/shared";
 import { InlineIcon } from "@/components/inline-edit";
 import { InlineAddTile } from "../inline-add";
 import type { AboutVariantProps } from "./classic";
+import { aboutStrings } from "./about-strings";
 
 const defaultMilestones = [
   { year: "2018", title: "Berdiri", description: "Mulai melayani pelanggan dengan integritas." },
@@ -23,9 +24,9 @@ export default function AboutMilestoneShowcase({
   collapseSheetForInlineEdit,
   onEditingStateChange,
   onAddItem,
-  language = "id",
+  language,
 }: AboutVariantProps) {
-  const isEN = language.toLowerCase().startsWith("en");
+  const L = aboutStrings(language);
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
   // Never show invented milestones on the public site; defaults are an editor-only placeholder.
   const milestones = a.milestones && a.milestones.length > 0 ? a.milestones : isEditorMode ? defaultMilestones : [];
@@ -58,8 +59,8 @@ export default function AboutMilestoneShowcase({
               <InlineText
                 section="about"
                 fieldKey="eyebrow"
-                value={a.eyebrow || (isEN ? "Our Journey" : "Perjalanan Kami")}
-                placeholder={isEN ? "Add label..." : "Tambah label..."}
+                value={a.eyebrow || L.journeyEyebrow}
+                placeholder={L.addLabelPlaceholder}
                 onUpdateField={onUpdateField}
                 isEditorMode={isEditorMode}
                 isSelected={isSelected}
@@ -191,7 +192,7 @@ export default function AboutMilestoneShowcase({
                               section="about"
                               fieldKey={`milestones.${idx}.year`}
                               value={m.year}
-                              placeholder={isEN ? "Year..." : "Tahun..."}
+                              placeholder={L.yearPlaceholder}
                               onUpdateField={onUpdateField}
                               isEditorMode={isEditorMode}
                               isSelected={isSelected}
@@ -217,7 +218,7 @@ export default function AboutMilestoneShowcase({
                               section="about"
                               fieldKey={`milestones.${idx}.title`}
                               value={m.title}
-                              placeholder={isEN ? "Milestone title..." : "Judul pencapaian..."}
+                              placeholder={L.milestoneTitlePlaceholder}
                               onUpdateField={onUpdateField}
                               isEditorMode={isEditorMode}
                               isSelected={isSelected}
@@ -239,7 +240,7 @@ export default function AboutMilestoneShowcase({
                                 section="about"
                                 fieldKey={`milestones.${idx}.description`}
                                 value={m.description || ""}
-                                placeholder={isEN ? "Milestone description..." : "Deskripsi pencapaian..."}
+                                placeholder={L.milestoneDescriptionPlaceholder}
                                 onUpdateField={onUpdateField}
                                 isEditorMode={isEditorMode}
                                 isSelected={isSelected}
@@ -259,7 +260,7 @@ export default function AboutMilestoneShowcase({
             {isEditorMode && onAddItem && (
               <div className="flex justify-center">
                 <InlineAddTile
-                  label={isEN ? "Add Milestone" : "Tambah Milestone"}
+                  label={L.addMilestone}
                   onClick={onAddItem}
                   style={{ borderRadius: "var(--dt-radius)", maxWidth: "24rem" }}
                 />

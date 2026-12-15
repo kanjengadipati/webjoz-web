@@ -6,14 +6,16 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { AddToCartButton } from "@/components/cart";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
-import { KIND_CONFIG, useProductKind } from "./kind-config";
+import { useProductKind } from "./kind-config";
+import { productKindStrings, productStrings } from "./product-strings";
 
 export default function ProductCompact({
   section, kind: _kind, data, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
   onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id",
 }: ProductVariantProps) {
-  const isEN = language === "en";
+  const s = productStrings(language);
   const kind = useProductKind();
+  const kindS = productKindStrings(language, kind);
   const isMenu = kind === "menu";
   const [quickView, setQuickView] = useState<{ catIdx: number; itemIdx: number } | null>(null);
   if (!data) return null;
@@ -22,7 +24,7 @@ export default function ProductCompact({
   const headingFont = "var(--dt-heading-font)";
   const headingWeight = "var(--dt-heading-weight)";
   const cats = productCategories(data);
-  const eyebrowDefault = isMenu ? (isEN ? "Menu Selection" : "Pilihan Menu") : (isEN ? "Product Collection" : "Koleksi Produk");
+  const eyebrowDefault = kindS.eyebrow;
   const qvCategory = quickView ? cats[quickView.catIdx] : undefined;
   const qvItem = qvCategory?.items?.[quickView?.itemIdx ?? -1];
 
@@ -50,7 +52,7 @@ export default function ProductCompact({
                 <InlineDeleteButton
                   compact
                   onDelete={() => onDeleteCategory(catIdx)}
-                  title={isEN ? "Delete Category" : "Hapus Kategori"}
+                  title={s.deleteCategory}
                 />
               )}
             </div>
@@ -171,7 +173,7 @@ export default function ProductCompact({
                         }}
                       >
                         <span className="w-1.5 h-1.5 rounded-full" style={{ background: isAvailable ? "#10b981" : "#f43f5e" }} />
-                        {isAvailable ? (isEN ? "In Stock" : "Tersedia") : (isEN ? "Sold Out" : "Habis")}
+                        {isAvailable ? s.inStock : s.soldOut}
                       </span>
 
                       {/* Smaller compact button */}
@@ -205,7 +207,7 @@ export default function ProductCompact({
               })}
               {isEditorMode && onAddItem && (
                 <InlineAddTile
-                  label={isEN ? (isMenu ? "Add Menu" : "Add Item") : (isMenu ? "Tambah Menu" : "Tambah Item")}
+                  label={isMenu ? s.addMenu : s.addItem}
                   compact
                   variant="bar"
                   className="rounded-xl min-h-[76px] sm:min-h-[84px] h-full"

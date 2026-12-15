@@ -4,6 +4,7 @@ import { TrendingUp } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
 import { InlineIcon } from "@/components/inline-edit";
 import type { StatsVariantProps } from "./index";
+import { statsStrings } from "./stats-strings";
 
 export default function StatsBigNumberSpotlight({
   stats,
@@ -15,7 +16,7 @@ export default function StatsBigNumberSpotlight({
   onEditingStateChange,
 }: StatsVariantProps) {
   if (!stats?.items?.length) return null;
-  const isEN = language === "en";
+  const L = statsStrings(language);
   const [hero, ...rest] = stats.items;
 
   const handleUpdateItem = (index: number, field: string, value: string) => {
@@ -64,7 +65,7 @@ export default function StatsBigNumberSpotlight({
             {isEditorMode ? (
               <InlineText
                 section="stats" fieldKey="title" value={stats.title || ""}
-                placeholder={isEN ? "Section title..." : "Judul section..."}
+                placeholder={L.titlePlaceholder}
                 onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected}
                 collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange}
                 as="span"
@@ -77,7 +78,7 @@ export default function StatsBigNumberSpotlight({
             {isEditorMode ? (
               <InlineText
                 section="stats" fieldKey="subtitle" value={stats.subtitle || ""}
-                placeholder={isEN ? "Section subtitle..." : "Subjudul section..."}
+                placeholder={L.subtitlePlaceholder}
                 onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} multiline
                 collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange}
                 as="span"

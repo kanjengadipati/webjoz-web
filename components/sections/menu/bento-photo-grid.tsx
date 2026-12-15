@@ -6,6 +6,7 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { AddToCartButton } from "@/components/cart";
 import { SectionHeader } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { menuStrings } from "./menu-strings";
 
 interface MenuVariantProps {
   menu: TemplateProps["content"]["menu"];
@@ -23,6 +24,7 @@ interface MenuVariantProps {
 }
 
 export default function BentoPhotoGrid({ menu, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id" }: MenuVariantProps) {
+  const L = menuStrings(language);
   const isEN = language === "en";
   const [quickView, setQuickView] = useState<{ catIdx: number; itemIdx: number } | null>(null);
   if (!menu) return null;
@@ -87,7 +89,7 @@ export default function BentoPhotoGrid({ menu, onUpdateField, isEditorMode, isSe
                 <InlineDeleteButton
                   compact
                   onDelete={() => onDeleteCategory(catIndex)}
-                  title={isEN ? "Delete Category" : "Hapus Kategori"}
+                  title={L.deleteCategory}
                 />
               )}
 
@@ -179,7 +181,7 @@ export default function BentoPhotoGrid({ menu, onUpdateField, isEditorMode, isSe
                       </div>
 
                       {(item.description || isEditorMode) && (
-                        <InlineText section="menu" fieldKey={"categories." + catIndex + ".items." + itemIndex + ".description"} value={item.description ?? ""} placeholder={isEN ? "Item description..." : "Deskripsi menu..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="p" multiline className={`text-xs md:text-sm text-white/80 font-normal leading-relaxed transition-all duration-300 ${
+                        <InlineText section="menu" fieldKey={"categories." + catIndex + ".items." + itemIndex + ".description"} value={item.description ?? ""} placeholder={L.itemDescriptionPlaceholder} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="p" multiline className={`text-xs md:text-sm text-white/80 font-normal leading-relaxed transition-all duration-300 ${
                           isLarge ? "line-clamp-none opacity-100" : "line-clamp-2 md:line-clamp-1 group-hover:line-clamp-none"
                         }`} />
                       )}
@@ -206,7 +208,7 @@ export default function BentoPhotoGrid({ menu, onUpdateField, isEditorMode, isSe
                           onPointerDown={(e) => e.stopPropagation()}
                           className="text-[11px] font-semibold uppercase tracking-wider text-white/90 underline underline-offset-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-pointer"
                         >
-                          {isEN ? "View detail" : "Lihat Detail"}
+                          {L.viewDetail}
                         </button>
                       </div>
                     </div>
@@ -215,7 +217,7 @@ export default function BentoPhotoGrid({ menu, onUpdateField, isEditorMode, isSe
               })}
               {isEditorMode && onAddItem && (
                 <InlineAddTile
-                  label={isEN ? "Add Item" : "Tambah Item"}
+                  label={L.addItem}
                   variant="card"
                   className="rounded-3xl min-h-[220px] md:min-h-[248px] md:col-span-1 md:row-span-1 w-full"
                   onClick={() => onAddItem(catIndex)}

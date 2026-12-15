@@ -6,6 +6,7 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { SectionHeader } from "../section-header";
 import { useProductKind } from "../product/kind-config";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { catalogStrings } from "./catalog-strings";
 import { AddToCartButton } from "@/components/cart";
 
 interface CatalogVariantProps {
@@ -24,13 +25,14 @@ interface CatalogVariantProps {
 }
 
 export default function CatalogNeoBrutalistMatrix({ catalog, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id"}: CatalogVariantProps) {
+  const L = catalogStrings(language);
   const isEN = language === "en";
   const kind = useProductKind();
   const isMenu = kind === "menu";
   const [quickView, setQuickView] = useState<{ catIdx: number; itemIdx: number } | null>(null);
   if (!catalog) return null;
   const { eyebrow, title, subtitle, categories } = catalog;
-  const eyebrowDefault = isMenu ? (isEN ? "Menu Selection" : "Daftar Menu Pilihan") : (isEN ? "Product Collection" : "Koleksi Produk");
+  const eyebrowDefault = isMenu ? L.eyebrowMenu : L.eyebrowProduct;
   const qvCategory = quickView ? categories[quickView.catIdx] : undefined;
   const qvItem = qvCategory?.items?.[quickView?.itemIdx ?? -1];
 
@@ -102,7 +104,7 @@ export default function CatalogNeoBrutalistMatrix({ catalog, onUpdateField, isEd
                 <InlineDeleteButton
                   compact
                   onDelete={() => onDeleteCategory(catIdx)}
-                  title={isEN ? "Delete Category" : "Hapus Kategori"}
+                  title={L.deleteCategory}
                 />
               )}
             </div>
@@ -163,7 +165,7 @@ export default function CatalogNeoBrutalistMatrix({ catalog, onUpdateField, isEd
                         boxShadow: "2px 2px 0px 0px var(--dt-text, #18181b)",
                       }}
                     >
-                      {isEN ? "Detail" : "Lihat"}
+                      {L.detailShort}
                     </button>
                   </div>
 
@@ -194,7 +196,7 @@ export default function CatalogNeoBrutalistMatrix({ catalog, onUpdateField, isEd
                                   section="catalog"
                                   fieldKey={"categories." + catIdx + ".items." + index + ".promo_price_display"}
                                   value={item.promo_price_display || item.promo_price || ""}
-                                  placeholder="+ Promo"
+                                  placeholder={L.promoPriceLabel}
                                   onUpdateField={onUpdateField}
                                   isEditorMode={isEditorMode}
                                   isSelected={isSelected}
@@ -218,7 +220,7 @@ export default function CatalogNeoBrutalistMatrix({ catalog, onUpdateField, isEd
                                 section="catalog"
                                 fieldKey={"categories." + catIdx + ".items." + index + ".price"}
                                 value={item.price_display || item.price || ""}
-                                placeholder="+ Harga"
+                                placeholder={L.priceLabel}
                                 onUpdateField={onUpdateField}
                                 isEditorMode={isEditorMode}
                                 isSelected={isSelected}
@@ -255,7 +257,7 @@ export default function CatalogNeoBrutalistMatrix({ catalog, onUpdateField, isEd
                           section="catalog"
                           fieldKey={"categories." + catIdx + ".items." + index + ".description"}
                           value={item.description ?? ""}
-                          placeholder={isEN ? "Item description..." : "Deskripsi produk..."}
+                          placeholder={L.itemDescriptionPlaceholder}
                           onUpdateField={onUpdateField}
                           isEditorMode={isEditorMode}
                           isSelected={isSelected}
@@ -271,7 +273,7 @@ export default function CatalogNeoBrutalistMatrix({ catalog, onUpdateField, isEd
                       {item.capacity != null && item.capacity > 0 && (
                         <div className="mb-2">
                           <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase px-2 py-0.5 border-2 rounded-none" style={{ borderColor: "var(--dt-text, #18181b)", background: "var(--dt-accent)", color: "var(--dt-primary-foreground)" }}>
-                            {isEN ? "up to" : "s/d"} <InlineText section="catalog" fieldKey={"categories." + catIdx + ".items." + index + ".capacity"} value={item.capacity != null ? String(item.capacity) : ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" /> {isEN ? "guests" : "tamu"}
+                            {L.upTo} <InlineText section="catalog" fieldKey={"categories." + catIdx + ".items." + index + ".capacity"} value={item.capacity != null ? String(item.capacity) : ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" /> {L.guests}
                           </span>
                         </div>
                       )}
@@ -343,7 +345,7 @@ export default function CatalogNeoBrutalistMatrix({ catalog, onUpdateField, isEd
               ))}
               {isEditorMode && onAddItem && (
                 <InlineAddTile
-                  label={isEN ? "Add Item" : "Tambah Item"}
+                  label={L.addItem}
                   variant="card"
                   className="rounded-none border-4 border-black sdark:border-white"
                   onClick={() => onAddItem(catIdx)}

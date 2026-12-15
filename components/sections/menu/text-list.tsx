@@ -7,6 +7,7 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { useCatalogFilter } from "../use-catalog-filter";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { menuStrings } from "./menu-strings";
 import { EditableActionLink } from "../../inline-edit";
 
 /**
@@ -15,6 +16,7 @@ import { EditableActionLink } from "../../inline-edit";
  * Great for fine dining, cafes, and text-only menus.
  */
 export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id" }: { menu: TemplateProps["content"]["menu"]; design_token?: DesignToken | null; onUpdateField?: (section: string, key: string, value: any) => void; isEditorMode?: boolean; isSelected?: boolean; collapseSheetForInlineEdit?: () => void; onEditingStateChange?: (isEditing: boolean) => void; onAddItem?: (catIdx: number) => void; onDeleteItem?: (catIdx: number, itemIdx: number) => void; onAddCategory?: () => void; onDeleteCategory?: (catIdx: number) => void; language?: "id" | "en"; }) {
+  const L = menuStrings(language);
   const isEN = language === "en";
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -40,7 +42,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
         {/* Header */}
         <SectionHeader
           section="menu"
-          eyebrow={menu.eyebrow ?? (isEN ? "Menu List" : "Daftar Menu")}
+          eyebrow={menu.eyebrow ?? (L.menuList)}
           title={menu.title}
           wrapperStyle={{ textAlign: "center", marginBottom: "2.5rem" }}
           eyebrowStyle={pillEyebrowStyle(p)}
@@ -61,13 +63,13 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
           onSelectCategory={setActiveCategory}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          placeholder={isEN ? "Search menu..." : "Cari menu..."}
+          placeholder={L.searchPlaceholder}
         />
 
         {filteredCategories.length === 0 ? (
           <div style={{ textAlign: "center", padding: "4rem 1rem", opacity: 0.75 }}>
             <p style={{ fontWeight: 600, fontSize: "1rem", color: text }}>
-              {isEN ? `No menu items match "${searchQuery}".` : `Tidak ada menu yang cocok dengan pencarian "${searchQuery}".`}
+              {L.emptySearch(searchQuery)}
             </p>
           </div>
         ) : (
@@ -92,7 +94,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                   <InlineDeleteButton
                     compact
                     onDelete={() => onDeleteCategory(cat.originalCatIdx)}
-                    title={isEN ? "Delete Category" : "Hapus Kategori"}
+                    title={L.deleteCategory}
                   />
                 )}
 
@@ -109,7 +111,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                     (typeof item.price_amount !== "number" || item.price_amount <= 0 || item.promo_price_amount < item.price_amount);
                   const effectiveBaseAmount = hasPromo ? item.promo_price_amount : item.price_amount;
                   const minVariantAmount = minVariantPriceAmount(effectiveBaseAmount, item.variant_groups);
-                  const fromLabel = isEN ? "From" : "Mulai dari";
+                  const fromLabel = L.from;
                   let fromPriceDisplay: string | null = null;
                   if (minVariantAmount != null) {
                     const baseTemplate = (hasPromo && item.promo_price_display) ? item.promo_price_display : displayPrice;
@@ -147,13 +149,13 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                         }} />
                         {item.is_available === false && (
                           <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-500 text-white">
-                            {isEN ? "Sold Out" : "Habis"}
+                            {L.soldOut}
                           </span>
                         )}
                         {showPrice && (
                           hasPromo ? (
                             <span style={{ display: "inline-flex", alignItems: "baseline", gap: "0.35rem", flexShrink: 0 }}>
-                              <InlineText section="menu" fieldKey={"categories." + originalCatIdx + ".items." + originalItemIdx + ".discount_label"} value={item.discount_label || "Promo"} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: `color-mix(in srgb, ${p} 16%, transparent)`, color: p }} />
+                              <InlineText section="menu" fieldKey={"categories." + originalCatIdx + ".items." + originalItemIdx + ".discount_label"} value={item.discount_label || L.promo} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: `color-mix(in srgb, ${p} 16%, transparent)`, color: p }} />
                               <InlineText section="menu" fieldKey={"categories." + originalCatIdx + ".items." + originalItemIdx + ".promo_price_display"} value={promoPriceValue} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" style={{ fontFamily: hFont, fontWeight: 700, fontSize: "0.875rem", color: p }} />
                               <span className="line-through opacity-45" style={{ fontSize: "0.75rem", color: muted }}>{displayPrice}</span>
                             </span>
@@ -164,7 +166,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                       </div>
                       {/* Description */}
                       {(item.description || isEditorMode) && (
-                        <InlineText section="menu" fieldKey={"categories." + originalCatIdx + ".items." + originalItemIdx + ".description"} value={item.description ?? ""} placeholder={isEN ? "Item description..." : "Deskripsi menu..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="p" multiline style={{ margin: "0.3rem 0 0.6rem", fontSize: "0.78rem", color: muted, lineHeight: 1.55 }} />
+                        <InlineText section="menu" fieldKey={"categories." + originalCatIdx + ".items." + originalItemIdx + ".description"} value={item.description ?? ""} placeholder={L.itemDescriptionPlaceholder} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="p" multiline style={{ margin: "0.3rem 0 0.6rem", fontSize: "0.78rem", color: muted, lineHeight: 1.55 }} />
                       )}
                       {/* Tags & Platforms */}
                       {(item.tags?.length || isEditorMode) && (
@@ -204,7 +206,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                                 section="menu"
                                 fieldKey={"categories." + originalCatIdx + ".items." + originalItemIdx + ".delivery_platforms." + di + ".name"}
                                 value={dp.name ?? ""}
-                                placeholder="Order Online"
+                                placeholder={L.orderOnline}
                                 onUpdateField={onUpdateField}
                                 isEditorMode={isEditorMode}
                                 isSelected={isSelected}
@@ -240,7 +242,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                           className="text-[11px] font-semibold underline underline-offset-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-pointer"
                           style={{ color: p, background: "none", border: "none", padding: 0 }}
                         >
-                          {isEN ? "View detail" : "Lihat Detail"}
+                          {L.viewDetail}
                         </button>
                       </div>
                     </div>
@@ -249,7 +251,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
               </div>
               {isEditorMode && onAddItem && (
                 <div style={{ marginTop: "0.75rem" }}>
-                  <InlineAddTile label={isEN ? "Add Item" : "Tambah Item"} onClick={() => onAddItem(cat.originalCatIdx)} />
+                  <InlineAddTile label={L.addItem} onClick={() => onAddItem(cat.originalCatIdx)} />
                 </div>
               )}
             </div>

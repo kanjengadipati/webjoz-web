@@ -5,6 +5,7 @@ import { DynamicIcon, InlineText } from "../../templates/shared";
 import { InlineIcon } from "@/components/inline-edit";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { StatsVariantProps } from "./index";
+import { statsStrings } from "./stats-strings";
 
 export default function StatsCounterRow({
   stats,
@@ -17,6 +18,7 @@ export default function StatsCounterRow({
   onEditingStateChange,
 }: StatsVariantProps) {
   if (!stats?.items?.length) return null;
+  const L = statsStrings(language);
   const brandPrimary = "var(--dt-primary)";
   const brandBg = "var(--dt-bg)";
   const brandText = "var(--dt-text)";
@@ -64,7 +66,7 @@ export default function StatsCounterRow({
                     section="stats"
                     fieldKey="eyebrow"
                     value={stats.eyebrow || ""}
-                    placeholder="Eyebrow..."
+                    placeholder={L.eyebrowPlaceholder}
                     onUpdateField={onUpdateField}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}
@@ -93,7 +95,7 @@ export default function StatsCounterRow({
                     section="stats"
                     fieldKey="title"
                     value={stats.title || ""}
-                    placeholder="Judul Statistik..."
+                    placeholder={L.titlePlaceholder}
                     onUpdateField={onUpdateField}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}
@@ -120,7 +122,7 @@ export default function StatsCounterRow({
                     section="stats"
                     fieldKey="subtitle"
                     value={stats.subtitle || ""}
-                    placeholder="Subjudul..."
+                    placeholder={L.subtitlePlaceholder}
                     onUpdateField={onUpdateField}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}
@@ -237,7 +239,7 @@ export default function StatsCounterRow({
                       section="stats"
                       fieldKey={`items.${idx}.description`}
                       value={item.description || ""}
-                      placeholder="Keterangan..."
+                      placeholder={L.descriptionPlaceholder}
                       onUpdateField={(_, __, val) => handleUpdateItem(idx, "description", val)}
                       isEditorMode={isEditorMode}
                       isSelected={isSelected}

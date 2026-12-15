@@ -8,6 +8,7 @@ import { SectionHeader } from "../section-header";
 import { AddToCartButton } from "@/components/cart";
 import { useProductKind } from "../product/kind-config";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { catalogStrings } from "./catalog-strings";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -25,13 +26,14 @@ interface CatalogVariantProps {
 }
 
 export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id"}: CatalogVariantProps) {
+  const L = catalogStrings(language);
   const isEN = language === "en";
   const kind = useProductKind();
   const isMenu = kind === "menu";
   const [quickView, setQuickView] = useState<{ catIdx: number; itemIdx: number } | null>(null);
   if (!catalog) return null;
   const { eyebrow, title, subtitle, categories } = catalog;
-  const eyebrowDefault = isMenu ? (isEN ? "Menu Selection" : "Daftar Menu Pilihan") : (isEN ? "Product Collection" : "Koleksi Produk");
+  const eyebrowDefault = isMenu ? L.eyebrowMenu : L.eyebrowProduct;
   const qvCategory = quickView ? categories[quickView.catIdx] : undefined;
   const qvItem = qvCategory?.items?.[quickView?.itemIdx ?? -1];
 
@@ -119,7 +121,7 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                 <InlineDeleteButton
                   compact
                   onDelete={() => onDeleteCategory(catIdx)}
-                  title={isEN ? "Delete Category" : "Hapus Kategori"}
+                  title={L.deleteCategory}
                 />
               )}
 
@@ -262,7 +264,7 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                                   section="catalog"
                                   fieldKey={"categories." + catIdx + ".items." + index + ".promo_price_display"}
                                   value={item.promo_price_display || item.promo_price || ""}
-                                  placeholder="+ Promo"
+                                  placeholder={L.promoPriceLabel}
                                   onUpdateField={onUpdateField}
                                   isEditorMode={isEditorMode}
                                   isSelected={isSelected}
@@ -281,7 +283,7 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                                 section="catalog"
                                 fieldKey={"categories." + catIdx + ".items." + index + ".price"}
                                 value={item.price_display || item.price || ""}
-                                placeholder="+ Harga"
+                                placeholder={L.priceLabel}
                                 onUpdateField={onUpdateField}
                                 isEditorMode={isEditorMode}
                                 isSelected={isSelected}
@@ -306,7 +308,7 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                           section="catalog"
                           fieldKey={"categories." + catIdx + ".items." + index + ".description"}
                           value={item.description ?? ""}
-                          placeholder={isEN ? "Item description..." : "Deskripsi produk..."}
+                          placeholder={L.itemDescriptionPlaceholder}
                           onUpdateField={onUpdateField}
                           isEditorMode={isEditorMode}
                           isSelected={isSelected}
@@ -327,13 +329,13 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                         className="mt-2.5 self-start text-xs font-semibold tracking-wide underline underline-offset-4 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-pointer"
                         style={{ color: "var(--dt-text)" }}
                       >
-                        {isEN ? "View detail" : "Lihat Detail"}
+                        {L.viewDetail}
                       </button>
 
                       {item.capacity != null && item.capacity > 0 && (
                         <div className="mt-2">
                           <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full" style={{ background: "color-mix(in srgb, var(--dt-primary) 10%, transparent)", color: "var(--dt-primary)" }}>
-                            {isEN ? "up to" : "s/d"} <InlineText section="catalog" fieldKey={"categories." + catIdx + ".items." + index + ".capacity"} value={item.capacity != null ? String(item.capacity) : ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" /> {isEN ? "guests" : "tamu"}
+                            {L.upTo} <InlineText section="catalog" fieldKey={"categories." + catIdx + ".items." + index + ".capacity"} value={item.capacity != null ? String(item.capacity) : ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" /> {L.guests}
                           </span>
                         </div>
                       )}
@@ -409,7 +411,7 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
               })}
               {isEditorMode && onAddItem && (
                 <InlineAddTile
-                  label={isEN ? "Add Item" : "Tambah Item"}
+                  label={L.addItem}
                   variant="card"
                   className={`w-full rounded-2xl ${getAddTileClass(category.items?.length ?? 0)}`}
                   onClick={() => onAddItem(catIdx)}

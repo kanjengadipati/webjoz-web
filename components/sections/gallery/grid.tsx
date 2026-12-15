@@ -4,10 +4,12 @@ import type { GalleryItem } from "@/components/templates/types";
 import PhotoCredit from "../PhotoCredit";
 import { InlineText } from "../../templates/shared";
 import { GalleryTileOverlay, GalleryAddTile } from "./shared";
+import { galleryStrings } from "./gallery-strings";
 
 interface GridProps {
   items: GalleryItem[];
   radius: string;
+  language?: "id" | "en";
   setLightboxIndex: (i: number) => void;
   isEditorMode?: boolean;
   isSelected?: boolean;
@@ -22,11 +24,12 @@ interface GridProps {
 }
 
 export default function GalleryGrid({
-  items, radius, setLightboxIndex,
+  items, radius, language, setLightboxIndex,
   isEditorMode, isSelected, onUpdateCaption, onUpdateCredit,
   collapseSheetForInlineEdit, onEditingStateChange,
   onReplaceImage, onRemoveItem, onMoveItem, onAddItem,
 }: GridProps) {
+  const L = galleryStrings(language);
   const ItemTag = isEditorMode ? "div" : "button";
 
   return (
@@ -42,7 +45,7 @@ export default function GalleryGrid({
           {item.image_url && (
             <img
               src={item.image_url}
-              alt={item.alt_text || item.caption || "Gallery image"}
+              alt={item.alt_text || item.caption || L.galleryImage}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               onError={(e) => { e.currentTarget.style.display = "none"; }}
             />
@@ -62,7 +65,7 @@ export default function GalleryGrid({
                   section="gallery"
                   fieldKey={`items.${idx}.caption`}
                   value={item.caption || ""}
-                  placeholder="Tambah caption..."
+                  placeholder={L.addCaptionPlaceholder}
                   onUpdateField={(_, __, val) => onUpdateCaption?.(idx, val)}
                   isEditorMode={isEditorMode}
                   isSelected={isSelected}
@@ -99,6 +102,7 @@ export default function GalleryGrid({
               onRemove={onRemoveItem}
               onMove={onMoveItem}
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              language={language}
             />
           )}
         </ItemTag>
@@ -107,6 +111,7 @@ export default function GalleryGrid({
         <GalleryAddTile
           onAdd={onAddItem}
           collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+          language={language}
           style={{ borderRadius: radius, aspectRatio: "4 / 3" }}
         />
       )}

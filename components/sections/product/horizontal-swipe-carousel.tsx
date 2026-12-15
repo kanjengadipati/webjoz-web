@@ -6,12 +6,14 @@ import { MenuCatalogCard, InlineText, type MenuCatalogCardStyles } from "../../t
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { SectionHeader } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
+import { productKindStrings, productStrings } from "./product-strings";
 
 export default function ProductHorizontalSwipeCarousel({
   section, kind, data, design_token, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
   onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id",
 }: ProductVariantProps) {
-  const isEN = language === "en";
+  const s = productStrings(language);
+  const kindS = productKindStrings(language, kind);
   const isMenu = kind === "menu";
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
   const [activeSlide, setActiveSlide] = useState(0);
@@ -66,7 +68,7 @@ export default function ProductHorizontalSwipeCarousel({
     button: { className: "mt-auto w-full flex items-center justify-center gap-2 text-sm font-semibold py-2.5 px-4 rounded-lg transition-all hover:brightness-110", style: { background: brandPrimary, color: brandBg, border: "none" } },
   };
 
-  const eyebrowDefault = isMenu ? "Pilihan Menu" : "Koleksi Produk";
+  const eyebrowDefault = kindS.eyebrow;
   const Icon = isMenu ? Utensils : ImageIcon;
 
   return (
@@ -112,7 +114,7 @@ export default function ProductHorizontalSwipeCarousel({
             onClick={() => scroll("left")}
             className="w-10 h-10 border flex items-center justify-center transition-all duration-200 hover:brightness-95 cursor-pointer shadow-xs"
             style={{ borderColor: "var(--dt-border)", backgroundColor: "var(--dt-surface)", borderRadius: dtRadius }}
-            aria-label={isEN ? "Scroll left" : "Geser kiri"}
+            aria-label={s.scrollLeft}
           >
             <ChevronLeft size={18} />
           </button>
@@ -120,7 +122,7 @@ export default function ProductHorizontalSwipeCarousel({
             onClick={() => scroll("right")}
             className="w-10 h-10 border flex items-center justify-center transition-all duration-200 hover:brightness-95 cursor-pointer shadow-xs"
             style={{ borderColor: "var(--dt-border)", backgroundColor: "var(--dt-surface)", borderRadius: dtRadius }}
-            aria-label={isEN ? "Scroll right" : "Geser kanan"}
+            aria-label={s.scrollRight}
           >
             <ChevronRight size={18} />
           </button>
@@ -166,7 +168,7 @@ export default function ProductHorizontalSwipeCarousel({
                   compact
                   className="absolute -top-1.5 -right-1.5 z-40"
                   onDelete={() => onDeleteCategory(idx)}
-                  title={isEN ? "Delete Category" : "Hapus Kategori"}
+                  title={s.deleteCategory}
                 />
               )}
             </span>
@@ -237,7 +239,7 @@ export default function ProductHorizontalSwipeCarousel({
             })}
             {isEditorMode && onAddItem && (
               <InlineAddTile
-                label={isEN ? (isMenu ? "Add Menu Item" : "Add Product") : (isMenu ? "Tambah Menu" : "Tambah Produk")}
+                label={isMenu ? s.addMenuItem : s.addProduct}
                 variant="card"
                 className="w-[82%] max-w-[360px] sm:w-auto sm:max-w-none sm:min-w-[320px] md:min-w-[360px] snap-start h-full min-h-[320px] flex-shrink-0"
                 style={{ borderRadius: dtRadius }}
@@ -265,7 +267,7 @@ export default function ProductHorizontalSwipeCarousel({
                     height: "7px",
                     backgroundColor: idx === activeSlide ? brandPrimary : `color-mix(in srgb, ${brandText} 25%, transparent)`,
                   }}
-                  aria-label={`Slide ${idx + 1}`}
+                  aria-label={s.slideLabel(idx + 1)}
                 />
               ))}
             </div>

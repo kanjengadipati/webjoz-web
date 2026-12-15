@@ -10,6 +10,7 @@ import { AddToCartButton } from "@/components/cart";
 import { useProductKind } from "../product/kind-config";
 import PhotoCredit from "../PhotoCredit";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { catalogStrings } from "./catalog-strings";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -47,6 +48,7 @@ export default function CatalogShowcaseFeatured({
   onDeleteCategory,
   language = "id",
 }: CatalogVariantProps) {
+  const L = catalogStrings(language);
   const isEN = language === "en";
   const kind = useProductKind();
   const isMenu = kind === "menu";
@@ -60,7 +62,7 @@ export default function CatalogShowcaseFeatured({
   const hFont = "var(--dt-heading-font)";
   const hWeight = "var(--dt-heading-weight)";
   const Icon = isMenu ? Utensils : ImageIcon;
-  const eyebrowDefault = isMenu ? (isEN ? "Menu Selection" : "Daftar Menu Pilihan") : (isEN ? "Product Collection" : "Koleksi Produk");
+  const eyebrowDefault = isMenu ? (L.eyebrowMenu) : (L.eyebrowProduct);
 
   return (
     <section id="catalog" style={{ padding: "var(--dt-spacing) 1.5rem", background: `color-mix(in srgb, ${p} 4%, ${bg})`, borderTop: `1px solid color-mix(in srgb, ${p} 12%, transparent)` }}>
@@ -101,7 +103,7 @@ export default function CatalogShowcaseFeatured({
                   <InlineDeleteButton
                     compact
                     onDelete={() => onDeleteCategory(ci)}
-                    title={isEN ? "Delete Category" : "Hapus Kategori"}
+                    title={L.deleteCategory}
                   />
                 )}
                 <span style={{ flex: 1, height: 1, background: `color-mix(in srgb, ${p} 18%, transparent)` }} />
@@ -117,7 +119,7 @@ export default function CatalogShowcaseFeatured({
                       (typeof item.price_amount !== "number" || item.price_amount <= 0 || item.promo_price_amount < item.price_amount);
                     const effectiveBaseAmount = hasPromo ? item.promo_price_amount : item.price_amount;
                     const minVariantAmount = minVariantPriceAmount(effectiveBaseAmount, item.variant_groups);
-                    const fromLabel = isEN ? "From" : "Mulai dari";
+                    const fromLabel = L.from;
                     let fromPriceDisplay: string | null = null;
                     if (minVariantAmount != null) {
                       const baseTemplate = (hasPromo && item.promo_price_display) ? item.promo_price_display : displayPrice;
@@ -157,7 +159,7 @@ export default function CatalogShowcaseFeatured({
                           {/* Badge pill overlay */}
                           {(item.badge || isEditorMode) && (
                             <span style={{ position: "absolute", top: "0.75rem", left: "0.75rem", background: p, color: bg, padding: "0.25rem 0.625rem", borderRadius: "9999px", fontSize: "0.65rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em" }}>
-                              <InlineText section="catalog" fieldKey={"categories." + ci + ".items." + itemIdx + ".badge"} value={item.badge ?? ""} placeholder="Badge" onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" />
+                              <InlineText section="catalog" fieldKey={"categories." + ci + ".items." + itemIdx + ".badge"} value={item.badge ?? ""} placeholder={L.badgePlaceholder} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" />
                             </span>
                           )}
                         </div>
@@ -168,7 +170,7 @@ export default function CatalogShowcaseFeatured({
                             {showPrice && (
                               hasPromo ? (
                                 <span style={{ display: "inline-flex", alignItems: "baseline", gap: "0.35rem", flexShrink: 0, flexWrap: "wrap", justifyContent: "flex-end" }}>
-                                  <InlineText section="catalog" fieldKey={"categories." + ci + ".items." + itemIdx + ".discount_label"} value={item.discount_label || "Promo"} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: `color-mix(in srgb, ${p} 16%, transparent)`, color: p }} />
+                                  <InlineText section="catalog" fieldKey={"categories." + ci + ".items." + itemIdx + ".discount_label"} value={item.discount_label || L.promoBadge} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: `color-mix(in srgb, ${p} 16%, transparent)`, color: p }} />
                                   <InlineText section="catalog" fieldKey={"categories." + ci + ".items." + itemIdx + ".promo_price_display"} value={promoPriceValue} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" style={{ fontFamily: hFont, fontWeight: 800, fontSize: "0.9rem", color: p, flexShrink: 0 }} />
                                   <span className="line-through opacity-45" style={{ fontSize: "0.75rem", color: muted }}>{displayPrice}</span>
                                 </span>
@@ -178,13 +180,13 @@ export default function CatalogShowcaseFeatured({
                             )}
                           </div>
                           {(item.description || isEditorMode) && (
-                            <InlineText section="catalog" fieldKey={"categories." + ci + ".items." + itemIdx + ".description"} value={item.description ?? ""} placeholder={isEN ? "Item description..." : "Deskripsi produk..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="p" multiline style={{ margin: 0, fontSize: "0.8rem", color: muted, lineHeight: 1.55 }} />
+                            <InlineText section="catalog" fieldKey={"categories." + ci + ".items." + itemIdx + ".description"} value={item.description ?? ""} placeholder={L.itemDescriptionPlaceholder} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="p" multiline style={{ margin: 0, fontSize: "0.8rem", color: muted, lineHeight: 1.55 }} />
                           )}
                           {item.capacity != null && item.capacity > 0 && (
                             <div style={{ marginTop: "0.25rem" }}>
                               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", fontSize: "0.7rem", fontWeight: 600, padding: "0.15rem 0.5rem", borderRadius: "9999px", background: `color-mix(in srgb, ${p} 12%, transparent)`, color: p }}>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" style={{ width: "0.75rem", height: "0.75rem" }}><circle cx="9" cy="7" r="2"/><path d="M3 21v-1a6 6 0 0 1 12 0v1"/><circle cx="17" cy="7" r="2"/><path d="M21 21v-1a5 5 0 0 0-3-4.6"/></svg>
-                                {isEN ? "up to" : "s/d"} <InlineText section="catalog" fieldKey={"categories." + ci + ".items." + itemIdx + ".capacity"} value={item.capacity != null ? String(item.capacity) : ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" /> {isEN ? "guests" : "tamu"}
+                                {L.upTo} <InlineText section="catalog" fieldKey={"categories." + ci + ".items." + itemIdx + ".capacity"} value={item.capacity != null ? String(item.capacity) : ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" /> {L.guests}
                               </span>
                             </div>
                           )}
@@ -258,7 +260,7 @@ export default function CatalogShowcaseFeatured({
                   return (
                     isEditorMode && onAddItem && (
                       <div style={{ marginTop: "1rem" }}>
-                        <InlineAddTile label={isEN ? "Add Item" : "Tambah Item"} onClick={() => onAddItem(ci)} />
+                        <InlineAddTile label={L.addItem} onClick={() => onAddItem(ci)} />
                       </div>
                     )
                   );
@@ -316,7 +318,7 @@ export default function CatalogShowcaseFeatured({
                       />
                     ))}
                     {isEditorMode && onAddItem && (
-                      <InlineAddTile label={isEN ? "Add Item" : "Tambah Item"} variant="card" className="rounded-xl" onClick={() => onAddItem(ci)} />
+                      <InlineAddTile label={L.addItem} variant="card" className="rounded-xl" onClick={() => onAddItem(ci)} />
                     )}
                   </div>
                 );

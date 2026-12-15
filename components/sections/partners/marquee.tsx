@@ -4,6 +4,7 @@ import { Handshake } from "lucide-react";
 import { InlineText } from "../../templates/shared";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { PartnersVariantProps } from "./index";
+import { partnersStrings } from "./partners-strings";
 
 export default function PartnersMarquee({
   partners,
@@ -16,6 +17,7 @@ export default function PartnersMarquee({
   onEditingStateChange,
 }: PartnersVariantProps) {
   if (!partners?.items?.length) return null;
+  const L = partnersStrings(language);
   const brandPrimary = "var(--dt-primary)";
   const brandBg = "var(--dt-bg)";
   const brandText = "var(--dt-text)";
@@ -61,7 +63,7 @@ export default function PartnersMarquee({
                     section="partners"
                     fieldKey="eyebrow"
                     value={partners.eyebrow || ""}
-                    placeholder="Eyebrow..."
+                    placeholder={L.eyebrowPlaceholder}
                     onUpdateField={onUpdateField}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}
@@ -88,7 +90,7 @@ export default function PartnersMarquee({
                     section="partners"
                     fieldKey="title"
                     value={partners.title || ""}
-                    placeholder="Judul Mitra..."
+                    placeholder={L.titlePlaceholder}
                     onUpdateField={onUpdateField}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}
@@ -181,7 +183,7 @@ export default function PartnersMarquee({
                         section="partners"
                         fieldKey={`items.${realIdx}.category`}
                         value={partner.category || ""}
-                        placeholder="Kategori..."
+                        placeholder={L.categoryPlaceholder}
                         onUpdateField={(_, __, val) => handleUpdateItem(realIdx, "category", val)}
                         isEditorMode={isEditorMode}
                         isSelected={isSelected}

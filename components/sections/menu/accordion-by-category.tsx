@@ -6,6 +6,7 @@ import { InlineText, InlineImage } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { menuStrings } from "./menu-strings";
 
 /**
  * Accordion by Category — each category is a collapsible accordion panel.
@@ -13,6 +14,7 @@ import type { TemplateProps, DesignToken } from "../../templates/types";
  * Uses plain item rows (no full MenuCatalogCard) to keep it clean.
  */
 export default function MenuAccordionByCategory({ menu, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id" }: { menu: TemplateProps["content"]["menu"]; design_token?: DesignToken | null; onUpdateField?: (section: string, key: string, value: any) => void; isEditorMode?: boolean; isSelected?: boolean; collapseSheetForInlineEdit?: () => void; onEditingStateChange?: (isEditing: boolean) => void; onAddItem?: (catIdx: number) => void; onDeleteItem?: (catIdx: number, itemIdx: number) => void; onAddCategory?: () => void; onDeleteCategory?: (catIdx: number) => void; language?: "id" | "en"; }) {
+  const L = menuStrings(language);
   const isEN = language === "en";
   if (!menu) return null;
   const [openIdx, setOpenIdx] = useState<number>(0);
@@ -30,7 +32,7 @@ export default function MenuAccordionByCategory({ menu, onUpdateField, isEditorM
         {/* Header */}
         <SectionHeader
           section="menu"
-          eyebrow={menu.eyebrow ?? (isEN ? "Menu Selection" : "Pilihan Menu")}
+          eyebrow={menu.eyebrow ?? (L.menuSelection)}
           title={menu.title}
           wrapperStyle={{ textAlign: "center", marginBottom: "3rem" }}
           eyebrowStyle={pillEyebrowStyle(p)}
@@ -65,7 +67,7 @@ export default function MenuAccordionByCategory({ menu, onUpdateField, isEditorM
                     compact
                     className="absolute top-2.5 right-2.5 z-40"
                     onDelete={() => onDeleteCategory(ci)}
-                    title={isEN ? "Delete Category" : "Hapus Kategori"}
+                    title={L.deleteCategory}
                   />
                 )}
                 {/* Accordion header */}
@@ -86,7 +88,7 @@ export default function MenuAccordionByCategory({ menu, onUpdateField, isEditorM
                 >
                   <InlineText pencilAs="span" section="menu" fieldKey={"categories." + ci + ".name"} value={cat.name ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" style={{ fontFamily: hFont, fontWeight: 700, fontSize: "0.9rem", color: isOpen ? p : text }} />
                   <span style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                    <span style={{ fontSize: "0.65rem", color: muted, fontWeight: 500 }}>{cat.items?.length ?? 0} {isEN ? ((cat.items?.length ?? 0) === 1 ? "item" : "items") : "item"}</span>
+                    <span style={{ fontSize: "0.65rem", color: muted, fontWeight: 500 }}>{cat.items?.length ?? 0} {(cat.items?.length ?? 0) === 1 ? L.itemSingular : L.itemPlural}</span>
                     <ChevronDown
                       style={{
                         width: 16, height: 16, color: p,
@@ -146,7 +148,7 @@ export default function MenuAccordionByCategory({ menu, onUpdateField, isEditorM
                                 <InlineText section="menu" fieldKey={"categories." + ci + ".items." + ii + ".name"} value={item.name ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" style={{ fontFamily: hFont, fontWeight: 600, fontSize: "0.875rem", color: text }} />
                                 {item.is_available === false && (
                                   <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-500 text-white flex-shrink-0">
-                                    {isEN ? "Sold Out" : "Habis"}
+                                    {L.soldOut}
                                   </span>
                                 )}
                               </div>
@@ -178,7 +180,7 @@ export default function MenuAccordionByCategory({ menu, onUpdateField, isEditorM
                     })}
                     {isEditorMode && onAddItem && (
                       <div style={{ padding: "0.875rem 1.25rem", borderTop: `1px solid color-mix(in srgb, ${p} 10%, transparent)` }}>
-                        <InlineAddTile compact label={isEN ? "Add Item" : "Tambah Item"} onClick={() => onAddItem(ci)} />
+                        <InlineAddTile compact label={L.addItem} onClick={() => onAddItem(ci)} />
                       </div>
                     )}
                   </div>

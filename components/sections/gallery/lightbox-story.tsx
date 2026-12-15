@@ -5,10 +5,12 @@ import type { GalleryItem } from "@/components/templates/types";
 import PhotoCredit from "../PhotoCredit";
 import { InlineText } from "../../templates/shared";
 import { GalleryTileOverlay } from "./shared";
+import { galleryStrings } from "./gallery-strings";
 
 interface LightboxStoryProps {
   items: GalleryItem[];
   radius: string;
+  language?: "id" | "en";
   isEditorMode?: boolean;
   isSelected?: boolean;
   onUpdateCaption?: (idx: number, val: string) => void;
@@ -26,6 +28,7 @@ function StoryLightbox({
   onClose,
   isEditorMode,
   isSelected,
+  language,
   onUpdateCaption,
   onUpdateCredit,
   collapseSheetForInlineEdit,
@@ -41,6 +44,7 @@ function StoryLightbox({
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
 }) {
+  const L = galleryStrings(language);
   const [current, setCurrent] = useState(index);
 
   const prev = useCallback(() => setCurrent((i) => (i > 0 ? i - 1 : items.length - 1)), [items.length]);
@@ -68,13 +72,13 @@ function StoryLightbox({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Story"
+      aria-label={L.story}
     >
       <button
         type="button"
         onClick={onClose}
         className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
-        aria-label="Tutup"
+        aria-label={L.close}
       >
         <X className="w-6 h-6" />
       </button>
@@ -85,7 +89,7 @@ function StoryLightbox({
             type="button"
             onClick={(e) => { e.stopPropagation(); prev(); }}
             className="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer z-10"
-            aria-label="Sebelumnya"
+            aria-label={L.previous}
           >
             <ChevronLeft className="w-8 h-8" />
           </button>
@@ -93,7 +97,7 @@ function StoryLightbox({
             type="button"
             onClick={(e) => { e.stopPropagation(); next(); }}
             className="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer z-10"
-            aria-label="Berikutnya"
+            aria-label={L.next}
           >
             <ChevronRight className="w-8 h-8" />
           </button>
@@ -107,7 +111,7 @@ function StoryLightbox({
         {item.image_url && (
           <img
             src={item.image_url}
-            alt={item.alt_text || item.caption || "Gallery image"}
+            alt={item.alt_text || item.caption || L.galleryImage}
             className="w-full max-h-[65vh] object-contain rounded-lg shadow-2xl"
           />
         )}
@@ -118,7 +122,7 @@ function StoryLightbox({
                 section="gallery"
                 fieldKey={`items.${current}.caption`}
                 value={item.caption || ""}
-                placeholder="Tambah narasi..."
+                placeholder={L.addNarasi}
                 onUpdateField={(_, __, val) => onUpdateCaption?.(current, val)}
                 isEditorMode={isEditorMode}
                 isSelected={isSelected}
@@ -190,7 +194,7 @@ export default function GalleryLightboxStory({
             {item.image_url && (
               <img
                 src={item.image_url}
-                alt={item.alt_text || item.caption || "Gallery image"}
+                alt={item.alt_text || item.caption || L.galleryImage}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 onError={(e) => { e.currentTarget.style.display = "none"; }}
               />
@@ -203,7 +207,7 @@ export default function GalleryLightboxStory({
                     section="gallery"
                     fieldKey={`items.${idx}.caption`}
                     value={item.caption || ""}
-                    placeholder="Tambah caption..."
+                    placeholder={L.addCaption}
                     onUpdateField={(_, __, val) => onUpdateCaption?.(idx, val)}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}

@@ -6,6 +6,7 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { AddToCartButton } from "@/components/cart";
 import { SectionHeader } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { menuStrings } from "./menu-strings";
 
 interface MenuVariantProps {
   menu: TemplateProps["content"]["menu"];
@@ -23,6 +24,7 @@ interface MenuVariantProps {
 }
 
 export default function SidebarScrollspyPhoto({ menu, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id" }: MenuVariantProps) {
+  const L = menuStrings(language);
   const isEN = language === "en";
   const [quickView, setQuickView] = useState<{ catIdx: number; itemIdx: number } | null>(null);
   if (!menu) return null;
@@ -153,7 +155,7 @@ export default function SidebarScrollspyPhoto({ menu, onUpdateField, isEditorMod
                       <InlineDeleteButton
                         compact
                         onDelete={() => onDeleteCategory?.(index)}
-                        title={isEN ? "Delete Category" : "Hapus Kategori"}
+                        title={L.deleteCategory}
                         className="absolute top-1/2 -translate-y-1/2 right-0 z-40"
                       />
                     )}
@@ -197,7 +199,7 @@ export default function SidebarScrollspyPhoto({ menu, onUpdateField, isEditorMod
                     <InlineDeleteButton
                       compact
                       onDelete={() => onDeleteCategory?.(index)}
-                      title={isEN ? "Delete Category" : "Hapus Kategori"}
+                      title={L.deleteCategory}
                       className="absolute top-1/2 -translate-y-1/2 right-1 z-10"
                     />
                   )}
@@ -268,7 +270,7 @@ export default function SidebarScrollspyPhoto({ menu, onUpdateField, isEditorMod
                             onPointerDown={(e) => e.stopPropagation()}
                             className="absolute bottom-3 right-3 z-10 bg-white/90 sdark:bg-black/80 backdrop-blur-xs text-dt-text text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-xs font-dt-heading opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
                           >
-                            {isEN ? "Detail" : "Lihat"}
+                            {L.detailShort}
                           </button>
                         </div>
 
@@ -312,7 +314,7 @@ export default function SidebarScrollspyPhoto({ menu, onUpdateField, isEditorMod
                                 section="menu"
                                 fieldKey={"categories." + index + ".items." + itemIndex + ".description"}
                                 value={item.description ?? ""}
-                                placeholder={isEN ? "Item description..." : "Deskripsi menu..."}
+                                placeholder={L.itemDescriptionPlaceholder}
                                 onUpdateField={onUpdateField}
                                 isEditorMode={isEditorMode}
                                 isSelected={isSelected}
@@ -350,7 +352,7 @@ export default function SidebarScrollspyPhoto({ menu, onUpdateField, isEditorMod
                   })}
                   {isEditorMode && onAddItem && (
                     <div style={{ marginTop: "0.875rem" }}>
-                      <InlineAddTile label={isEN ? "Add Item" : "Tambah Item"} onClick={() => onAddItem(index)} />
+                      <InlineAddTile label={L.addItem} onClick={() => onAddItem(index)} />
                     </div>
                   )}
                 </div>

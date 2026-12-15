@@ -4,6 +4,7 @@ import { DynamicIcon, InlineText, InlineImage } from "../../templates/shared";
 import { InlineIcon } from "@/components/inline-edit";
 import PhotoCredit from "../PhotoCredit";
 import type { AboutVariantProps } from "./classic";
+import { aboutStrings } from "./about-strings";
 
 export default function AboutSplitImage({
   about: a,
@@ -12,7 +13,9 @@ export default function AboutSplitImage({
   isSelected,
   collapseSheetForInlineEdit,
   onEditingStateChange,
+  language,
 }: AboutVariantProps) {
+  const L = aboutStrings(language);
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
   const alignStyle = a.textAlign ? { textAlign: a.textAlign as React.CSSProperties['textAlign'] } : {};
   return (
@@ -20,7 +23,7 @@ export default function AboutSplitImage({
       <div className="group grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center" style={{ maxWidth: "72rem", margin: "0 auto" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", ...alignStyle }}>
         <div className="mb-3">
-          <span style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-primary)" }}><InlineText section="about" fieldKey="eyebrow" value={a.eyebrow || "Mengenal Kami"} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
+          <span style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-primary)" }}><InlineText section="about" fieldKey="eyebrow" value={a.eyebrow || L.eyebrowDefault} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
         </div>
         <div className="w-full">
           <InlineText
@@ -73,7 +76,7 @@ export default function AboutSplitImage({
               onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
             >
               <FileText style={{ width: 15, height: 15 }} />
-              <span>{a.cv_label || "Unduh CV / Resume"}</span>
+              <span>{a.cv_label || L.downloadCv}</span>
             </a>
           </div>
         )}
@@ -85,7 +88,7 @@ export default function AboutSplitImage({
               section="about"
               fieldKey="image_url"
               src={a.image_url}
-              alt="About"
+              alt={L.aboutImageAltShort}
               onUpdateField={onUpdateField}
               isEditorMode={isEditorMode}
               isSelected={isSelected}
@@ -117,7 +120,7 @@ export default function AboutSplitImage({
             </div>
             {isEditorMode && (
               <div style={{ position: "relative", zIndex: 1, background: "color-mix(in srgb, var(--dt-surface) 50%, transparent)", backdropFilter: "blur(4px)", padding: "0.5rem 1rem", borderRadius: "2rem" }}>
-                <p style={{ color: "var(--dt-text-muted)", fontSize: "0.75rem", margin: 0 }}>Klik area ini untuk menambahkan foto</p>
+                <p style={{ color: "var(--dt-text-muted)", fontSize: "0.75rem", margin: 0 }}>REPLACE_PHOTO_HINT</p>
               </div>
             )}
           </div>

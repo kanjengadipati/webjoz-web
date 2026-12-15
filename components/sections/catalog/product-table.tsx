@@ -24,7 +24,7 @@ interface CatalogVariantProps {
 }
 
 export default function CatalogProductTable({ catalog, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id" }: CatalogVariantProps) {
-  const isEN = language === "en";
+  const L = catalogStrings(language);
   const kind = useProductKind();
   const isMenu = kind === "menu";
   const [quickView, setQuickView] = useState<{ catIdx: number; itemIdx: number } | null>(null);
@@ -33,18 +33,18 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
   const categories = catalog.categories || [];
   const qvCategory = quickView ? categories[quickView.catIdx] : undefined;
   const qvItem = qvCategory?.items?.[quickView?.itemIdx ?? -1];
-  const eyebrowDefault = isMenu ? (isEN ? "Menu Selection" : "Daftar Menu Pilihan") : (isEN ? "Product Collection" : "Koleksi Produk");
+  const eyebrowDefault = isMenu ? (L.eyebrowMenu) : (L.eyebrowProduct);
 
   const labels = {
-    photo: isEN ? "Photo" : "Foto",
-    name: isEN ? (isMenu ? "Menu Item" : "Name") : (isMenu ? "Menu" : "Nama"),
-    category: isEN ? "Category" : "Kategori",
-    price: isEN ? "Price" : "Harga",
-    stock: isEN ? "Availability" : "Stok",
-    action: isEN ? (isMenu ? "Order" : "Action") : (isMenu ? "Pesan" : "Aksi"),
-    available: isEN ? "Available" : "Tersedia",
-    outOfStock: isEN ? "Out of stock" : "Habis",
-    empty: isEN ? (isMenu ? "No menu items yet." : "No products yet.") : (isMenu ? "Belum ada item menu." : "Belum ada produk."),
+    photo: L.tablePhoto,
+    name: isMenu ? L.tableMenuItem : L.tableName,
+    category: L.tableCategory,
+    price: L.tablePrice,
+    stock: L.tableAvailability,
+    action: isMenu ? L.tableOrder : L.tableAction,
+    available: L.available,
+    outOfStock: L.outOfStock,
+    empty: isMenu ? L.noMenuItemsYet : L.noProductsYet,
   };
 
   const base = (catIdx: number, itemIdx: number) => "categories." + catIdx + ".items." + itemIdx;
@@ -197,7 +197,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
                             style={{ color: "var(--dt-accent)", fontFamily: "var(--dt-heading-font)" }}
                           />
                           {isEditorMode && onDeleteCategory && (
-                            <InlineDeleteButton compact onDelete={() => onDeleteCategory(catIdx)} title={isEN ? "Delete Category" : "Hapus Kategori"} />
+                            <InlineDeleteButton compact onDelete={() => onDeleteCategory(catIdx)} title={L.deleteCategory} />
                           )}
                         </div>
                       </td>
@@ -253,7 +253,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
                             )}
                             {(item.badge || isEditorMode) && (
                               <span className="self-start text-[10px] uppercase tracking-widest font-bold px-2 py-0.5 mt-0.5" style={{ backgroundColor: "var(--dt-primary)", color: "var(--dt-primary-foreground)", borderRadius: "var(--dt-radius)" }}>
-                                <InlineText section="catalog" fieldKey={base(catIdx, itemIdx) + ".badge"} value={item.badge ?? ""} placeholder={isEN ? "Badge..." : "Label..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" />
+                                <InlineText section="catalog" fieldKey={base(catIdx, itemIdx) + ".badge"} value={item.badge ?? ""} placeholder={L.badgePlaceholder} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" />
                               </span>
                             )}
                           </div>
@@ -277,7 +277,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
                     {isEditorMode && onAddItem && (
                       <tr>
                         <td colSpan={6} className="px-3 py-3">
-                          <InlineAddTile label={isEN ? "Add Item" : "Tambah Item"} variant="bar" compact onClick={() => onAddItem(catIdx)} />
+                          <InlineAddTile label={L.addItem} variant="bar" compact onClick={() => onAddItem(catIdx)} />
                         </td>
                       </tr>
                     )}
@@ -301,7 +301,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
                       style={{ color: "var(--dt-accent)", fontFamily: "var(--dt-heading-font)" }}
                     />
                     {isEditorMode && onDeleteCategory && (
-                      <InlineDeleteButton compact onDelete={() => onDeleteCategory(catIdx)} title={isEN ? "Delete Category" : "Hapus Kategori"} />
+                      <InlineDeleteButton compact onDelete={() => onDeleteCategory(catIdx)} title={L.deleteCategory} />
                     )}
                   </div>
 
@@ -366,7 +366,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
 
                   {isEditorMode && onAddItem && (
                     <InlineAddTile
-                      label={isEN ? "Add Item" : "Tambah Item"}
+                      label={L.addItem}
                       variant="card"
                       className="rounded-2xl min-h-[140px]"
                       onClick={() => onAddItem(catIdx)}

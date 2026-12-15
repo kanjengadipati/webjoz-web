@@ -4,10 +4,12 @@ import type { GalleryItem } from "@/components/templates/types";
 import PhotoCredit from "../PhotoCredit";
 import { InlineText } from "../../templates/shared";
 import { GalleryTileOverlay, GalleryAddTile } from "./shared";
+import { galleryStrings } from "./gallery-strings";
 
 interface MasonryProps {
   items: GalleryItem[];
   radius: string;
+  language?: "id" | "en";
   setLightboxIndex: (i: number) => void;
   isEditorMode?: boolean;
   isSelected?: boolean;
@@ -22,11 +24,12 @@ interface MasonryProps {
 }
 
 export default function GalleryMasonry({
-  items, radius, setLightboxIndex,
+  items, radius, language, setLightboxIndex,
   isEditorMode, isSelected, onUpdateCaption, onUpdateCredit,
   collapseSheetForInlineEdit, onEditingStateChange,
   onReplaceImage, onRemoveItem, onMoveItem, onAddItem,
 }: MasonryProps) {
+  const L = galleryStrings(language);
   const col1 = items.filter((_, i) => i % 3 === 0);
   const col2 = items.filter((_, i) => i % 3 === 1);
   const col3 = items.filter((_, i) => i % 3 === 2);
@@ -49,7 +52,7 @@ export default function GalleryMasonry({
             {item.image_url && (
               <img
                 src={item.image_url}
-                alt={item.alt_text || item.caption || "Gallery image"}
+                alt={item.alt_text || item.caption || L.galleryImage}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 onError={(e) => { e.currentTarget.style.display = "none"; }}
               />
@@ -69,7 +72,7 @@ export default function GalleryMasonry({
                     section="gallery"
                     fieldKey={`items.${itemIdx}.caption`}
                     value={item.caption || ""}
-                    placeholder="Tambah caption..."
+                    placeholder={L.addCaptionPlaceholder}
                     onUpdateField={(_, __, val) => onUpdateCaption?.(itemIdx, val)}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}

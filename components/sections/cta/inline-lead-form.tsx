@@ -18,7 +18,6 @@ export default function CtaInlineLeadForm({
   leadError,
 }: CtaVariantProps) {
   if (!cta) return null;
-  const isEN = language === "en";
 
   return (
     <section

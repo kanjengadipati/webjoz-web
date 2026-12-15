@@ -5,6 +5,7 @@ import { InlineText, InlineImage } from "../../templates/shared";
 import PhotoCredit from "../PhotoCredit";
 import type { AboutVariantProps } from "./classic";
 import { EditableActionLink } from "../../inline-edit";
+import { aboutStrings } from "./about-strings";
 
 export default function AboutEditorialMagazine({
   about: a,
@@ -13,7 +14,9 @@ export default function AboutEditorialMagazine({
   isSelected,
   collapseSheetForInlineEdit,
   onEditingStateChange,
+  language,
 }: AboutVariantProps) {
+  const L = aboutStrings(language);
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
 
   return (
@@ -52,7 +55,7 @@ export default function AboutEditorialMagazine({
               <InlineText
                 section="about"
                 fieldKey="eyebrow"
-                value={a.eyebrow || "Tentang Kami"}
+                value={a.eyebrow || L.aboutImageAlt}
                 onUpdateField={onUpdateField}
                 isEditorMode={isEditorMode}
                 isSelected={isSelected}
@@ -125,8 +128,8 @@ export default function AboutEditorialMagazine({
                 <InlineText
                   section="about"
                   fieldKey="cv_label"
-                  value={a.cv_label?.trim() || "Pelajari Lebih Lanjut"}
-                  placeholder="Pelajari Lebih Lanjut"
+                  value={a.cv_label?.trim() || L.learnMore}
+                  placeholder={L.learnMore}
                   onUpdateField={onUpdateField}
                   isEditorMode={isEditorMode}
                   isSelected={isSelected}
@@ -156,7 +159,7 @@ export default function AboutEditorialMagazine({
                   section="about"
                   fieldKey="image_url"
                   src={a.image_url}
-                  alt={a.title || "Tentang Kami"}
+                  alt={a.title || L.aboutImageAlt}
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                   style={{ width: "100%", height: "100%", position: "absolute", inset: 0, objectFit: "cover" }}
                   onUpdateField={onUpdateField}

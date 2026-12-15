@@ -1,8 +1,9 @@
 import React from "react";
+import { productStrings, type ProductKind as ProductKindString } from "./product-strings";
 
 // KIND_CONFIG — single source of truth for per-kind behaviour of the menu/catalog
 // section. Replaces scattered `sectionKey === "menu"/"catalog"` branching.
-export type ProductKind = "menu" | "product" | "service" | "lodging";
+export type ProductKind = ProductKindString;
 
 export interface KindConfig {
   label: string;
@@ -19,47 +20,47 @@ export interface KindConfig {
 export const KIND_CONFIG: Record<ProductKind, KindConfig> = {
   menu: {
     label: "Menu",
-    emptyItemName: (isEN) => (isEN ? "Menu item" : "Item menu"),
+    emptyItemName: (isEN) => productStrings(isEN ? "en" : "id").kind.menu.emptyItemName,
     defaultFeatures: () => [],
     showCapacity: false,
     showFeatures: false,
     showTags: true,
     showDeliveryPlatforms: true,
     ctaMode: "cart",
-    capacityUnit: () => "",
+    capacityUnit: (isEN) => productStrings(isEN ? "en" : "id").kind.menu.capacityUnit,
   },
   product: {
     label: "Catalog",
-    emptyItemName: (isEN) => (isEN ? "Product" : "Produk"),
+    emptyItemName: (isEN) => productStrings(isEN ? "en" : "id").kind.product.emptyItemName,
     defaultFeatures: () => [],
     showCapacity: false,
     showFeatures: true,
     showTags: false,
     showDeliveryPlatforms: false,
     ctaMode: "cart",
-    capacityUnit: () => "",
+    capacityUnit: (isEN) => productStrings(isEN ? "en" : "id").kind.product.capacityUnit,
   },
   service: {
     label: "Service",
-    emptyItemName: (isEN) => (isEN ? "Service" : "Layanan"),
+    emptyItemName: (isEN) => productStrings(isEN ? "en" : "id").kind.service.emptyItemName,
     defaultFeatures: () => [],
     showCapacity: false,
     showFeatures: true,
     showTags: false,
     showDeliveryPlatforms: false,
     ctaMode: "inquiry",
-    capacityUnit: (isEN) => (isEN ? "people" : "orang"),
+    capacityUnit: (isEN) => productStrings(isEN ? "en" : "id").kind.service.capacityUnit,
   },
   lodging: {
     label: "Lodging",
-    emptyItemName: (isEN) => (isEN ? "Room" : "Kamar"),
+    emptyItemName: (isEN) => productStrings(isEN ? "en" : "id").kind.lodging.emptyItemName,
     defaultFeatures: () => [],
     showCapacity: true,
     showFeatures: true,
     showTags: false,
     showDeliveryPlatforms: false,
     ctaMode: "booking",
-    capacityUnit: (isEN) => (isEN ? "guests" : "tamu"),
+    capacityUnit: (isEN) => productStrings(isEN ? "en" : "id").kind.lodging.capacityUnit,
   },
 };
 

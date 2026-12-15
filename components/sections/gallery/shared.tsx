@@ -10,9 +10,9 @@ import { ImageCropModal } from "@/components/image-crop-modal";
 import { uploadImageFile } from "@/components/file-upload";
 import { createDeferredImageUrl } from "@/lib/deferred-image";
 import { useToast } from "@/components/toast-provider";
-import { useI18n } from "@/lib/i18n/context";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import { useEditorChromeEnabled } from "../editor-chrome-context";
+import { galleryStrings } from "./gallery-strings";
 
 export interface GalleryVariantProps {
   gallery: {
@@ -25,6 +25,7 @@ export interface GalleryVariantProps {
     show_arrows?: boolean;
   };
   design_token?: DesignToken | null;
+  language?: "id" | "en";
   sectionStyle?: React.CSSProperties;
   onUpdateField?: (section: string, key: string, value: any) => void;
   isEditorMode?: boolean;
@@ -40,9 +41,11 @@ export interface GalleryVariantProps {
 export function useGalleryUpload({
   onUrl,
   collapseSheetForInlineEdit,
+  language,
 }: {
   onUrl: (url: string) => void;
   collapseSheetForInlineEdit?: () => void;
+  language?: "id" | "en";
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -54,7 +57,7 @@ export function useGalleryUpload({
   const imageCtx = useImageContext();
   const [isPickingRandom, setIsPickingRandom] = useState(false);
   const { pushToast } = useToast();
-  const { t } = useI18n();
+  const L = galleryStrings(language);
 
   const stop = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     e.stopPropagation();
@@ -78,7 +81,7 @@ export function useGalleryUpload({
         onUrl(url);
       } catch (err) {
         console.error("Upload gallery image error:", err);
-        pushToast((err as Error)?.message || t("dashboard.toast.imageProcessingFailed"), "error");
+        pushToast((err as Error)?.message || ((language ?? "id") === "en" ? "Failed to process image" : "Gagal memproses gambar"), "error");
       } finally {
         setUploading(false);
       }
@@ -180,6 +183,7 @@ export function GalleryTileOverlay({
   onRemove,
   onMove,
   collapseSheetForInlineEdit,
+  language,
 }: {
   idx: number;
   total: number;
@@ -188,8 +192,9 @@ export function GalleryTileOverlay({
   onRemove?: (idx: number) => void;
   onMove?: (idx: number, dir: -1 | 1) => void;
   collapseSheetForInlineEdit?: () => void;
+  language?: "id" | "en";
 }) {
-  const isEN = useI18n().locale === "en";
+  const L = galleryStrings(language);
   const {
     fileInputRef,
     cropModal,
@@ -208,6 +213,7 @@ export function GalleryTileOverlay({
   } = useGalleryUpload({
     onUrl: (url) => onReplace?.(idx, url),
     collapseSheetForInlineEdit,
+    language,
   });
 
   const chromeEnabled = useEditorChromeEnabled();
@@ -249,7 +255,7 @@ export function GalleryTileOverlay({
                 cancelUrl();
               }
             }}
-            placeholder="https://... (URL foto)"
+            placeholder={L.photoUrlPlaceholder}
             className="flex-1 bg-transparent text-white text-xs px-1 py-1 focus:outline-none placeholder:text-slate-400 min-w-0"
             autoFocus
           />
@@ -258,7 +264,7 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); submitUrl(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={isEN ? "Save URL" : "Simpan URL"}
+            title={L.saveUrl}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shrink-0 transition-colors active:scale-95 cursor-pointer shadow-sm"
           >
             <Check className="w-3.5 h-3.5" />
@@ -268,7 +274,7 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); cancelUrl(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={isEN ? "Cancel" : "Batal"}
+            title={L.cancel}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white shrink-0 transition-colors active:scale-95 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
@@ -285,15 +291,15 @@ export function GalleryTileOverlay({
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-900/90 text-white text-[11px] font-semibold shadow-xl border border-white/20 hover:bg-slate-950 active:scale-95 transition-all cursor-pointer disabled:opacity-50 backdrop-blur-sm"
           >
             {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <Camera className="w-3.5 h-3.5 text-white" />}
-            <span>Ganti Foto</span>
+            <span>{L.changePhoto}</span>
           </button>
           <button
             type="button"
             onClick={(e) => { stop(e); random(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={isEN ? "Replace with random photo (Unsplash)" : "Ganti foto acak (Unsplash)"}
-            aria-label={isEN ? "Replace with random photo" : "Ganti foto acak"}
+            title={L.replaceRandomPhotoUnsplash}
+            aria-label={L.replaceRandomPhoto}
             className="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900/90 text-amber-300 hover:text-amber-200 shadow-xl border border-white/20 hover:bg-slate-950 active:scale-95 transition-all cursor-pointer backdrop-blur-sm"
           >
             <SparkleIcon className="w-3.5 h-3.5 text-amber-300" />
@@ -303,8 +309,8 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); openUrlInput(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={isEN ? "Enter photo URL" : "Masukkan URL foto"}
-            aria-label={isEN ? "Enter photo URL" : "Masukkan URL foto"}
+            title={L.enterPhotoUrl}
+            aria-label={L.enterPhotoUrl}
             className="flex items-center justify-center w-7 h-7 rounded-full bg-slate-900/90 text-white/90 hover:text-white shadow-xl border border-white/20 hover:bg-slate-950 active:scale-95 transition-all cursor-pointer backdrop-blur-sm"
           >
             <Link2 className="w-3.5 h-3.5" />
@@ -319,8 +325,8 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); onMove?.(idx, -1); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={isEN ? "Move left" : "Geser ke kiri"}
-            aria-label={isEN ? "Move left" : "Geser ke kiri"}
+            title={L.moveLeft}
+            aria-label={L.moveLeft}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-colors cursor-pointer disabled:opacity-30"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
@@ -330,8 +336,8 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); onRemove?.(idx); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={isEN ? "Delete photo" : "Hapus foto"}
-            aria-label={isEN ? "Delete photo" : "Hapus foto"}
+            title={L.deletePhoto}
+            aria-label={L.deletePhoto}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-rose-500/80 text-white hover:bg-rose-500 transition-colors cursor-pointer"
           >
             <Trash2 className="w-3 h-3" />
@@ -342,8 +348,8 @@ export function GalleryTileOverlay({
             onClick={(e) => { stop(e); onMove?.(idx, 1); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={isEN ? "Move right" : "Geser ke kanan"}
-            aria-label={isEN ? "Move right" : "Geser ke kanan"}
+            title={L.moveRight}
+            aria-label={L.moveRight}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-colors cursor-pointer disabled:opacity-30"
           >
             <ChevronRight className="w-3.5 h-3.5" />
@@ -358,12 +364,14 @@ export function GalleryAddTile({
   onAdd,
   collapseSheetForInlineEdit,
   style,
+  language,
 }: {
   onAdd?: (url: string) => void;
   collapseSheetForInlineEdit?: () => void;
   style?: React.CSSProperties;
+  language?: "id" | "en";
 }) {
-  const isEN = useI18n().locale === "en";
+  const L = galleryStrings(language);
   const {
     fileInputRef,
     cropModal,
@@ -382,6 +390,7 @@ export function GalleryAddTile({
   } = useGalleryUpload({
     onUrl: (url) => onAdd?.(url),
     collapseSheetForInlineEdit,
+    language,
   });
 
   const chromeEnabled = useEditorChromeEnabled();
@@ -425,7 +434,7 @@ export function GalleryAddTile({
           className="text-xs font-semibold tracking-wide"
           style={{ color: "var(--dt-text, currentColor)" }}
         >
-          Tambah Foto
+          {L.addPhoto}
         </span>
       </div>
 
@@ -455,7 +464,7 @@ export function GalleryAddTile({
                 cancelUrl();
               }
             }}
-            placeholder="https://... (URL foto)"
+            placeholder={L.photoUrlPlaceholder}
             className="flex-1 bg-transparent text-white text-xs px-1 py-1 focus:outline-none placeholder:text-slate-400 min-w-0"
             autoFocus
           />
@@ -464,7 +473,7 @@ export function GalleryAddTile({
             onClick={(e) => { stop(e); submitUrl(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={isEN ? "Save URL" : "Simpan URL"}
+            title={L.saveUrl}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shrink-0 transition-colors active:scale-95 cursor-pointer shadow-sm"
           >
             <Check className="w-3.5 h-3.5" />
@@ -474,7 +483,7 @@ export function GalleryAddTile({
             onClick={(e) => { stop(e); cancelUrl(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={isEN ? "Cancel" : "Batal"}
+            title={L.cancel}
             className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white shrink-0 transition-colors active:scale-95 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
@@ -495,14 +504,14 @@ export function GalleryAddTile({
             }}
           >
             <Camera className="w-3.5 h-3.5" />
-            <span>Unggah</span>
+            <span>{L.upload}</span>
           </button>
           <button
             type="button"
             onClick={(e) => { stop(e); openUrlInput(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={isEN ? "Enter photo URL" : "Masukkan URL foto"}
+            title={L.enterPhotoUrl}
             className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
             style={{
               background: "color-mix(in srgb, var(--dt-text, currentColor) 10%, rgba(100, 116, 139, 0.08))",
@@ -511,14 +520,14 @@ export function GalleryAddTile({
             }}
           >
             <Link2 className="w-3.5 h-3.5" />
-            <span>URL</span>
+            <span>{L.url}</span>
           </button>
           <button
             type="button"
             onClick={(e) => { stop(e); random(); }}
             onPointerDown={stop}
             onTouchStart={stop}
-            title={isEN ? "Random photo (Unsplash)" : "Foto acak (Unsplash)"}
+            title={L.randomPhotoUnsplash}
             className="flex items-center justify-center w-7 h-6 rounded-full text-amber-500 sdark:text-amber-400 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
             style={{
               background: "color-mix(in srgb, var(--dt-text, currentColor) 10%, rgba(100, 116, 139, 0.08))",
@@ -536,11 +545,13 @@ export function GalleryAddTile({
 export function GalleryAddButton({
   onAdd,
   collapseSheetForInlineEdit,
+  language,
 }: {
   onAdd?: (url: string) => void;
   collapseSheetForInlineEdit?: () => void;
+  language?: "id" | "en";
 }) {
-  const isEN = useI18n().locale === "en";
+  const L = galleryStrings(language);
   const {
     fileInputRef,
     cropModal,
@@ -558,6 +569,7 @@ export function GalleryAddButton({
   } = useGalleryUpload({
     onUrl: (url) => onAdd?.(url),
     collapseSheetForInlineEdit,
+    language,
   });
 
   const chromeEnabled = useEditorChromeEnabled();
@@ -589,7 +601,7 @@ export function GalleryAddButton({
               cancelUrl();
             }
           }}
-          placeholder="https://... (URL foto)"
+          placeholder={L.photoUrlPlaceholder}
           className="flex-1 bg-transparent text-white text-xs px-1 py-1 focus:outline-none placeholder:text-slate-400 min-w-0"
           autoFocus
         />
@@ -598,7 +610,7 @@ export function GalleryAddButton({
           onClick={(e) => { stop(e); submitUrl(); }}
           onPointerDown={stop}
           onTouchStart={stop}
-          title={isEN ? "Save URL" : "Simpan URL"}
+          title={L.saveUrl}
           className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shrink-0 transition-colors active:scale-95 cursor-pointer shadow-sm"
         >
           <Check className="w-3.5 h-3.5" />
@@ -608,7 +620,7 @@ export function GalleryAddButton({
           onClick={(e) => { stop(e); cancelUrl(); }}
           onPointerDown={stop}
           onTouchStart={stop}
-          title={isEN ? "Cancel" : "Batal"}
+          title={L.cancel}
           className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white shrink-0 transition-colors active:scale-95 cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
@@ -636,7 +648,7 @@ export function GalleryAddButton({
       ) : (
         <Plus className="w-4 h-4 stroke-[2.5]" />
       )}
-      <span>Tambah Foto</span>
+      <span>{L.addPhoto}</span>
       <span
         className="w-px h-3.5"
         style={{ background: "color-mix(in srgb, var(--dt-primary, currentColor) 25%, transparent)" }}
@@ -646,8 +658,8 @@ export function GalleryAddButton({
         onClick={(e) => { stop(e); openUrlInput(); }}
         onPointerDown={stop}
         onTouchStart={stop}
-        title={isEN ? "Enter photo URL" : "Masukkan URL foto"}
-        aria-label={isEN ? "Enter photo URL" : "Masukkan URL foto"}
+        title={L.enterPhotoUrl}
+        aria-label={L.enterPhotoUrl}
         className="hover:opacity-80 transition-opacity cursor-pointer"
         style={{ color: "var(--dt-primary, currentColor)" }}
       >
@@ -665,6 +677,7 @@ export function getRadius(designToken?: DesignToken | null): string {
 export function GallerySectionHeader({
   gallery,
   design_token,
+  language,
   isEditorMode,
   isSelected,
   onUpdateField,
@@ -673,8 +686,9 @@ export function GallerySectionHeader({
   onAddItem,
 }: Pick<
   GalleryVariantProps,
-  "gallery" | "design_token" | "isEditorMode" | "isSelected" | "onUpdateField" | "collapseSheetForInlineEdit" | "onEditingStateChange" | "onAddItem"
+  "gallery" | "design_token" | "language" | "isEditorMode" | "isSelected" | "onUpdateField" | "collapseSheetForInlineEdit" | "onEditingStateChange" | "onAddItem"
 >) {
+  const L = galleryStrings(language);
   return (
     <div className="text-center space-y-2">
       {(gallery.eyebrow || isEditorMode) && (
@@ -687,7 +701,7 @@ export function GallerySectionHeader({
               section="gallery"
               fieldKey="eyebrow"
               value={gallery.eyebrow || ""}
-              placeholder="Tambah eyebrow..."
+              placeholder={L.addEyebrowPlaceholder}
               onUpdateField={onUpdateField}
               isEditorMode={isEditorMode}
               isSelected={isSelected}
@@ -718,7 +732,7 @@ export function GallerySectionHeader({
       </h2>
       {isEditorMode && onAddItem && (
         <div className="pt-1">
-          <GalleryAddButton onAdd={onAddItem} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+          <GalleryAddButton onAdd={onAddItem} collapseSheetForInlineEdit={collapseSheetForInlineEdit} language={language} />
         </div>
       )}
     </div>
@@ -735,6 +749,7 @@ export function Lightbox({
   onUpdateCredit,
   collapseSheetForInlineEdit,
   onEditingStateChange,
+  language,
 }: {
   items: GalleryItem[];
   index: number;
@@ -745,8 +760,9 @@ export function Lightbox({
   onUpdateCredit?: (idx: number, val: string) => void;
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
+  language?: "id" | "en";
 }) {
-  const isEN = useI18n().locale === "en";
+  const L = galleryStrings(language);
   const [current, setCurrent] = useState(index);
 
   const prev = useCallback(() => setCurrent((i) => (i > 0 ? i - 1 : items.length - 1)), [items.length]);
@@ -774,13 +790,13 @@ export function Lightbox({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={isEN ? "Preview image" : "Preview gambar"}
+      aria-label={L.previewImage}
     >
       <button
         type="button"
         onClick={onClose}
         className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors cursor-pointer"
-        aria-label={isEN ? "Close" : "Tutup"}
+        aria-label={L.close}
       >
         <X className="w-6 h-6" />
       </button>
@@ -791,7 +807,7 @@ export function Lightbox({
             type="button"
             onClick={(e) => { e.stopPropagation(); prev(); }}
             className="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors cursor-pointer z-10"
-            aria-label={isEN ? "Previous" : "Sebelumnya"}
+            aria-label={L.previous}
           >
             <ChevronLeft className="w-8 h-8" />
           </button>
@@ -799,7 +815,7 @@ export function Lightbox({
             type="button"
             onClick={(e) => { e.stopPropagation(); next(); }}
             className="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors cursor-pointer z-10"
-            aria-label={isEN ? "Next" : "Berikutnya"}
+            aria-label={L.next}
           >
             <ChevronRight className="w-8 h-8" />
           </button>
@@ -828,7 +844,7 @@ export function Lightbox({
           return (
             <iframe
               src={embedUrl}
-              title={item.caption || "Video"}
+              title={item.caption || L.video}
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
               className="rounded-lg shadow-2xl bg-black"
@@ -838,7 +854,7 @@ export function Lightbox({
         })() : item.image_url ? (
           <img
             src={item.image_url}
-            alt={item.alt_text || item.caption || "Gallery image"}
+            alt={item.alt_text || item.caption || L.galleryImage}
             className="max-w-full max-h-[75vh] object-contain rounded-lg shadow-2xl"
           />
         ) : null}
@@ -849,7 +865,7 @@ export function Lightbox({
                 section="gallery"
                 fieldKey={`items.${current}.caption`}
                 value={item.caption ?? ""}
-                placeholder="Tambah caption..."
+                placeholder={L.addCaptionPlaceholder}
                 onUpdateField={(_, __, val) => onUpdateCaption?.(current, val)}
                 isEditorMode={isEditorMode}
                 isSelected={isSelected}

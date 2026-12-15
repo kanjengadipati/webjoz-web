@@ -5,12 +5,14 @@ import { MenuCatalogCard, InlineText, type MenuCatalogCardStyles } from "../../t
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { SectionHeader } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
+import { productKindStrings, productStrings } from "./product-strings";
 
 export default function ProductMasonryFlow({
   section, kind, data, design_token, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
   onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id",
 }: ProductVariantProps) {
-  const isEN = language === "en";
+  const s = productStrings(language);
+  const kindS = productKindStrings(language, kind);
   const isMenu = kind === "menu";
 
   if (!data) return null;
@@ -57,7 +59,7 @@ export default function ProductMasonryFlow({
     };
   };
 
-  const eyebrowDefault = isMenu ? "Pilihan Menu" : "Koleksi Produk";
+  const eyebrowDefault = kindS.eyebrow;
   const Icon = isMenu ? Utensils : ImageIcon;
 
   return (
@@ -125,7 +127,7 @@ export default function ProductMasonryFlow({
                 <InlineDeleteButton
                   compact
                   onDelete={() => onDeleteCategory(catIdx)}
-                  title={isEN ? "Delete Category" : "Hapus Kategori"}
+                  title={s.deleteCategory}
                 />
               )}
             </div>
@@ -185,7 +187,7 @@ export default function ProductMasonryFlow({
               })}
               {isEditorMode && onAddItem && (
                 <InlineAddTile
-                  label={isEN ? (isMenu ? "Add Menu Item" : "Add Product") : (isMenu ? "Tambah Menu" : "Tambah Produk")}
+                  label={isMenu ? s.addMenuItem : s.addProduct}
                   variant="card"
                   className="break-inside-avoid mb-6 min-h-[240px] w-full"
                   style={{ borderRadius: dtRadius }}

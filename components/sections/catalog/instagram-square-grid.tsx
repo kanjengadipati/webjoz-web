@@ -5,6 +5,7 @@ import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../.
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { useProductKind } from "../product/kind-config";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { catalogStrings } from "./catalog-strings";
 import { AddToCartButton } from "@/components/cart";
 
 interface CatalogVariantProps {
@@ -23,13 +24,14 @@ interface CatalogVariantProps {
 }
 
 export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id"}: CatalogVariantProps) {
+  const L = catalogStrings(language);
   const isEN = language === "en";
   const kind = useProductKind();
   const isMenu = kind === "menu";
   const [quickView, setQuickView] = useState<{ catIdx: number; itemIdx: number } | null>(null);
   if (!catalog) return null;
   const { eyebrow, title, subtitle, categories } = catalog;
-  const eyebrowDefault = isMenu ? (isEN ? "Menu Selection" : "Daftar Menu Pilihan") : (isEN ? "Product Collection" : "Koleksi Produk");
+  const eyebrowDefault = isMenu ? L.eyebrowMenu : L.eyebrowProduct;
   const qvCategory = quickView ? categories[quickView.catIdx] : undefined;
   const qvItem = qvCategory?.items?.[quickView?.itemIdx ?? -1];
 
@@ -119,7 +121,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                 <InlineDeleteButton
                   compact
                   onDelete={() => onDeleteCategory(catIdx)}
-                  title={isEN ? "Delete Category" : "Hapus Kategori"}
+                  title={L.deleteCategory}
                 />
               )}
 
@@ -163,7 +165,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                         onClick={(e) => { e.stopPropagation(); setQuickView({ catIdx, itemIdx: index }); }}
                         onPointerDown={(e) => e.stopPropagation()}
                         className="p-1 rounded-full text-neutral-400 hover:text-neutral-900 sdark:hover:text-white transition-colors cursor-pointer"
-                        title={isEN ? "Detail" : "Lihat Detail"}
+                        title={L.viewDetail}
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>
@@ -217,7 +219,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                                 section="catalog"
                                 fieldKey={"categories." + catIdx + ".items." + index + ".promo_price_display"}
                                 value={item.promo_price_display || item.promo_price || ""}
-                                placeholder="+ Promo"
+                                placeholder={L.promoPriceLabel}
                                 onUpdateField={onUpdateField}
                                 isEditorMode={isEditorMode}
                                 isSelected={isSelected}
@@ -236,7 +238,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                               section="catalog"
                               fieldKey={"categories." + catIdx + ".items." + index + ".price"}
                               value={item.price_display || item.price || ""}
-                              placeholder="+ Harga"
+                              placeholder={L.priceLabel}
                               onUpdateField={onUpdateField}
                               isEditorMode={isEditorMode}
                               isSelected={isSelected}
@@ -272,7 +274,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                             section="catalog"
                             fieldKey={"categories." + catIdx + ".items." + index + ".description"}
                             value={item.description ?? ""}
-                            placeholder={isEN ? "Item description..." : "Deskripsi produk..."}
+                            placeholder={L.itemDescriptionPlaceholder}
                             onUpdateField={onUpdateField}
                             isEditorMode={isEditorMode}
                             isSelected={isSelected}
@@ -288,7 +290,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                       {item.capacity != null && item.capacity > 0 && (
                         <div className="mt-1">
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "color-mix(in srgb, var(--dt-primary) 14%, transparent)", color: "var(--dt-primary)" }}>
-                            {isEN ? "up to" : "s/d"} <InlineText section="catalog" fieldKey={"categories." + catIdx + ".items." + index + ".capacity"} value={item.capacity != null ? String(item.capacity) : ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" /> {isEN ? "guests" : "tamu"}
+                            {L.upTo} <InlineText section="catalog" fieldKey={"categories." + catIdx + ".items." + index + ".capacity"} value={item.capacity != null ? String(item.capacity) : ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" /> {L.guests}
                           </span>
                         </div>
                       )}
@@ -330,7 +332,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                     {item.is_available === false && (
                       <div className="px-1 pt-1">
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "color-mix(in srgb, #f43f5e 14%, transparent)", color: "#e11d48" }}>
-                          {isEN ? "Sold Out" : "Habis"}
+                          {L.soldOut}
                         </span>
                       </div>
                     )}
@@ -364,7 +366,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
               })}
               {isEditorMode && onAddItem && (
                 <InlineAddTile
-                  label={isEN ? "Add Item" : "Tambah Item"}
+                  label={L.addItem}
                   variant="card"
                   className="aspect-square rounded-2xl"
                   onClick={() => onAddItem(catIdx)}

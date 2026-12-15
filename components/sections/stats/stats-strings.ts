@@ -1,0 +1,46 @@
+/**
+ * stats-strings.ts
+ *
+ * Typed dictionary untuk string statis UI, label, dan placeholder pada varian stats section.
+ *
+ * Pola penggunaan:
+ *   import { statsStrings } from "./stats-strings";
+ *   const L = statsStrings(language);
+ *   <InlineText placeholder={L.titlePlaceholder} ... />
+ */
+
+export interface StatsStaticStrings {
+  // Eyebrow fallbacks
+  eyebrow: string;
+  // Title fallbacks
+  titlePlaceholder: string;
+  titleSection: string;
+  // Subtitle fallbacks
+  subtitlePlaceholder: string;
+  // Description/Label fallbacks
+  descriptionPlaceholder: string;
+  // Empty/fallback title
+  emptyStateTitle: string;
+}
+
+const ID: StatsStaticStrings = {
+  eyebrow: "Eyebrow...",
+  titlePlaceholder: "Judul section...",
+  titleSection: "Pencapaian Terbaik Kami",
+  subtitlePlaceholder: "Subjudul section...",
+  descriptionPlaceholder: "Keterangan...",
+  emptyStateTitle: "Pencapaian Terbaik Kami",
+};
+
+const EN: StatsStaticStrings = {
+  eyebrow: "Eyebrow...",
+  titlePlaceholder: "Section title...",
+  titleSection: "Our Best Achievements",
+  subtitlePlaceholder: "Section subtitle...",
+  descriptionPlaceholder: "Description...",
+  emptyStateTitle: "Our Best Achievements",
+};
+
+export function statsStrings(language?: "id" | "en"): StatsStaticStrings {
+  return language === "en" ? EN : ID;
+}

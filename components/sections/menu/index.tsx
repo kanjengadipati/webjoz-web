@@ -6,6 +6,7 @@ import { genId } from "../inline-add";
 import { resolveVariant } from "../variant-meta";
 import { MENU_VARIANTS } from "./variants";
 import { ProductKindProvider } from "../product/kind-config";
+import { menuStrings } from "./menu-strings";
 
 export type MenuVariantProps = {
   menu: TemplateProps["content"]["menu"];
@@ -53,10 +54,11 @@ export default function MenuSection({
       if (!categories[catIdx]) return;
       const items = [...(categories[catIdx].items ?? [])];
       const itemNumber = items.length + 1;
+      const L = menuStrings(language);
       items.push({
         id: genId(),
         name: `Item ${itemNumber}`,
-        description: "Deskripsi item",
+        description: L.defaultItemDescription,
         price: "",
         price_display: "",
         price_amount: null,
@@ -73,7 +75,7 @@ export default function MenuSection({
       categories[catIdx] = { ...categories[catIdx], items };
       onUpdateField("menu", "categories", categories);
     },
-    [menu?.categories, onUpdateField]
+    [menu?.categories, onUpdateField, language]
   );
 
   const onDeleteItem = useCallback(
@@ -92,9 +94,10 @@ export default function MenuSection({
     if (!onUpdateField) return;
     const categories = [...(menu?.categories ?? [])];
     const number = categories.length + 1;
+    const L = menuStrings(language);
     categories.push({
       id: genId(),
-      name: language === "en" ? `Category ${number}` : `Kategori ${number}`,
+      name: L.categoryLabel(number),
       items: [],
       sort_order: categories.length,
     });

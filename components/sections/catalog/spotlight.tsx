@@ -8,6 +8,7 @@ import { AddToCartButton } from "@/components/cart";
 import { useProductKind } from "../product/kind-config";
 import PhotoCredit from "../PhotoCredit";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { catalogStrings } from "./catalog-strings";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -25,14 +26,14 @@ interface CatalogVariantProps {
 }
 
 export default function CatalogSpotlight({ catalog, design_token, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id" }: CatalogVariantProps) {
-  const isEN = language === "en";
+  const L = catalogStrings(language);
   const kind = useProductKind();
   const isMenu = kind === "menu";
   const [quickView, setQuickView] = useState<{ catIdx: number; itemIdx: number } | null>(null);
   if (!catalog) return null;
 
   const Icon = isMenu ? Utensils : ImageIcon;
-  const eyebrowDefault = isMenu ? (isEN ? "Menu Selection" : "Daftar Menu Pilihan") : (isEN ? "Product Collection" : "Koleksi Produk");
+  const eyebrowDefault = isMenu ? L.eyebrowMenu : L.eyebrowProduct;
   const categories = catalog.categories || [];
   const qvCategory = quickView ? categories[quickView.catIdx] : undefined;
   const qvItem = qvCategory?.items?.[quickView?.itemIdx ?? -1];
@@ -54,11 +55,11 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
   const heroPath = heroCatIdx >= 0 ? `categories.${heroCatIdx}.items.${heroItemIdx}` : "";
 
   const labels = {
-    detail: isEN ? "View detail" : "Lihat Detail",
-    guests: isEN ? "guests" : "tamu",
-    upTo: isEN ? "up to" : "s/d",
-    addItem: isEN ? "Add Item" : "Tambah Item",
-    empty: isEN ? "No products yet." : "Belum ada produk.",
+    detail: L.viewDetail,
+    guests: L.guests,
+    upTo: L.upTo,
+    addItem: L.addItem,
+    empty: isMenu ? L.noMenuItemsYet : L.noProductsYet,
   };
 
   // Produk di luar blok unggulan, per kategori.
@@ -89,7 +90,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
         style={{ color: "var(--dt-accent)", fontFamily: "var(--dt-heading-font)" }}
       />
       {isEditorMode && onDeleteCategory && (
-        <InlineDeleteButton compact onDelete={() => onDeleteCategory(catIdx)} title={isEN ? "Delete Category" : "Hapus Kategori"} />
+        <InlineDeleteButton compact onDelete={() => onDeleteCategory(catIdx)} title={L.deleteCategory} />
       )}
     </>
   );
@@ -202,7 +203,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
           <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-end min-h-[65vh] sm:min-h-[72vh] py-16" style={{ color: "#fff" }}>
             {(heroItem.badge || isEditorMode) && (
               <span className="self-start text-[11px] uppercase tracking-widest font-bold px-3 py-1 mb-4" style={{ backgroundColor: "var(--dt-primary)", color: "var(--dt-primary-foreground)", borderRadius: "9999px" }}>
-                <InlineText section="catalog" fieldKey={heroPath + ".badge"} value={heroItem.badge ?? ""} placeholder={isEN ? "Badge..." : "Label..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" />
+                <InlineText section="catalog" fieldKey={heroPath + ".badge"} value={heroItem.badge ?? ""} placeholder={L.badgePlaceholder} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" />
               </span>
             )}
 
@@ -210,7 +211,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
               section="catalog"
               fieldKey={"categories." + heroCatIdx + ".name"}
               value={heroCat?.name ?? ""}
-              placeholder={isEN ? "Category name" : "Nama kategori"}
+              placeholder={L.categoryPlaceholder}
               onUpdateField={onUpdateField}
               isEditorMode={isEditorMode}
               isSelected={isSelected}
@@ -225,7 +226,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
               section="catalog"
               fieldKey={heroPath + ".name"}
               value={heroItem.name ?? ""}
-              placeholder={isEN ? "Product name" : "Nama produk"}
+              placeholder={L.productNamePlaceholder}
               onUpdateField={onUpdateField}
               isEditorMode={isEditorMode}
               isSelected={isSelected}

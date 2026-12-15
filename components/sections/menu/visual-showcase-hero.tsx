@@ -6,6 +6,7 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { AddToCartButton } from "@/components/cart";
 import { SectionHeader } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { menuStrings } from "./menu-strings";
 
 interface MenuVariantProps {
   menu: TemplateProps["content"]["menu"];
@@ -23,6 +24,7 @@ interface MenuVariantProps {
 }
 
 export default function VisualShowcaseHero({ menu, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id" }: MenuVariantProps) {
+  const L = menuStrings(language);
   const isEN = language === "en";
   const [quickView, setQuickView] = useState<{ catIdx: number; itemIdx: number } | null>(null);
   if (!menu) return null;
@@ -78,7 +80,7 @@ export default function VisualShowcaseHero({ menu, onUpdateField, isEditorMode, 
                 <InlineDeleteButton
                   compact
                   onDelete={() => onDeleteCategory(catIndex)}
-                  title={isEN ? "Delete Category" : "Hapus Kategori"}
+                  title={L.deleteCategory}
                 />
               )}
 
@@ -150,7 +152,7 @@ export default function VisualShowcaseHero({ menu, onUpdateField, isEditorMode, 
                         onPointerDown={(e) => e.stopPropagation()}
                         className={`absolute bottom-4 ${isEditorMode && onDeleteItem ? "right-14" : "right-4"} z-10 bg-white/90 sdark:bg-black/80 backdrop-blur-xs text-dt-text text-[10px] font-semibold tracking-widest uppercase px-3 py-1.5 border border-dt-border rounded-none shadow-xs font-dt-heading opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-pointer`}
                       >
-                        {isEN ? "View detail" : "Lihat Detail"}
+                        {L.viewDetail}
                       </button>
 
                       {/* Order trigger */}
@@ -182,7 +184,7 @@ export default function VisualShowcaseHero({ menu, onUpdateField, isEditorMode, 
                       </div>
 
                       {(item.description || isEditorMode) && (
-                        <InlineText section="menu" fieldKey={"categories." + catIndex + ".items." + itemIndex + ".description"} value={item.description ?? ""} placeholder={isEN ? "Item description..." : "Deskripsi menu..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="p" multiline className="text-xs md:text-sm text-dt-text-muted font-light leading-relaxed line-clamp-2 mt-2" />
+                        <InlineText section="menu" fieldKey={"categories." + catIndex + ".items." + itemIndex + ".description"} value={item.description ?? ""} placeholder={L.itemDescriptionPlaceholder} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="p" multiline className="text-xs md:text-sm text-dt-text-muted font-light leading-relaxed line-clamp-2 mt-2" />
                       )}
 
                       <div className="w-full h-[1px] bg-dt-border/40 mt-4"></div>
@@ -192,7 +194,7 @@ export default function VisualShowcaseHero({ menu, onUpdateField, isEditorMode, 
               })}
               {isEditorMode && onAddItem && (
                 <InlineAddTile
-                  label={isEN ? "Add Item" : "Tambah Item"}
+                  label={L.addItem}
                   variant="card"
                   className="rounded-2xl min-h-[160px]"
                   onClick={() => onAddItem(catIndex)}

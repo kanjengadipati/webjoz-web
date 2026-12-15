@@ -6,6 +6,7 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { useCatalogFilter } from "../use-catalog-filter";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { menuStrings } from "./menu-strings";
 
 /**
  * Compact List — horizontal card layout (image left, text right).
@@ -13,6 +14,7 @@ import type { TemplateProps, DesignToken } from "../../templates/types";
  * Good for menus with many items where vertical space is precious.
  */
 export default function MenuCompactList({ menu, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id" }: { menu: TemplateProps["content"]["menu"]; design_token?: DesignToken | null; onUpdateField?: (section: string, key: string, value: any) => void; isEditorMode?: boolean; isSelected?: boolean; collapseSheetForInlineEdit?: () => void; onEditingStateChange?: (isEditing: boolean) => void; onAddItem?: (catIdx: number) => void; onDeleteItem?: (catIdx: number, itemIdx: number) => void; onAddCategory?: () => void; onDeleteCategory?: (catIdx: number) => void; language?: "id" | "en"; }) {
+  const L = menuStrings(language);
   const isEN = language === "en";
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -32,7 +34,7 @@ export default function MenuCompactList({ menu, onUpdateField, isEditorMode, isS
       <div style={{ maxWidth: "56rem", margin: "0 auto" }}>
         <SectionHeader
           section="menu"
-          eyebrow={menu.eyebrow ?? (isEN ? "Menu Selection" : "Pilihan Menu")}
+          eyebrow={menu.eyebrow ?? (L.menuSelection)}
           title={menu.title}
           wrapperStyle={{ textAlign: "center", marginBottom: "2.5rem" }}
           eyebrowStyle={pillEyebrowStyle(p)}
@@ -53,13 +55,13 @@ export default function MenuCompactList({ menu, onUpdateField, isEditorMode, isS
           onSelectCategory={setActiveCategory}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          placeholder={isEN ? "Search menu..." : "Cari menu..."}
+          placeholder={L.searchPlaceholder}
         />
 
         {filteredCategories.length === 0 ? (
           <div style={{ textAlign: "center", padding: "4rem 1rem", opacity: 0.75 }}>
             <p style={{ fontWeight: 600, fontSize: "1rem", color: text }}>
-              {isEN ? `No menu items match "${searchQuery}".` : `Tidak ada menu yang cocok dengan pencarian "${searchQuery}".`}
+              {L.emptySearch(searchQuery)}
             </p>
           </div>
         ) : (
@@ -83,7 +85,7 @@ export default function MenuCompactList({ menu, onUpdateField, isEditorMode, isS
                   <InlineDeleteButton
                     compact
                     onDelete={() => onDeleteCategory(cat.originalCatIdx)}
-                    title={isEN ? "Delete Category" : "Hapus Kategori"}
+                    title={L.deleteCategory}
                   />
                 )}
 
@@ -139,7 +141,7 @@ export default function MenuCompactList({ menu, onUpdateField, isEditorMode, isS
               </div>
               {isEditorMode && onAddItem && (
                 <div style={{ marginTop: "0.75rem" }}>
-                  <InlineAddTile label={isEN ? "Add Item" : "Tambah Item"} onClick={() => onAddItem(cat.originalCatIdx)} />
+                  <InlineAddTile label={L.addItem} onClick={() => onAddItem(cat.originalCatIdx)} />
                 </div>
               )}
             </div>

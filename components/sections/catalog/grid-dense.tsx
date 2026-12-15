@@ -7,6 +7,7 @@ import { useCatalogFilter } from "../use-catalog-filter";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
 import { useProductKind } from "../product/kind-config";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { catalogStrings } from "./catalog-strings";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -42,7 +43,6 @@ export default function CatalogGridDense({
   onDeleteCategory,
   language = "id",
 }: CatalogVariantProps) {
-  const isEN = language === "en";
   const kind = useProductKind();
   const isMenu = kind === "menu";
   const [activeCategory, setActiveCategory] = useState("all");
@@ -58,8 +58,8 @@ export default function CatalogGridDense({
   const hFont = "var(--dt-heading-font)";
   const hWeight = "var(--dt-heading-weight)";
   const Icon = isMenu ? Utensils : ImageIcon;
-  const eyebrowDefault = isMenu ? (isEN ? "Menu Selection" : "Daftar Menu Pilihan") : (isEN ? "Product Collection" : "Koleksi Produk");
-  const searchPlaceholder = isMenu ? (isEN ? "Search menu or tags..." : "Cari menu atau tags...") : (isEN ? "Search products..." : "Cari produk...");
+  const eyebrowDefault = isMenu ? L.eyebrowMenu : L.eyebrowProduct;
+  const searchPlaceholder = isMenu ? L.searchMenuPlaceholder : L.searchProductsPlaceholder;
 
   return (
     <section id="catalog" style={{ padding: "var(--dt-spacing) 1.5rem", background: `color-mix(in srgb, ${p} 4%, ${bg})`, borderTop: `1px solid color-mix(in srgb, ${p} 12%, transparent)` }}>
@@ -93,7 +93,7 @@ export default function CatalogGridDense({
         {filteredCategories.length === 0 ? (
           <div style={{ textAlign: "center", padding: "4rem 1rem", opacity: 0.75 }}>
             <p style={{ fontWeight: 600, fontSize: "1rem", color: text }}>
-              {isEN ? `No items match the search "${searchQuery}".` : `Tidak ada item yang cocok dengan pencarian "${searchQuery}".`}
+              {L.emptySearch(searchQuery)}
             </p>
           </div>
         ) : (
@@ -106,7 +106,7 @@ export default function CatalogGridDense({
                   <InlineDeleteButton
                     compact
                     onDelete={() => onDeleteCategory(cat.originalCatIdx)}
-                    title={isEN ? "Delete Category" : "Hapus Kategori"}
+                    title={L.deleteCategory}
                   />
                 )}
                 <span style={{ flex: 1, height: 1, background: `color-mix(in srgb, ${p} 18%, transparent)` }} />
@@ -164,7 +164,7 @@ export default function CatalogGridDense({
                 ))}
                 {isEditorMode && onAddItem && (
                   <InlineAddTile
-                    label={isEN ? "Add Item" : "Tambah Item"}
+                    label={L.addItem}
                     variant="card"
                     className="rounded-xl"
                     onClick={() => onAddItem(cat.originalCatIdx)}

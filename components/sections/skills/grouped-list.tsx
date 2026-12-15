@@ -4,6 +4,7 @@ import React from "react";
 import { CheckCircle2, Wrench } from "lucide-react";
 import { InlineText, DynamicIcon } from "@/components/templates/shared";
 import { getLevelLabel, type SkillsVariantProps } from "./shared";
+import { skillsStrings } from "./skills-strings";
 
 export default function SkillsGroupedList({
   skills,
@@ -15,7 +16,7 @@ export default function SkillsGroupedList({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: SkillsVariantProps) {
-  const isEN = language.toLowerCase().startsWith("en");
+  const L = skillsStrings(language);
   const groups = skills.groups || [];
   if (!groups.length && !isEditorMode) return null;
 
@@ -56,7 +57,7 @@ export default function SkillsGroupedList({
                 <InlineText
                   section="skills"
                   fieldKey="eyebrow"
-                  value={skills.eyebrow || "Keahlian"}
+                  value={skills.eyebrow || L.eyebrow}
                   onUpdateField={onUpdateField}
                   isEditorMode={isEditorMode}
                   isSelected={isSelected}
@@ -72,7 +73,7 @@ export default function SkillsGroupedList({
             <InlineText
               section="skills"
               fieldKey="title"
-              value={skills.title || "Toolkit & Keahlian"}
+              value={skills.title || L.title}
               onUpdateField={onUpdateField}
               isEditorMode={isEditorMode}
               isSelected={isSelected}
@@ -125,7 +126,7 @@ export default function SkillsGroupedList({
               fontSize: "0.875rem",
             }}
           >
-            {language.toLowerCase().startsWith("en") ? "No skills added yet. Open the sidebar editor to add categories & skills." : "Belum ada keahlian yang ditambahkan. Buka editor sidebar untuk menambah kategori & skill."}
+            {L.emptyState}
           </div>
         ) : (
           <div
@@ -163,7 +164,7 @@ export default function SkillsGroupedList({
                       section="skills"
                       fieldKey={`groups.${gIdx}.name`}
                       value={group.name || ""}
-                      placeholder={isEN ? "Category Name..." : "Nama Kategori..."}
+                      placeholder={L.categoryNamePlaceholder}
                       onUpdateField={onUpdateField}
                       isEditorMode={isEditorMode}
                       isSelected={isSelected}
@@ -212,7 +213,7 @@ export default function SkillsGroupedList({
                               section="skills"
                               fieldKey={`groups.${gIdx}.items.${iIdx}.label`}
                               value={item.label || ""}
-                              placeholder={isEN ? "Skill name..." : "Nama skill..."}
+                              placeholder={L.skillNamePlaceholder}
                               onUpdateField={onUpdateField}
                               isEditorMode={isEditorMode}
                               isSelected={isSelected}

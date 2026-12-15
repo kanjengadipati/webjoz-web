@@ -1,4 +1,5 @@
-import type { DesignToken, TemplateProps, SkillGroup, SkillItem } from "@/components/templates/types";
+import type { DesignToken, TemplateProps } from "@/components/templates/types";
+import { skillsStrings } from "./skills-strings";
 
 export interface SkillsVariantProps {
   skills: NonNullable<TemplateProps["content"]["skills"]>;
@@ -26,22 +27,13 @@ export function getLevelPercent(level?: "beginner" | "intermediate" | "expert"):
 
 export function getLevelLabel(level?: "beginner" | "intermediate" | "expert", lang: "id" | "en" = "id"): string {
   if (!level) return "";
-  if (lang === "en") {
-    switch (level) {
-      case "beginner":
-        return "Beginner";
-      case "intermediate":
-        return "Intermediate";
-      case "expert":
-        return "Expert";
-    }
-  }
+  const L = skillsStrings(lang);
   switch (level) {
     case "beginner":
-      return "Pemula";
+      return L.levelBeginner;
     case "intermediate":
-      return "Menengah";
+      return L.levelIntermediate;
     case "expert":
-      return "Mahir";
+      return L.levelExpert;
   }
 }

@@ -7,12 +7,14 @@ import { InlineItemList, InlineSortableItem, useRepeaterItemActions } from "@/co
 import { useCatalogFilter } from "../use-catalog-filter";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
+import { productKindStrings, productStrings } from "./product-strings";
 
 export default function ProductClassic({
   section, kind, data, design_token, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
   onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id",
 }: ProductVariantProps) {
-  const isEN = language === "en";
+  const s = productStrings(language);
+  const kindS = productKindStrings(language, kind);
   const isMenu = kind === "menu";
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -54,9 +56,9 @@ export default function ProductClassic({
         button: { className: "mt-auto w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer transition-all duration-200 hover:brightness-110 hover:shadow-md", style: { background: brandPrimary, color: "var(--dt-cta-text, #fff)", border: "none" } },
       };
 
-  const eyebrowDefault = isMenu ? (isEN ? "Menu Selection" : "Pilihan Menu") : (isEN ? "Product Collection" : "Koleksi Produk");
-  const searchPlaceholder = isMenu ? (isEN ? "Search menu..." : "Cari menu...") : (isEN ? "Search products..." : "Cari produk...");
-  const emptyLabel = isMenu ? (isEN ? "menu item" : "menu") : (isEN ? "product" : "produk");
+  const eyebrowDefault = kindS.eyebrow;
+  const searchPlaceholder = isMenu ? s.searchMenuShort : s.searchProductsShort;
+  const emptyLabel = isMenu ? s.emptyMenuLabel : s.emptyProductLabel;
   const Icon = isMenu ? Utensils : ImageIcon;
 
   return (
@@ -90,7 +92,7 @@ export default function ProductClassic({
         {filteredCategories.length === 0 ? (
           <div style={{ textAlign: "center", padding: "4rem 1rem", opacity: 0.75 }}>
             <p style={{ fontWeight: 600, fontSize: "1rem", color: brandText }}>
-              {isEN ? `No ${emptyLabel} matches "${searchQuery}".` : `Tidak ada ${emptyLabel} yang cocok dengan pencarian "${searchQuery}".`}
+              {s.noMatch(emptyLabel, searchQuery)}
             </p>
           </div>
         ) : (
@@ -115,7 +117,7 @@ export default function ProductClassic({
                   <InlineDeleteButton
                     compact
                     onDelete={() => onDeleteCategory(cat.originalCatIdx)}
-                    title={isEN ? "Delete Category" : "Hapus Kategori"}
+                    title={s.deleteCategory}
                   />
                 )}
 
@@ -185,7 +187,7 @@ export default function ProductClassic({
                 })}
                 {isEditorMode && onAddItem && (
                   <InlineAddTile
-                    label={isEN ? (isMenu ? "Add Menu" : "Add Item") : (isMenu ? "Tambah Menu" : "Tambah Item")}
+                    label={isMenu ? s.addMenu : s.addItem}
                     variant="card"
                     className="rounded-2xl"
                     onClick={() => onAddItem(cat.originalCatIdx)}

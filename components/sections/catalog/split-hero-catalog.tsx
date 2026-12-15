@@ -7,6 +7,7 @@ import { SectionHeader } from "../section-header";
 import { AddToCartButton } from "@/components/cart";
 import { useProductKind } from "../product/kind-config";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { catalogStrings } from "./catalog-strings";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -24,13 +25,14 @@ interface CatalogVariantProps {
 }
 
 export default function CatalogSplitHeroCatalog({ catalog, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id"}: CatalogVariantProps) {
+  const L = catalogStrings(language);
   const isEN = language === "en";
   const kind = useProductKind();
   const isMenu = kind === "menu";
   const [quickView, setQuickView] = useState<{ catIdx: number; itemIdx: number } | null>(null);
   if (!catalog) return null;
   const { eyebrow, title, subtitle, categories } = catalog;
-  const eyebrowDefault = isMenu ? (isEN ? "Menu Selection" : "Daftar Menu Pilihan") : (isEN ? "Product Collection" : "Koleksi Produk");
+  const eyebrowDefault = isMenu ? L.eyebrowMenu : L.eyebrowProduct;
   const qvCategory = quickView ? categories[quickView.catIdx] : undefined;
   const qvItem = qvCategory?.items?.[quickView?.itemIdx ?? -1];
 
@@ -141,7 +143,7 @@ export default function CatalogSplitHeroCatalog({ catalog, onUpdateField, isEdit
                   <InlineDeleteButton
                     compact
                     onDelete={() => onDeleteCategory(catIdx)}
-                    title={isEN ? "Delete Category" : "Hapus Kategori"}
+                    title={L.deleteCategory}
                   />
                 )}
                 <span className="text-xs text-neutral-400 font-mono">
@@ -232,7 +234,7 @@ export default function CatalogSplitHeroCatalog({ catalog, onUpdateField, isEdit
                             section="catalog"
                             fieldKey={"categories." + catIdx + ".items." + index + ".description"}
                             value={item.description ?? ""}
-                            placeholder={isEN ? "Item description..." : "Deskripsi produk..."}
+                            placeholder={L.itemDescriptionPlaceholder}
                             onUpdateField={onUpdateField}
                             isEditorMode={isEditorMode}
                             isSelected={isSelected}
@@ -248,7 +250,7 @@ export default function CatalogSplitHeroCatalog({ catalog, onUpdateField, isEdit
                         {item.capacity != null && item.capacity > 0 && (
                           <div className="mb-2">
                             <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full" style={{ background: "color-mix(in srgb, var(--dt-primary) 10%, transparent)", color: "var(--dt-primary)" }}>
-                              {isEN ? "up to" : "s/d"} <InlineText section="catalog" fieldKey={"categories." + catIdx + ".items." + index + ".capacity"} value={item.capacity != null ? String(item.capacity) : ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" /> {isEN ? "guests" : "tamu"}
+                              {L.upTo} <InlineText section="catalog" fieldKey={"categories." + catIdx + ".items." + index + ".capacity"} value={item.capacity != null ? String(item.capacity) : ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" /> {L.guests}
                             </span>
                           </div>
                         )}
@@ -293,7 +295,7 @@ export default function CatalogSplitHeroCatalog({ catalog, onUpdateField, isEdit
                           className="self-start text-xs font-medium tracking-wide uppercase underline underline-offset-4 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-pointer"
                           style={{ color: "var(--dt-text)" }}
                         >
-                          {isEN ? "View detail" : "Lihat Detail"}
+                          {L.viewDetail}
                         </button>
                       </div>
 
@@ -324,7 +326,7 @@ export default function CatalogSplitHeroCatalog({ catalog, onUpdateField, isEdit
                 ))}
                 {isEditorMode && onAddItem && (
                   <InlineAddTile
-                    label={isEN ? "Add Item" : "Tambah Item"}
+                    label={L.addItem}
                     variant="card"
                     className="rounded-2xl min-h-[160px] w-full"
                     onClick={() => onAddItem(catIdx)}

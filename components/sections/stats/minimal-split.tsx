@@ -5,6 +5,7 @@ import { DynamicIcon, InlineText } from "../../templates/shared";
 import { InlineIcon } from "@/components/inline-edit";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { StatsVariantProps } from "./index";
+import { statsStrings } from "./stats-strings";
 
 export default function StatsMinimalSplit({
   stats,
@@ -17,6 +18,7 @@ export default function StatsMinimalSplit({
   onEditingStateChange,
 }: StatsVariantProps) {
   if (!stats?.items?.length) return null;
+  const L = statsStrings(language);
   const brandPrimary = "var(--dt-primary)";
   const brandBg = "var(--dt-bg)";
   const brandText = "var(--dt-text)";
@@ -61,7 +63,7 @@ export default function StatsMinimalSplit({
                     section="stats"
                     fieldKey="eyebrow"
                     value={stats.eyebrow || ""}
-                    placeholder="Eyebrow..."
+                    placeholder={L.eyebrowPlaceholder}
                     onUpdateField={onUpdateField}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}
@@ -88,7 +90,7 @@ export default function StatsMinimalSplit({
                   section="stats"
                   fieldKey="title"
                   value={stats.title || ""}
-                  placeholder="Judul Statistik..."
+                  placeholder={L.titlePlaceholder}
                   onUpdateField={onUpdateField}
                   isEditorMode={isEditorMode}
                   isSelected={isSelected}
@@ -97,7 +99,7 @@ export default function StatsMinimalSplit({
                   as="span"
                 />
               ) : (
-                stats.title || "Pencapaian Terbaik Kami"
+                stats.title || L.fallbackTitle
               )}
             </h2>
             {(stats.subtitle || isEditorMode) && (
@@ -113,7 +115,7 @@ export default function StatsMinimalSplit({
                     section="stats"
                     fieldKey="subtitle"
                     value={stats.subtitle || ""}
-                    placeholder="Subjudul..."
+                    placeholder={L.subtitlePlaceholder}
                     onUpdateField={onUpdateField}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}
@@ -217,7 +219,7 @@ export default function StatsMinimalSplit({
                         section="stats"
                         fieldKey={`items.${idx}.description`}
                         value={item.description || ""}
-                        placeholder="Keterangan..."
+                        placeholder={L.descriptionPlaceholder}
                         onUpdateField={(_, __, val) => handleUpdateItem(idx, "description", val)}
                         isEditorMode={isEditorMode}
                         isSelected={isSelected}

@@ -6,6 +6,7 @@ import { MenuCatalogCard, InlineText, type MenuCatalogCardStyles } from "../../t
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
+import { productKindStrings, productStrings } from "./product-strings";
 
 /**
  * Tabs by Category — each category becomes a clickable tab.
@@ -15,7 +16,8 @@ export default function ProductTabsByCategory({
   section, kind, data, design_token, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
   onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id",
 }: ProductVariantProps) {
-  const isEN = language === "en";
+  const s = productStrings(language);
+  const kindS = productKindStrings(language, kind);
   const isMenu = kind === "menu";
   const [activeIdx, setActiveIdx] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
@@ -48,10 +50,10 @@ export default function ProductTabsByCategory({
     });
 
   const itemKeyPrefix = isMenu ? "menu-tab" : "cat-tab";
-  const eyebrowDefault = isMenu ? (isEN ? "Menu Selection" : "Pilihan Menu") : (isEN ? "Product Collection" : "Koleksi Produk");
-  const searchPlaceholder = isMenu ? (isEN ? "Search menu in this category..." : "Cari menu di kategori ini...") : (isEN ? "Search products in this category..." : "Cari produk di kategori ini...");
-  const emptySearchLabel = isMenu ? (isEN ? "menu item" : "menu") : (isEN ? "product" : "produk");
-  const emptyAddLabel = isMenu ? (isEN ? "Add Menu" : "Tambah Menu") : (isEN ? "Add Item" : "Tambah Item");
+  const eyebrowDefault = kindS.eyebrow;
+  const searchPlaceholder = isMenu ? s.searchMenuInCategory : s.searchProductsInCategory;
+  const emptySearchLabel = isMenu ? s.emptyMenuLabel : s.emptyProductLabel;
+  const emptyAddLabel = isMenu ? s.addMenu : s.addItem;
   const Icon = isMenu ? Utensils : ImageIcon;
 
   const cardStyles: MenuCatalogCardStyles = {
@@ -113,7 +115,7 @@ export default function ProductTabsByCategory({
               type="button"
               onClick={() => setSearchQuery("")}
               className="absolute right-3 p-1 rounded-full opacity-60 hover:opacity-100 cursor-pointer"
-              aria-label={isEN ? "Clear search" : "Hapus pencarian"}
+              aria-label={s.clearSearch}
               style={{ color: text }}
             >
               <X className="w-3.5 h-3.5" />
@@ -165,7 +167,7 @@ export default function ProductTabsByCategory({
                     compact
                     className="absolute -top-1.5 -right-1.5 z-40"
                     onDelete={() => onDeleteCategory(i)}
-                    title={isEN ? "Delete Category" : "Hapus Kategori"}
+                    title={s.deleteCategory}
                   />
                 )}
               </span>
@@ -185,12 +187,8 @@ export default function ProductTabsByCategory({
             <div style={{ textAlign: "center", padding: "4rem 1rem", opacity: 0.85 }}>
               <p style={{ fontWeight: 600, fontSize: "1rem", color: text }}>
                 {searchQuery
-                  ? (isEN
-                      ? `No ${emptySearchLabel} matches "${searchQuery}".`
-                      : `Tidak ada ${emptySearchLabel} yang cocok dengan pencarian "${searchQuery}".`)
-                  : (isEN
-                      ? "No items in this category yet."
-                      : "Belum ada item di kategori ini.")}
+                  ? s.noMatch(emptySearchLabel, searchQuery)
+                  : s.noItemsInCategory}
               </p>
               {isEditorMode && onAddItem && (
                 <div style={{ marginTop: "1.5rem", display: "flex", justifyContent: "center" }}>

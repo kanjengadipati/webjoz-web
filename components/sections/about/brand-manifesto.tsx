@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { InlineText } from "../../templates/shared";
 import type { AboutVariantProps } from "./classic";
 import { EditableActionLink } from "../../inline-edit";
+import { aboutStrings } from "./about-strings";
 
 export default function AboutBrandManifesto({
   about: a,
@@ -14,7 +15,8 @@ export default function AboutBrandManifesto({
   onEditingStateChange,
   language,
 }: AboutVariantProps) {
-  const defaultCtaLabel = language === "en" ? "About Our Vision" : "Tentang Visi Kami";
+  const L = aboutStrings(language);
+  const defaultCtaLabel = L.manifestoCta;
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
 
   return (
@@ -62,7 +64,7 @@ export default function AboutBrandManifesto({
                 <InlineText
                   section="about"
                   fieldKey="eyebrow"
-                  value={a.eyebrow || "Manifesto Kami"}
+                  value={a.eyebrow || L.manifestoEyebrow}
                   onUpdateField={onUpdateField}
                   isEditorMode={isEditorMode}
                   isSelected={isSelected}
