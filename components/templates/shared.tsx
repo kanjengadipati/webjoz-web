@@ -2213,23 +2213,23 @@ function MenuCatalogCard({
 
         {/* Main row: image left + info right */}
         <div className="flex flex-row gap-0 p-3 pb-3">
-          {/* Image — square/tall, ~40% width, rounded-xl */}
+          {/* Image — square/tall, ~40% width, rounded-xl; suppress badge kecil dari imageNode */}
           <div
-            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full"
+            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_.absolute.top-2\\.5.left-2\\.5]:!hidden"
             style={{ width: "42%", borderRadius: "14px", aspectRatio: "3/4", alignSelf: "stretch" }}
           >
             {imageNode}
-            {/* Badge top-left */}
+            {/* Badge besar — z-30 */}
             {!isOutOfStock && badge && (
               <span
-                className="absolute top-3 left-3 z-20 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-3 py-1.5 select-none"
+                className="absolute top-3 left-3 z-30 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-3 py-1.5 select-none pointer-events-none"
                 style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", borderRadius: "999px", boxShadow: "0 2px 8px rgba(0,0,0,0.2)" }}
               >
-                🔥 <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".badge" : ""} value={badge ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+                🔥 {badge}
               </span>
             )}
             {isOutOfStock && (
-              <span className="absolute top-3 left-3 z-20 inline-flex items-center text-[11px] font-black uppercase tracking-wide px-3 py-1.5 rounded-full select-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff" }}>
+              <span className="absolute top-3 left-3 z-30 inline-flex items-center text-[11px] font-black uppercase tracking-wide px-3 py-1.5 rounded-full select-none pointer-events-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff" }}>
                 {t("dashboard.sitesKatalog.outOfStock", "Habis")}
               </span>
             )}
@@ -2246,19 +2246,19 @@ function MenuCatalogCard({
               isEditorMode={isEditorMode}
               isSelected={isSelected}
               as="h4"
-              className="font-black leading-tight"
-              style={{ color: "var(--dt-text)", fontSize: "1.2rem", fontFamily: "var(--dt-heading-font, inherit)" }}
+              className="font-black leading-tight line-clamp-3"
+              style={{ color: "var(--dt-text)", fontSize: "1rem", fontFamily: "var(--dt-heading-font, inherit)" }}
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
               onEditingStateChange={onEditingStateChange}
             />
 
             {/* Price block */}
             {showPrice && (
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-0.5">
                 {hasPromo ? (
                   <>
                     <span
-                      className="self-start text-xs font-black uppercase tracking-widest px-3 py-0.5 rounded-full"
+                      className="self-start text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full mb-0.5"
                       style={{ background: "color-mix(in srgb, var(--dt-primary) 15%, transparent)", color: "var(--dt-primary)" }}
                     >
                       <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".discount_label" : ""} value={discountLabel || "Promo"} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
@@ -2271,12 +2271,12 @@ function MenuCatalogCard({
                       isEditorMode={isEditorMode}
                       isSelected={isSelected}
                       as="span"
-                      className="font-black leading-none"
-                      style={{ color: "var(--dt-primary)", fontSize: "1.5rem" }}
+                      className="font-black leading-tight whitespace-nowrap"
+                      style={{ color: "var(--dt-primary)", fontSize: "1.1rem" }}
                       collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                       onEditingStateChange={onEditingStateChange}
                     />
-                    <span className="text-sm font-medium line-through" style={{ color: "color-mix(in srgb, var(--dt-text) 40%, transparent)" }}>{displayPrice}</span>
+                    <span className="text-xs font-medium line-through whitespace-nowrap" style={{ color: "color-mix(in srgb, var(--dt-text) 40%, transparent)" }}>{displayPrice}</span>
                   </>
                 ) : (
                   <InlineText
@@ -2288,8 +2288,8 @@ function MenuCatalogCard({
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}
                     as="span"
-                    className="font-black leading-none"
-                    style={{ color: "var(--dt-primary)", fontSize: "1.5rem" }}
+                    className="font-black leading-tight whitespace-nowrap"
+                    style={{ color: "var(--dt-primary)", fontSize: "1.1rem" }}
                     collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                     onEditingStateChange={onEditingStateChange}
                   />
@@ -2297,14 +2297,14 @@ function MenuCatalogCard({
               </div>
             )}
 
-            {/* Features — 2-column grid with separator */}
+            {/* Features — 1-kolom, max 2, truncate */}
             {showHorzFeatures && horzFeatures.length > 0 && (
               <>
                 <div style={{ height: 1, background: "color-mix(in srgb, var(--dt-text) 10%, transparent)" }} />
-                <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">
-                  {horzFeatures.map((f, fi) => (
-                    <div key={fi} className={`flex items-start gap-1.5 min-w-0 ${fi % 2 === 0 && fi !== horzFeatures.length - 1 ? "pr-2 border-r" : ""}`} style={fi % 2 === 0 && fi !== horzFeatures.length - 1 ? { borderColor: "color-mix(in srgb, var(--dt-text) 12%, transparent)" } : undefined}>
-                      <FeatureMarkerIcon style={featureMarker} className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <ul className="flex flex-col gap-1.5">
+                  {horzFeatures.slice(0, 2).map((f, fi) => (
+                    <li key={fi} className="flex items-center gap-1.5 min-w-0">
+                      <FeatureMarkerIcon style={featureMarker} className="w-3 h-3 shrink-0 opacity-70" />
                       <InlineText
                         section={editSection ?? ""}
                         fieldKey={pathBase ? pathBase + ".features." + fi : ""}
@@ -2313,14 +2313,14 @@ function MenuCatalogCard({
                         isEditorMode={isEditorMode}
                         isSelected={isSelected}
                         as="span"
-                        className="text-xs font-medium leading-tight"
+                        className="text-xs font-medium leading-tight truncate"
                         style={{ color: "var(--dt-text)" }}
                         collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                         onEditingStateChange={onEditingStateChange}
                       />
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </>
             )}
           </div>
@@ -2516,9 +2516,8 @@ function MenuCatalogCard({
   if (layout === "magazine") {
     const magFeatures = (() => {
       const hasMaxFeatures = typeof maxFeatures === "number";
-      return hasMaxFeatures && !isEditorMode
-        ? (features ?? []).slice(0, maxFeatures)
-        : (features ?? []);
+      const limit = isEditorMode ? undefined : (hasMaxFeatures ? maxFeatures : 2);
+      return limit !== undefined ? (features ?? []).slice(0, limit) : (features ?? []);
     })();
     const showMagFeatures = magFeatures.length > 0 ||
       (isEditorMode && editSection === "catalog" && onUpdateField && pathBase);
@@ -2535,30 +2534,30 @@ function MenuCatalogCard({
 
         {/* Top row: image left + info right */}
         <div className="flex flex-row gap-0 flex-1 min-h-0 p-4 pb-3">
-          {/* Image col — portrait, rounded-xl, ~45% width */}
+          {/* Image col — portrait, rounded-xl, ~45% width; suppress badge kecil dari imageNode */}
           <div
-            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full"
+            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_.absolute.top-2\\.5.left-2\\.5]:!hidden"
             style={{ width: "44%", borderRadius: "14px", aspectRatio: "3/4", alignSelf: "stretch" }}
           >
             {imageNode}
-            {/* Badge top-left */}
+            {/* Badge besar — z-30 override */}
             {!isOutOfStock && badge && (
               <span
-                className="absolute top-3 left-3 z-20 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-3 py-1.5 select-none"
+                className="absolute top-3 left-3 z-30 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-3 py-1.5 select-none pointer-events-none"
                 style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", borderRadius: "999px", boxShadow: "0 2px 8px rgba(0,0,0,0.2)" }}
               >
-                🔥 <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".badge" : ""} value={badge ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+                🔥 {badge}
               </span>
             )}
             {isOutOfStock && (
-              <span className="absolute top-3 left-3 z-20 inline-flex items-center text-[11px] font-black uppercase tracking-wide px-3 py-1.5 rounded-full select-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff" }}>
+              <span className="absolute top-3 left-3 z-30 inline-flex items-center text-[11px] font-black uppercase tracking-wide px-3 py-1.5 rounded-full select-none pointer-events-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff" }}>
                 {t("dashboard.sitesKatalog.outOfStock", "Habis")}
               </span>
             )}
           </div>
 
           {/* Info col */}
-          <div className="flex-1 min-w-0 flex flex-col gap-2.5 pl-4 justify-center">
+          <div className="flex-1 min-w-0 flex flex-col gap-2 pl-4 justify-center">
             {/* Product name */}
             <InlineText
               section={editSection ?? ""}
@@ -2568,25 +2567,40 @@ function MenuCatalogCard({
               isEditorMode={isEditorMode}
               isSelected={isSelected}
               as="h4"
-              className="font-black leading-tight"
-              style={{ color: "var(--dt-text)", fontSize: "1.25rem", fontFamily: "var(--dt-heading-font, inherit)" }}
+              className="font-black leading-tight line-clamp-3"
+              style={{ color: "var(--dt-text)", fontSize: "1.1rem", fontFamily: "var(--dt-heading-font, inherit)" }}
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
               onEditingStateChange={onEditingStateChange}
             />
 
+            {/* Short description — 2 lines max */}
+            {(itemDescription || isEditorMode) && (
+              <InlineText
+                section={editSection ?? ""}
+                fieldKey={pathBase ? pathBase + ".description" : ""}
+                value={itemDescription ?? ""}
+                onUpdateField={onUpdateField}
+                isEditorMode={isEditorMode}
+                isSelected={isSelected}
+                as="p"
+                className="text-xs leading-relaxed line-clamp-2"
+                style={{ color: "color-mix(in srgb, var(--dt-text) 60%, transparent)" }}
+                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                onEditingStateChange={onEditingStateChange}
+              />
+            )}
+
             {/* Price block */}
             {showPrice && (
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-0.5">
                 {hasPromo ? (
                   <>
-                    {/* "PROMO" pill — light background */}
                     <span
-                      className="self-start text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full"
+                      className="self-start text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full mb-0.5"
                       style={{ background: "color-mix(in srgb, var(--dt-primary) 15%, transparent)", color: "var(--dt-primary)" }}
                     >
                       <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".discount_label" : ""} value={discountLabel || "Promo"} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
                     </span>
-                    {/* Promo price — large, primary color */}
                     <InlineText
                       section={editSection ?? ""}
                       fieldKey={pathBase ? pathBase + ".promo_price_display" : ""}
@@ -2595,13 +2609,12 @@ function MenuCatalogCard({
                       isEditorMode={isEditorMode}
                       isSelected={isSelected}
                       as="span"
-                      className="font-black leading-none"
-                      style={{ color: "var(--dt-primary)", fontSize: "1.4rem" }}
+                      className="font-black leading-tight whitespace-nowrap"
+                      style={{ color: "var(--dt-primary)", fontSize: "1.15rem" }}
                       collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                       onEditingStateChange={onEditingStateChange}
                     />
-                    {/* Original price — strikethrough, muted */}
-                    <span className="text-sm font-medium line-through" style={{ color: "color-mix(in srgb, var(--dt-text) 40%, transparent)" }}>{displayPrice}</span>
+                    <span className="text-xs font-medium line-through whitespace-nowrap" style={{ color: "color-mix(in srgb, var(--dt-text) 40%, transparent)" }}>{displayPrice}</span>
                   </>
                 ) : (
                   <InlineText
@@ -2613,8 +2626,8 @@ function MenuCatalogCard({
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}
                     as="span"
-                    className="font-black leading-none"
-                    style={{ color: "var(--dt-primary)", fontSize: "1.4rem" }}
+                    className="font-black leading-tight whitespace-nowrap"
+                    style={{ color: "var(--dt-primary)", fontSize: "1.15rem" }}
                     collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                     onEditingStateChange={onEditingStateChange}
                   />
@@ -2625,12 +2638,12 @@ function MenuCatalogCard({
             {/* Divider */}
             <div style={{ height: 1, background: "color-mix(in srgb, var(--dt-text) 10%, transparent)" }} />
 
-            {/* Features list with icons */}
+            {/* Features list — max 2, compact */}
             {showMagFeatures && (
-              <ul className="flex flex-col gap-2">
-                {magFeatures.map((f, fi) => (
-                  <li key={fi} className="flex items-center gap-2 min-w-0">
-                    <FeatureMarkerIcon style={featureMarker} className="w-4 h-4 shrink-0" />
+              <ul className="flex flex-col gap-1.5">
+                {magFeatures.slice(0, 2).map((f, fi) => (
+                  <li key={fi} className="flex items-center gap-1.5 min-w-0">
+                    <FeatureMarkerIcon style={featureMarker} className="w-3.5 h-3.5 shrink-0 opacity-70" />
                     <InlineText
                       section={editSection ?? ""}
                       fieldKey={pathBase ? pathBase + ".features." + fi : ""}
@@ -2639,7 +2652,7 @@ function MenuCatalogCard({
                       isEditorMode={isEditorMode}
                       isSelected={isSelected}
                       as="span"
-                      className="text-sm font-medium leading-tight"
+                      className="text-xs font-medium leading-tight truncate"
                       style={{ color: "var(--dt-text)" }}
                       collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                       onEditingStateChange={onEditingStateChange}
