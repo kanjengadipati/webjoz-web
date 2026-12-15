@@ -16,45 +16,46 @@ export interface AboutStaticStrings {
   eyebrowHowItWorks: string;
   eyebrowTitle: string;
   bentoEyebrow: string;
-
+  eyebrowDefault: string;
   // Title fallbacks
   titlePlaceholder: string;
   titleSection: string;
-
   // Subtitle fallbacks
   subtitlePlaceholder: string;
-
   // Item placeholders
   itemTitlePlaceholder: string;
   itemDescriptionPlaceholder: string;
-
-  // About item image alt
   aboutImageAlt: string;
-
+  aboutImageAltShort: string;
   // Milestone placeholders
   milestoneTitle: string;
   milestoneDescription: string;
   milestoneYear: string;
-  addMilestone: string;
-
+  milestoneTitlePlaceholder: string;
+  milestoneDescriptionPlaceholder: string;
+  addLabelPlaceholder: string;
+  addTimelineMilestone: string;
+  journeyEyebrow: string;
   // About CTA labels
   learnMore: string;
   contactUs: string;
-
+  downloadCv: string;
   // Bento benefit placeholders
   bentoBenefitTitlePlaceholder: string;
   bentoBenefitDescPlaceholder: string;
-
   // About sample content (kept as default values for the editor)
   newMilestoneTitle: string;
   newMilestoneDescription: string;
 }
+
 
 const ID: AboutStaticStrings = {
   // Eyebrow fallbacks
   eyebrowBenefits: "Mengenal Kami",
   eyebrowHowItWorks: "Cara Kerja",
   eyebrowTitle: "Tentang Kami",
+  bentoEyebrow: "Bentara Kami",
+  eyebrowDefault: "Eyebrow...",
 
   // Title fallbacks
   titlePlaceholder: "Judul...",
@@ -66,26 +67,41 @@ const ID: AboutStaticStrings = {
   // Item placeholders
   itemTitlePlaceholder: "Judul keunggulan...",
   itemDescriptionPlaceholder: "Deskripsi keunggulan...",
+  aboutImageAlt: "Tentang Kami",
+  aboutImageAltShort: "About",
 
   // Milestone placeholders
   milestoneTitle: "Pencapaian Baru",
   milestoneDescription: "Deskripsi pencapaian atau momen penting.",
   milestoneYear: "Tahun...",
-  addMilestone: "Tambah Milestone",
+  milestoneTitlePlaceholder: "Judul pencapaian...",
+  milestoneDescriptionPlaceholder: "Deskripsi pencapaian...",
+  addLabelPlaceholder: "Tambah label...",
+  addTimelineMilestone: "Tambah milestone...",
+  journeyEyebrow: "Perjalanan Kami",
+
+  // About CTA labels
+  learnMore: "Pelajari Lebih Lanjut",
   contactUs: "Hubungi Kami",
+  downloadCv: "Unduh CV / Resume",
+
+  // Bento benefit placeholders
+  bentoBenefitTitlePlaceholder: "Judul keunggulan...",
+  bentoBenefitDescPlaceholder: "Deskripsi keunggulan...",
 
   // About sample content
   newMilestoneTitle: "Pencapaian Baru",
-  learnMore: "Pelajari Lebih Lanjut",
   newMilestoneDescription: "Deskripsi pencapaian atau momen penting.",
-  bentoEyebrow: "Bentara Kami",
-};
+}
+
 
 const EN: AboutStaticStrings = {
   // Eyebrow fallbacks
   eyebrowBenefits: "About Us",
   eyebrowHowItWorks: "How It Works",
   eyebrowTitle: "About",
+  bentoEyebrow: "Bento eyebrow",
+  eyebrowDefault: "Eyebrow...",
 
   // Title fallbacks
   titlePlaceholder: "Title...",
@@ -97,18 +113,32 @@ const EN: AboutStaticStrings = {
   // Item placeholders
   itemTitlePlaceholder: "Benefit title...",
   itemDescriptionPlaceholder: "Benefit description...",
+  aboutImageAlt: "About image",
+  aboutImageAltShort: "About",
 
   // Milestone placeholders
   milestoneTitle: "New Milestone",
   milestoneDescription: "New milestone description.",
   milestoneYear: "Year...",
-  addMilestone: "Add Milestone",
+  milestoneTitlePlaceholder: "Project title...",
+  milestoneDescriptionPlaceholder: "Brief project description...",
+  addLabelPlaceholder: "Add label...",
+  addTimelineMilestone: "Add milestone...",
+  journeyEyebrow: "Our Journey",
+
+  // About CTA labels
+  learnMore: "Learn More",
+  contactUs: "Contact Us",
+  downloadCv: "Download CV / Resume",
+
+  // Bento benefit placeholders
+  bentoBenefitTitlePlaceholder: "Benefit title...",
+  bentoBenefitDescPlaceholder: "Benefit description...",
 
   // About sample content
   newMilestoneTitle: "New Milestone",
-  bentoEyebrow: "Bento eyebrow",
   newMilestoneDescription: "New milestone description.",
-};
+}
 
 export function aboutStrings(language?: "id" | "en"): AboutStaticStrings {
   return language === "en" ? EN : ID;
