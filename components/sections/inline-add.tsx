@@ -210,16 +210,18 @@ export function InlineAddTile({
  */
 export function CategoryAddButton({
   onAdd,
+  language = "id",
   isEN,
   collapseSheetForInlineEdit,
   className = "",
 }: {
   onAdd: () => void;
+  language?: "id" | "en";
   isEN?: boolean;
   collapseSheetForInlineEdit?: () => void;
   className?: string;
 }) {
-  const label = isEN ? "Add Category" : "Tambah Kategori";
+  const label = (isEN ?? language === "en") ? "Add Category" : "Tambah Kategori";
   const chromeEnabled = useEditorChromeEnabled();
   if (!chromeEnabled) return null;
   return (

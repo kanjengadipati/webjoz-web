@@ -202,7 +202,7 @@ export default function SkillsChips({
                           section="skills"
                           fieldKey={`groups.${gIdx}.items.${iIdx}.label`}
                           value={item.label || ""}
-                          placeholder={L.skillPlaceholder}
+                          placeholder={L.skillNamePlaceholder}
                           onUpdateField={onUpdateField}
                           isEditorMode={isEditorMode}
                           isSelected={isSelected}

@@ -20,8 +20,16 @@ export interface PartnersStaticStrings {
   // Featured collaborations
   brandCollaborations: string;
   rolePlaceholder: string;
+  // Collab grid specific
+  collabTitlePlaceholder: string;
+  collabDefaultTitle: string;
+  collabRolePlaceholder: string;
   // Empty/fallback
   emptyStateTitle: string;
+  eyebrowPlaceholder: string;
+  titlePlaceholder: string;
+  subtitlePlaceholder: string;
+  categoryPlaceholder: string;
 }
 
 const ID: PartnersStaticStrings = {
@@ -31,7 +39,14 @@ const ID: PartnersStaticStrings = {
   category: "Kategori...",
   brandCollaborations: "Kolaborasi Brand...",
   rolePlaceholder: "Peran...",
+  collabTitlePlaceholder: "Label...",
+  collabDefaultTitle: "Kolaborasi Brand...",
+  collabRolePlaceholder: "Peran...",
   emptyStateTitle: "Kolaborasi Brand...",
+  eyebrowPlaceholder: "Eyebrow...",
+  titlePlaceholder: "Judul Mitra...",
+  subtitlePlaceholder: "Subjudul...",
+  categoryPlaceholder: "Kategori...",
 };
 
 const EN: PartnersStaticStrings = {
@@ -41,7 +56,14 @@ const EN: PartnersStaticStrings = {
   category: "Category...",
   brandCollaborations: "Brand Collaborations...",
   rolePlaceholder: "Role...",
+  collabTitlePlaceholder: "Label",
+  collabDefaultTitle: "Brand Collaborations...",
+  collabRolePlaceholder: "Role",
   emptyStateTitle: "Brand Collaborations...",
+  eyebrowPlaceholder: "Eyebrow...",
+  titlePlaceholder: "Partner Title...",
+  subtitlePlaceholder: "Subtitle...",
+  categoryPlaceholder: "Category...",
 };
 
 export function partnersStrings(language?: "id" | "en"): PartnersStaticStrings {

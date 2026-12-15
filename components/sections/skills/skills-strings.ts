@@ -11,6 +11,7 @@
 
 export interface SkillsStaticStrings {
   // Eyebrow fallbacks
+  title: string;
   eyebrow: string;
   // Section labels
   sectionLabel: string;
@@ -26,6 +27,7 @@ export interface SkillsStaticStrings {
 }
 
 const ID: SkillsStaticStrings = {
+  title: "Keahlian",
   eyebrow: "Keahlian",
   sectionLabel: "Keahlian",
   emptyState: "Belum ada keahlian yang ditambahkan. Buka editor sidebar untuk menambah kategori & skill.",
@@ -37,6 +39,7 @@ const ID: SkillsStaticStrings = {
 };
 
 const EN: SkillsStaticStrings = {
+  title: "Skills",
   eyebrow: "Skills",
   sectionLabel: "Skills",
   emptyState: "No skills added yet. Open the sidebar editor to add categories & skills.",

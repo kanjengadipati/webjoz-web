@@ -12,6 +12,7 @@
 export interface StatsStaticStrings {
   // Eyebrow fallbacks
   eyebrow: string;
+  eyebrowPlaceholder: string;
   // Title fallbacks
   titlePlaceholder: string;
   titleSection: string;
@@ -21,24 +22,29 @@ export interface StatsStaticStrings {
   descriptionPlaceholder: string;
   // Empty/fallback title
   emptyStateTitle: string;
+  fallbackTitle: string;
 }
 
 const ID: StatsStaticStrings = {
   eyebrow: "Eyebrow...",
+  eyebrowPlaceholder: "Eyebrow...",
   titlePlaceholder: "Judul section...",
   titleSection: "Pencapaian Terbaik Kami",
   subtitlePlaceholder: "Subjudul section...",
   descriptionPlaceholder: "Keterangan...",
   emptyStateTitle: "Pencapaian Terbaik Kami",
+  fallbackTitle: "Pencapaian Terbaik Kami",
 };
 
 const EN: StatsStaticStrings = {
   eyebrow: "Eyebrow...",
+  eyebrowPlaceholder: "Eyebrow...",
   titlePlaceholder: "Section title...",
   titleSection: "Our Best Achievements",
   subtitlePlaceholder: "Section subtitle...",
   descriptionPlaceholder: "Description...",
   emptyStateTitle: "Our Best Achievements",
+  fallbackTitle: "Our Best Achievements",
 };
 
 export function statsStrings(language?: "id" | "en"): StatsStaticStrings {

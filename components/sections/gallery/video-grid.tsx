@@ -41,12 +41,9 @@ function VideoModal({
 }: {
   items: GalleryItem[];
   index: number;
-  onClose: (
-    isEditorMode: boolean,
-    isSelected: boolean,
-  ) => void;
-  isEditorMode: boolean;
-  isSelected: boolean;
+  onClose: () => void;
+  isEditorMode?: boolean;
+  isSelected?: boolean;
   onUpdateCaption?: (idx: number, val: string) => void;
   onUpdateCredit?: (idx: number, val: string) => void;
   collapseSheetForInlineEdit?: () => void;
@@ -206,7 +203,9 @@ export default function GalleryVideoGrid(props: GalleryVideoGridProps) {
     setLightboxIndex,
     onUpdateCaption: onUpdateCaptionProp,
     onUpdateCredit: onUpdateCreditProp,
+    language,
   } = props;
+  const L = galleryStrings(language);
 
   const [videoIndex, setVideoIndex] = useState<number | null>(null);
   const [internalLightbox, setInternalLightbox] = useState<number | null>(null);
@@ -322,14 +321,14 @@ export default function GalleryVideoGrid(props: GalleryVideoGridProps) {
                 key={idx}
                 {...(!isEditorMode ? { type: "button" as const } : {})}
                 onClick={() => handleOpen(idx)}
-                aria-label={hasVideo ? L.playVideo : item.caption || L.imageAlt}
+                aria-label={hasVideo ? L.videoDialog : item.caption || L.galleryImage}
                 className="group relative overflow-hidden bg-cover bg-center shadow-sm hover:shadow-lg transition-all duration-300 text-left cursor-pointer p-0 border-0 w-full"
                 style={{ borderRadius: radius, aspectRatio: "4 / 3", background: "var(--dt-surface, #f1f5f9)" }}
               >
                 {item.image_url && (
                   <img
                     src={item.image_url}
-                    alt={item.alt_text || item.caption || L.imageAlt}
+                    alt={item.alt_text || item.caption || L.galleryImage}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     onError={(e) => { e.currentTarget.style.display = "none"; }}
                   />
@@ -420,7 +419,7 @@ export default function GalleryVideoGrid(props: GalleryVideoGridProps) {
           onUpdateCredit={onUpdateCredit}
           collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           onEditingStateChange={onEditingStateChange}
-          strings={strings}
+          language={language}
         />
       )}
 

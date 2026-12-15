@@ -167,7 +167,7 @@ export default function GalleryCarousel({
               className={`w-2 h-2 rounded-full transition-all cursor-pointer ${
                 idx === current ? "bg-white w-5" : "bg-white/50 hover:bg-white/70"
               }`}
-              aria-label={L.slideLabel(idx + 1)}
+              aria-label={`${L.slideLabel} ${idx + 1}`}
             />
           ))}
         </div>

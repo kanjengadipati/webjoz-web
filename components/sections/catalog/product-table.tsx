@@ -7,6 +7,7 @@ import { SectionHeader } from "../section-header";
 import { AddToCartButton } from "@/components/cart";
 import { useProductKind } from "../product/kind-config";
 import type { TemplateProps, DesignToken, CatalogItem } from "../../templates/types";
+import { catalogStrings } from "./catalog-strings";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -380,7 +381,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
 
         {isEditorMode && onAddCategory && (
           <div className="flex justify-center mt-2">
-            <CategoryAddButton onAdd={onAddCategory} isEN={isEN} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+            <CategoryAddButton onAdd={onAddCategory} language={language} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
           </div>
         )}
       </div>

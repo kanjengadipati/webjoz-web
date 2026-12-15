@@ -43,6 +43,7 @@ export default function CatalogGridDense({
   onDeleteCategory,
   language = "id",
 }: CatalogVariantProps) {
+  const L = catalogStrings(language);
   const kind = useProductKind();
   const isMenu = kind === "menu";
   const [activeCategory, setActiveCategory] = useState("all");
@@ -175,7 +176,7 @@ export default function CatalogGridDense({
           ))
         )}
         {isEditorMode && onAddCategory && (
-          <CategoryAddButton onAdd={onAddCategory} isEN={isEN} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+          <CategoryAddButton onAdd={onAddCategory} language={language} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
         )}
       </div>
     </section>

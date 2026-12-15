@@ -39,6 +39,7 @@ function StoryLightbox({
   onClose: () => void;
   isEditorMode?: boolean;
   isSelected?: boolean;
+  language?: "id" | "en";
   onUpdateCaption?: (idx: number, val: string) => void;
   onUpdateCredit?: (idx: number, val: string) => void;
   collapseSheetForInlineEdit?: () => void;
@@ -72,7 +73,7 @@ function StoryLightbox({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={L.story}
+      aria-label={L.galleryImage}
     >
       <button
         type="button"
@@ -175,7 +176,9 @@ export default function GalleryLightboxStory({
   isEditorMode, isSelected, onUpdateCaption, onUpdateCredit,
   collapseSheetForInlineEdit, onEditingStateChange,
   onReplaceImage, onRemoveItem, onMoveItem,
-}: LightboxStoryProps) {
+  language,
+}: LightboxStoryProps & { language?: "id" | "en" }) {
+  const L = galleryStrings(language);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const ItemTag = isEditorMode ? "div" : "button";
