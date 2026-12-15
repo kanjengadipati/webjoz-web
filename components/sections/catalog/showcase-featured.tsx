@@ -327,7 +327,7 @@ export default function CatalogShowcaseFeatured({
           );
         })}
         {isEditorMode && onAddCategory && (
-          <CategoryAddButton onAdd={onAddCategory} isEN={isEN} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+          <CategoryAddButton onAdd={onAddCategory} language={language} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
         )}
       </div>
     </section>

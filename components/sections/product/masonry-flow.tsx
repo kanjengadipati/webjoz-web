@@ -201,7 +201,7 @@ export default function ProductMasonryFlow({
           <div className="pt-8">
             <CategoryAddButton
               onAdd={onAddCategory}
-              isEN={isEN}
+              language={language}
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
             />
           </div>

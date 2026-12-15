@@ -399,7 +399,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
 
         {isEditorMode && onAddCategory && (
           <div className="flex justify-center mt-2">
-            <CategoryAddButton onAdd={onAddCategory} isEN={isEN} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+            <CategoryAddButton onAdd={onAddCategory} language={language} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
           </div>
         )}
       </div>

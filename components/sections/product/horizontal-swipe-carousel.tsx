@@ -177,7 +177,7 @@ export default function ProductHorizontalSwipeCarousel({
         {isEditorMode && onAddCategory && (
           <CategoryAddButton
             onAdd={onAddCategory}
-            isEN={isEN}
+            language={language}
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           />
         )}

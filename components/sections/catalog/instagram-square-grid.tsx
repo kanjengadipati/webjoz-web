@@ -376,7 +376,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
           </div>
         ))}
       {isEditorMode && onAddCategory && (
-        <CategoryAddButton onAdd={onAddCategory} isEN={isEN} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+        <CategoryAddButton onAdd={onAddCategory} language={language} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
       )}
       {quickView && qvItem && (
         <ProductQuickView

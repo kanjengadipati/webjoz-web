@@ -201,10 +201,10 @@ export default function ProductClassic({
           ))
         )}
         {isEditorMode && onAddCategory && (isMenu ? (
-          <CategoryAddButton onAdd={onAddCategory} isEN={isEN} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+          <CategoryAddButton onAdd={onAddCategory} language={language} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
         ) : (
           <div style={{ display: "flex", justifyContent: "center", marginTop: "0.5rem" }}>
-            <CategoryAddButton onAdd={onAddCategory} isEN={isEN} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+            <CategoryAddButton onAdd={onAddCategory} language={language} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
           </div>
         ))}
       </div>

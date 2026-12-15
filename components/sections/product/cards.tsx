@@ -201,7 +201,7 @@ export default function ProductCards({
           ))
         )}
         {isEditorMode && onAddCategory && (
-          <CategoryAddButton onAdd={onAddCategory} isEN={isEN} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+          <CategoryAddButton onAdd={onAddCategory} language={language} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
         )}
       </div>
     </section>

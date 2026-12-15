@@ -177,7 +177,7 @@ export default function ProductTabsByCategory({
 
         {isEditorMode && onAddCategory && (
           <div style={{ display: "flex", justifyContent: "center", marginBottom: "2rem" }}>
-            <CategoryAddButton onAdd={onAddCategory} isEN={isEN} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+            <CategoryAddButton onAdd={onAddCategory} language={language} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
           </div>
         )}
 

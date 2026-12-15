@@ -337,7 +337,7 @@ export default function CatalogSplitHeroCatalog({ catalog, onUpdateField, isEdit
           ))}
           {isEditorMode && onAddCategory && (
             <div className="flex justify-center pt-4">
-              <CategoryAddButton onAdd={onAddCategory} isEN={isEN} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+              <CategoryAddButton onAdd={onAddCategory} language={language} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
             </div>
           )}
         </div>

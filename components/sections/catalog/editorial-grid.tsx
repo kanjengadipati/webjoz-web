@@ -424,7 +424,7 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
           </div>
         ))}
       {isEditorMode && onAddCategory && (
-        <CategoryAddButton onAdd={onAddCategory} isEN={isEN} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
+        <CategoryAddButton onAdd={onAddCategory} language={language} collapseSheetForInlineEdit={collapseSheetForInlineEdit} />
       )}
       {quickView && qvItem && (
         <ProductQuickView
