@@ -2286,7 +2286,7 @@ function MenuCatalogCard({
         {/* Text overlay content at bottom */}
         <div className="relative z-10 flex flex-col justify-end p-4 pt-10" style={contentStyle}>
           <div className={headerClassName ?? "flex flex-col gap-1"} style={headerStyle}>
-            <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".name" : ""} value={itemName ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="h4" className={titleClassName} style={{ ...titleStyle, color: titleStyle?.color ?? "#fff" }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+            <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".name" : ""} value={itemName ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="h4" className={titleClassName} style={{ ...titleStyle, color: "#fff" }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
             {showPrice && (
               hasPromo ? (
                 <div className={`${priceClassName ?? ""} flex items-center gap-1.5 flex-wrap mt-1`} style={priceStyle}>
@@ -2295,7 +2295,7 @@ function MenuCatalogCard({
                   <span className="line-through opacity-60 text-xs text-white">{displayPrice}</span>
                 </div>
               ) : (
-                <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".price" : ""} value={priceValue} placeholder="+ Harga" onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" className={priceClassName} style={{ ...priceStyle, color: priceStyle?.color ?? "#fff", marginTop: "0.25rem", display: "inline-block", fontWeight: 700 }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+                <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".price" : ""} value={priceValue} placeholder="+ Harga" onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" className={priceClassName} style={{ ...priceStyle, color: "#fff", marginTop: "0.25rem", display: "inline-block", fontWeight: 700 }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
               )
             )}
           </div>
