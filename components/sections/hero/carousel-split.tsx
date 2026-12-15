@@ -1,4 +1,5 @@
 "use client";
+import { InlineAddTile } from "../inline-add";
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -456,15 +457,12 @@ export default function HeroCarouselSplit({
               }}
             >
             {slideCount < 8 && (
-              <button
-                type="button"
-                onClick={handleAddSlide}
-                title={isEN ? "Add Slide" : "Tambah Slide"}
-                className="p-1.5 rounded hover:bg-white/20 text-white transition-colors flex items-center gap-1 text-xs"
-              >
-                <Plus style={{ width: 14, height: 14 }} />
-                <span>{isEN ? "Add Slide" : "Tambah"}</span>
-              </button>
+              <InlineAddTile
+                variant="pill"
+                label={isEN ? "Add Slide" : "Tambah"}
+                onClick={() => (handleAddSlide as () => void)()}
+                className="!px-2.5 !py-1 !text-[11px] !border-0 !bg-transparent !shadow-none hover:!bg-white/20"
+              />
             )}
               {slideCount > 1 && (
                 <button
