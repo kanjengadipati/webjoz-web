@@ -172,9 +172,8 @@ export function InlineAddTile({
       onPointerDown={stop}
       onTouchStart={stop}
       onKeyDown={handleKey}
-      className={`group flex items-center justify-center gap-2 border border-dashed rounded-xl cursor-pointer transition-all duration-200 select-none opacity-0 [:hover>&]:opacity-65 hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-65 ${
-        compact ? "" : "min-h-[2.75rem]"
-      } ${className ?? ""}`}
+      className={`group flex items-center justify-center gap-2 border border-dashed rounded-xl cursor-pointer transition-all duration-200 select-none opacity-0 [:hover>&]:opacity-65 hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-65 ${compact ? "" : "min-h-[2.75rem]"
+        } ${className ?? ""}`}
       style={{
         padding: compact ? "0.4rem 0.75rem" : "0.6rem 1rem",
         borderColor: "color-mix(in srgb, var(--dt-text, #64748b) 22%, transparent)",
@@ -298,9 +297,8 @@ export function InlineDeleteButton({
       onTouchStart={stop}
       title={title}
       aria-label={title}
-      className={`z-40 flex items-center justify-center rounded-full bg-rose-500/85 hover:bg-rose-600 text-white shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30 opacity-0 pointer-events-none ${groupName === "item" ? "group-hover/item:opacity-100 group-hover/item:pointer-events-auto" : "group-hover:opacity-100 group-hover:pointer-events-auto"} [:hover>&]:opacity-100 [:hover>&]:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto ${
-        compact ? "w-5 h-5" : "w-7 h-7"
-      } ${className}`}
+      className={`z-40 flex items-center justify-center rounded-full bg-rose-500/85 hover:bg-rose-600 text-white shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30 opacity-0 pointer-events-none ${groupName === "item" ? "group-hover/item:opacity-100 group-hover/item:pointer-events-auto" : "group-hover:opacity-100 group-hover:pointer-events-auto"} [:hover>&]:opacity-100 [:hover>&]:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto ${compact ? "w-5 h-5" : "w-7 h-7"
+        } ${className}`}
       style={style}
     >
       <Trash2 className={compact ? "w-2.5 h-2.5" : "w-3.5 h-3.5"} />
