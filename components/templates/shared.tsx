@@ -2399,62 +2399,162 @@ function MenuCatalogCard({
     );
   }
 
-  // ── Magazine: asymmetric, large image left ~45%, stacked info right — editorial/premium ──
-  // On mobile: image stacks on top (full-width), content below. On sm+: side-by-side.
+  // ── Magazine: foto kiri portrait + info kanan, CTA full-width di bawah ──
   if (layout === "magazine") {
+    const magFeatures = (() => {
+      const hasMaxFeatures = typeof maxFeatures === "number";
+      return hasMaxFeatures && !isEditorMode
+        ? (features ?? []).slice(0, maxFeatures)
+        : (features ?? []);
+    })();
+    const showMagFeatures = magFeatures.length > 0 ||
+      (isEditorMode && editSection === "catalog" && onUpdateField && pathBase);
+
     return (
-      <div className={`relative group group/item cursor-pointer ${className || ""}`} style={style} onClick={() => setQuickViewOpen(true)}>
+      <div
+        className={`relative group group/item cursor-pointer flex flex-col overflow-hidden ${className || ""}`}
+        style={{ borderRadius: "20px", border: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)", background: "var(--dt-bg, #fff)", ...style }}
+        onClick={() => setQuickViewOpen(true)}
+      >
         {isEditorMode && onDelete && (
-          <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2.5 right-2.5 z-40" />
+          <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-3 right-3 z-40" />
         )}
-        <div className="flex flex-col h-full justify-between p-4 gap-3" style={contentStyle}>
-          <div className="flex flex-col sm:flex-row sm:items-stretch gap-4 min-w-0">
-            {/* Image: full-width on mobile, 40% on sm+, stretches & crops (zoom) to match text height */}
-            <div className="w-full sm:w-2/5 sm:flex-shrink-0 sm:self-stretch rounded-xl overflow-hidden aspect-[4/3] sm:aspect-auto [&>div]:!h-full [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover">{imageNode}</div>
-            <div className={`min-w-0 flex-1 flex flex-col gap-1.5 ${isEditorMode && onDelete ? "pr-9" : ""}`}>
-              <div className="[&>div]:!flex-col [&>div]:!items-start [&>div]:!gap-1.5 [&_.line-clamp-2]:!line-clamp-none [&_.min-h-\[2\.5rem\]]:!min-h-0 min-w-0">
-                {header}
-              </div>
-              {descriptionElement}
-            </div>
+
+        {/* Top row: image left + info right */}
+        <div className="flex flex-row gap-0 flex-1 min-h-0 p-4 pb-3">
+          {/* Image col — portrait, rounded-xl, ~45% width */}
+          <div
+            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full"
+            style={{ width: "44%", borderRadius: "14px", aspectRatio: "3/4", alignSelf: "stretch" }}
+          >
+            {imageNode}
+            {/* Badge top-left */}
+            {!isOutOfStock && badge && (
+              <span
+                className="absolute top-3 left-3 z-20 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-3 py-1.5 select-none"
+                style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", borderRadius: "999px", boxShadow: "0 2px 8px rgba(0,0,0,0.2)" }}
+              >
+                🔥 <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".badge" : ""} value={badge ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+              </span>
+            )}
+            {isOutOfStock && (
+              <span className="absolute top-3 left-3 z-20 inline-flex items-center text-[11px] font-black uppercase tracking-wide px-3 py-1.5 rounded-full select-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff" }}>
+                {t("dashboard.sitesKatalog.outOfStock", "Habis")}
+              </span>
+            )}
           </div>
-          {(() => {
-            const hasMaxFeatures = typeof maxFeatures === "number";
-            const displayedFeatures = hasMaxFeatures && !isEditorMode
-              ? (features ?? []).slice(0, maxFeatures)
-              : (features ?? []);
-            const showFeaturesList = (displayedFeatures && displayedFeatures.length > 0) ||
-              (isEditorMode && editSection === "catalog" && onUpdateField && pathBase && (!hasMaxFeatures || maxFeatures! > 0));
-            if (!showFeaturesList) return null;
-            return (
-              <ul className="flex flex-col gap-1">
-                {displayedFeatures.map((f, fi) => (
-                  <li key={fi} className="flex items-start gap-1.5 text-[11px] font-medium min-w-0" style={{ color: "var(--dt-text)" }}>
-                    <FeatureMarkerIcon style={featureMarker} className="w-3 h-3 flex-shrink-0 pointer-events-none mt-[1px]" />
-                    <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".features." + fi : ""} value={f ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" className="line-clamp-2 min-w-0" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+
+          {/* Info col */}
+          <div className="flex-1 min-w-0 flex flex-col gap-2.5 pl-4 justify-center">
+            {/* Product name */}
+            <InlineText
+              section={editSection ?? ""}
+              fieldKey={pathBase ? pathBase + ".name" : ""}
+              value={itemName ?? ""}
+              onUpdateField={onUpdateField}
+              isEditorMode={isEditorMode}
+              isSelected={isSelected}
+              as="h4"
+              className="font-black leading-tight"
+              style={{ color: "var(--dt-text)", fontSize: "1.25rem", fontFamily: "var(--dt-heading-font, inherit)" }}
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              onEditingStateChange={onEditingStateChange}
+            />
+
+            {/* Price block */}
+            {showPrice && (
+              <div className="flex flex-col gap-1">
+                {hasPromo ? (
+                  <>
+                    {/* "PROMO" pill — light background */}
+                    <span
+                      className="self-start text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full"
+                      style={{ background: "color-mix(in srgb, var(--dt-primary) 15%, transparent)", color: "var(--dt-primary)" }}
+                    >
+                      <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".discount_label" : ""} value={discountLabel || "Promo"} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+                    </span>
+                    {/* Promo price — large, primary color */}
+                    <InlineText
+                      section={editSection ?? ""}
+                      fieldKey={pathBase ? pathBase + ".promo_price_display" : ""}
+                      value={promoPriceValue}
+                      onUpdateField={onUpdateField}
+                      isEditorMode={isEditorMode}
+                      isSelected={isSelected}
+                      as="span"
+                      className="font-black leading-none"
+                      style={{ color: "var(--dt-primary)", fontSize: "1.4rem" }}
+                      collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                      onEditingStateChange={onEditingStateChange}
+                    />
+                    {/* Original price — strikethrough, muted */}
+                    <span className="text-sm font-medium line-through" style={{ color: "color-mix(in srgb, var(--dt-text) 40%, transparent)" }}>{displayPrice}</span>
+                  </>
+                ) : (
+                  <InlineText
+                    section={editSection ?? ""}
+                    fieldKey={pathBase ? pathBase + ".price" : ""}
+                    value={priceValue}
+                    placeholder="+ Harga"
+                    onUpdateField={onUpdateField}
+                    isEditorMode={isEditorMode}
+                    isSelected={isSelected}
+                    as="span"
+                    className="font-black leading-none"
+                    style={{ color: "var(--dt-primary)", fontSize: "1.4rem" }}
+                    collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                    onEditingStateChange={onEditingStateChange}
+                  />
+                )}
+              </div>
+            )}
+
+            {/* Divider */}
+            <div style={{ height: 1, background: "color-mix(in srgb, var(--dt-text) 10%, transparent)" }} />
+
+            {/* Features list with icons */}
+            {showMagFeatures && (
+              <ul className="flex flex-col gap-2">
+                {magFeatures.map((f, fi) => (
+                  <li key={fi} className="flex items-center gap-2 min-w-0">
+                    <FeatureMarkerIcon style={featureMarker} className="w-4 h-4 shrink-0" />
+                    <InlineText
+                      section={editSection ?? ""}
+                      fieldKey={pathBase ? pathBase + ".features." + fi : ""}
+                      value={f ?? ""}
+                      onUpdateField={onUpdateField}
+                      isEditorMode={isEditorMode}
+                      isSelected={isSelected}
+                      as="span"
+                      className="text-sm font-medium leading-tight"
+                      style={{ color: "var(--dt-text)" }}
+                      collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                      onEditingStateChange={onEditingStateChange}
+                    />
                   </li>
                 ))}
               </ul>
-            );
-          })()}
-          {tagsAndPlatforms}
-          <div className="mt-auto pt-1" onClick={(e) => e.stopPropagation()}>
-              <AddToCartButton
-                itemId={itemId}
-                itemName={itemName}
-                itemPrice={displayPrice ?? null}
-                itemPriceAmount={itemPriceAmount}
-                itemPriceDisplay={displayPrice}
-                itemPromoPriceAmount={itemPromoPriceAmount}
-                itemPromoPriceDisplay={itemPromoPriceDisplay}
-                discountLabel={discountLabel}
-                category={category}
-                variant_groups={variant_groups}
-                className={buttonClassName}
-                style={buttonStyle}
-                disabled={isOutOfStock}
-              />
-            </div>
+            )}
+          </div>
+        </div>
+
+        {/* CTA Button — full-width at bottom */}
+        <div className="px-4 pb-4" onClick={(e) => e.stopPropagation()}>
+          <AddToCartButton
+            itemId={itemId}
+            itemName={itemName}
+            itemPrice={displayPrice ?? null}
+            itemPriceAmount={itemPriceAmount}
+            itemPriceDisplay={displayPrice}
+            itemPromoPriceAmount={itemPromoPriceAmount}
+            itemPromoPriceDisplay={itemPromoPriceDisplay}
+            discountLabel={discountLabel}
+            category={category}
+            variant_groups={variant_groups}
+            className="w-full py-3.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
+            style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
+            disabled={isOutOfStock}
+          />
         </div>
         {quickViewModal}
       </div>
