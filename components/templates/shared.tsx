@@ -2215,7 +2215,7 @@ function MenuCatalogCard({
         <div className="flex flex-row gap-0 p-3 pb-3">
           {/* Image — square/tall, ~40% width, rounded-xl; suppress badge kecil dari imageNode */}
           <div
-            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_.absolute.top-2\\.5.left-2\\.5]:!hidden"
+            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_span.absolute.z-20]:!hidden"
             style={{ width: "42%", borderRadius: "14px", aspectRatio: "3/4", alignSelf: "stretch" }}
           >
             {imageNode}
@@ -2398,7 +2398,7 @@ function MenuCatalogCard({
         )}
 
         {/* Image area — fullbleed, fills upper portion; sembunyikan badge kecil dari imageNode, render badge besar sendiri */}
-        <div className="relative flex-1 min-h-0 overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_.absolute.top-2\\.5.left-2\\.5]:!hidden">
+        <div className="relative flex-1 min-h-0 overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_span.absolute.z-20]:!hidden">
           {imageNode}
           {/* Badge pill besar — override badge kecil dari imageNode */}
           {!isOutOfStock && badge && (
@@ -2536,7 +2536,7 @@ function MenuCatalogCard({
         <div className="flex flex-row gap-0 flex-1 min-h-0 p-4 pb-3">
           {/* Image col — portrait, rounded-xl, ~45% width; suppress badge kecil dari imageNode */}
           <div
-            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_.absolute.top-2\\.5.left-2\\.5]:!hidden"
+            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_span.absolute.z-20]:!hidden"
             style={{ width: "44%", borderRadius: "14px", aspectRatio: "3/4", alignSelf: "stretch" }}
           >
             {imageNode}
