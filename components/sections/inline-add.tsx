@@ -221,7 +221,8 @@ export function CategoryAddButton({
   collapseSheetForInlineEdit?: () => void;
   className?: string;
 }) {
-  const label = (isEN ?? language === "en") ? "Add Category" : "Tambah Kategori";
+  const isEnglish = isEN ?? language === "en";
+  const label = isEnglish ? "Add Category" : "Tambah Kategori";
   const chromeEnabled = useEditorChromeEnabled();
   if (!chromeEnabled) return null;
   return (
