@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
+import { ShoppingBag } from "lucide-react";
 import type { DesignToken } from "@/components/templates/types";
+import { MenuCatalogCard } from "@/components/templates/shared";
 import { MOCK_SHOWCASE_DATA, getShowcaseHero } from "../mock-data";
 
 // Section Components
@@ -147,12 +149,12 @@ export function SectionRenderer({
     }
 
     case "catalog-card-styles": {
-      const CARD_STYLES = [
-        { key: "standard",   label: "Standard",   desc: "Foto atas, teks di bawah — grid default" },
-        { key: "overlay",    label: "Overlay",     desc: "Panel info di bawah foto, badge 🔥" },
-        { key: "magazine",   label: "Magazine",    desc: "Foto portrait kiri, info kanan" },
-        { key: "horizontal", label: "Horizontal",  desc: "Landscape, foto kiri, features 1-col" },
-        { key: "minimal",    label: "Minimal",     desc: "Clean, tanpa feature pills" },
+      const CARD_STYLES: { key: "grid" | "overlay" | "magazine" | "horizontal" | "minimal"; label: string; desc: string; wide?: boolean }[] = [
+        { key: "grid",       label: "Standard",   desc: "Foto atas, teks di bawah — grid default" },
+        { key: "overlay",    label: "Overlay",    desc: "Panel info di bawah foto, badge 🔥" },
+        { key: "minimal",    label: "Minimal",    desc: "Clean, tanpa feature pills" },
+        { key: "magazine",   label: "Magazine",   desc: "Foto portrait kiri, info kanan", wide: true },
+        { key: "horizontal", label: "Horizontal", desc: "Landscape, foto kiri, features 1-col", wide: true },
       ];
       // Use first catalog item for preview
       const previewItem = d.catalog.categories[0]?.items[0];
@@ -167,34 +169,43 @@ export function SectionRenderer({
                 Semua card_style dirender dengan produk yang sama. Pilih via Design Token → layout.card_style.
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {CARD_STYLES.map(({ key, label, desc }) => {
-                const token = {
-                  ...designToken,
-                  layout: { ...(designToken.layout ?? {}), card_style: key as any, section_variants: { ...(designToken.layout?.section_variants ?? {}), catalog: variantKey as any } },
-                };
-                return (
-                  <div key={key} className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-full" style={{ background: "color-mix(in srgb, var(--dt-primary) 15%, transparent)", color: "var(--dt-primary)" }}>{label}</span>
-                      <span className="text-[11px]" style={{ color: "color-mix(in srgb, var(--dt-text) 50%, transparent)" }}>{desc}</span>
-                    </div>
-                    <CatalogSectionInner
-                      catalog={{
-                        eyebrow: "Card Style",
-                        title: label,
-                        categories: [{
-                          id: "preview",
-                          name: "Preview",
-                          items: [previewItem],
-                        }],
-                      } as any}
-                      design_token={token}
-                      isEditorMode={false}
-                    />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+              {CARD_STYLES.map(({ key, label, desc, wide }) => (
+                <div key={key} className={`flex flex-col gap-3 ${wide ? "md:col-span-2 lg:col-span-3 max-w-2xl" : ""}`}>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full" style={{ background: "color-mix(in srgb, var(--dt-primary) 15%, transparent)", color: "var(--dt-primary)" }}>{label}</span>
+                    <span className="text-xs" style={{ color: "color-mix(in srgb, var(--dt-text) 60%, transparent)" }}>{desc}</span>
                   </div>
-                );
-              })}
+                  <MenuCatalogCard
+                    item={{
+                      id: `card-style-${key}`,
+                      name: previewItem.name,
+                      price: previewItem.price,
+                      priceAmount: previewItem.price_amount,
+                      promoPriceAmount: previewItem.promo_price_amount,
+                      description: previewItem.description,
+                      category: d.catalog.categories[0]?.name,
+                      image_url: previewItem.image_url,
+                      badge: previewItem.badge || "Best Seller",
+                      features: previewItem.features,
+                    }}
+                    icon={ShoppingBag}
+                    layout={key}
+                    styles={{
+                      className: "group transition-all duration-300 flex flex-col justify-between",
+                      style: { background: "var(--dt-surface)", border: "1px solid var(--dt-border)", borderRadius: "var(--dt-radius)", overflow: "hidden" },
+                      image: { className: "w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-105" },
+                      content: { className: "p-4 flex flex-col flex-1 justify-between min-w-0" },
+                      header: { className: "flex items-start justify-between gap-2 mb-2 min-w-0" },
+                      title: { className: "font-bold text-sm leading-tight line-clamp-2", style: { color: "var(--dt-text)", fontFamily: "var(--dt-heading-font)" } },
+                      description: { className: "text-xs leading-relaxed line-clamp-2", style: { color: "var(--dt-text-muted)" } },
+                      price: { className: "shrink-0 text-xs font-bold px-2.5 py-1 rounded-full", style: { background: "color-mix(in srgb, var(--dt-primary) 12%, transparent)", color: "var(--dt-primary)" } },
+                      button: { className: "mt-3 w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer", style: { background: "var(--dt-primary)", color: "var(--dt-primary-foreground)", border: "none" } },
+                    }}
+                    isEditorMode={false}
+                  />
+                </div>
+              ))}
             </div>
           </div>
         </ProductKindProvider>
