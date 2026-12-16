@@ -272,7 +272,9 @@ export function ManualOrderDialog({
                 <input className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" maxLength={255} type="email" />
                 <input className={inputCls} value={fee} onChange={(e) => setFee(e.target.value)} placeholder={t("dashboard.manualOrder.shippingFee", "Ongkos kirim (Rp)")} inputMode="numeric" />
               </div>
+              <p className="-mt-1 text-xs text-muted-foreground">{t("dashboard.manualOrder.shippingFeeHint", "Kosongkan jika belum ditentukan.")}</p>
               <textarea className={inputCls} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("dashboard.manualOrder.address", "Alamat pengiriman")} rows={2} maxLength={500} />
+              <p className="-mt-1 text-xs text-muted-foreground">{t("dashboard.manualOrder.addressHint", "Kosongkan alamat jika diambil di tempat. Ongkir otomatis Rp0.")}</p>
               <textarea className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("dashboard.manualOrder.notes", "Catatan")} rows={2} maxLength={2000} />
             </>
           )}

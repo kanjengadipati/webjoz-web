@@ -224,7 +224,7 @@ export const SUB_TYPE_ICONS: Record<string, React.ElementType> = {
   "service.printing": Monitor,
   "shop.grocery": Store,
   "shop.general": ShoppingBag,
-  // Hadiah, Hobi & Anak
+  // Kerajinan, Hadiah, Hobi & Anak
   "shop.handmade": PencilRuler,
   "shop.souvenir": Package,
   "shop.florist_plants": Flower2,

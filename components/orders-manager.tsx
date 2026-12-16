@@ -353,6 +353,65 @@ function PaymentEditor({
 }
 
 /** Private seller note on an order. Buyers never see it. */
+interface OrderEventRow {
+  id: number;
+  kind: string;
+  summary: string;
+  actor_id: number;
+  created_at: string;
+}
+
+/** Change history of one order. Loaded only when opened, and again after the order changes. */
+function OrderHistory({ orderId, version, token, tenantId, locale }: { orderId: number; version?: string; token: string | null; tenantId: number | null; locale: string }) {
+  const [open, setOpen] = useState(false);
+  const [events, setEvents] = useState<OrderEventRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!open || !token || !tenantId) return;
+    let cancelled = false;
+    setFailed(false);
+    request<OrderEventRow[]>(`/orders/${orderId}/events`, { headers: { "X-Tenant-ID": tenantId.toString() } }, token)
+      .then((res) => {
+        if (!cancelled) setEvents(Array.isArray(res.data) ? res.data : []);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, orderId, version, token, tenantId]);
+
+  const when = (v: string) => new Date(v).toLocaleString(locale === "en" ? "en-US" : "id-ID");
+  return (
+    <details className="rounded-xl border border-border/70 p-3 text-sm" onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary className="cursor-pointer text-xs opacity-60">{locale === "en" ? "Change history" : "Riwayat perubahan"}</summary>
+      <div className="mt-2">
+        {failed ? (
+          <p className="text-xs opacity-60">{locale === "en" ? "Could not load history." : "Riwayat gagal dimuat."}</p>
+        ) : events === null ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : events.length === 0 ? (
+          <p className="text-xs opacity-60">{locale === "en" ? "No changes recorded yet." : "Belum ada perubahan tercatat."}</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {events.map((ev) => (
+              <li key={ev.id} className="text-xs">
+                <div>{ev.summary}</div>
+                <div className="opacity-50">
+                  {when(ev.created_at)}
+                  {ev.actor_id === 0 ? ` · ${locale === "en" ? "system" : "sistem"}` : ""}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </details>
+  );
+}
+
 function InternalNoteEditor({
   order,
   locale,
@@ -399,6 +458,7 @@ interface OrderSummary {
   by_status: Record<string, number>;
   revenue: number;
   outstanding: number;
+  shipping_revenue?: number;
 }
 
 /** Start of the selected period, or null for "all". */
@@ -589,7 +649,7 @@ export function OrdersManager({
     new: summary?.by_status?.new ?? 0,
     processing: summary?.by_status?.processing ?? 0,
     done: summary?.by_status?.done ?? 0,
-    revenue: summary?.revenue ?? 0,
+    revenue: (summary?.revenue ?? 0) + (summary?.shipping_revenue ?? 0),
     outstanding: summary?.outstanding ?? 0,
   };
 
@@ -910,6 +970,7 @@ export function OrdersManager({
             tenantId={activeTenantId}
             locale={locale}
           />
+          <OrderHistory orderId={o.id} version={o.updated_at} token={token} tenantId={activeTenantId} locale={locale} />
           <InternalNoteEditor
             key={`note-${o.id}-${o.internal_note ?? ""}`}
             order={o}
@@ -988,7 +1049,7 @@ export function OrdersManager({
           { label: locale === "en" ? "New" : "Baru", value: stats.new },
           { label: locale === "en" ? "Processing" : "Diproses", value: stats.processing },
           { label: locale === "en" ? "Done" : "Selesai", value: stats.done },
-          { label: locale === "en" ? "Revenue (paid)" : "Omzet (lunas)", value: fmtIDR(stats.revenue) },
+          { label: locale === "en" ? "Received (paid, incl. shipping)" : "Diterima (lunas, termasuk ongkir)", value: fmtIDR(stats.revenue) },
           { label: locale === "en" ? "Unpaid" : "Belum dibayar", value: fmtIDR(stats.outstanding) },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border border-border bg-card p-3">

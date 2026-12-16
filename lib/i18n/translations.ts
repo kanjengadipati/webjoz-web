@@ -819,6 +819,7 @@ export interface Translations {
       notes: string;
       shippingFee: string;
       shippingFeeHint: string;
+      addressHint: string;
       cancel: string;
       save: string;
       create: string;
@@ -5183,6 +5184,7 @@ export const translations: Record<Locale, Translations> = {
         notes: "Catatan",
         shippingFee: "Ongkos kirim (Rp)",
         shippingFeeHint: "Kosongkan jika belum ditentukan.",
+        addressHint: "Kosongkan alamat jika diambil di tempat. Ongkir otomatis Rp0.",
         cancel: "Batal",
         save: "Simpan",
         create: "Buat pesanan",
@@ -8954,7 +8956,7 @@ export const translations: Record<Locale, Translations> = {
           biz: "Bisnis, Hukum & Keuangan",
           prop: "Properti & Konstruksi",
           trade: "Perdagangan & Industri",
-          gift: "Hadiah, Hobi & Anak",
+          gift: "Kerajinan, Hadiah, Hobi & Anak",
           comm: "Sosial, Agama & Komunitas",
         },
         industryLabels: {
@@ -10109,6 +10111,7 @@ export const translations: Record<Locale, Translations> = {
         notes: "Notes",
         shippingFee: "Shipping fee (IDR)",
         shippingFeeHint: "Leave empty if not determined yet.",
+        addressHint: "Leave the address empty for pickup. Shipping is then free.",
         cancel: "Cancel",
         save: "Save",
         create: "Create order",
@@ -13865,7 +13868,7 @@ export const translations: Record<Locale, Translations> = {
           biz: "Business, Legal & Finance",
           prop: "Property & Construction",
           trade: "Trade & Industry",
-          gift: "Gifts, Hobbies & Kids",
+          gift: "Crafts, Gifts, Hobbies & Kids",
           comm: "Community & Faith",
         },
         industryLabels: {
