@@ -154,6 +154,11 @@ export function PaymentGatewayCard({ siteId }: { siteId: number }) {
           </div>
         ) : (
           <>
+            {isSuperAdmin && !(!!plan && plan !== "free") && (
+              <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
+                {t("dashboard.paymentGateway.adminTestOnly", "Mode uji superadmin: paket situs ini free, jadi pembeli tetap tidak bisa membayar online. Untuk uji alur pembayaran penuh, beri tenant ini paket berbayar.")}
+              </p>
+            )}
             <p className="text-xs text-muted-foreground">
               {t("dashboard.paymentGateway.desc", "Hubungkan akun Midtrans milik Anda. Pembeli membayar langsung ke akun Anda; Webjoz tidak menyimpan dana. Biaya transaksi mengikuti tarif Midtrans Anda.")}
             </p>
