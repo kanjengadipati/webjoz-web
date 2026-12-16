@@ -2373,94 +2373,105 @@ function MenuCatalogCard({
 
   // ── Overlay: fullbleed image, text overlaid at bottom — kuliner visual ──
   if (layout === "overlay") {
+    const overlayFeatures = (() => {
+      const hasMax = typeof maxFeatures === "number";
+      return hasMax && !isEditorMode ? (features ?? []).slice(0, maxFeatures) : (features ?? []);
+    })();
+
     return (
       <div
         className={`relative group cursor-pointer flex flex-col overflow-hidden aspect-[3/4] ${className || ""}`}
-        style={{ borderRadius: "20px", border: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)", ...style }}
+        style={{ borderRadius: "20px", border: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)", background: "var(--dt-bg, #fff)", ...style }}
         onClick={() => setQuickViewOpen(true)}
       >
         {isEditorMode && onDelete && (
           <InlineDeleteButton onDelete={onDelete} className="absolute top-3 right-3 z-40" />
         )}
 
-        {/* Image area — fullbleed, fills upper portion */}
+        {/* Image area — fullbleed with dark gradient & overlaid title + price */}
         <div className="relative flex-1 min-h-0 overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full">
           {imageNode}
-        </div>
-
-        {/* Bottom info panel — surface color, teks terbaca */}
-        <div
-          className="relative z-10 flex flex-col px-4 pt-3.5 pb-4 gap-2.5"
-          style={{ background: "var(--dt-bg, #fff)", borderTop: "1px solid color-mix(in srgb, var(--dt-text) 8%, transparent)" }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Product name */}
-          <InlineText
-            section={editSection ?? ""}
-            fieldKey={pathBase ? pathBase + ".name" : ""}
-            value={itemName ?? ""}
-            onUpdateField={onUpdateField}
-            isEditorMode={isEditorMode}
-            isSelected={isSelected}
-            as="h4"
-            className="font-black leading-tight"
-            style={{ color: "var(--dt-text)", fontSize: "1.2rem", fontFamily: "var(--dt-heading-font, inherit)" }}
-            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            onEditingStateChange={onEditingStateChange}
-          />
-
-          {/* Price row */}
-          {showPrice && (
-            hasPromo ? (
-              <div className="flex items-center gap-2 flex-wrap">
-                <InlineText
-                  section={editSection ?? ""}
-                  fieldKey={pathBase ? pathBase + ".discount_label" : ""}
-                  value={discountLabel || "Promo"}
-                  onUpdateField={onUpdateField}
-                  isEditorMode={isEditorMode}
-                  isSelected={isSelected}
-                  as="span"
-                  className="text-xs font-bold px-2.5 py-1 rounded-full shrink-0"
-                  style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)" }}
-                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                  onEditingStateChange={onEditingStateChange}
-                />
-                <InlineText
-                  section={editSection ?? ""}
-                  fieldKey={pathBase ? pathBase + ".promo_price_display" : ""}
-                  value={promoPriceValue}
-                  onUpdateField={onUpdateField}
-                  isEditorMode={isEditorMode}
-                  isSelected={isSelected}
-                  as="span"
-                  className="font-black text-lg leading-none"
-                  style={{ color: "var(--dt-primary)" }}
-                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                  onEditingStateChange={onEditingStateChange}
-                />
-                <span className="text-sm font-medium line-through" style={{ color: "color-mix(in srgb, var(--dt-text) 40%, transparent)" }}>{displayPrice}</span>
-              </div>
-            ) : (
+          <div
+            className="absolute inset-x-0 bottom-0 z-10 px-4 pt-12 pb-3.5 flex flex-col gap-1 pointer-events-none"
+            style={{ background: "linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.36) 58%, transparent 100%)" }}
+          >
+            <div className="pointer-events-auto" onClick={(e) => e.stopPropagation()}>
               <InlineText
                 section={editSection ?? ""}
-                fieldKey={pathBase ? pathBase + ".price" : ""}
-                value={priceValue}
-                placeholder="+ Harga"
+                fieldKey={pathBase ? pathBase + ".name" : ""}
+                value={itemName ?? ""}
                 onUpdateField={onUpdateField}
                 isEditorMode={isEditorMode}
                 isSelected={isSelected}
-                as="span"
-                className="font-black text-lg leading-none"
-                style={{ color: "var(--dt-primary)" }}
+                as="h4"
+                className="font-black leading-tight line-clamp-2 text-white drop-shadow-xs"
+                style={{ fontSize: "1.125rem", fontFamily: "var(--dt-heading-font, inherit)" }}
                 collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                 onEditingStateChange={onEditingStateChange}
               />
-            )
-          )}
+            </div>
 
-          {/* Divider */}
-          <div style={{ height: 1, background: "color-mix(in srgb, var(--dt-text) 10%, transparent)" }} />
+            {showPrice && (
+              <div className="pointer-events-auto flex items-baseline gap-2 flex-wrap" onClick={(e) => e.stopPropagation()}>
+                {hasPromo ? (
+                  <>
+                    <InlineText
+                      section={editSection ?? ""}
+                      fieldKey={pathBase ? pathBase + ".promo_price_display" : ""}
+                      value={promoPriceValue}
+                      onUpdateField={onUpdateField}
+                      isEditorMode={isEditorMode}
+                      isSelected={isSelected}
+                      as="span"
+                      className="font-black text-base leading-none text-white"
+                      collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                      onEditingStateChange={onEditingStateChange}
+                    />
+                    <span className="text-xs font-medium line-through text-white/70">{displayPrice}</span>
+                  </>
+                ) : (
+                  <InlineText
+                    section={editSection ?? ""}
+                    fieldKey={pathBase ? pathBase + ".price" : ""}
+                    value={priceValue}
+                    placeholder="+ Harga"
+                    onUpdateField={onUpdateField}
+                    isEditorMode={isEditorMode}
+                    isSelected={isSelected}
+                    as="span"
+                    className="font-black text-base leading-none text-white"
+                    collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                    onEditingStateChange={onEditingStateChange}
+                  />
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Bottom surface panel — features (optional) + CTA */}
+        <div
+          className="relative z-10 flex flex-col px-4 pt-3 pb-4 gap-2.5"
+          style={{ background: "var(--dt-bg, #fff)", borderTop: "1px solid color-mix(in srgb, var(--dt-text) 8%, transparent)" }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {overlayFeatures.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {overlayFeatures.slice(0, 3).map((feat, idx) => (
+                <span
+                  key={idx}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full"
+                  style={{
+                    background: "color-mix(in srgb, var(--dt-primary) 10%, transparent)",
+                    color: "var(--dt-text)",
+                  }}
+                >
+                  <Check className="w-3 h-3 shrink-0" style={{ color: "var(--dt-primary)" }} />
+                  <span className="truncate max-w-[140px]">{feat}</span>
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* CTA Button */}
           <AddToCartButton
@@ -2474,7 +2485,7 @@ function MenuCatalogCard({
             discountLabel={discountLabel}
             category={category}
             variant_groups={variant_groups}
-            className="w-full py-3 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
+            className="w-full py-2.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
             style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
             disabled={isOutOfStock}
           />
