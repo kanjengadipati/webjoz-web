@@ -34,7 +34,7 @@ export function ShowcaseSidebar({
 
         <div className="grid grid-cols-2 lg:grid-cols-1 gap-0.5 pt-1">
           {sections.map((sec) => {
-            const count = (SECTION_VARIANT_OPTIONS[sec.id] ?? []).length;
+            const count = sec.id === "catalog-card-styles" ? 5 : (SECTION_VARIANT_OPTIONS[sec.id] ?? []).length;
             const hiddenCount = (hiddenVariants[sec.id] ?? []).length;
             const isActive = selectedSection === sec.id;
 

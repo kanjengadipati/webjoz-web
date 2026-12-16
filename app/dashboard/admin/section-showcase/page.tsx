@@ -708,6 +708,7 @@ export default function SectionShowcasePage() {
 
       {/* Full Screen Section Overlay */}
       {fullscreenSection && (() => {
+        const isCardStyles = fullscreenSection === "catalog-card-styles";
         const fsSectionVariants = SECTION_VARIANT_OPTIONS[fullscreenSection] ?? [];
         const fsCssVars = buildCssVars(currentToken);
         return (
@@ -719,31 +720,35 @@ export default function SectionShowcasePage() {
             {/* Top Bar — solid bg without backdrop-blur to prevent GPU compositing thrashing */}
             <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-b border-border/80 bg-card z-10 shadow-xs">
               <div className="flex items-center gap-2.5">
-                <span className="text-sm font-bold capitalize">Section: {fullscreenSection}</span>
+                <span className="text-sm font-bold capitalize">
+                  {isCardStyles ? "Catalog: Card Styles" : `Section: ${fullscreenSection}`}
+                </span>
                 <span className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground font-mono">
-                  {fsSectionVariants.length} varian
+                  {isCardStyles ? "5 style" : `${fsSectionVariants.length} varian`}
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
                 {/* Jump dropdown */}
-                <div className="flex items-center gap-1.5 bg-muted/40 px-2 py-1 rounded-lg border border-border/60">
-                  <ArrowUp className="size-3 text-muted-foreground" />
-                  <select
-                    defaultValue=""
-                    onChange={(e) => {
-                      const el = document.getElementById(`fs-variant-${e.target.value}`);
-                      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                      e.target.value = "";
-                    }}
-                    className="bg-transparent text-xs font-medium text-foreground focus:outline-hidden cursor-pointer"
-                  >
-                    <option value="" disabled>Lompat ke varian…</option>
-                    {fsSectionVariants.map((v) => (
-                      <option key={v.value} value={v.value}>{v.label}</option>
-                    ))}
-                  </select>
-                </div>
+                {fsSectionVariants.length > 0 && (
+                  <div className="flex items-center gap-1.5 bg-muted/40 px-2 py-1 rounded-lg border border-border/60">
+                    <ArrowUp className="size-3 text-muted-foreground" />
+                    <select
+                      defaultValue=""
+                      onChange={(e) => {
+                        const el = document.getElementById(`fs-variant-${e.target.value}`);
+                        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                        e.target.value = "";
+                      }}
+                      className="bg-transparent text-xs font-medium text-foreground focus:outline-hidden cursor-pointer"
+                    >
+                      <option value="" disabled>Lompat ke varian…</option>
+                      {fsSectionVariants.map((v) => (
+                        <option key={v.value} value={v.value}>{v.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 {/* Mode Data Catalog: Retail vs F&B */}
                 {fullscreenSection === "catalog" && (
@@ -832,7 +837,23 @@ export default function SectionShowcasePage() {
                 previewMode={true}
                 primaryColor={currentToken.palette?.primary ?? "#4F46E5"}
               >
-                {fsSectionVariants.map((v, idx) => (
+                {isCardStyles ? (
+                  <div className="max-w-7xl mx-auto">
+                    <div
+                      className="rounded-xl border border-border/80 overflow-hidden shadow-xs [transform:translateZ(0)]"
+                      style={{ background: "var(--dt-bg, var(--background))" }}
+                    >
+                      <div className={viewportWidthClass}>
+                        <SectionRenderer
+                          sectionKey="catalog-card-styles"
+                          variantKey="grid"
+                          designToken={currentToken}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  fsSectionVariants.map((v, idx) => (
                   <div
                     key={v.value}
                     id={`fs-variant-${v.value}`}
@@ -884,7 +905,7 @@ export default function SectionShowcasePage() {
                       </div>
                     </div>
                   </div>
-                ))}
+                )))}
               </CartProvider>
             </div>
           </div>
