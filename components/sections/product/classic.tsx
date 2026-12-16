@@ -29,6 +29,9 @@ export default function ProductClassic({
   const headingFont = "var(--dt-heading-font)";
   const headingWeight = "var(--dt-heading-weight)";
 
+  const cardStyle = design_token?.layout?.card_style ?? "grid";
+  const useLargeBadge = cardStyle === "overlay" || cardStyle === "magazine" || cardStyle === "horizontal";
+
   const cardStyles: MenuCatalogCardStyles = isMenu
     ? {
         className: "group transition-all duration-300 flex flex-col h-full justify-between",
@@ -52,7 +55,9 @@ export default function ProductClassic({
         title: { className: "font-bold text-sm leading-tight line-clamp-2 min-h-[2.5rem]", style: { color: brandText, fontFamily: headingFont } },
         description: { className: "text-xs leading-relaxed line-clamp-2", style: { color: `color-mix(in srgb, ${brandText} 60%, transparent)` } },
         price: { className: "self-start text-xs font-bold px-2.5 py-1 rounded-md whitespace-nowrap", style: { background: `color-mix(in srgb, ${brandPrimary} 12%, transparent)`, color: brandPrimary } },
-        badge: { className: "inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap", style: { background: brandPrimary, color: "var(--dt-cta-text, #fff)" } },
+        badge: useLargeBadge
+          ? { className: "inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-3 py-1.5 rounded-full whitespace-nowrap shadow-lg", style: { background: brandPrimary, color: "var(--dt-cta-text, #fff)" } }
+          : { className: "inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap", style: { background: brandPrimary, color: "var(--dt-cta-text, #fff)" } },
         button: { className: "mt-auto w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer transition-all duration-200 hover:brightness-110 hover:shadow-md", style: { background: brandPrimary, color: "var(--dt-cta-text, #fff)", border: "none" } },
       };
 

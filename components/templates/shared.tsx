@@ -2213,26 +2213,12 @@ function MenuCatalogCard({
 
         {/* Main row: image left + info right */}
         <div className="flex flex-row gap-0 p-3 pb-3">
-          {/* Image — square/tall, ~40% width, rounded-xl; suppress badge kecil dari imageNode */}
+          {/* Image — square/tall, ~40% width, rounded-xl */}
           <div
-            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_span.absolute.z-20]:!hidden"
+            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full"
             style={{ width: "42%", borderRadius: "14px", aspectRatio: "3/4", alignSelf: "stretch" }}
           >
             {imageNode}
-            {/* Badge besar — z-30 */}
-            {!isOutOfStock && badge && (
-              <span
-                className="absolute top-3 left-3 z-30 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-3 py-1.5 select-none pointer-events-none"
-                style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", borderRadius: "999px", boxShadow: "0 2px 8px rgba(0,0,0,0.2)" }}
-              >
-                🔥 {badge}
-              </span>
-            )}
-            {isOutOfStock && (
-              <span className="absolute top-3 left-3 z-30 inline-flex items-center text-[11px] font-black uppercase tracking-wide px-3 py-1.5 rounded-full select-none pointer-events-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff" }}>
-                {t("dashboard.sitesKatalog.outOfStock", "Habis")}
-              </span>
-            )}
           </div>
 
           {/* Info col */}
@@ -2397,23 +2383,9 @@ function MenuCatalogCard({
           <InlineDeleteButton onDelete={onDelete} className="absolute top-3 right-3 z-40" />
         )}
 
-        {/* Image area — fullbleed, fills upper portion; sembunyikan badge kecil dari imageNode, render badge besar sendiri */}
-        <div className="relative flex-1 min-h-0 overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_span.absolute.z-20]:!hidden">
+        {/* Image area — fullbleed, fills upper portion */}
+        <div className="relative flex-1 min-h-0 overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full">
           {imageNode}
-          {/* Badge pill besar — override badge kecil dari imageNode */}
-          {!isOutOfStock && badge && (
-            <span
-              className="absolute top-3 left-3 z-30 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-3 py-1.5 select-none pointer-events-none"
-              style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", borderRadius: "999px", boxShadow: "0 2px 8px rgba(0,0,0,0.2)" }}
-            >
-              🔥 {badge}
-            </span>
-          )}
-          {isOutOfStock && (
-            <span className="absolute top-3 left-3 z-30 inline-flex items-center text-[11px] font-black uppercase tracking-wide px-3 py-1.5 rounded-full select-none pointer-events-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff" }}>
-              {t("dashboard.sitesKatalog.outOfStock", "Habis")}
-            </span>
-          )}
         </div>
 
         {/* Bottom info panel — surface color, teks terbaca */}
@@ -2534,26 +2506,12 @@ function MenuCatalogCard({
 
         {/* Top row: image left + info right */}
         <div className="flex flex-row gap-0 flex-1 min-h-0 p-4 pb-3">
-          {/* Image col — portrait, rounded-xl, ~45% width; suppress badge kecil dari imageNode */}
+          {/* Image col — portrait, rounded-xl, ~45% width */}
           <div
-            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_span.absolute.z-20]:!hidden"
+            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full"
             style={{ width: "44%", borderRadius: "14px", aspectRatio: "3/4", alignSelf: "stretch" }}
           >
             {imageNode}
-            {/* Badge besar — z-30 override */}
-            {!isOutOfStock && badge && (
-              <span
-                className="absolute top-3 left-3 z-30 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-3 py-1.5 select-none pointer-events-none"
-                style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", borderRadius: "999px", boxShadow: "0 2px 8px rgba(0,0,0,0.2)" }}
-              >
-                🔥 {badge}
-              </span>
-            )}
-            {isOutOfStock && (
-              <span className="absolute top-3 left-3 z-30 inline-flex items-center text-[11px] font-black uppercase tracking-wide px-3 py-1.5 rounded-full select-none pointer-events-none" style={{ background: "rgba(220,38,38,0.92)", color: "#fff" }}>
-                {t("dashboard.sitesKatalog.outOfStock", "Habis")}
-              </span>
-            )}
           </div>
 
           {/* Info col */}
