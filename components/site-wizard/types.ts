@@ -11,6 +11,8 @@ export interface SiteWizardProps {
   onNeedAuth?: () => void;
   initialBusinessType?: string;
   initialBusinessSubType?: string;
+  /** Dari tautan landing (?for=store|portfolio|...): tujuan (dan jenis) sudah ditentukan. */
+  initialPreset?: import("./presets").WizardPresetId | null;
   /** Design token yang dipilih user dari galeri landing page (starting point visual). */
   initialDesignToken?: Record<string, any>;
 }

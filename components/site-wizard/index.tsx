@@ -132,13 +132,14 @@ export function SiteWizard({
   onNeedAuth,
   initialBusinessType,
   initialBusinessSubType,
+  initialPreset,
   initialDesignToken,
 }: SiteWizardProps) {
   const router = useRouter();
   const { pushToast } = useToast();
   const { t, locale, isIndonesian } = useI18n();
 
-  const chat = useWizardChat({ businessType: initialBusinessType, businessSubType: initialBusinessSubType });
+  const chat = useWizardChat({ businessType: initialBusinessType, businessSubType: initialBusinessSubType, preset: initialPreset });
   const preview = useWizardPreview();
   const device = useWizardDevice();
   const [showExamplesModal, setShowExamplesModal] = useState(false);

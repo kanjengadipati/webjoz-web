@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 import { FileText, Code, Star, ShoppingBag, Utensils, LayoutDashboard, SearchIcon, Globe, Store } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { encodeSiteId } from "@/lib/sqids";
+import { useSiteCommerce } from "@/lib/use-site-commerce";
 
 interface SiteSubNavProps {
   siteId: number | string;
   compact?: boolean;
-  /** When provided, the Katalog/Menu tab is only shown if the site has that section.
-   *  Leave undefined (e.g. in the desktop editor footer) to always show the tab. */
+  /** Optional overrides. When both are undefined the nav asks the site itself
+   *  (see useSiteCommerce): Katalog/Menu, Orders and Store settings only show for
+   *  sites that actually sell something. */
   hasCatalog?: boolean;
   hasMenu?: boolean;
   className?: string;
@@ -22,25 +24,31 @@ export function SiteSubNav({ siteId, compact, hasCatalog, hasMenu, className = "
   const encodedId = encodeSiteId(siteId);
   const current = pathname.replace(`/dashboard/sites/${encodedId}`, "").replace(`/dashboard/sites/${siteId}`, "") || "";
 
-  // Determine whether to show the catalog/menu tab and what label/icon to use.
-  // If both props are undefined the tab is always shown (editor desktop footer context).
-  const showCatalogTab = hasCatalog === undefined && hasMenu === undefined
-    ? true                        // always show in editor footer
-    : (hasCatalog || hasMenu);    // only show when site actually has that section
+  const overridden = hasCatalog !== undefined || hasMenu !== undefined;
+  const detected = useSiteCommerce(siteId, !overridden);
+  const isMenu = overridden ? !!hasMenu : detected === "menu";
+  const sells = overridden ? !!(hasCatalog || hasMenu) : detected === "catalog" || detected === "menu";
+  // Never hide the tab of the page the seller is standing on.
+  const onCommercePage = current === "/katalog" || current === "/orders" || current === "/store";
+  const showCommerceTabs = sells || onCommercePage;
 
-  const catalogLabel = hasMenu ? t("dashboard.sites.linkMenu") : t("dashboard.sites.linkCatalog");
-  const CatalogIcon  = hasMenu ? Utensils : ShoppingBag;
+  const catalogLabel = isMenu ? t("dashboard.sites.linkMenu") : t("dashboard.sites.linkCatalog");
+  const CatalogIcon  = isMenu ? Utensils : ShoppingBag;
 
   const allTabs = [
     { href: "" as const, label: t("dashboard.sites.linkEditor"), icon: LayoutDashboard },
-    ...(showCatalogTab ? [{ href: "/katalog" as const, label: catalogLabel, icon: CatalogIcon }] : []),
-    { href: "/orders" as const, label: t("dashboard.sites.linkOrders"), icon: ShoppingBag },
-    { href: "/store" as const, label: t("dashboard.sites.linkStore", "Pengaturan Toko"), icon: Store },
+    ...(showCommerceTabs
+      ? [
+          { href: "/katalog" as const, label: catalogLabel, icon: CatalogIcon },
+          { href: "/orders" as const, label: t("dashboard.sites.linkOrders"), icon: ShoppingBag },
+          { href: "/store" as const, label: t("dashboard.sites.linkStore"), icon: Store },
+        ]
+      : []),
     { href: "/blog" as const, label: t("dashboard.sites.linkBlog"), icon: FileText },
     { href: "/integrations" as const, label: t("dashboard.sites.linkIntegrations"), icon: Code },
     { href: "/testimonials" as const, label: t("dashboard.sites.linkTestimonials"), icon: Star },
     { href: "/seo" as const, label: t("dashboard.sites.linkSeo"), icon: SearchIcon },
-    { href: "/domain" as const, label: t("dashboard.sites.linkDomain", "Domain"), icon: Globe },
+    { href: "/domain" as const, label: t("dashboard.sites.linkDomain"), icon: Globe },
   ];
 
   return (

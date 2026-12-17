@@ -27,6 +27,7 @@ import {
   isKnownArchetype,
 } from "./archetype-meta";
 import { descriptionPromptForArchetype, pickFieldPromptForPurpose } from "./business-kind";
+import { WIZARD_PRESETS, type WizardPreset, type WizardPresetId } from "./presets";
 import { useI18n } from "@/lib/i18n/context";
 import { useToast } from "@/components/toast-provider";
 import { refineTranscript, processBusinessDescription } from "@/lib/api/ai";
@@ -41,7 +42,7 @@ import {
   isEntityLocked,
 } from "./entity";
 
-export function useWizardChat(prefillInput?: { businessType?: string; businessSubType?: string }) {
+export function useWizardChat(prefillInput?: { businessType?: string; businessSubType?: string; preset?: WizardPresetId | null }) {
   const { t, locale } = useI18n();
   const { pushToast } = useToast();
   // Guard prefill (URL param galeri): hanya pasangan kanonis yang masuk state.
@@ -534,6 +535,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const submittingRef = useRef(false);
   // Chip jenis usaha sudah pernah dipilih → klik ulang pilihan yang sama diabaikan.
   const kindChosenRef = useRef(false);
+  // Landing entry point (?for=store|portfolio|...): purpose (and kind) are already decided,
+  // so those questions are skipped (applied once, on the name step).
+  const presetRef = useRef<WizardPreset | null>(prefillInput?.preset ? WIZARD_PRESETS[prefillInput.preset] : null);
   // Mencegah prompt mood ganda bila kartu konfirmasi ditekan dua kali.
   const moodPromptLockRef = useRef(false);
   const moodSelectLockRef = useRef(false);
@@ -1454,9 +1458,80 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }, 300);
   };
 
+  /** Leaves the same state a real tap on the purpose (and kind) chips leaves behind. */
+  const applyPreset = (preset: WizardPreset) => {
+    const purpose = preset.purpose;
+    setSitePurpose(purpose);
+    sitePurposeRef.current = purpose;
+    purposeLockRef.current = true;
+    kindChosenRef.current = false;
+
+    if (purpose === "personal") {
+      const goal: PortfolioGoal = preset.goal ?? "both";
+      setPortfolioGoal(goal);
+      portfolioGoalRef.current = goal;
+      setEntityState({ value: "individual", source: "user" });
+      entityRef.current = "individual";
+      entitySourceRef.current = "user";
+    } else {
+      const source: EntitySource = purpose === "business" ? "inferred" : "purpose";
+      setEntityState({ value: "organization", source });
+      entityRef.current = "organization";
+      entitySourceRef.current = source;
+    }
+
+    if (preset.businessType) {
+      setBusinessType(preset.businessType);
+      businessTypeRef.current = preset.businessType;
+    }
+
+    let promptText: string;
+    const archetype = purpose === "business" ? preset.archetype : undefined;
+    if (archetype) {
+      const isOnline = archetype === "retail_catalog" ? preset.onlineOnly !== false : null;
+      setArchetypeHint(archetype);
+      archetypeHintRef.current = archetype;
+      setOnlineOnly(isOnline);
+      onlineOnlyRef.current = isOnline;
+      kindChosenRef.current = true;
+      const kindPrompt = descriptionPromptForArchetype(archetype);
+      promptText = kindPrompt
+        ? `${t(kindPrompt.key, kindPrompt.fallback)}\n[SKIP]`
+        : descriptionPromptForPurpose("business", undefined);
+    } else {
+      setArchetypeHint("");
+      archetypeHintRef.current = "";
+      setOnlineOnly(null);
+      onlineOnlyRef.current = null;
+      promptText = descriptionPromptForPurpose(purpose, purpose === "personal" ? preset.goal ?? "both" : undefined);
+    }
+
+    const intro = locale === "en" ? preset.introEn : preset.introId;
+    typeMessage(intro, () => {
+      // Compact chip so the visitor can still correct the choice ("Ubah").
+      setMessages((prev) => [
+        ...prev,
+        archetype
+          ? { id: `widget-business-kind-${Date.now()}`, sender: "ai", text: "", widget: "business-kind-chips" as const }
+          : { id: `widget-purpose-chips-${Date.now()}`, sender: "ai", text: "", widget: "purpose-chips" as const },
+      ]);
+      typeMessage(promptText, () => {
+        setChatStage("description");
+        purposeLockRef.current = false;
+        setTimeout(() => inputRef.current?.focus(), 80);
+      });
+    });
+  };
+
   const analyzeBusinessNameAndAdvance = (_name: string) => {
     // No AI call here — classification happens when the user submits their
     // description (or skips). This keeps the name→purpose→description transition instant.
+    if (presetRef.current) {
+      const preset: WizardPreset = presetRef.current;
+      presetRef.current = null; // once per visit
+      applyPreset(preset);
+      return;
+    }
     if (prefill?.businessType && prefill?.businessSubType) {
       typeMessage(
         `${pickVariant(nameAckVariants)} ${t("dashboard.wizard.prefillTypePrompt", "Saya sudah memperkirakan kategori website Anda. Lanjutkan jika sesuai, atau ubah dulu:")}`,

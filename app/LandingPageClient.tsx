@@ -6,7 +6,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card } from "webjoz-ui";
-import { Check, Loader2, Zap, ArrowRight, Home, LayoutGrid, Tag, UserCircle, ShieldCheck, MessageCircle, Plus, Globe, BarChart3, Pencil, Layers, Search, Rocket, ShoppingBag, UtensilsCrossed, MessageSquare } from "lucide-react";
+import { Check, Loader2, Zap, ArrowRight, Home, LayoutGrid, Tag, UserCircle, ShieldCheck, MessageCircle, Plus, Globe, BarChart3, Pencil, Layers, Search, Rocket, ShoppingBag, CreditCard, UtensilsCrossed, MessageSquare } from "lucide-react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PricingCards } from "@/components/pricing-cards";
@@ -172,6 +172,11 @@ const FEATURES = [
     titleKey: "featureMenuTitle",
     descKey: "featureMenuDesc",
   },
+  {
+    icon: <CreditCard className="size-5" />,
+    titleKey: "featureOrdersTitle",
+    descKey: "featureOrdersDesc",
+  },
 ];
 
 // ─── Plan data type ───────────────────────────────────────────────────────────
@@ -207,7 +212,7 @@ export default function LandingPageClient() {
   const router = useRouter();
   const token = useAuthToken();
   const authReady = useAuthReady();
-  const { t, translations } = useI18n();
+  const { t, translations, locale } = useI18n();
   const isLoggedIn = authReady && !!token;
 
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
@@ -360,6 +365,12 @@ export default function LandingPageClient() {
             >
               {t("landing.navPricing")}
             </a>
+            <Link
+              href={locale === "en" ? "/en/online-store" : "/toko-online"}
+              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {locale === "en" ? "Online Store" : "Toko Online"}
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -430,6 +441,12 @@ export default function LandingPageClient() {
               >
                 {t("landing.ctaPrimary")}
               </Button>
+              <Link
+                href="/create?for=store"
+                className="text-sm font-semibold text-primary hover:underline underline-offset-4 px-1"
+              >
+                {locale === "en" ? "or open an online store" : "atau buka toko online"} →
+              </Link>
             </div>
 
             {/* Highlights Row */}
@@ -597,6 +614,12 @@ export default function LandingPageClient() {
                       </span>
                     ))}
                   </div>
+                  <Link
+                    href={locale === "en" ? "/en/online-store" : "/toko-online"}
+                    className="inline-block text-sm font-semibold text-primary hover:underline underline-offset-4"
+                  >
+                    {locale === "en" ? "See how the online store works" : "Lihat cara kerja toko online"} →
+                  </Link>
                 </div>
               </div>
             </Card>

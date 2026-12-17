@@ -1,5 +1,6 @@
 "use client";
 
+import { presetFromSearch } from "@/components/site-wizard/presets";
 import React, { useEffect, useState, Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Spinner } from "webjoz-ui";
@@ -44,6 +45,7 @@ function PublicWizardContent() {
   const isSaveAction = searchParams.get("action") === "save";
   const initialBusinessType = searchParams.get("businessType") || undefined;
   const initialBusinessSubType = searchParams.get("businessSubType") || undefined;
+  const initialPreset = presetFromSearch((k) => searchParams.get(k));
   const refParam = searchParams.get("ref") || searchParams.get("referral_code");
 
   // Design token dipilih dari galeri landing page — dipakai sebagai starting
@@ -392,6 +394,7 @@ function PublicWizardContent() {
         onNeedAuth={handleNeedAuth}
         initialBusinessType={initialBusinessType}
         initialBusinessSubType={initialBusinessSubType}
+        initialPreset={initialPreset}
         initialDesignToken={initialDesignToken ?? undefined}
       />
     </div>

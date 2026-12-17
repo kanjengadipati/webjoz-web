@@ -103,6 +103,8 @@ export interface Translations {
     featureCatalogDesc: string;
     featureMenuTitle: string;
     featureMenuDesc: string;
+    featureOrdersTitle: string;
+    featureOrdersDesc: string;
     navHowItWorks: string;
     navFeatures: string;
     navPricing: string;
@@ -737,6 +739,8 @@ export interface Translations {
       linkIntegrations: string;
       linkTestimonials: string;
       linkCustomDomain: string;
+      linkStore: string;
+      linkDomain: string;
       loadMore: string;
       congratsTitle: string;
       congratsHeading: string;
@@ -2176,6 +2180,7 @@ export interface Translations {
       saving: string;
       ga4Desc: string;
       metaPixelDesc: string;
+      gatewayMoved: string;
     };
     sitesTestimonials: {
       loadFailed: string;
@@ -4289,15 +4294,17 @@ export const translations: Record<Locale, Translations> = {
         "Structured data",
         "Sitemap",
       ],
-      catalogBadge: "Katalog & Menu",
-      catalogTitle: "Katalog produk & menu digital",
+      catalogBadge: "Katalog & Toko",
+      catalogTitle: "Katalog produk, menu digital & toko online",
       catalogDesc:
-        "Tampilkan produk atau menu lengkap dengan foto, harga, dan deskripsi — pelanggan bisa langsung memesan tanpa aplikasi lain.",
+        "Tampilkan produk atau menu lengkap dengan foto, harga, dan varian. Pelanggan memesan langsung, Anda mengelola stok, ongkir, pembayaran, dan pesanan dari satu dashboard.",
       catalogTags: [
         "Katalog produk",
         "Menu digital",
-        "Pemesanan langsung",
-        "Order WhatsApp",
+        "Stok & varian",
+        "Bayar online",
+        "Ongkir & invoice",
+        "Lacak pesanan",
       ],
       templatesEyebrow: "CONTOH HASIL AI",
       templatesTitle:
@@ -4314,7 +4321,7 @@ export const translations: Record<Locale, Translations> = {
       statsLabel2: "Online otomatis",
       statsValue2: "100%",
       statsLabel3: "Satu dashboard",
-      statsValue3: "8 fitur",
+      statsValue3: "11 fitur",
       statsLabel4: "Powered",
       statsValue4: "AI",
       pricingTitle: "Harga Sederhana",
@@ -4393,6 +4400,9 @@ export const translations: Record<Locale, Translations> = {
       featureMenuTitle: "Menu Jualan",
       featureMenuDesc:
         "Mudahkan pelanggan memesan dengan fitur menu interaktif yang siap digunakan untuk bertransaksi.",
+      featureOrdersTitle: "Pesanan & Pembayaran",
+      featureOrdersDesc:
+        "Terima pesanan dengan stok, ongkir, invoice, dan halaman lacak untuk pembeli. Bayar online lewat akun Midtrans Anda sendiri atau transfer manual.",
       navHowItWorks: "Cara Kerja",
       navFeatures: "Fitur",
       navPricing: "Harga",
@@ -5099,6 +5109,8 @@ export const translations: Record<Locale, Translations> = {
         linkIntegrations: "Integrasi",
         linkTestimonials: "Testimoni",
         linkCustomDomain: "Custom Domain",
+        linkStore: "Pengaturan Toko",
+        linkDomain: "Domain",
         loadMore: "Muat Lebih Banyak",
         congratsTitle: "Website Anda Telah Live",
         congratsHeading: "Website Anda Resmi Mengudara!",
@@ -6657,6 +6669,7 @@ export const translations: Record<Locale, Translations> = {
           "Hubungkan Google Analytics 4 untuk melacak pengunjung, perilaku, dan konversi di website Anda.",
         metaPixelDesc:
           "Tambahkan Meta Pixel untuk melacak konversi iklan dan membuat audiens ulangan di Instagram & Facebook.",
+        gatewayMoved: "Pembayaran online (Midtrans) kini ada di",
       },
       sitesTestimonials: {
         loadFailed: "Gagal memuat testimoni",
@@ -9219,15 +9232,17 @@ export const translations: Record<Locale, Translations> = {
         "Structured data",
         "Sitemap",
       ],
-      catalogBadge: "Catalog & Menu",
-      catalogTitle: "Product catalog & digital menu",
+      catalogBadge: "Catalog & Store",
+      catalogTitle: "Product catalog, digital menu & online store",
       catalogDesc:
-        "Showcase products or menus with photos, prices, and descriptions — customers can order directly without another app.",
+        "Showcase products or menus with photos, prices and variants. Customers order directly, and you manage stock, shipping, payments and orders from one dashboard.",
       catalogTags: [
         "Product catalog",
         "Digital menu",
-        "Direct ordering",
-        "WhatsApp order",
+        "Stock & variants",
+        "Online payment",
+        "Shipping & invoice",
+        "Order tracking",
       ],
       templatesEyebrow: "AI GENERATED EXAMPLES",
       templatesTitle:
@@ -9244,7 +9259,7 @@ export const translations: Record<Locale, Translations> = {
       statsLabel2: "Auto online",
       statsValue2: "100%",
       statsLabel3: "One dashboard",
-      statsValue3: "8 features",
+      statsValue3: "11 features",
       statsLabel4: "Powered",
       statsValue4: "AI",
       pricingTitle: "Simple Pricing",
@@ -9323,6 +9338,9 @@ export const translations: Record<Locale, Translations> = {
       featureMenuTitle: "Sales Menu",
       featureMenuDesc:
         "Make it easy for customers to order with an interactive menu ready for transactions.",
+      featureOrdersTitle: "Orders & Payments",
+      featureOrdersDesc:
+        "Take orders with stock, shipping fees, invoices and a tracking page for buyers. Get paid online through your own Midtrans account or by manual transfer.",
       navHowItWorks: "How It Works",
       navFeatures: "Features",
       navPricing: "Pricing",
@@ -10026,6 +10044,8 @@ export const translations: Record<Locale, Translations> = {
         linkIntegrations: "Integrations",
         linkTestimonials: "Testimonials",
         linkCustomDomain: "Custom Domain",
+        linkStore: "Store settings",
+        linkDomain: "Domain",
         loadMore: "Load More",
         congratsTitle: "Your Website Is Live",
         congratsHeading: "Your Website Is Officially Live!",
@@ -11577,6 +11597,7 @@ export const translations: Record<Locale, Translations> = {
           "Connect Google Analytics 4 to track visitors, behavior, and conversions on your site.",
         metaPixelDesc:
           "Add the Meta Pixel to track ad conversions and build retargeting audiences on Instagram & Facebook.",
+        gatewayMoved: "Online payments (Midtrans) are now in",
       },
       sitesTestimonials: {
         loadFailed: "Failed to load testimonials",

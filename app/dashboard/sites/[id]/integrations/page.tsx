@@ -115,9 +115,9 @@ export default function IntegrationsPage() {
       </Card>
 
       <p className="text-xs text-muted-foreground">
-        {t("dashboard.sitesIntegrations.gatewayMoved", "Pembayaran online (Midtrans) kini ada di")}{" "}
+        {t("dashboard.sitesIntegrations.gatewayMoved")}{" "}
         <Link href={`/dashboard/sites/${encodeSiteId(siteId)}/store`} className="text-primary underline">
-          {t("dashboard.sites.linkStore", "Pengaturan Toko")}
+          {t("dashboard.sites.linkStore")}
         </Link>
         .
       </p>
