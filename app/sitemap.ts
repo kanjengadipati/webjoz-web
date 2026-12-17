@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { landingSitemapEntries } from "@/lib/landing-metadata";
 import { BLOG_POSTS } from "@/lib/blog/posts";
 import { siteUrl } from "@/lib/site-config";
 
@@ -38,23 +39,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {
       url: siteUrl("/blog"),
       lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: siteUrl("/toko-online"),
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.9,
-      alternates: { languages: { id: siteUrl("/toko-online"), en: siteUrl("/en/online-store") } },
-    },
-    {
-      url: siteUrl("/en/online-store"),
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
-      alternates: { languages: { id: siteUrl("/toko-online"), en: siteUrl("/en/online-store") } },
     },
+    ...landingSitemapEntries(),
     ...blogEntries,
     {
       url: siteUrl("/contact"),
