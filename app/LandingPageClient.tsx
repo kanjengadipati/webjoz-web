@@ -441,12 +441,6 @@ export default function LandingPageClient() {
               >
                 {t("landing.ctaPrimary")}
               </Button>
-              <Link
-                href="/create?for=store"
-                className="text-sm font-semibold text-primary hover:underline underline-offset-4 px-1"
-              >
-                {locale === "en" ? "or open an online store" : "atau buka toko online"} →
-              </Link>
             </div>
 
             {/* Highlights Row */}
