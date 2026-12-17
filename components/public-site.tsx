@@ -3,7 +3,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "@/lib/config";
 import { ProductLinks } from "@/components/product-links";
-import { applyStockToContent, fetchPublicStock, type StockMap } from "@/lib/stock";
+import { applyStockToContent, fetchPublicStock, fetchPublicStoreSettings, type PublicStoreRules, type StockMap } from "@/lib/stock";
+import { StoreRulesContext } from "@/components/cart";
 import type { PublicSiteInitial } from "@/lib/public-site-data";
 import { Loader2, AlertCircle, ExternalLink } from "lucide-react";
 import { ColorModeFloatingToggle } from "@/components/color-mode-floating-toggle";
@@ -252,6 +253,19 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     let cancelled = false;
     fetchPublicStock(stockSiteId).then((m) => {
       if (!cancelled) setStockMap(m);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [stockSiteId]);
+
+  // Seller store rules (open/closed, minimum order).
+  const [storeRules, setStoreRules] = useState<PublicStoreRules | null>(null);
+  useEffect(() => {
+    if (!stockSiteId) return;
+    let cancelled = false;
+    fetchPublicStoreSettings(stockSiteId).then((r) => {
+      if (!cancelled) setStoreRules(r);
     });
     return () => {
       cancelled = true;
@@ -567,17 +581,19 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
   const TemplateComponent = getTemplate(template_id)?.component ?? getTemplate("TEMPLATE_DYNAMIC")!.component;
 
   const renderedTemplate = (
-    <TemplateComponent
-      viewMode="public"
-      content={content}
-      design_token={effectiveDesignToken}
-      onSubmitLead={handleSubmitLead}
-      leadSubmitting={leadSubmitting}
-      leadSuccess={leadSuccess}
-      leadError={leadError}
-      isPremium={is_premium === true}
-      language={isEN ? "en" : "id"}
-    />
+    <StoreRulesContext.Provider value={storeRules}>
+      <TemplateComponent
+        viewMode="public"
+        content={content}
+        design_token={effectiveDesignToken}
+        onSubmitLead={handleSubmitLead}
+        leadSubmitting={leadSubmitting}
+        leadSuccess={leadSuccess}
+        leadError={leadError}
+        isPremium={is_premium === true}
+        language={isEN ? "en" : "id"}
+      />
+    </StoreRulesContext.Provider>
   );
 
   const showColorModeToggle = rawDesignToken?.layout?.show_color_mode_toggle !== false;

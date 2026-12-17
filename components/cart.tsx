@@ -119,6 +119,15 @@ export interface SitePaymentsValue {
 
 const SitePaymentsContext = createContext<SitePaymentsValue>({});
 
+// Seller-configured rules (store open/closed, minimum order). Provided by the
+// public site page; templates need no changes. The API enforces the same rules.
+export interface StoreRules {
+  accepting_orders: boolean;
+  closed_message: string;
+  min_order_amount: number;
+}
+export const StoreRulesContext = createContext<StoreRules | null>(null);
+
 export function useSitePayments(): SitePaymentsValue {
   return useContext(SitePaymentsContext);
 }
@@ -891,6 +900,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
   const [waUrl, setWaUrl] = useState<string>("");
   const [noteOpen, setNoteOpen] = useState<Record<string, boolean>>({});
   const [orderError, setOrderError] = useState<string | null>(null);
+  const storeRules = useContext(StoreRulesContext);
 
   useEffect(() => {
     if (!open) {
@@ -919,9 +929,26 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
   const isWaEmpty = !waPhone || waPhone.trim() === "" || waPhone.trim() === "0" || waPhone.trim() === "62";
   const isEN = language === "en";
 
+  const storeBlock: string | null = (() => {
+    if (!storeRules) return null;
+    if (!storeRules.accepting_orders) {
+      return storeRules.closed_message.trim() || (isEN ? "The store is not accepting orders right now." : "Toko sedang tidak menerima pesanan.");
+    }
+    const { total } = computeSubtotal(items);
+    if (storeRules.min_order_amount > 0 && total > 0 && total < storeRules.min_order_amount) {
+      const min = formatIdNumber(storeRules.min_order_amount);
+      return isEN ? `Minimum order is ${min}.` : `Minimal pesanan ${min}.`;
+    }
+    return null;
+  })();
+
   const handleCheckout = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (items.length === 0) return;
+    if (storeBlock) {
+      setOrderError(storeBlock);
+      return;
+    }
 
     // Always collect the buyer's own identity first. This lets us save a real
     // order (and prefill WhatsApp) instead of attributing the order to the
@@ -989,7 +1016,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
       clear();
     } catch (err) {
       const code = (err as { code?: string })?.code;
-      if (code === "ERR_VARIANT_INVALID" || code === "ERR_OUT_OF_STOCK") {
+      if (code === "ERR_VARIANT_INVALID" || code === "ERR_OUT_OF_STOCK" || code === "ERR_STORE_CLOSED" || code === "ERR_MIN_ORDER") {
         setOrderError(err instanceof Error ? err.message : "Pesanan tidak valid. Periksa kembali pilihan Anda.");
         return;
       }
@@ -1214,14 +1241,14 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
           <div className="px-4 py-3 shrink-0 space-y-2"
             style={{ borderTop: "1px solid color-mix(in srgb, var(--dt-text, #1e293b) 8%, transparent)" }}
           >
-            {orderError && (
+            {(orderError ?? storeBlock) && (
               <p className="text-[11px] font-medium text-red-600 bg-red-500/10 border border-red-500/20 rounded-lg px-2.5 py-1.5">
-                {orderError}
+                {orderError ?? storeBlock}
               </p>
             )}
             <button
               type="submit"
-              disabled={leadLoading}
+              disabled={leadLoading || !!storeBlock}
               className="w-full min-h-10 py-2.5 font-bold flex items-center justify-center gap-2 cursor-pointer transition-all hover:brightness-110 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed text-xs uppercase tracking-wider"
               style={{
                 background: primaryColor,
@@ -1517,15 +1544,15 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
                   </div>
                 );
               })()}
-              {orderError && (
+              {(orderError ?? storeBlock) && (
                 <p className="text-[11px] font-medium text-red-600 bg-red-500/10 border border-red-500/20 rounded-lg px-2.5 py-1.5">
-                  {orderError}
+                  {orderError ?? storeBlock}
                 </p>
               )}
               <button
                 type="button"
                 onClick={() => handleCheckout()}
-                disabled={leadLoading}
+                disabled={leadLoading || !!storeBlock}
                 className="w-full min-h-10 py-2.5 font-bold flex items-center justify-center gap-2 cursor-pointer transition-all hover:brightness-110 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed"
                 style={{
                   background: !isWaEmpty ? "#25D366" : primaryColor,

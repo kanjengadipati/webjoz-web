@@ -99,3 +99,27 @@ export function applyStockToContent<T>(content: T, stock: StockMap): T {
   }
   return (next ?? root) as T;
 }
+
+/** Seller-configured rules the storefront shows before checkout. */
+export interface PublicStoreRules {
+  accepting_orders: boolean;
+  closed_message: string;
+  min_order_amount: number;
+}
+
+/** Public store rules. Fails open (store open, no minimum): the API enforces them anyway. */
+export async function fetchPublicStoreSettings(siteId: number | string): Promise<PublicStoreRules | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/public/sites/${siteId}/store-settings`);
+    if (!res.ok) return null;
+    const d = (await res.json())?.data;
+    if (!d || typeof d !== "object") return null;
+    return {
+      accepting_orders: d.accepting_orders !== false,
+      closed_message: typeof d.closed_message === "string" ? d.closed_message : "",
+      min_order_amount: typeof d.min_order_amount === "number" ? d.min_order_amount : 0,
+    };
+  } catch {
+    return null;
+  }
+}

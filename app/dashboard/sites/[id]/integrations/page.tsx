@@ -11,7 +11,8 @@ import { Loader2, Save, Code } from "lucide-react";
 import { SiteSubNav } from "@/components/site-sub-nav";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId } from "@/lib/sqids";
-import { PaymentGatewayCard } from "@/components/payment-gateway-card";
+import Link from "next/link";
+import { encodeSiteId } from "@/lib/sqids";
 
 export default function IntegrationsPage() {
   const { id } = useParams();
@@ -113,7 +114,13 @@ export default function IntegrationsPage() {
         </CardContent>
       </Card>
 
-      <PaymentGatewayCard siteId={siteId} />
+      <p className="text-xs text-muted-foreground">
+        {t("dashboard.sitesIntegrations.gatewayMoved", "Pembayaran online (Midtrans) kini ada di")}{" "}
+        <Link href={`/dashboard/sites/${encodeSiteId(siteId)}/store`} className="text-primary underline">
+          {t("dashboard.sites.linkStore", "Pengaturan Toko")}
+        </Link>
+        .
+      </p>
 
       <Button onClick={handleSave} disabled={saving}>
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
