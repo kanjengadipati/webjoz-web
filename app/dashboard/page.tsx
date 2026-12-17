@@ -35,6 +35,7 @@ import {
   HeroButtonGlyph,
 } from "@/components/dashboard/overview-hero";
 import { SparkleIcon } from "@/components/sparkle-icon";
+import { StoreTodayCard } from "@/components/dashboard/store-today-card";
 import { EmailPromptBanner } from "@/components/dashboard/email-prompt-banner";
 import type { Profile } from "@/lib/types";
 
@@ -761,6 +762,8 @@ export default function DashboardOverviewPage() {
           </div>
         </div>
       </OverviewHero>
+
+      <StoreTodayCard />
 
       {planStatus?.suspended && (
         <section className="bg-amber-500/10 border border-amber-500/30 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
