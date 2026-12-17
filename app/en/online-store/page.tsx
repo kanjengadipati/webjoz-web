@@ -1,8 +1,8 @@
-import { PurposeLandingPage } from "@/components/marketing/purpose-landing-page";
+import { OnlineStorePage } from "@/components/marketing/online-store-page";
 import { landingMetadata } from "@/lib/landing-metadata";
 
 export const metadata = landingMetadata("store", "en");
 
 export default function OnlineStoreEnPage() {
-  return <PurposeLandingPage purposeId="store" lang="en" />;
+  return <OnlineStorePage lang="en" />;
 }

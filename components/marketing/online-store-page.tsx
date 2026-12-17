@@ -1,0 +1,290 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Check, Store } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
+import { ThemeToggle } from "@/components/theme-toggle";
+
+export const STORE_WIZARD_HREF = "/create?businessType=Toko&kind=online";
+
+export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
+  const { locale } = useI18n();
+  const isEN = (lang ?? locale) === "en";
+
+  const features = [
+    {
+      icon: "/online-store/feature-catalog-stock.png",
+      title: isEN ? "Catalog with variants and stock" : "Katalog dengan varian dan stok",
+      desc: isEN
+        ? "Photos, prices, size or flavor options, and stock per product or per option. Sold-out items are marked automatically."
+        : "Foto, harga, pilihan ukuran atau rasa, dan stok per produk atau varian. Produk habis otomatis ditandai.",
+    },
+    {
+      icon: "/online-store/feature-orders-dashboard.png",
+      title: isEN ? "Orders in your dashboard" : "Pesanan di dashboard Anda",
+      desc: isEN
+        ? "Every order has a number, status, notes and a change history. Buyers can also send the details over WhatsApp."
+        : "Setiap pesanan punya nomor, status, catatan, dan riwayat perubahan. Pembeli juga bisa kirim detailnya lewat WhatsApp.",
+    },
+    {
+      icon: "/online-store/feature-shipping.png",
+      title: isEN ? "Shipping fee set by you" : "Ongkir Anda tentukan sendiri",
+      desc: isEN
+        ? "You get the shipping fee per order. The buyer pays the total once the fee is confirmed."
+        : "Anda atur ongkos kirim per pesanan. Pembeli membayar total tagihan setelah ongkir dikonfirmasi.",
+    },
+    {
+      icon: "/online-store/feature-online-payment.png",
+      title: isEN ? "Pay online or by transfer" : "Bayar online atau transfer",
+      desc: isEN
+        ? "Connect your own Midtrans account (paid plan), or accept manual transfers with a proof of payment. The money goes to you, not to Webjoz."
+        : "Hubungkan akun Midtrans Anda sendiri (paket berbayar), atau terima transfer manual dengan bukti bayar. Uang langsung masuk ke Anda.",
+    },
+    {
+      icon: "/online-store/feature-invoice-tracking.png",
+      title: isEN ? "Invoice and order tracking" : "Invoice dan lacak pesanan",
+      desc: isEN
+        ? "Buyers get a tracking page with status, tracking number and a pay button. Status emails are sent automatically when the buyer gives an email."
+        : "Pembeli mendapat halaman lacak berisi status, nomor resi, dan tombol bayar. Email status terkirim otomatis jika pembeli mengisi email.",
+    },
+    {
+      icon: "/online-store/feature-reports-settings.png",
+      title: isEN ? "Reports and store settings" : "Laporan dan pengaturan toko",
+      desc: isEN
+        ? "Order and revenue summary, CSV export, plus a close-store switch, minimum order and payment deadline."
+        : "Ringkasan pesanan dan omzet, ekspor CSV, serta sakelar tutup toko, minimal order, dan batas waktu bayar.",
+    },
+  ];
+
+  const steps = [
+    {
+      num: 1,
+      icon: "/online-store/step-1-describe-business.png",
+      text: isEN
+        ? "Tell the AI about your business and products."
+        : "Ceritakan usaha dan produk Anda ke AI.",
+    },
+    {
+      num: 2,
+      icon: "/online-store/step-2-review-store.png",
+      text: isEN
+        ? "Review the store, then adjust products and prices."
+        : "Tinjau toko yang jadi, lalu sesuaikan produk dan harga.",
+    },
+    {
+      num: 3,
+      icon: "/online-store/step-3-share-store.png",
+      text: isEN
+        ? "Share the store link with your customers."
+        : "Bagikan tautan toko ke pelanggan Anda.",
+    },
+    {
+      num: 4,
+      icon: "/online-store/step-4-receive-orders.png",
+      text: isEN
+        ? "Receive orders, set the shipping fee and get paid."
+        : "Terima pesanan, atur ongkir, dan terima pembayaran.",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Top Bar */}
+      <header className="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Link href={isEN ? "/en" : "/"} className="text-base font-black tracking-tight">
+            Webjoz
+          </Link>
+          <Link
+            href={isEN ? "/en" : "/"}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="size-3.5" />
+            <span>{isEN ? "Home" : "Beranda"}</span>
+          </Link>
+        </div>
+        <div className="flex items-center gap-3">
+          <Link
+            href={isEN ? "/toko-online" : "/en/online-store"}
+            className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {isEN ? "Bahasa Indonesia" : "English"}
+          </Link>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      {/* Top Pill */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-4 flex justify-center">
+        <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border bg-muted/40 text-xs font-medium text-muted-foreground">
+          <Store className="size-3.5 text-foreground" />
+          {isEN ? "Online stores for small businesses" : "Toko online untuk usaha kecil"}
+        </span>
+      </div>
+
+      {/* Hero Section */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8 md:py-14">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
+          <div className="space-y-5 text-center md:text-left">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.1]">
+              {isEN ? "Open your own online store, no coding" : "Buka toko online sendiri, tanpa coding"}
+            </h1>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-md mx-auto md:mx-0">
+              {isEN
+                ? "Tell the AI what you sell. A store with a catalog, stock and orders is ready in minutes, on your own web address."
+                : "Ceritakan apa yang Anda jual ke AI. Toko lengkap dengan katalog, stok, dan pesanan siap dalam hitungan menit di alamat web Anda sendiri."}
+            </p>
+            <div className="flex flex-col items-center md:items-start gap-2 pt-1">
+              <Link
+                href={STORE_WIZARD_HREF}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-foreground text-background text-sm font-semibold hover:opacity-90 transition-opacity"
+              >
+                <span>{isEN ? "Open your online store" : "Buka toko online Anda"}</span>
+                <ArrowRight className="size-4" />
+              </Link>
+              <span className="text-xs text-muted-foreground">
+                {isEN ? "Free to start. No credit card." : "Gratis untuk mulai. Tanpa kartu kredit."}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex justify-center">
+            <img
+              src="/online-store/hero-store-preview.png"
+              alt={isEN ? "Online store preview" : "Pratinjau toko online"}
+              className="w-full max-w-2xl md:scale-110 rounded-2xl object-contain dark:invert"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* What You Get */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+        <div className="text-center space-y-1.5">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            {isEN ? "What you get" : "Apa yang Anda dapatkan"}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {isEN
+              ? "Everything you need to run your online store, effortlessly."
+              : "Semua yang Anda butuhkan untuk menjalankan toko online dengan mudah."}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {features.map((f) => (
+            <div
+              key={f.title}
+              className="rounded-2xl border border-border bg-card p-5 flex items-start gap-4 shadow-xs"
+            >
+              <img
+                src={f.icon}
+                alt=""
+                className="size-10 shrink-0 rounded-xl object-contain bg-muted/40 dark:bg-white/90 p-1.5"
+              />
+              <div className="space-y-1 min-w-0">
+                <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* From Zero to Getting Paid */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+        <div className="text-center space-y-1.5">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            {isEN ? "From zero to getting paid" : "Dari nol sampai terima pembayaran"}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {isEN
+              ? "Just a few simple steps to launch your online store."
+              : "Hanya beberapa langkah sederhana untuk meluncurkan toko online Anda."}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+          {steps.map((s) => (
+            <div key={s.num} className="flex flex-col items-center text-center space-y-3">
+              <div className="relative">
+                <span className="absolute -top-2 left-1/2 -translate-x-1/2 size-5 rounded-full bg-foreground text-background text-[11px] font-bold flex items-center justify-center z-10">
+                  {s.num}
+                </span>
+                <div className="size-16 rounded-full border border-border bg-card dark:bg-white/95 flex items-center justify-center shadow-xs pt-1">
+                  <img src={s.icon} alt="" className="size-9 object-contain" />
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed max-w-[200px]">
+                {s.text}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Good to Know */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
+        <div className="rounded-2xl border border-border bg-muted/30 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
+          <img
+            src="/online-store/good-to-know-illustration.png"
+            alt=""
+            className="w-24 h-24 shrink-0 object-contain dark:invert"
+          />
+          <div className="space-y-2.5 flex-1">
+            <h3 className="text-sm font-bold">{isEN ? "Good to know" : "Perlu diketahui"}</h3>
+            <ul className="space-y-1.5 text-xs text-muted-foreground">
+              <li className="flex items-start gap-2">
+                <Check className="size-3.5 text-foreground shrink-0 mt-0.5" />
+                <span>
+                  {isEN
+                    ? "Shipping fees are entered manually by the seller. There is no automatic courier rate lookup yet."
+                    : "Ongkos kirim diisi manual oleh penjual. Belum ada cek tarif kurir otomatis."}
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="size-3.5 text-foreground shrink-0 mt-0.5" />
+                <span>
+                  {isEN
+                    ? "Online payment through Midtrans needs your own Midtrans account and a paid plan. Gateway fees are paid by the seller."
+                    : "Pembayaran online via Midtrans membutuhkan akun Midtrans sendiri dan paket berbayar. Biaya gateway ditanggung penjual."}
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Bottom CTA */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16 text-center space-y-4">
+        <div className="flex flex-col items-center gap-2.5">
+          <Link
+            href={STORE_WIZARD_HREF}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-foreground text-background text-sm font-semibold hover:opacity-90 transition-opacity"
+          >
+            <span>{isEN ? "Start your store" : "Mulai toko Anda"}</span>
+            <ArrowRight className="size-4" />
+          </Link>
+          <Link
+            href="/#pricing"
+            className="text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            {isEN ? "See plans and pricing" : "Lihat paket dan harga"}
+          </Link>
+        </div>
+
+        <p className="text-xs text-muted-foreground pt-2">
+          {isEN ? "Other needs:" : "Kebutuhan lain:"}{" "}
+          <Link href="/create" className="hover:underline text-foreground font-medium">
+            {isEN ? "Portfolio" : "Portofolio"}
+          </Link>
+          {" · "}
+          <Link href="/create" className="hover:underline text-foreground font-medium">
+            {isEN ? "Company profile" : "Profil perusahaan"}
+          </Link>
+        </p>
+      </section>
+    </div>
+  );
+}
