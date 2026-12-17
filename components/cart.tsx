@@ -14,6 +14,7 @@ import { ShoppingCart, X, Plus, Minus, Trash2, MessageSquare, ArrowLeft, CheckCi
 
 import type { ItemVariantGroup, PaymentConfig } from "@/components/templates/types";
 import { formatIdNumber, formatPriceWithAmount } from "@/lib/utils";
+import { SITE_URL } from "@/lib/site-config";
 import { KIND_CONFIG, useProductKind } from "@/components/sections/product/kind-config";
 
 /**
@@ -881,10 +882,13 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
   const [showForm, setShowForm] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [customerNotes, setCustomerNotes] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderNo, setOrderNo] = useState<string>("");
+  // Prepared WhatsApp message for the seller; opened by a button on the success screen.
+  const [waUrl, setWaUrl] = useState<string>("");
   const [noteOpen, setNoteOpen] = useState<Record<string, boolean>>({});
   const [orderError, setOrderError] = useState<string | null>(null);
 
@@ -893,10 +897,12 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
       setShowForm(false);
       setCustomerName("");
       setCustomerPhone("");
+      setCustomerEmail("");
       setCustomerAddress("");
       setCustomerNotes("");
       setIsSuccess(false);
       setOrderNo("");
+      setWaUrl("");
       setOrderError(null);
     }
   }, [open]);
@@ -931,6 +937,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
 
     const buyerName = customerName.trim();
     const buyerPhone = customerPhone.trim();
+    const buyerEmail = customerEmail.trim();
     const shippingAddress = customerAddress.trim();
     const notes = customerNotes.trim();
 
@@ -944,7 +951,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
         const { total } = computeSubtotal(items);
         orderNoFromServer = await onSubmitLead({
           name: buyerName,
-          email: "",
+          email: buyerEmail,
           phone: buyerPhone,
           message: cartMessage,
           shipping_address: shippingAddress,
@@ -966,13 +973,15 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
         const waLines = [cartMessage, "", `*Nama:* ${buyerName}`, `*No. WhatsApp:* ${buyerPhone}`];
         if (shippingAddress) waLines.push(`*Alamat Pengiriman:*\n${shippingAddress}`);
         if (notes) waLines.push(`*Catatan:*\n${notes}`);
-        if (resolvedOrderNo) waLines.push(`*No. Pesanan: ${resolvedOrderNo}*`);
+        if (resolvedOrderNo) {
+          waLines.push(`*No. Pesanan: ${resolvedOrderNo}*`);
+          waLines.push(`*${isEN ? "Track / pay" : "Lacak / bayar"}:* ${SITE_URL}/track/${encodeURIComponent(resolvedOrderNo)}`);
+        }
 
-        const url = `https://wa.me/${phone}?text=${encodeURIComponent(waLines.join("\n"))}`;
-        window.open(url, "_blank", "noopener,noreferrer");
-        clear();
-        setOpen(false);
-        return;
+        // Do not jump to WhatsApp and close the cart: the buyer would never see
+        // the order number or the pay/track link. Show them first; WhatsApp is a
+        // button (which also avoids popup blockers after an async call).
+        setWaUrl(`https://wa.me/${phone}?text=${encodeURIComponent(waLines.join("\n"))}`);
       }
 
       if (resolvedOrderNo) setOrderNo(resolvedOrderNo);
@@ -1041,23 +1050,38 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
             )}
             {orderNo && (
               <a
-                href={`${process.env.NEXT_PUBLIC_SITE_URL || ""}/track/${encodeURIComponent(orderNo)}`}
+                href={`${SITE_URL}/track/${encodeURIComponent(orderNo)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block text-xs font-semibold underline underline-offset-2"
               >
-                {isEN ? "Track this order" : "Lacak pesanan ini"}
+                {isEN ? "Track & pay for this order" : "Lacak & bayar pesanan ini"}
               </a>
             )}
             <p className="text-xs opacity-70 leading-relaxed">
               {isEN ? "Thank you, your order has been saved. The business owner will contact you shortly." : "Terima kasih, pesanan Anda telah tersimpan. Pemilik bisnis akan menghubungi Anda segera."}
             </p>
           </div>
+          {waUrl && (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2.5 text-sm font-bold rounded-lg text-center cursor-pointer transition-all hover:brightness-110 active:scale-[0.98]"
+              style={{ background: primaryColor, color: primaryFg }}
+            >
+              {isEN ? "Send details via WhatsApp" : "Kirim detail via WhatsApp"}
+            </a>
+          )}
           <button
             type="button"
             onClick={() => setOpen(false)}
             className="w-full py-2.5 text-sm font-bold rounded-lg cursor-pointer transition-all hover:brightness-110 active:scale-[0.98]"
-            style={{
+            style={waUrl ? {
+              background: "transparent",
+              color: "var(--dt-text, #1e293b)",
+              border: "1px solid color-mix(in srgb, var(--dt-text, #1e293b) 20%, transparent)",
+            } : {
               background: primaryColor,
               color: primaryFg,
             }}
@@ -1129,6 +1153,23 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
                 placeholder={isEN ? "e.g. 08123456789" : "Contoh: 08123456789"}
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
+                className="w-full px-3 py-2 text-xs rounded-lg border outline-none transition-all focus:ring-1 focus:ring-offset-0"
+                style={{
+                  background: "color-mix(in srgb, var(--dt-bg, #fff) 97%, var(--dt-text, #1e293b) 3%)",
+                  borderColor: "color-mix(in srgb, var(--dt-text, #1e293b) 15%, transparent)",
+                  color: "var(--dt-text, #1e293b)",
+                }}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wide mb-1 opacity-75">{isEN ? "Email (optional)" : "Email (opsional)"}</label>
+              <input
+                type="email"
+                maxLength={255}
+                autoComplete="email"
+                placeholder={isEN ? "To get order updates by email" : "Untuk kabar pesanan lewat email"}
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
                 className="w-full px-3 py-2 text-xs rounded-lg border outline-none transition-all focus:ring-1 focus:ring-offset-0"
                 style={{
                   background: "color-mix(in srgb, var(--dt-bg, #fff) 97%, var(--dt-text, #1e293b) 3%)",
