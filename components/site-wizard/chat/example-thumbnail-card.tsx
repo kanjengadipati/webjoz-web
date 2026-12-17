@@ -15,6 +15,8 @@ interface ExampleThumbnailCardProps {
   onSeeAll: () => void;
   onSelectTab?: (groupKey: string) => void;
   onDismiss?: () => void;
+  /** Showcase group to show first and highlight (from a landing-page preset). */
+  focusGroup?: string;
 }
 
 const GROUP_ASSETS: Record<string, { icon: string; thumbnail: string }> = {
@@ -40,6 +42,7 @@ export function ExampleThumbnailCard({
   onSeeAll,
   onSelectTab,
   onDismiss,
+  focusGroup,
 }: ExampleThumbnailCardProps) {
   const { t, isIndonesian } = useI18n();
   // Curated by admin/superadmin: published sites only (GET /public/showcase-sites)
@@ -66,13 +69,10 @@ export function ExampleThumbnailCard({
     }
     // Sort by canonical ARCHETYPE_GROUPS order so cards match modal tab order
     const groupOrder = new Map(ARCHETYPE_GROUPS.map((g, i) => [g.key, i]));
-    picked.sort((a, b) => {
-      const ia = groupOrder.get(archetypeGroup(a.archetype).key) ?? 99;
-      const ib = groupOrder.get(archetypeGroup(b.archetype).key) ?? 99;
-      return ia - ib;
-    });
+    const rank = (key: string) => (key === focusGroup ? -1 : groupOrder.get(key) ?? 99);
+    picked.sort((a, b) => rank(archetypeGroup(a.archetype).key) - rank(archetypeGroup(b.archetype).key));
     return picked;
-  }, [effectiveSites, realSitesData]);
+  }, [effectiveSites, realSitesData, focusGroup]);
 
   if (displaySites.length === 0) return null;
 

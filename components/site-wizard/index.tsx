@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable react-hooks/refs */
 
+import { WIZARD_PRESETS } from "./presets";
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -140,6 +141,8 @@ export function SiteWizard({
   const { t, locale, isIndonesian } = useI18n();
 
   const chat = useWizardChat({ businessType: initialBusinessType, businessSubType: initialBusinessSubType, preset: initialPreset });
+  // Entry-point landing (?for=...): show that kind of example first in the inspiration panel.
+  const focusGroup: string | undefined = initialPreset ? WIZARD_PRESETS[initialPreset].showcaseGroup : undefined;
   const preview = useWizardPreview();
   const device = useWizardDevice();
   const [showExamplesModal, setShowExamplesModal] = useState(false);
@@ -1005,8 +1008,9 @@ export function SiteWizard({
                   <div className="pointer-events-none absolute inset-x-3 bottom-3 z-30 animate-in fade-in slide-in-from-bottom-3 duration-500">
                     <div className="pointer-events-auto">
                       <ExampleThumbnailCard
+                        focusGroup={focusGroup}
                         onSeeAll={() => {
-                          setExamplesModalInitialTab(undefined);
+                          setExamplesModalInitialTab(focusGroup);
                           setShowExamplesModal(true);
                         }}
                         onSelectTab={(groupKey) => {
