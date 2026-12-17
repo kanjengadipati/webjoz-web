@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Circle, X } from "lucide-react";
+import { CheckCircle2, ChevronRight, Circle, X } from "lucide-react";
 import { request } from "@/lib/api/client";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
@@ -149,26 +149,44 @@ export function StoreChecklist({ siteId }: { siteId: number }) {
           <X className="h-4 w-4" />
         </button>
       </div>
-      <ul className="mt-3 space-y-2">
-        {steps.map((s) => (
-          <li key={s.key} className="flex items-start gap-2.5">
-            {s.done ? (
-              <CheckCircle2 className="h-4 w-4 mt-0.5 text-emerald-600 shrink-0" />
-            ) : (
-              <Circle className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-            )}
-            <div className="min-w-0">
-              {s.href && !s.done ? (
-                <Link href={s.href} className="text-sm font-medium hover:underline">
+      <ul className="mt-3 space-y-1">
+        {steps.map((s) => {
+          const inner = (
+            <>
+              {s.done ? (
+                <CheckCircle2 className="h-4 w-4 mt-0.5 text-emerald-600 shrink-0" />
+              ) : (
+                <Circle className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0 group-hover:text-foreground transition-colors" />
+              )}
+              <div className="min-w-0 flex-1">
+                <span className={`text-sm font-medium ${s.done ? "text-muted-foreground line-through" : "group-hover:text-foreground"}`}>
                   {s.label}
+                </span>
+                {!s.done && <p className="text-xs text-muted-foreground">{s.hint}</p>}
+              </div>
+              {s.href && !s.done && (
+                <ChevronRight className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0 group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
+              )}
+            </>
+          );
+
+          return (
+            <li key={s.key}>
+              {s.href && !s.done ? (
+                <Link
+                  href={s.href}
+                  className="group flex items-start gap-2.5 rounded-lg px-2.5 py-2 -mx-2.5 hover:bg-muted/50 transition-colors"
+                >
+                  {inner}
                 </Link>
               ) : (
-                <span className={`text-sm font-medium ${s.done ? "text-muted-foreground line-through" : ""}`}>{s.label}</span>
+                <div className="flex items-start gap-2.5 px-2.5 py-1.5 -mx-2.5">
+                  {inner}
+                </div>
               )}
-              {!s.done && <p className="text-xs text-muted-foreground">{s.hint}</p>}
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
