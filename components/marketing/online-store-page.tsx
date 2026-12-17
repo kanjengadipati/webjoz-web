@@ -276,11 +276,17 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
 
         <p className="text-xs text-muted-foreground pt-2">
           {isEN ? "Other needs:" : "Kebutuhan lain:"}{" "}
-          <Link href="/create" className="hover:underline text-foreground font-medium">
+          <Link
+            href={isEN ? "/en/online-portfolio" : "/portofolio-online"}
+            className="hover:underline text-foreground font-medium"
+          >
             {isEN ? "Portfolio" : "Portofolio"}
           </Link>
           {" · "}
-          <Link href="/create" className="hover:underline text-foreground font-medium">
+          <Link
+            href={isEN ? "/en/online-company-profile" : "/company-profile-online"}
+            className="hover:underline text-foreground font-medium"
+          >
             {isEN ? "Company profile" : "Profil perusahaan"}
           </Link>
         </p>

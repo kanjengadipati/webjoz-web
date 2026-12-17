@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -24,6 +24,34 @@ export const PORTFOLIO_WIZARD_HREF = "/create?businessType=Portofolio";
 export function OnlinePortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
   const { locale } = useI18n();
   const isEN = (lang ?? locale) === "en";
+  const [activeProfile, setActiveProfile] = useState(0);
+
+  const profiles = [
+    {
+      name: isEN ? "Heri Heriyadi" : "Heri Heriyadi",
+      role: isEN ? "Senior Software Engineer" : "Senior Software Engineer",
+      tags: ["React", "Go", "Cloud"],
+    },
+    {
+      name: isEN ? "Nadia Kusuma" : "Nadia Kusuma",
+      role: isEN ? "Product & UI Designer" : "Desainer Produk & UI",
+      tags: ["Figma", "Design System", "UX"],
+    },
+    {
+      name: isEN ? "Raka Pratama" : "Raka Pratama",
+      role: isEN ? "Freelance Photographer" : "Fotografer Lepas",
+      tags: ["Editorial", "Brand", "Studio"],
+    },
+  ];
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setActiveProfile((prev) => (prev + 1) % profiles.length);
+    }, 3500);
+    return () => clearInterval(id);
+  }, [profiles.length]);
+
+  const currentProfile = profiles[activeProfile];
 
   const features = [
     {
@@ -166,14 +194,32 @@ export function OnlinePortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
             </div>
           </div>
 
-          <div className="flex justify-center">
-            <div className="w-full max-w-md rounded-2xl border border-border bg-card shadow-lg overflow-hidden">
+          <div className="relative flex justify-center">
+            {/* Soft artistic blob behind card */}
+            <div className="absolute -inset-4 rounded-full bg-muted/50 blur-2xl pointer-events-none" />
+
+            <div className="relative w-full max-w-md rounded-2xl border border-border bg-card shadow-xl overflow-hidden transition-transform duration-500 hover:-rotate-1 hover:scale-[1.01]">
               {/* Browser top bar */}
-              <div className="flex items-center gap-1.5 px-4 py-3 border-b border-border/70 bg-muted/40">
-                <span className="size-2.5 rounded-full bg-foreground/25" />
-                <span className="size-2.5 rounded-full bg-foreground/20" />
-                <span className="size-2.5 rounded-full bg-foreground/15" />
-                <div className="ml-3 h-2.5 w-32 rounded-full bg-foreground/10" />
+              <div className="flex items-center justify-between px-4 py-3 border-b border-border/70 bg-muted/40">
+                <div className="flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full bg-foreground/25" />
+                  <span className="size-2.5 rounded-full bg-foreground/20" />
+                  <span className="size-2.5 rounded-full bg-foreground/15" />
+                  <div className="ml-3 h-2.5 w-28 rounded-full bg-foreground/10" />
+                </div>
+                <div className="flex items-center gap-1">
+                  {profiles.map((p, idx) => (
+                    <button
+                      key={p.name}
+                      type="button"
+                      onClick={() => setActiveProfile(idx)}
+                      aria-label={p.name}
+                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                        idx === activeProfile ? "w-4 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
 
               {/* Card body */}
@@ -181,26 +227,29 @@ export function OnlinePortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
                 <div className="flex items-center gap-4">
                   {/* Crisp monochrome avatar */}
                   <div className="size-20 sm:size-24 rounded-2xl bg-muted border border-border/60 flex items-end justify-center overflow-hidden shrink-0">
-                    <svg viewBox="0 0 80 80" className="w-full h-full text-foreground/85" fill="none">
-                      <circle cx="40" cy="28" r="14" fill="currentColor" opacity="0.85" />
+                    <svg viewBox="0 0 80 80" className="w-full h-full text-foreground/85 transition-transform duration-500" fill="none">
+                      <circle cx="40" cy="28" r="14" fill="currentColor" opacity={activeProfile === 1 ? "0.75" : "0.85"} />
                       <path d="M14 78c0-14.36 11.64-24 26-24s26 9.64 26 24" fill="currentColor" opacity="0.9" />
                     </svg>
                   </div>
-                  <div className="flex-1 min-w-0 space-y-2.5">
-                    <div className="space-y-1">
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div className="space-y-0.5">
                       <p className="text-base font-bold tracking-tight truncate">
-                        {isEN ? "Alex Pratama" : "Budi Santoso"}
+                        {currentProfile.name}
                       </p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {isEN ? "Senior Product Designer" : "Desainer Produk Senior"}
+                        {currentProfile.role}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="size-6 rounded-full bg-muted border border-border/60 flex items-center justify-center text-[10px] font-bold">in</span>
-                      <span className="size-6 rounded-full bg-muted border border-border/60 flex items-center justify-center text-[10px] font-bold">gh</span>
-                      <span className="size-6 rounded-full bg-muted border border-border/60 flex items-center justify-center">
-                        <Link2 className="size-3" />
-                      </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {currentProfile.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-muted border border-border/60 text-muted-foreground"
+                        >
+                          {tag}
+                        </span>
+                      ))}
                     </div>
                   </div>
                 </div>
