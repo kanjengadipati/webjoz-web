@@ -19,6 +19,32 @@ export async function fetchPublicStock(siteId: number | string): Promise<StockMa
 /** At or below this many units the storefront shows "Sisa N". Keep in sync with the API's low-stock alert. */
 export const LOW_STOCK_THRESHOLD = 5;
 
+/** Stock key of one variant option. Must match inventory.VariantKey in the API. */
+export function variantStockKey(itemId: string, groupId: string, optionId: string): string {
+  return `${itemId}:${groupId}:${optionId}`;
+}
+
+/** Marks options whose tracked quantity is 0 as sold out. Returns the same array when nothing changes. */
+function applyOptionStock(groups: any[], itemId: string, stock: StockMap): any[] {
+  let changed = false;
+  const next = groups.map((g: any) => {
+    if (!g || !Array.isArray(g.options)) return g;
+    let optChanged = false;
+    const options = g.options.map((o: any) => {
+      const key = variantStockKey(itemId, String(g.id ?? ""), String(o?.id ?? ""));
+      if (key in stock && stock[key] <= 0 && o.is_available !== false) {
+        optChanged = true;
+        return { ...o, is_available: false };
+      }
+      return o;
+    });
+    if (!optChanged) return g;
+    changed = true;
+    return { ...g, options };
+  });
+  return changed ? next : groups;
+}
+
 /**
  * Marks items with a tracked quantity of 0 as sold out (is_available=false) so
  * every existing template disables them, and low (1..5) quantities with
@@ -41,6 +67,13 @@ export function applyStockToContent<T>(content: T, stock: StockMap): T {
       let itemsChanged = false;
       const newItems = cat.items.map((item: any) => {
         const id = item?.id;
+        if (typeof id === "string" && Array.isArray(item?.variant_groups)) {
+          const groups = applyOptionStock(item.variant_groups, id, stock);
+          if (groups !== item.variant_groups) {
+            itemsChanged = true;
+            item = { ...item, variant_groups: groups };
+          }
+        }
         if (typeof id === "string" && id in stock) {
           const qty = stock[id];
           if (qty <= 0 && item.is_available !== false) {

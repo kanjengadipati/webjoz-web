@@ -13,6 +13,7 @@ import { SidebarField } from "@/components/sidebar-field";
 import { useI18n } from "@/lib/i18n/context";
 import { formatIdNumber } from "@/lib/utils";
 import { useStock } from "@/components/stock-context";
+import { variantStockKey } from "@/lib/stock";
 import {
   DndContext,
   closestCenter,
@@ -1188,6 +1189,7 @@ function SortableItemRow({
             groups={item.variant_groups ?? []}
             onChange={(groups) => updateItem(catIdx, itemIdx, "variant_groups", groups.length ? groups : null)}
             mode={mode}
+            stockItemId={hasStableId ? item.id : undefined}
           />
           )}
         </div>
@@ -1262,12 +1264,59 @@ export function makeGroup(): VGGroup {
   };
 }
 
+/**
+ * Stock input for one variant option. Empty = unlimited (not tracked); a number
+ * limits that option on its own, in addition to the item's stock. Only rendered
+ * on the seller catalog page, and only for items with a durable id.
+ */
+function OptionStockInput({ itemId, groupId, optionId }: { itemId: string; groupId: string; optionId: string }) {
+  const stockCtx = useStock();
+  const { t } = useI18n();
+  const key = variantStockKey(itemId, groupId, optionId);
+  const tracked: number | undefined = stockCtx ? stockCtx.stock[key] : undefined;
+  const [value, setValue] = useState<string>(tracked === undefined ? "" : String(tracked));
+  useEffect(() => {
+    setValue(tracked === undefined ? "" : String(tracked));
+  }, [tracked]);
+  if (!stockCtx) return null;
+  const commit = () => {
+    const raw = value.trim();
+    if (raw === "") {
+      if (tracked !== undefined) void stockCtx.setItemStock(key, null);
+      return;
+    }
+    const n = Math.floor(Number(raw));
+    if (!Number.isFinite(n) || n < 0 || n > 1_000_000) {
+      setValue(tracked === undefined ? "" : String(tracked));
+      return;
+    }
+    if (n !== tracked) void stockCtx.setItemStock(key, n);
+  };
+  return (
+    <input
+      type="number"
+      min={0}
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") (e.currentTarget as HTMLInputElement).blur();
+      }}
+      placeholder={t("dashboard.sitesKatalog.variantsOptionStockPlaceholder", "Stok")}
+      title={t("dashboard.sitesKatalog.variantsOptionStockHint", "Stok opsi ini. Kosongkan jika tidak dibatasi.")}
+      className={`${MCF_INPUT_BASE} py-2 w-20 shrink-0 text-xs`}
+    />
+  );
+}
+
 export function VariantGroupEditor({
-  groups, onChange, mode = "sidebar",
+  groups, onChange, mode = "sidebar", stockItemId,
 }: {
   groups: VGGroup[];
   onChange: (groups: VGGroup[]) => void;
   mode?: "page" | "sidebar";
+  /** Durable item id; enables per-option stock inputs. */
+  stockItemId?: string;
 }) {
   const { t, locale } = useI18n();
   const isEN = locale === "en";
@@ -1442,6 +1491,7 @@ export function VariantGroupEditor({
                             title={t("dashboard.sitesKatalog.variantsOptionDelta", "Tambahan Harga")}
                             className={`${MCF_INPUT_BASE} py-2 w-28 shrink-0 text-xs`}
                           />
+                          {stockItemId && <OptionStockInput itemId={stockItemId} groupId={group.id} optionId={opt.id} />}
                           <button
                             type="button"
                             onClick={() => updateOption(group.id, opt.id, { is_available: opt.is_available === false })}
