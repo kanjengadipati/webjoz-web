@@ -4,6 +4,7 @@ import { LANDING_PURPOSES, landingPurpose, wizardHref, type LandingLang } from "
 
 const ALT_LABEL: Record<LandingLang, string> = { id: "English", en: "Bahasa Indonesia" };
 const OTHERS_LABEL: Record<LandingLang, string> = { id: "Kebutuhan lain:", en: "Other needs:" };
+const EXAMPLES_LABEL: Record<LandingLang, string> = { id: "Lihat contoh tampilan", en: "See example designs" };
 const PRICING_LABEL: Record<LandingLang, string> = { id: "Lihat paket dan harga", en: "See plans and pricing" };
 
 /** Entry-point landing page, rendered from the LANDING_PURPOSES registry. */
@@ -39,6 +40,9 @@ export function PurposeLandingPage({ purposeId, lang }: { purposeId: string; lan
             {c.cta}
           </Link>
           <p className="text-xs text-muted-foreground">{c.ctaNote}</p>
+          <Link href="/template-gallery" className="inline-block text-sm text-primary hover:underline underline-offset-4">
+            {EXAMPLES_LABEL[lang]} →
+          </Link>
         </div>
       </section>
 

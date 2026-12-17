@@ -1,5 +1,6 @@
 "use client";
 
+import { LANDING_PURPOSES } from "@/lib/landing-purposes";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -365,12 +366,15 @@ export default function LandingPageClient() {
             >
               {t("landing.navPricing")}
             </a>
-            <Link
-              href={locale === "en" ? "/en/online-store" : "/toko-online"}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {locale === "en" ? "Online Store" : "Toko Online"}
-            </Link>
+            {LANDING_PURPOSES.map((p) => (
+              <Link
+                key={p.id}
+                href={p.path[locale === "en" ? "en" : "id"]}
+                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {p.copy[locale === "en" ? "en" : "id"].linkLabel}
+              </Link>
+            ))}
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
