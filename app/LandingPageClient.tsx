@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card } from "webjoz-ui";
 import { Check, Loader2, Zap, ArrowRight, Home, LayoutGrid, Tag, UserCircle, ShieldCheck, MessageCircle, Plus, Globe, BarChart3, Pencil, Layers, Search, Rocket, ShoppingBag, CreditCard, UtensilsCrossed, MessageSquare } from "lucide-react";
+import { CreateDialButton, CreateSpeedDial } from "@/components/landing/create-speed-dial";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PricingCards } from "@/components/pricing-cards";
@@ -279,6 +280,7 @@ export default function LandingPageClient() {
   }
 
   const [solutionsOpen, setSolutionsOpen] = useState(false);
+  const [dialOpen, setDialOpen] = useState(false);
   return (
     <main className="min-h-screen pb-20 bg-background text-foreground selection:bg-foreground/15 selection:text-foreground transition-colors">
       <script
@@ -864,9 +866,17 @@ export default function LandingPageClient() {
       )}
 
       {/* ── Sticky Mobile Bottom Navigation Bar ────────────────────────────── */}
+      <CreateSpeedDial open={dialOpen} onClose={() => setDialOpen(false)} lang={locale === "en" ? "en" : "id"} />
       <BottomNavBar
         centerLabel={t("landing.bottomNavCreate")}
-        onCenterPress={() => startWizard()}
+        centerContent={
+          <CreateDialButton
+            open={dialOpen}
+            label={t("landing.bottomNavCreate")}
+            onToggle={() => setDialOpen((v) => !v)}
+          />
+        }
+        onCenterPress={() => setDialOpen((v) => !v)}
         items={[
           { id: "home", href: "/", icon: Home, label: t("landing.bottomNavHome"), active: true },
           { id: "solutions", icon: Layers, label: locale === "en" ? "Solutions" : "Solusi", onClick: () => setSolutionsOpen(true) },
