@@ -534,7 +534,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               <div className="shrink-0 border-b border-border/40 bg-gradient-to-br from-primary/10 via-transparent to-transparent">
                 <CardHeader className="space-y-4 p-5 pb-3">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-3">
+                    <Link href="/" className="flex items-center gap-3 hover:opacity-85 transition-opacity">
                       <Image
                         src="https://res.cloudinary.com/dckbihkyp/image/upload/f_webp,q_auto/v1795067895/giwangan/logo2.png"
                         alt="Webjoz logo"
@@ -544,7 +544,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                         priority
                       />
                       <CardTitle className="text-2xl font-bold tracking-tighter">{t("dashboard.consoleTitle")}</CardTitle>
-                    </div>
+                    </Link>
                     <CardDescription className="text-xs font-medium opacity-80">
                       {t("dashboard.adminWorkspace")}
                     </CardDescription>
