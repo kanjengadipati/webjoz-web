@@ -2,7 +2,22 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Store } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BarChart3,
+  Check,
+  ClipboardList,
+  CreditCard,
+  Database,
+  FileText,
+  MessageSquare,
+  Pencil,
+  Share2,
+  ShoppingBag,
+  Store,
+  Truck,
+} from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -14,42 +29,42 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
 
   const features = [
     {
-      icon: "/online-store/feature-catalog-stock.png",
+      icon: Database,
       title: isEN ? "Catalog with variants and stock" : "Katalog dengan varian dan stok",
       desc: isEN
         ? "Photos, prices, size or flavor options, and stock per product or per option. Sold-out items are marked automatically."
         : "Foto, harga, pilihan ukuran atau rasa, dan stok per produk atau varian. Produk habis otomatis ditandai.",
     },
     {
-      icon: "/online-store/feature-orders-dashboard.png",
+      icon: ClipboardList,
       title: isEN ? "Orders in your dashboard" : "Pesanan di dashboard Anda",
       desc: isEN
         ? "Every order has a number, status, notes and a change history. Buyers can also send the details over WhatsApp."
         : "Setiap pesanan punya nomor, status, catatan, dan riwayat perubahan. Pembeli juga bisa kirim detailnya lewat WhatsApp.",
     },
     {
-      icon: "/online-store/feature-shipping.png",
+      icon: Truck,
       title: isEN ? "Shipping fee set by you" : "Ongkir Anda tentukan sendiri",
       desc: isEN
         ? "You get the shipping fee per order. The buyer pays the total once the fee is confirmed."
         : "Anda atur ongkos kirim per pesanan. Pembeli membayar total tagihan setelah ongkir dikonfirmasi.",
     },
     {
-      icon: "/online-store/feature-online-payment.png",
+      icon: CreditCard,
       title: isEN ? "Pay online or by transfer" : "Bayar online atau transfer",
       desc: isEN
         ? "Connect your own Midtrans account (paid plan), or accept manual transfers with a proof of payment. The money goes to you, not to Webjoz."
         : "Hubungkan akun Midtrans Anda sendiri (paket berbayar), atau terima transfer manual dengan bukti bayar. Uang langsung masuk ke Anda.",
     },
     {
-      icon: "/online-store/feature-invoice-tracking.png",
+      icon: FileText,
       title: isEN ? "Invoice and order tracking" : "Invoice dan lacak pesanan",
       desc: isEN
         ? "Buyers get a tracking page with status, tracking number and a pay button. Status emails are sent automatically when the buyer gives an email."
         : "Pembeli mendapat halaman lacak berisi status, nomor resi, dan tombol bayar. Email status terkirim otomatis jika pembeli mengisi email.",
     },
     {
-      icon: "/online-store/feature-reports-settings.png",
+      icon: BarChart3,
       title: isEN ? "Reports and store settings" : "Laporan dan pengaturan toko",
       desc: isEN
         ? "Order and revenue summary, CSV export, plus a close-store switch, minimum order and payment deadline."
@@ -60,28 +75,28 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
   const steps = [
     {
       num: 1,
-      icon: "/online-store/step-1-describe-business.png",
+      icon: MessageSquare,
       text: isEN
         ? "Tell the AI about your business and products."
         : "Ceritakan usaha dan produk Anda ke AI.",
     },
     {
       num: 2,
-      icon: "/online-store/step-2-review-store.png",
+      icon: Pencil,
       text: isEN
         ? "Review the store, then adjust products and prices."
         : "Tinjau toko yang jadi, lalu sesuaikan produk dan harga.",
     },
     {
       num: 3,
-      icon: "/online-store/step-3-share-store.png",
+      icon: Share2,
       text: isEN
         ? "Share the store link with your customers."
         : "Bagikan tautan toko ke pelanggan Anda.",
     },
     {
       num: 4,
-      icon: "/online-store/step-4-receive-orders.png",
+      icon: ShoppingBag,
       text: isEN
         ? "Receive orders, set the shipping fee and get paid."
         : "Terima pesanan, atur ongkir, dan terima pembayaran.",
@@ -173,22 +188,23 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {features.map((f) => (
-            <div
-              key={f.title}
-              className="rounded-2xl border border-border bg-card p-5 flex items-start gap-4 shadow-xs"
-            >
-              <img
-                src={f.icon}
-                alt=""
-                className="size-12 shrink-0 rounded-xl object-contain bg-muted/40 dark:bg-white/90 p-1.5"
-              />
-              <div className="space-y-1 min-w-0">
-                <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
+          {features.map((f) => {
+            const Icon = f.icon;
+            return (
+              <div
+                key={f.title}
+                className="rounded-2xl border border-border bg-card p-5 flex items-start gap-4 shadow-xs"
+              >
+                <div className="size-11 shrink-0 rounded-xl bg-muted/60 border border-border/60 flex items-center justify-center">
+                  <Icon className="size-5 text-foreground" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -206,21 +222,24 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-          {steps.map((s) => (
-            <div key={s.num} className="flex flex-col items-center text-center space-y-3">
-              <div className="relative">
-                <span className="absolute -top-2 left-1/2 -translate-x-1/2 size-5 rounded-full bg-foreground text-background text-[11px] font-bold flex items-center justify-center z-10">
-                  {s.num}
-                </span>
-                <div className="size-24 rounded-full border border-border bg-card dark:bg-white/95 flex items-center justify-center shadow-xs overflow-hidden">
-                  <img src={s.icon} alt="" className="size-16 object-contain" />
+          {steps.map((s) => {
+            const Icon = s.icon;
+            return (
+              <div key={s.num} className="flex flex-col items-center text-center space-y-3">
+                <div className="relative">
+                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 size-5 rounded-full bg-foreground text-background text-[11px] font-bold flex items-center justify-center z-10">
+                    {s.num}
+                  </span>
+                  <div className="size-16 rounded-full border border-border bg-card flex items-center justify-center shadow-xs pt-1">
+                    <Icon className="size-6 text-foreground" />
+                  </div>
                 </div>
+                <p className="text-xs text-muted-foreground leading-relaxed max-w-[200px]">
+                  {s.text}
+                </p>
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed max-w-[200px]">
-                {s.text}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
