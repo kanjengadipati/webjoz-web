@@ -181,7 +181,7 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
               <img
                 src={f.icon}
                 alt=""
-                className="size-10 shrink-0 rounded-xl object-contain bg-muted/40 dark:bg-white/90 p-1.5"
+                className="size-12 shrink-0 rounded-xl object-contain bg-muted/40 dark:bg-white/90 p-1.5"
               />
               <div className="space-y-1 min-w-0">
                 <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
@@ -212,8 +212,8 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
                 <span className="absolute -top-2 left-1/2 -translate-x-1/2 size-5 rounded-full bg-foreground text-background text-[11px] font-bold flex items-center justify-center z-10">
                   {s.num}
                 </span>
-                <div className="size-16 rounded-full border border-border bg-card dark:bg-white/95 flex items-center justify-center shadow-xs pt-1">
-                  <img src={s.icon} alt="" className="size-11 object-contain" />
+                <div className="size-24 rounded-full border border-border bg-card dark:bg-white/95 flex items-center justify-center shadow-xs overflow-hidden">
+                  <img src={s.icon} alt="" className="size-16 object-contain" />
                 </div>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed max-w-[200px]">
