@@ -181,7 +181,7 @@ export function OnlinePortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
                 <ArrowRight className="size-4" />
               </Link>
               <Link
-                href="/template-gallery"
+                href={isEN ? "/en?category=portfolio#examples" : "/?category=portfolio#examples"}
                 className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
                 <span>{isEN ? "See example designs" : "Lihat contoh desain"}</span>

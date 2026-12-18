@@ -334,7 +334,7 @@ function PreviewModal({
           {/* Header */}
           <div>
             {templateDef?.category && (
-              <span className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider">
+              <span className="text-[10px] font-semibold text-white/60 uppercase tracking-wider">
                 {templateDef.category}
               </span>
             )}
@@ -369,9 +369,9 @@ function PreviewModal({
               "Domain sendiri",
             ].map((f) => (
               <div key={f} className="flex items-center gap-2 text-sm text-slate-300">
-                <span className="h-4 w-4 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
+                <span className="h-4 w-4 rounded-full bg-white/10 border border-white/25 text-white flex items-center justify-center shrink-0">
                   <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                    <path d="M1.5 4l2 2 3-3" stroke="#4ade80" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M1.5 4l2 2 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </span>
                 {f}
@@ -385,13 +385,13 @@ function PreviewModal({
           <div className="space-y-2">
             <button
               onClick={() => { onStart(item); onClose(); }}
-              className="w-full rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-sm py-3 transition-all active:scale-95 shadow-[0_4px_20px_rgba(251,191,36,0.3)]"
+              className="w-full rounded-full bg-white hover:bg-white/90 text-black font-bold text-sm py-3 transition-all active:scale-95 shadow-md"
             >
               {t("landing.showcaseCreate", "Buat Website Ini")} →
             </button>
             <button
               onClick={onClose}
-              className="w-full rounded-xl border border-white/10 bg-muted/50 hover:bg-white/[0.08] text-slate-400 hover:text-white font-medium text-sm py-2.5 transition-all"
+              className="w-full rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white font-medium text-sm py-2.5 transition-all"
             >
               Tutup
             </button>
@@ -416,6 +416,15 @@ export function LandingTemplateShowcase({ onStart }: { onStart: (item: GalleryIt
   const [items, setItems] = useState<GalleryItem[] | null>(null);
   const [selected, setSelected] = useState<GalleryItem | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<string>("all");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const cat = new URLSearchParams(window.location.search).get("category")?.toLowerCase();
+    if (cat === "portfolio" || cat === "company") {
+      setActiveCategory(cat);
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -508,9 +517,21 @@ export function LandingTemplateShowcase({ onStart }: { onStart: (item: GalleryIt
     );
   }
 
-  const featured = items[0];
-  const secondary = items.slice(1, 5);
-  const rest = items.slice(5);
+  const displayItems = (() => {
+    if (!items || activeCategory === "all") return items;
+    const kw =
+      activeCategory === "portfolio"
+        ? /portofolio|portfolio|fotograf|desain|design|arsitek|kreator|freelance|personal/i
+        : /perusahaan|company|konsultan|konstruksi|logistik|studio|agensi|agency|properti|jasa/i;
+    const filtered = items.filter(
+      (it) => kw.test(it.business_type) || kw.test(it.sample.businessName)
+    );
+    return filtered.length > 0 ? filtered : items;
+  })();
+
+  const featured = displayItems![0];
+  const secondary = displayItems!.slice(1, 5);
+  const rest = displayItems!.slice(5);
 
   return (
     <>
