@@ -19,9 +19,9 @@ import {
 import { useI18n } from "@/lib/i18n/context";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-export const PORTFOLIO_WIZARD_HREF = "/create?businessType=Portofolio";
+export const PORTFOLIO_WIZARD_HREF = "/create?for=portfolio";
 
-export function OnlinePortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
+export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
   const { locale } = useI18n();
   const isEN = (lang ?? locale) === "en";
   const [activeProfile, setActiveProfile] = useState(0);
@@ -143,7 +143,7 @@ export function OnlinePortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
         </div>
         <div className="flex items-center gap-3">
           <Link
-            href={isEN ? "/portofolio-online" : "/en/online-portfolio"}
+            href={isEN ? "/portofolio" : "/en/portfolio"}
             className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             {isEN ? "Bahasa Indonesia" : "English"}
@@ -405,7 +405,7 @@ export function OnlinePortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
             <ArrowRight className="size-4" />
           </Link>
           <Link
-            href="/#pricing"
+            href={isEN ? "/en#pricing" : "/#pricing"}
             className="text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
             {isEN ? "See plans and pricing" : "Lihat paket dan harga"}
@@ -422,7 +422,7 @@ export function OnlinePortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
           </Link>
           {" · "}
           <Link
-            href={isEN ? "/en/online-company-profile" : "/company-profile-online"}
+            href={isEN ? "/en/company-profile" : "/company-profile"}
             className="hover:underline text-foreground font-medium"
           >
             {isEN ? "Company profile" : "Profil perusahaan"}

@@ -21,7 +21,7 @@ import {
 import { useI18n } from "@/lib/i18n/context";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-export const STORE_WIZARD_HREF = "/create?businessType=Toko&kind=online";
+export const STORE_WIZARD_HREF = "/create?for=store";
 
 export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
   const { locale } = useI18n();
@@ -286,7 +286,7 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
             <ArrowRight className="size-4" />
           </Link>
           <Link
-            href="/#pricing"
+            href={isEN ? "/en#pricing" : "/#pricing"}
             className="text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
             {isEN ? "See plans and pricing" : "Lihat paket dan harga"}
@@ -296,14 +296,14 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
         <p className="text-xs text-muted-foreground pt-2">
           {isEN ? "Other needs:" : "Kebutuhan lain:"}{" "}
           <Link
-            href={isEN ? "/en/online-portfolio" : "/portofolio-online"}
+            href={isEN ? "/en/portfolio" : "/portofolio"}
             className="hover:underline text-foreground font-medium"
           >
             {isEN ? "Portfolio" : "Portofolio"}
           </Link>
           {" · "}
           <Link
-            href={isEN ? "/en/online-company-profile" : "/company-profile-online"}
+            href={isEN ? "/en/company-profile" : "/company-profile"}
             className="hover:underline text-foreground font-medium"
           >
             {isEN ? "Company profile" : "Profil perusahaan"}

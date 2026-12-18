@@ -843,7 +843,7 @@ export default function LandingPageClient() {
                 <ArrowRight className="size-4 text-muted-foreground" />
               </Link>
               <Link
-                href={locale === "en" ? "/en/online-portfolio" : "/portofolio-online"}
+                href={locale === "en" ? "/en/portfolio" : "/portofolio"}
                 onClick={() => setSolutionsOpen(false)}
                 className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm font-semibold hover:bg-muted/50 transition-colors"
               >
@@ -851,7 +851,7 @@ export default function LandingPageClient() {
                 <ArrowRight className="size-4 text-muted-foreground" />
               </Link>
               <Link
-                href={locale === "en" ? "/en/online-company-profile" : "/company-profile-online"}
+                href={locale === "en" ? "/en/company-profile" : "/company-profile"}
                 onClick={() => setSolutionsOpen(false)}
                 className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm font-semibold hover:bg-muted/50 transition-colors"
               >

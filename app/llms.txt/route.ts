@@ -28,7 +28,7 @@ Cocok untuk:
 - [Custom Domain](/dashboard/domains): Pasang domain sendiri (misalnya namabisnis.com) ke website Webjoz.
 - [Lead Management](/dashboard/leads): Formulir kontak di website otomatis tersambung ke inbox dashboard untuk follow-up prospek.
 - [Toko Online](/toko-online): Buka toko online dengan katalog, stok dan varian, pesanan, bayar online lewat akun Midtrans sendiri atau transfer manual, ongkir diisi penjual, invoice, dan lacak pesanan.
-- [Halaman Portofolio](/portofolio-online) dan [Company Profile](/company-profile-online): Ringkasan fitur dan cara mulai untuk portofolio profesional dan profil perusahaan.
+- [Halaman Portofolio](/portofolio) dan [Company Profile](/company-profile): Ringkasan fitur dan cara mulai untuk portofolio profesional dan profil perusahaan.
 
 - [Portofolio Personal](/create): Khusus untuk profesional — wizard mengenali tujuan (cari klien / cari kerja / personal brand) dan menghasilkan konten portofolio yang sesuai, termasuk section skills, CV, GitHub, LinkedIn, dan galeri karya.
 
