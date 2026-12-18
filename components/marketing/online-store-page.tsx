@@ -213,7 +213,7 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
                   {s.num}
                 </span>
                 <div className="size-16 rounded-full border border-border bg-card dark:bg-white/95 flex items-center justify-center shadow-xs pt-1">
-                  <img src={s.icon} alt="" className="size-9 object-contain" />
+                  <img src={s.icon} alt="" className="size-11 object-contain" />
                 </div>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed max-w-[200px]">
