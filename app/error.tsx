@@ -5,10 +5,10 @@ import { Button, Card, CardContent, CardHeader, SectionTitle } from "webjoz-ui";
 
 export default function AppError({
   error,
-  unstable_retry,
+  reset,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  reset: () => void;
 }) {
   useEffect(() => {
     console.error(error);
@@ -24,7 +24,7 @@ export default function AppError({
           <p className="text-sm leading-6 text-muted-foreground">
             The console hit an unexpected error. Try again to re-render this view.
           </p>
-          <Button className="mt-6 w-full" onClick={() => unstable_retry()}>
+          <Button className="mt-6 w-full" onClick={() => reset()}>
             Try Again
           </Button>
         </CardContent>

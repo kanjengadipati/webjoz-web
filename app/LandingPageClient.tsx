@@ -83,7 +83,6 @@ function LazyTemplateShowcase({ onStart }: { onStart: (item?: DesignTokenLibrary
     observer.observe(el);
     return () => observer.disconnect();
   }, [visible]);
-
   return (
     <div ref={ref} id="examples">
       {visible ? <LandingTemplateShowcase onStart={onStart} /> : <ShowcaseSkeleton />}
@@ -279,6 +278,7 @@ export default function LandingPageClient() {
     window.location.assign(`/create?${params.toString()}`);
   }
 
+  const [solutionsOpen, setSolutionsOpen] = useState(false);
   return (
     <main className="min-h-screen pb-20 bg-background text-foreground selection:bg-foreground/15 selection:text-foreground transition-colors">
       <script
@@ -811,13 +811,65 @@ export default function LandingPageClient() {
         </div>
       </footer>
 
+      {/* ── Mobile Solutions Bottom Sheet ────────────────────────────────── */}
+      {solutionsOpen && (
+        <div
+          className="fixed inset-0 z-[110] md:hidden flex items-end bg-black/50 backdrop-blur-xs"
+          onClick={() => setSolutionsOpen(false)}
+        >
+          <div
+            className="w-full rounded-t-2xl border-t border-border bg-card p-5 pb-8 space-y-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                {locale === "en" ? "Solutions" : "Solusi"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSolutionsOpen(false)}
+                className="text-xs text-muted-foreground hover:text-foreground px-2 py-1"
+              >
+                {locale === "en" ? "Close" : "Tutup"}
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-2">
+              <Link
+                href={locale === "en" ? "/en/online-store" : "/toko-online"}
+                onClick={() => setSolutionsOpen(false)}
+                className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm font-semibold hover:bg-muted/50 transition-colors"
+              >
+                <span>{locale === "en" ? "Online store" : "Toko online"}</span>
+                <ArrowRight className="size-4 text-muted-foreground" />
+              </Link>
+              <Link
+                href={locale === "en" ? "/en/online-portfolio" : "/portofolio-online"}
+                onClick={() => setSolutionsOpen(false)}
+                className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm font-semibold hover:bg-muted/50 transition-colors"
+              >
+                <span>{locale === "en" ? "Portfolio" : "Portofolio"}</span>
+                <ArrowRight className="size-4 text-muted-foreground" />
+              </Link>
+              <Link
+                href={locale === "en" ? "/en/online-company-profile" : "/company-profile-online"}
+                onClick={() => setSolutionsOpen(false)}
+                className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm font-semibold hover:bg-muted/50 transition-colors"
+              >
+                <span>{locale === "en" ? "Company profile" : "Company profile"}</span>
+                <ArrowRight className="size-4 text-muted-foreground" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── Sticky Mobile Bottom Navigation Bar ────────────────────────────── */}
       <BottomNavBar
         centerLabel={t("landing.bottomNavCreate")}
         onCenterPress={() => startWizard()}
         items={[
           { id: "home", href: "/", icon: Home, label: t("landing.bottomNavHome"), active: true },
-          { id: "features", href: "#features", icon: Zap, label: t("landing.bottomNavFeatures") },
+          { id: "solutions", icon: Layers, label: locale === "en" ? "Solutions" : "Solusi", onClick: () => setSolutionsOpen(true) },
           { id: "pricing", href: "#pricing", icon: Tag, label: t("landing.bottomNavPricing") },
           { id: "account", href: isLoggedIn ? "/dashboard" : "/login", icon: UserCircle, label: t("landing.bottomNavAccount") },
         ]}

@@ -6,10 +6,10 @@ import { useI18n } from "@/lib/i18n/context";
 
 export default function InvestigateError({
   error,
-  unstable_retry,
+  reset,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  reset: () => void;
 }) {
   const { t } = useI18n();
   useEffect(() => {
@@ -39,7 +39,7 @@ export default function InvestigateError({
             {t("dashboard.investigate.errorDesc")}
           </p>
           <Button 
-            onClick={() => unstable_retry()}
+            onClick={() => reset()}
             className="w-full bg-rose-600 text-white hover:bg-rose-700"
           >
             {t("dashboard.investigate.tryAgain")}
