@@ -56,6 +56,15 @@ function LazyTemplateShowcase({ onStart }: { onStart: (item?: DesignTokenLibrary
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash === "#examples") {
+      setVisible(true);
+      requestAnimationFrame(() => {
+        ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }, []);
+
+  useEffect(() => {
     const el = ref.current;
     if (!el || visible) return;
     if (typeof IntersectionObserver === "undefined") {
@@ -76,7 +85,7 @@ function LazyTemplateShowcase({ onStart }: { onStart: (item?: DesignTokenLibrary
   }, [visible]);
 
   return (
-    <div ref={ref}>
+    <div ref={ref} id="examples">
       {visible ? <LandingTemplateShowcase onStart={onStart} /> : <ShowcaseSkeleton />}
     </div>
   );
