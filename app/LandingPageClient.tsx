@@ -7,7 +7,8 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card } from "webjoz-ui";
-import { Check, Loader2, Zap, ArrowRight, Home, LayoutGrid, Tag, UserCircle, ShieldCheck, MessageCircle, Plus, Globe, BarChart3, Pencil, Layers, Search, Rocket, ShoppingBag, CreditCard, UtensilsCrossed, MessageSquare } from "lucide-react";
+import { Zap, Home, Tag, UserCircle, ShieldCheck, MessageCircle, Globe, BarChart3, Pencil, Layers, Search, Rocket, ShoppingBag, CreditCard, UtensilsCrossed, MessageSquare } from "lucide-react";
+import { SolutionsDrawer } from "@/components/landing/solutions-drawer";
 import { CreateDialButton, CreateSpeedDial } from "@/components/landing/create-speed-dial";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -280,6 +281,7 @@ export default function LandingPageClient() {
   }
 
   const [dialOpen, setDialOpen] = useState(false);
+  const [solutionsOpen, setSolutionsOpen] = useState(false);
   return (
     <main className="min-h-screen pb-20 bg-background text-foreground selection:bg-foreground/15 selection:text-foreground transition-colors">
       <script
@@ -801,6 +803,21 @@ export default function LandingPageClient() {
               <Link href="/contact" className="hover:text-foreground dark:hover:text-white transition">{t("common.contact")}</Link>
             </div>
           </div>
+          <nav
+            aria-label={locale === "en" ? "Solutions" : "Solusi"}
+            className="border-t border-border/40 dark:border-white/5 pt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground dark:text-slate-400"
+          >
+            <span className="font-semibold text-foreground dark:text-white">{locale === "en" ? "Solutions" : "Solusi"}</span>
+            {LANDING_PURPOSES.map((p) => (
+              <Link
+                key={p.id}
+                href={p.path[locale === "en" ? "en" : "id"]}
+                className="hover:text-foreground dark:hover:text-white transition"
+              >
+                {p.copy[locale === "en" ? "en" : "id"].linkLabel}
+              </Link>
+            ))}
+          </nav>
           <div className="border-t border-border/40 dark:border-white/5 pt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground dark:text-slate-400">
             <Link href="/help" className="hover:text-foreground dark:hover:text-white transition">{t("landing.footerHelp")}</Link>
             <Link href="/changelog" className="hover:text-foreground dark:hover:text-white transition">{t("landing.footerChangelog")}</Link>
@@ -813,6 +830,7 @@ export default function LandingPageClient() {
       </footer>
 
       {/* ── Sticky Mobile Bottom Navigation Bar ────────────────────────────── */}
+      <SolutionsDrawer open={solutionsOpen} onClose={() => setSolutionsOpen(false)} lang={locale === "en" ? "en" : "id"} />
       <CreateSpeedDial open={dialOpen} onClose={() => setDialOpen(false)} lang={locale === "en" ? "en" : "id"} />
       <BottomNavBar
         centerLabel={t("landing.bottomNavCreate")}
@@ -820,13 +838,13 @@ export default function LandingPageClient() {
           <CreateDialButton
             open={dialOpen}
             label={t("landing.bottomNavCreate")}
-            onToggle={() => setDialOpen((v) => !v)}
+            onToggle={() => { setSolutionsOpen(false); setDialOpen((v) => !v); }}
           />
         }
-        onCenterPress={() => setDialOpen((v) => !v)}
+        onCenterPress={() => { setSolutionsOpen(false); setDialOpen((v) => !v); }}
         items={[
           { id: "home", href: "/", icon: Home, label: t("landing.bottomNavHome"), active: true },
-          { id: "examples", href: "#examples", icon: LayoutGrid, label: locale === "en" ? "Examples" : "Contoh" },
+          { id: "solutions", icon: Layers, label: locale === "en" ? "Solutions" : "Solusi", onClick: () => { setDialOpen(false); setSolutionsOpen(true); } },
           { id: "pricing", href: "#pricing", icon: Tag, label: t("landing.bottomNavPricing") },
           { id: "account", href: isLoggedIn ? "/dashboard" : "/login", icon: UserCircle, label: t("landing.bottomNavAccount") },
         ]}

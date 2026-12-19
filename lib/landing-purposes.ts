@@ -10,6 +10,8 @@ export interface LandingMeta {
   keywords: string[];
   /** Short name used in menus and cross-links. */
   linkLabel: string;
+  /** One-line summary for menus and the mobile Solusi drawer (falls back to description). */
+  tagline?: string;
 }
 
 export interface LandingPurpose {
@@ -87,6 +89,7 @@ export const LANDING_PURPOSES: LandingPurpose[] = [
           "Build a company profile website for your business, startup or firm. AI writes your profile, services, FAQ and contact page. No coding.",
         keywords: ["create company profile", "company profile website", "business website", "corporate website", "webjoz"],
         linkLabel: "Company profile",
+        tagline: "A professional company page with services and contact details.",
       },
     },
   },
