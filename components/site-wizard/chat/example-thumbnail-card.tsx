@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import { ChevronRight, X } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { useI18n } from "@/lib/i18n/context";
 import {
   useMockupShowcaseSites,
@@ -61,6 +62,7 @@ export function ExampleThumbnailCard({
   focusGroup,
 }: ExampleThumbnailCardProps) {
   const { t, isIndonesian } = useI18n();
+  const reduceMotion = useReducedMotion();
   // Curated by admin/superadmin: published sites only (GET /public/showcase-sites)
   const { sites: effectiveSites } = useMockupShowcaseSites();
 
@@ -93,7 +95,10 @@ export function ExampleThumbnailCard({
   if (displaySites.length === 0) return null;
 
   return (
-    <div
+    <motion.div
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={reduceMotion ? { duration: 0.12 } : { type: "spring", stiffness: 360, damping: 28 }}
       className="relative rounded-2xl border border-white/15 p-3 space-y-2.5 backdrop-blur-xl shadow-[0_18px_50px_rgba(0,0,0,0.72)] ring-1 ring-white/[0.06]"
       style={{ background: "rgba(20, 23, 30, 0.94)" }}
     >
@@ -154,9 +159,12 @@ export function ExampleThumbnailCard({
           const isFocused = focusGroup === group.key;
 
           return (
-            <button
+            <motion.button
               key={site.url || idx}
               type="button"
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.22, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => (onSelectTab ? onSelectTab(group.key) : onSeeAll())}
               className={`group flex flex-col overflow-hidden rounded-2xl p-0 text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none cursor-pointer ${
                 isFocused
@@ -207,10 +215,10 @@ export function ExampleThumbnailCard({
                   </div>
                 </div>
               </div>
-            </button>
+            </motion.button>
           );
         })}
       </div>
-    </div>
+    </motion.div>
   );
 }
