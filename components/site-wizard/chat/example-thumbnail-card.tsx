@@ -19,22 +19,38 @@ interface ExampleThumbnailCardProps {
   focusGroup?: string;
 }
 
-const GROUP_ASSETS: Record<string, { icon: string; thumbnail: string }> = {
+const GROUP_ASSETS: Record<
+  string,
+  {
+    icon: string;
+    thumbnail: string;
+    headline: { id: string; en: string };
+    cta: { id: string; en: string };
+  }
+> = {
   kuliner_toko: {
     icon: "/inspiration/icon_kuliner.png",
     thumbnail: "/inspiration/thumbnail_kuliner_resto.png",
+    headline: { id: "Good Food\nGood Mood", en: "Good Food\nGood Mood" },
+    cta: { id: "Lihat Menu", en: "View Menu" },
   },
   jasa_reservasi: {
     icon: "/inspiration/icon_jasa_reservasi.png",
     thumbnail: "/inspiration/thumbnail_jasa_bookly.png",
+    headline: { id: "Pesan\nLayanan\nLebih Mudah", en: "Book Your\nService\nEasily" },
+    cta: { id: "Pesan Sekarang", en: "Book Now" },
   },
   kreatif_pro: {
     icon: "/inspiration/icon_kreatif_pro.png",
     thumbnail: "/inspiration/thumbnail_kreatif_studio.png",
+    headline: { id: "Karya Kreatif\nTanpa Batas", en: "Turn Ideas\nInto Reality" },
+    cta: { id: "Lihat Karya", en: "View Work" },
   },
   bisnis_institusi: {
     icon: "/inspiration/icon_bisnis_institusi.png",
     thumbnail: "/inspiration/thumbnail_bizcorp.png",
+    headline: { id: "Bersama\nMembangun\nMasa Depan", en: "Build a\nStronger\nBusiness" },
+    cta: { id: "Pelajari", en: "Learn More" },
   },
 };
 
@@ -135,29 +151,34 @@ export function ExampleThumbnailCard({
           const group = archetypeGroup(archetype);
           const groupLabel = isIndonesian ? group.shortId : group.shortEn;
           const asset = GROUP_ASSETS[group.key] ?? GROUP_ASSETS.bisnis_institusi;
+          const isFocused = focusGroup === group.key;
 
           return (
             <button
               key={site.url || idx}
               type="button"
               onClick={() => (onSelectTab ? onSelectTab(group.key) : onSeeAll())}
-              className="group flex flex-col gap-1.5 rounded-2xl bg-[#181a20] hover:bg-[#1e2129] border border-white/[0.08] hover:border-white/25 p-1 text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none cursor-pointer"
+              className={`group flex flex-col overflow-hidden rounded-2xl p-0 text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none cursor-pointer ${
+                isFocused
+                  ? "bg-[#1a1f2b] border border-sky-400/70 ring-1 ring-sky-400/40 shadow-[0_0_18px_rgba(56,189,248,0.2)]"
+                  : "bg-[#181a20] hover:bg-[#1e2129] border border-white/[0.08] hover:border-white/25"
+              }`}
             >
-              {/* Top group bar: icon + group label + compact arrow */}
-              <div className="flex items-center gap-1 px-0.5 pt-0.5 min-h-[22px]">
+              {/* Top group bar: circular icon + group label */}
+              <div className="flex items-center gap-1.5 px-2 pt-2.5 pb-2 min-h-[34px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={asset.icon}
                   alt=""
-                  className="w-4 h-4 rounded-full object-cover shrink-0 border border-white/[0.06]"
+                  className="w-6 h-6 rounded-full object-cover shrink-0 bg-white/10 border border-white/15"
                 />
-                <span className="flex-1 min-w-0 text-[8.5px] font-semibold text-white/95 leading-[1.15] tracking-tight line-clamp-2">
+                <span className="flex-1 min-w-0 text-[9.5px] font-semibold text-white/95 leading-[1.2] tracking-tight line-clamp-2">
                   {groupLabel}
                 </span>
               </div>
 
-              {/* Portrait thumbnail artwork */}
-              <div className="relative w-full aspect-[4/5] rounded-xl overflow-hidden bg-[#eceef2]">
+              {/* Portrait thumbnail artwork with overlaid mini hero text + CTA */}
+              <div className="relative mx-[1px] mb-[1px] rounded-xl aspect-[4/5] overflow-hidden bg-[#eceef2]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={asset.thumbnail}
@@ -165,6 +186,26 @@ export function ExampleThumbnailCard({
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   loading="lazy"
                 />
+                <div className="absolute inset-0 p-2 flex flex-col gap-1.5 pointer-events-none">
+                  {/* Mini navbar */}
+                  <div className="flex items-center justify-between shrink-0">
+                    <span className="inline-flex items-center gap-0.5">
+                      <span className="w-1 h-1 rounded-full bg-slate-900/70" />
+                      <span className="text-[6px] sm:text-[7px] font-bold text-slate-800/70 tracking-tight">Webjoz</span>
+                    </span>
+                    <span className="w-2 h-0.5 rounded-full bg-slate-900/25" />
+                  </div>
+
+                  {/* Headline & CTA */}
+                  <div>
+                    <p className="text-[8.5px] sm:text-[10px] font-extrabold text-slate-900 leading-[1.1] tracking-tight whitespace-pre-line">
+                      {isIndonesian ? asset.headline.id : asset.headline.en}
+                    </p>
+                    <span className="inline-flex items-center max-w-full whitespace-nowrap rounded-full bg-slate-950 text-white text-[5.5px] sm:text-[6.5px] font-bold px-1.5 py-0.5 shadow-xs">
+                      {isIndonesian ? asset.cta.id : asset.cta.en}
+                    </span>
+                  </div>
+                </div>
               </div>
             </button>
           );
