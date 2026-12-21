@@ -84,10 +84,10 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: Globe,
-      title: isEN ? "Bilingual support" : "Dua bahasa",
+      title: isEN ? "Choose your site language" : "Pilih bahasa situs",
       desc: isEN
-        ? "Your website can be presented in both Indonesian and English."
-        : "Situs bisa disajikan dalam Bahasa Indonesia dan Inggris.",
+        ? "Pick Indonesian or English when creating your site. Your site uses the one language you choose."
+        : "Saat membuat situs, pilih Bahasa Indonesia atau Inggris. Situs menggunakan satu bahasa sesuai pilihan Anda.",
     },
     {
       icon: Search,
