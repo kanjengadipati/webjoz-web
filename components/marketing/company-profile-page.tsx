@@ -191,11 +191,7 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <Check className="size-3.5 text-foreground" />
-                {isEN ? "Free to start" : "Gratis untuk mulai"}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Check className="size-3.5 text-foreground" />
-                {isEN ? "No credit card" : "Tanpa kartu kredit"}
+                {isEN ? "Free! Upgrade only for more features." : "Gratis! Upgrade hanya untuk feature lebih."}
               </span>
             </div>
           </div>
