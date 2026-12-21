@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import Image from "next/image";
 import { useI18n } from "@/lib/i18n/context";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { MOOD_SVG } from "@/components/site-wizard/mood-card";
 import { TEMPLATE_REGISTRY, type DesignToken } from "@/lib/template-registry";
 import { TEMPLATE_DEFAULT_DESIGN_TOKENS } from "@/lib/template-defaults";
@@ -131,6 +132,7 @@ function RealPreviewPanel({
   baseWidth?: number;
   autoScroll?: boolean;
 }) {
+  const isMobile = useMediaQuery("(max-width: 767px)");
   const containerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const scaleRef = useRef(0.22);
@@ -185,6 +187,13 @@ function RealPreviewPanel({
     return () => { if (raf) cancelAnimationFrame(raf); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasReachedPreview, scrollMax, scale, autoScroll]);
+
+  // Mobile: jangan render template 1280px penuh (layer besar + gambar asli) —
+  // pemicu WebKit iOS membunuh proses halaman lalu me-reload otomatis.
+  // Container tetap dirender agar ref/hook di atas stabil; isinya kosong.
+  if (isMobile) {
+    return <div ref={containerRef} className="absolute inset-0" aria-hidden />;
+  }
 
   return (
     <div
@@ -407,7 +416,6 @@ function LiveAdaptiveSkeleton({
           width: 480, height: 480,
           borderRadius: "50%",
           background: "radial-gradient(circle, color-mix(in srgb,var(--dt-primary) 18%,transparent) 0%, transparent 70%)",
-          filter: "blur(48px)",
           pointerEvents: "none",
         }} />
 
@@ -799,6 +807,7 @@ function MobileChatCard({
   flowStep?: number;
 }) {
   const { t, translations, isIndonesian } = useI18n();
+  const isMobileView = useMediaQuery("(max-width: 767px)");
   const localFlowStep = useFlowStep();
   const flowStep = parentFlowStep ?? localFlowStep;
 
@@ -1016,7 +1025,7 @@ function MobileChatCard({
             sample={showcaseItem}
             token={realSiteData?.design_token ?? token}
             flowStep={flowStep}
-            visible={flowStep < STEP_PREVIEW || (!siteUrl && !TemplateComponent)}
+            visible={isMobileView || flowStep < STEP_PREVIEW || (!siteUrl && !TemplateComponent)}
             baseWidth={1200}
             businessName={chatBusinessName}
             categoryIndex={categoryIndex}
@@ -1138,6 +1147,7 @@ function MobileChatCard({
 
 export function InteractiveMockup() {
   const { t, translations, isIndonesian } = useI18n();
+  const isMobileView = useMediaQuery("(max-width: 767px)");
   // Showcase list is curated by admin/superadmin (Dashboard → Showcase Website).
   const { sites } = useMockupShowcaseSites();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -1147,7 +1157,7 @@ export function InteractiveMockup() {
   const showcaseItem = sample;
   const TemplateComponent = TEMPLATE_REGISTRY.find((t) => t.id === showcaseItem.templateId)?.component;
 
-  const previewIndex = usePreviewExampleIndex(sites.length, 6000, flowStep >= STEP_PREVIEW);
+  const previewIndex = usePreviewExampleIndex(sites.length, 6000, flowStep >= STEP_PREVIEW && !isMobileView);
   const currentSite =
     sites.length > 0 ? sites[previewIndex % sites.length] : null;
   const currentHost = currentSite ? siteHost(currentSite.url) : null;
@@ -1360,7 +1370,7 @@ export function InteractiveMockup() {
                 sample={activeShowcaseItem}
                 token={realSiteData?.design_token ?? token}
                 flowStep={flowStep}
-                visible={flowStep < STEP_PREVIEW || (!currentSite && !TemplateComponent)}
+                visible={isMobileView || flowStep < STEP_PREVIEW || (!currentSite && !TemplateComponent)}
                 businessName={chatBusinessName}
                 categoryIndex={categoryIndex}
               />
