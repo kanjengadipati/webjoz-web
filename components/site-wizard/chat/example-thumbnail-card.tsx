@@ -173,12 +173,12 @@ export function ExampleThumbnailCard({
               }`}
             >
               {/* Top group bar: circular icon + group label */}
-              <div className="flex items-center gap-1.5 px-2 pt-2.5 pb-2 min-h-[34px]">
+              <div className="flex items-center gap-1 px-1.5 pt-2 pb-1.5 min-h-[34px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={asset.icon}
                   alt=""
-                  className="w-6 h-6 rounded-full object-cover shrink-0 bg-white/10 border border-white/15"
+                  className="w-5 h-5 rounded-full object-cover shrink-0 bg-white/10 border border-white/15"
                 />
                 <span className="flex-1 min-w-0 text-[9.5px] font-semibold text-white/95 leading-[1.2] tracking-tight line-clamp-2">
                   {groupLabel}
