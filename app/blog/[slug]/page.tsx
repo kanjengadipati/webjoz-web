@@ -70,7 +70,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
             <span className="text-sm font-semibold tracking-tight">Webjoz</span>
           </Link>
           <div className="flex items-center gap-4">
-            <Link href="/template-gallery" className="text-xs font-medium text-muted-foreground transition hover:text-foreground">
+            <Link href="/#templates" className="text-xs font-medium text-muted-foreground transition hover:text-foreground">
               Template
             </Link>
             <Link

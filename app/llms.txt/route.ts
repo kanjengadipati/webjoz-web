@@ -23,7 +23,7 @@ Cocok untuk:
 ## Fitur Utama
 
 - [Buat Website via AI](/create): Wizard percakapan — masukkan nama bisnis dan deskripsi singkat, AI menghasilkan website lengkap dalam ~30 detik. Mendukung Bahasa Indonesia dan Inggris.
-- [Template Gallery](/template-gallery): Koleksi template siap pakai untuk berbagai jenis bisnis dan profesi, dapat dijadikan titik awal sebelum personalisasi.
+- [Contoh Template](/#templates): Koleksi contoh desain siap pakai untuk berbagai jenis bisnis dan profesi, dapat dijadikan titik awal sebelum personalisasi.
 - [Editor Visual Inline](/dashboard/sites): Edit teks dan gambar langsung di preview website, ganti palet warna, tipografi, dan mood tanpa coding.
 - [Custom Domain](/dashboard/domains): Pasang domain sendiri (misalnya namabisnis.com) ke website Webjoz.
 - [Lead Management](/dashboard/leads): Formulir kontak di website otomatis tersambung ke inbox dashboard untuk follow-up prospek.
@@ -40,7 +40,6 @@ Cocok untuk:
 ## Contoh Website yang Dibuat Webjoz
 
 - [Testimoni Pengguna](/testimoni): Koleksi website nyata yang dibuat pengguna Webjoz dari berbagai jenis bisnis.
-- [Gallery Template](/template-gallery): Preview desain dan gaya visual yang tersedia.
 
 ## Informasi Teknis
 

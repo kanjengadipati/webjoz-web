@@ -15,7 +15,7 @@ AI-powered website builder for Indonesian UMKM. Build professional business webs
 |---|---|
 | `/` | Landing page — bilingual (id / en) |
 | `/create` | Public AI wizard |
-| `/template-gallery` | Browsable website template gallery |
+| `/template-gallery` | Admin-only (redirects to `/dashboard/admin/templates`; `/template-gallery/preview/[id]` is guarded and noindex) |
 | `/blog` | Blog & tips articles |
 | `/changelog` | Product changelog |
 | `/login` | Multi-method auth (WhatsApp, Email OTP, Password) |

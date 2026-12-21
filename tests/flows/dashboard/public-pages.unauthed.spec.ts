@@ -30,10 +30,16 @@ test.describe("Unauthenticated - Public Pages", () => {
     await expect(page.locator("body")).toContainText(/forgot|password|lupa/i);
   });
 
-  test("template gallery loads", async ({ page }) => {
+  test("template gallery is admin-only and redirects unauthenticated visitors to login", async ({ page }) => {
     await page.goto("/template-gallery");
-    await page.waitForLoadState("networkidle");
-    await expect(page.locator("body")).toContainText(/template|gallery|kuliner|jasa/i);
+    await page.waitForURL(/\/login/);
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test("template gallery preview is not public", async ({ page }) => {
+    await page.goto("/template-gallery/preview/TEMPLATE_DYNAMIC");
+    await page.waitForURL(/\/login/);
+    await expect(page).toHaveURL(/\/login/);
   });
 
   test("terms page loads", async ({ page }) => {
