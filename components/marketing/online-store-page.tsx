@@ -159,7 +159,7 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
                 <ArrowRight className="size-4" />
               </Link>
               <span className="text-xs text-muted-foreground">
-                {isEN ? "Free! Upgrade only for more features." : "Gratis! Upgrade hanya untuk feature lebih."}
+                {isEN ? "Free! Upgrade only for more features." : "Gratis! Upgrade hanya untuk fitur lebih."}
               </span>
             </div>
           </div>

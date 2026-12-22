@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/site-config";
 export const metadata: Metadata = {
   title: "Daftar Gratis — Webjoz | Buat Website Bisnis dengan AI",
   description:
-    "Daftar gratis di Webjoz dan buat website bisnis profesional dalam 5 menit dengan AI. Tanpa coding, tanpa kartu kredit. Cocok untuk UMKM Indonesia.",
+    "Daftar gratis di Webjoz dan buat website bisnis profesional dalam 5 menit dengan AI. Tanpa coding, gratis dan upgrade hanya untuk fitur lebih. Cocok untuk UMKM Indonesia.",
   robots: {
     index: false,
     follow: true,

@@ -190,7 +190,7 @@ export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
             </div>
             <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <ShieldCheck className="size-3.5" />
-              <span>{isEN ? "Free! Upgrade only for more features." : "Gratis! Upgrade hanya untuk feature lebih."}</span>
+              <span>{isEN ? "Free! Upgrade only for more features." : "Gratis! Upgrade hanya untuk fitur lebih."}</span>
             </div>
           </div>
 

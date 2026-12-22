@@ -152,7 +152,6 @@ export interface Translations {
     subdomainFeature: string;
     hostingFeature: string;
     typeMessage: string;
-    trustedBy: string;
     featureFreeCard: string;
     featureChatEasy: string;
     featureLiveInstant: string;
@@ -4342,7 +4341,7 @@ export const translations: Record<Locale, Translations> = {
       choosePlan: "Pilih {plan} ({cycle})",
       ctaBannerTitle: "Siap buat website bisnis Anda?",
       ctaBannerDesc:
-        "Mulai gratis sekarang. Tidak perlu kartu kredit — cukup chat singkat dengan AI dan website Anda siap.",
+        "Mulai gratis sekarang. Upgrade hanya untuk fitur lebih — cukup chat singkat dengan AI dan website Anda siap.",
       ctaBannerCta: "Mulai Gratis Sekarang",
       ctaBannerWhatsapp: "Konsultasi via WhatsApp",
       ctaBannerHelper: "Butuh custom design atau company profile?",
@@ -4458,8 +4457,7 @@ export const translations: Record<Locale, Translations> = {
       subdomainFeature: "Subdomain .webjoz.com",
       hostingFeature: "Hosting & SSL gratis",
       typeMessage: "Ketik pesan Anda...",
-      trustedBy: "Dipercaya oleh 1.000+ pemilik bisnis",
-      featureFreeCard: "Tanpa kartu kredit",
+      featureFreeCard: "Upgrade untuk fitur lebih",
       featureChatEasy: "Lebih cepat & mudah",
       featureLiveInstant: "Live dalam hitungan menit",
       heroReassurance:
@@ -9280,7 +9278,7 @@ export const translations: Record<Locale, Translations> = {
       choosePlan: "Choose {plan} ({cycle})",
       ctaBannerTitle: "Ready to build your business website?",
       ctaBannerDesc:
-        "Start for free now. No credit card needed — just a short chat with AI and your website is ready.",
+        "Start for free now. Upgrade only for more features — just a short chat with AI and your website is ready.",
       ctaBannerCta: "Start Free Now",
       ctaBannerWhatsapp: "Consult via WhatsApp",
       ctaBannerHelper: "Need custom design or company profile?",
@@ -9396,8 +9394,7 @@ export const translations: Record<Locale, Translations> = {
       subdomainFeature: "Subdomain .webjoz.com",
       hostingFeature: "Free Hosting & SSL",
       typeMessage: "Type your message...",
-      trustedBy: "Trusted by 1,000+ business owners",
-      featureFreeCard: "No credit card required",
+      featureFreeCard: "Upgrade for more features",
       featureChatEasy: "Faster & easier",
       featureLiveInstant: "Live in minutes",
       heroReassurance:

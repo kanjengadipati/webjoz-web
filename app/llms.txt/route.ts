@@ -34,7 +34,7 @@ Cocok untuk:
 
 ## Harga & Paket
 
-- [Paket & Harga](/dashboard/billing): Free tier tersedia tanpa kartu kredit. Paket Pro untuk custom domain, lebih banyak website, dan fitur lanjutan.
+- [Paket & Harga](/dashboard/billing): Free tier tersedia gratis; upgrade hanya untuk fitur lebih. Paket Pro untuk custom domain, lebih banyak website, dan fitur lanjutan.
 - [Upgrade](/dashboard/upgrade): Detail manfaat paket berbayar.
 
 ## Contoh Website yang Dibuat Webjoz

@@ -334,12 +334,6 @@ export default function LandingPageClient() {
               "price": "0",
               "priceCurrency": "IDR",
               "description": "Mulai gratis, upgrade kapan saja"
-            },
-            "aggregateRating": {
-              "@type": "AggregateRating",
-              "ratingValue": "4.8",
-              "ratingCount": "120",
-              "bestRating": "5"
             }
           }),
         }}
@@ -465,7 +459,7 @@ export default function LandingPageClient() {
                 <ShieldCheck className="size-3.5 sm:size-5 text-primary dark:text-white shrink-0 stroke-[1.75]" />
                 <div className="min-w-0">
                   <div className="text-[10px] sm:text-xs md:text-[13px] font-bold text-foreground dark:text-white leading-tight truncate">{t("landing.tryFree")}</div>
-                  <div className="text-[8.5px] sm:text-[10.5px] text-muted-foreground dark:text-white/50 leading-tight mt-0.5 truncate">{translations.landing.featureFreeCard || "Tanpa kartu kredit"}</div>
+                  <div className="text-[8.5px] sm:text-[10.5px] text-muted-foreground dark:text-white/50 leading-tight mt-0.5 truncate">{translations.landing.featureFreeCard || "Upgrade untuk fitur lebih"}</div>
                 </div>
               </div>
 
