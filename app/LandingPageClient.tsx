@@ -467,7 +467,7 @@ export default function LandingPageClient() {
                 <MessageCircle className="size-3.5 sm:size-5 text-primary dark:text-white shrink-0" />
                 <div className="min-w-0">
                   <div className="text-[10px] sm:text-xs md:text-[13px] font-bold text-foreground dark:text-white leading-tight truncate">
-                    <span className="sm:hidden">Chat AI</span>
+                    <span className="sm:hidden">{t("landing.chatNotForm")}</span>
                     <span className="hidden sm:inline">{t("landing.chatNotForm")}</span>
                   </div>
                   <div className="text-[8.5px] sm:text-[10.5px] text-muted-foreground dark:text-white/50 leading-tight mt-0.5 truncate">{translations.landing.featureChatEasy || "Lebih cepat & mudah"}</div>
@@ -479,11 +479,25 @@ export default function LandingPageClient() {
                 <div className="min-w-0">
                   <div className="text-[10px] sm:text-xs md:text-[13px] font-bold text-foreground dark:text-white leading-tight truncate">{t("landing.activeInMinutes")}</div>
                   <div className="text-[8.5px] sm:text-[10.5px] text-muted-foreground dark:text-white/50 leading-tight mt-0.5 truncate">
-                    <span className="sm:hidden">Hitungan menit</span>
+                    <span className="sm:hidden">{t("landing.activeInMinutes")}</span>
                     <span className="hidden sm:inline">{translations.landing.featureLiveInstant || "Live dalam hitungan menit"}</span>
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* Desktop-only Quick Start Entry Points */}
+            <div className="hidden md:flex items-center flex-wrap gap-2 pt-1 text-xs text-muted-foreground dark:text-white/60">
+              <span>{t("landing.quickStartLabel")}</span>
+              {LANDING_PURPOSES.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`/create?for=${p.id}`}
+                  className="inline-flex items-center gap-1 rounded-full border border-border/80 dark:border-white/15 bg-muted/40 dark:bg-white/[0.04] hover:bg-muted dark:hover:bg-white/10 px-3 py-1 font-medium text-foreground dark:text-white transition-colors"
+                >
+                  {p.copy[locale === "en" ? "en" : "id"].linkLabel}
+                </Link>
+              ))}
             </div>
           </div>
 
@@ -622,7 +636,7 @@ export default function LandingPageClient() {
                     href={locale === "en" ? "/en/online-store" : "/toko-online"}
                     className="inline-block text-sm font-semibold text-primary hover:underline underline-offset-4"
                   >
-                    {locale === "en" ? "See how the online store works" : "Lihat cara kerja toko online"} →
+                    {t("landing.seeOnlineStoreWorks", locale === "en" ? "See how the online store works" : "Lihat cara kerja toko online")} →
                   </Link>
                 </div>
               </div>
@@ -798,10 +812,10 @@ export default function LandingPageClient() {
             </div>
           </div>
           <nav
-            aria-label={locale === "en" ? "Solutions" : "Solusi"}
+            aria-label={t("landing.bottomNavSolutions", locale === "en" ? "Solutions" : "Solusi")}
             className="border-t border-border/40 dark:border-white/5 pt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground dark:text-slate-400"
           >
-            <span className="font-semibold text-foreground dark:text-white">{locale === "en" ? "Solutions" : "Solusi"}</span>
+            <span className="font-semibold text-foreground dark:text-white">{t("landing.bottomNavSolutions", locale === "en" ? "Solutions" : "Solusi")}</span>
             {LANDING_PURPOSES.map((p) => (
               <Link
                 key={p.id}
@@ -838,7 +852,7 @@ export default function LandingPageClient() {
         onCenterPress={() => { setSolutionsOpen(false); setDialOpen((v) => !v); }}
         items={[
           { id: "home", href: "/", icon: Home, label: t("landing.bottomNavHome"), active: true },
-          { id: "solutions", icon: Layers, label: locale === "en" ? "Solutions" : "Solusi", onClick: () => { setDialOpen(false); setSolutionsOpen(true); } },
+          { id: "solutions", icon: Layers, label: t("landing.bottomNavSolutions", locale === "en" ? "Solutions" : "Solusi"), onClick: () => { setDialOpen(false); setSolutionsOpen(true); } },
           { id: "pricing", href: "#pricing", icon: Tag, label: t("landing.bottomNavPricing") },
           { id: "account", href: isLoggedIn ? "/dashboard" : "/login", icon: UserCircle, label: t("landing.bottomNavAccount") },
         ]}

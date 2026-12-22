@@ -8,6 +8,7 @@ export interface Translations {
     ctaPrimary: string;
     ctaFloating: string;
     tryFree: string;
+    quickStartLabel: string;
     chatNotForm: string;
     activeInMinutes: string;
     howItWorksTitle: string;
@@ -4268,6 +4269,7 @@ export const translations: Record<Locale, Translations> = {
       ctaPrimary: "Buat Website Sekarang",
       ctaFloating: "Buat Website Sekarang",
       tryFree: "100% Gratis",
+      quickStartLabel: "Mulai cepat:",
       chatNotForm: "Chat AI, bukan form",
       activeInMinutes: "Langsung Jadi",
       howItWorksTitle:
@@ -9213,6 +9215,7 @@ export const translations: Record<Locale, Translations> = {
       ctaPrimary: "Create Website Now",
       ctaFloating: "Create Website Now",
       tryFree: "100% Free",
+      quickStartLabel: "Quick start:",
       chatNotForm: "AI Chat, not forms",
       activeInMinutes: "Live in Minutes",
       howItWorksTitle:
