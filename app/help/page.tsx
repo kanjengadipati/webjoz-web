@@ -62,24 +62,24 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       illustration: "ai-create",
       steps: [
         {
-          title: "Buka Menu Buat Website",
-          desc: "Dari dashboard, klik tombol '+ Website Baru' untuk membuka asisten pembuat website.",
+          title: "Buka Asisten Pembuat Website",
+          desc: "Klik tombol 'Buat Website' di dashboard (atau pilih jenis website di halaman utama) untuk membuka wizard AI.",
         },
         {
-          title: "Isi Identitas Bisnis",
-          desc: "Tuliskan nama usaha dan pilih bidang bisnismu (Kuliner, Jasa, Toko Produk, dll).",
+          title: "Isi Nama & Pilih Kategori",
+          desc: "Tuliskan nama usaha atau nama Anda, lalu pilih bidang/kategori yang sesuai (atau masuk lewat pintasan jenis website).",
         },
         {
           title: "Tuliskan Deskripsi Singkat",
-          desc: "Tuliskan 1-2 kalimat ringkas mengenai produk atau layananmu, atau gunakan saran cepat dari AI.",
+          desc: "Tuliskan 1-2 kalimat ringkas mengenai produk atau layananmu, atau klik contoh deskripsi yang disediakan.",
         },
         {
-          title: "Pilih Desain & Selesai",
-          desc: "Pilih gaya visual yang diinginkan dan klik 'Buat Sekarang'. Website langsung siap dalam beberapa detik.",
+          title: "Pilih Bahasa, Gaya & Lanjut Edit",
+          desc: "Pilih bahasa situs (Indonesia atau Inggris) dan gaya visual, lalu klik 'Edit & Publikasikan' untuk masuk ke editor.",
         },
       ],
-      tip: "Deskripsi yang spesifik menghasilkan struktur teks dan visual yang lebih relevan dengan bisnismu.",
-      actionUrl: "/dashboard",
+      tip: "Deskripsi yang spesifik menghasilkan teks dan visual yang lebih relevan. Satu situs memakai satu bahasa yang dipilih saat pembuatan (Indonesia atau Inggris).",
+      actionUrl: "/create",
       actionLabel: "Mulai Buat Website",
       tags: ["bikin website", "ai", "wizard", "mulai", "daftar", "langkah pertama", "buat"],
     },
@@ -94,7 +94,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       steps: [
         {
           title: "Buka Editor Website",
-          desc: "Di daftar website pada dashboard, klik 'Buka Editor' pada website yang ingin diubah.",
+          desc: "Di menu 'Website Saya' pada dashboard, klik kartu website yang ingin diubah untuk membuka editor.",
         },
         {
           title: "Klik Teks untuk Mengetik",
@@ -106,11 +106,11 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
         {
           title: "Gunakan Tombol Undo",
-          desc: "Gunakan tombol panah 'Kembalikan' (Undo) di bagian atas bilah navigasi jika ingin membatalkan perubahan.",
+          desc: "Gunakan tombol 'Undo' di bilah atas editor jika ingin membatalkan perubahan.",
         },
       ],
       tip: "Perubahan teks tersimpan otomatis di editor saat kamu selesai mengetik.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Buka Editor",
       tags: ["edit teks", "ganti foto", "inline edit", "ubah tulisan", "undo", "editor"],
     },
@@ -149,7 +149,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Pengaturan warna dan font di tab Desain berlaku konsisten di seluruh bagian website secara otomatis. Gunakan Undo/Reset untuk membatalkan perubahan tema.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Atur Desain Toko",
       tags: ["warna", "font", "desain", "huruf", "ikon", "checklist", "dark mode", "mode gelap", "brand style"],
     },
@@ -180,7 +180,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Gunakan toggle 'Stok Habis' untuk menonaktifkan pemesanan saat persediaan produk sedang kosong.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Kelola Produk",
       tags: ["katalog", "menu", "tambah produk", "harga", "promo", "best seller", "stok", "diskon"],
     },
@@ -211,7 +211,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Gunakan WhatsApp Business untuk menyiapkan pesan sambutan otomatis bagi pelanggan baru.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Cek Pengaturan Kontak",
       tags: ["whatsapp", "pesanan", "order", "keranjang belanja", "cart", "checkout", "jualan"],
     },
@@ -234,7 +234,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
         {
           title: "Hubungkan Domain Sendiri",
-          desc: "Buka menu 'Domain' di dashboard untuk menambahkan domain yang telah kamu beli (contoh: tokoku.com).",
+          desc: "Buka menu 'Custom Domain' di dashboard untuk menambahkan domain yang telah kamu beli (contoh: tokoku.com).",
         },
         {
           title: "Atur DNS CNAME",
@@ -242,7 +242,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Setiap alamat website di Webjoz sudah terproteksi sertifikat keamanan SSL gratis secara otomatis.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Publikasikan Website",
       tags: ["publish", "publikasikan", "domain", "alamat website", "custom domain", "online", "live"],
     },
@@ -257,7 +257,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       steps: [
         {
           title: "Buka Pengaturan SEO",
-          desc: "Di bilah navigasi editor website atau dashboard, klik menu 'SEO'.",
+          desc: "Buka pengaturan SEO pada website yang dipilih di editor.",
         },
         {
           title: "Gunakan 'Generate dengan AI'",
@@ -273,7 +273,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Meta Description yang ringkas dan persuasif (140-155 karakter) meningkatkan kemungkinan link websitemu diklik di hasil pencarian Google.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Buka Pengaturan SEO",
       tags: ["seo", "google", "meta title", "meta description", "keywords", "ranking", "favicon", "pencarian"],
     },
@@ -288,7 +288,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       steps: [
         {
           title: "Buka Menu Integrasi",
-          desc: "Dari dashboard situs atau editor, pilih tab 'Integrasi'.",
+          desc: "Buka halaman 'Integrasi' pada website yang dipilih dari editor.",
         },
         {
           title: "Masukkan ID Google Analytics 4",
@@ -304,8 +304,8 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Data pengunjung mulai terekam di Google Analytics dan Meta Events Manager dalam beberapa jam setelah disimpan.",
-      actionUrl: "/dashboard",
-      actionLabel: "Buka Tab Integrasi",
+      actionUrl: "/dashboard/sites",
+      actionLabel: "Buka Integrasi",
       tags: ["analytics", "pixel", "facebook ads", "google analytics", "ga4", "tracking", "meta pixel", "iklan"],
     },
     {
@@ -335,7 +335,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Artikel blog membantu meningkatkan SEO organik. Targetkan kata kunci yang relevan di setiap artikel agar mudah ditemukan di Google.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Buka Blog Manager",
       tags: ["blog", "artikel", "konten", "ai generate", "seo blog", "tulisan"],
     },
@@ -350,7 +350,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       steps: [
         {
           title: "Buka Menu Leads",
-          desc: "Dari sidebar dashboard, klik 'Leads' untuk melihat semua pesan yang masuk dari pengunjung website.",
+          desc: "Dari sidebar dashboard, klik 'Customer Leads' untuk melihat semua pesan yang masuk dari pengunjung website.",
         },
         {
           title: "Lihat Detail Pesan",
@@ -397,7 +397,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Testimoni dengan foto dan nama lengkap lebih dipercaya. Minta pelanggan mengisi form sesaat setelah transaksi selesai.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Kelola Testimoni",
       tags: ["testimoni", "review", "ulasan", "rating", "bintang", "pelanggan", "kepercayaan"],
     },
@@ -411,8 +411,8 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       illustration: "analytics-dashboard",
       steps: [
         {
-          title: "Buka Menu Analytics",
-          desc: "Dari sidebar dashboard, klik 'Analytics' untuk melihat ringkasan performa semua website.",
+          title: "Buka Menu Web Statistik",
+          desc: "Dari sidebar dashboard, klik 'Web Statistik' untuk melihat ringkasan performa semua website.",
         },
         {
           title: "Filter Periode & Website",
@@ -429,7 +429,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       ],
       tip: "Bandingkan performa 30 hari ini vs periode sebelumnya untuk mengukur dampak konten atau promosi yang kamu jalankan.",
       actionUrl: "/dashboard/analytics",
-      actionLabel: "Buka Analytics",
+      actionLabel: "Buka Web Statistik",
       tags: ["analytics", "trafik", "pengunjung", "statistik", "pageview", "performa", "laporan"],
     },
     {
@@ -442,8 +442,8 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       illustration: "orders-tracker",
       steps: [
         {
-          title: "Buka Menu Orders",
-          desc: "Dari sidebar dashboard, klik 'Orders' untuk melihat semua pesanan WhatsApp yang masuk.",
+          title: "Buka Menu Pesanan",
+          desc: "Dari sidebar dashboard, klik 'Pesanan' untuk melihat semua pesanan WhatsApp yang masuk.",
         },
         {
           title: "Lihat Detail Pesanan",
@@ -478,7 +478,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
         {
           title: "Masukkan Email & Peran",
-          desc: "Ketik email kolega di kolom undangan. Pilih peran: 'Editor' (bisa edit website) atau 'Admin' (akses penuh termasuk billing).",
+          desc: "Ketik email kolega di kolom undangan. Pilih peran: 'Editor' (bisa mengedit website) atau 'Viewer' (hanya melihat).",
         },
         {
           title: "Kirim Undangan",
@@ -489,10 +489,10 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
           desc: "Anggota yang sudah bergabung tampil di daftar. Kamu bisa mengubah peran atau mencabut akses kapan saja.",
         },
       ],
-      tip: "Fitur Tim tersedia untuk paket Pro. Anggota dengan peran Editor tidak dapat mengakses halaman Billing & Upgrade.",
+      tip: "Anggota yang diundang mendapat peran Editor atau Viewer; billing dan pengaturan penuh tetap dikelola pemilik akun.",
       actionUrl: "/dashboard/team",
       actionLabel: "Kelola Tim",
-      tags: ["tim", "team", "undang", "kolaborasi", "editor", "admin", "anggota"],
+      tags: ["tim", "team", "undang", "kolaborasi", "editor", "viewer", "anggota"],
     },
     {
       id: "usage-quota",
@@ -505,11 +505,11 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       steps: [
         {
           title: "Buka Halaman Penggunaan",
-          desc: "Dari sidebar atau menu akun, klik 'Penggunaan' untuk melihat ringkasan kuota paket aktif.",
+          desc: "Dari sidebar atau menu akun, klik 'Pemakaian' untuk melihat ringkasan kuota paket aktif.",
         },
         {
           title: "Pantau Kuota AI Generate",
-          desc: "Lihat berapa kali kamu sudah menggunakan fitur 'Buat Website AI' dari total kuota yang tersedia di paketmu.",
+          desc: "Lihat berapa kali kamu sudah menggunakan 'AI Generate' dari total kuota yang tersedia di paketmu.",
         },
         {
           title: "Cek Batas Jumlah Website",
@@ -522,7 +522,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       ],
       tip: "Kuota AI generate direset setiap bulan pada tanggal yang sama dengan tanggal berlangganan pertamamu.",
       actionUrl: "/dashboard/usage",
-      actionLabel: "Lihat Penggunaan",
+      actionLabel: "Lihat Pemakaian",
       tags: ["kuota", "usage", "ai generate", "batas", "paket", "upgrade", "limit"],
     },
     {
@@ -568,24 +568,24 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       illustration: "ai-create",
       steps: [
         {
-          title: "Open Site Creation Assistant",
-          desc: "From the dashboard, click '+ New Website' to launch the automated creation wizard.",
+          title: "Open the AI Website Wizard",
+          desc: "Click 'Create Website' in the dashboard (or choose a website type on the landing page) to open the wizard.",
         },
         {
-          title: "Enter Business Identity",
-          desc: "Type your brand name and select your industry (Culinary, Services, Retail Store, etc.).",
+          title: "Enter Your Name & Category",
+          desc: "Type your business or personal name, then pick the matching category (or use a website-type shortcut).",
         },
         {
           title: "Provide a Brief Description",
-          desc: "Write 1-2 short sentences about your offering, or select one of the AI prompt suggestions.",
+          desc: "Write 1-2 short sentences about your offering, or click one of the example description templates.",
         },
         {
-          title: "Choose Style & Launch",
-          desc: "Select your preferred visual style and click 'Create Now'. Your site is ready in seconds.",
+          title: "Pick Language, Style & Continue",
+          desc: "Choose your site language (Indonesian or English) and visual style, then click 'Edit & Publish' to open the editor.",
         },
       ],
-      tip: "Specific details about your business strengths result in more accurate and tailored copy.",
-      actionUrl: "/dashboard",
+      tip: "Specific details about your business result in more tailored copy. Each site uses one language chosen at creation (Indonesian or English).",
+      actionUrl: "/create",
       actionLabel: "Start Creating",
       tags: ["create website", "ai", "wizard", "start", "register", "first step"],
     },
@@ -600,7 +600,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       steps: [
         {
           title: "Open the Website Editor",
-          desc: "From your sites list on the dashboard, click 'Open Editor' for the target website.",
+          desc: "In 'My Websites' on the dashboard, click the card of the website you want to edit.",
         },
         {
           title: "Click Any Text to Type",
@@ -616,7 +616,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Your text modifications are saved automatically in real-time.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Open Editor",
       tags: ["edit text", "change photo", "inline edit", "undo", "editor"],
     },
@@ -655,7 +655,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Typography and color settings in the Design tab apply universally across all sections. Use Undo/Reset to revert theme changes.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Customize Design",
       tags: ["colors", "fonts", "design", "typography", "icons", "checklist", "dark mode", "brand style"],
     },
@@ -686,7 +686,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Toggle 'Out of Stock' to disable ordering when item inventory is depleted.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Manage Catalog",
       tags: ["catalog", "menu", "add product", "pricing", "promo", "best seller", "stock", "discount"],
     },
@@ -717,7 +717,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Pair with WhatsApp Business to set automatic greeting replies for website leads.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Check Contact Settings",
       tags: ["whatsapp", "orders", "shopping cart", "cart", "checkout", "sales"],
     },
@@ -748,7 +748,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "All domains on Webjoz come with automated, free lifetime SSL encryption.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Publish Website",
       tags: ["publish", "domain", "custom domain", "live", "address", "dns"],
     },
@@ -767,7 +767,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
         {
           title: "Use 'Generate with AI'",
-          desc: "Click 'Generate dengan AI' next to Meta Title and Meta Description to create search-optimized copy automatically.",
+          desc: "Use the AI generate button next to Meta Title and Meta Description to create search-optimized copy automatically.",
         },
         {
           title: "Add Target Keywords",
@@ -775,11 +775,11 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
         {
           title: "Save Changes",
-          desc: "Click 'Simpan' to apply. Search engines will read these metadata tags when indexing your site.",
+          desc: "Click 'Save' to apply. Search engines will read these metadata tags when indexing your site.",
         },
       ],
       tip: "Keep Meta Descriptions between 140-155 characters for optimal display on Google search result cards.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Open SEO Settings",
       tags: ["seo", "google", "meta title", "meta description", "keywords", "ranking", "favicon", "search"],
     },
@@ -806,11 +806,11 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
         {
           title: "Click Save",
-          desc: "Click 'Simpan'. Tracking scripts will immediately activate across all pages of your website.",
+          desc: "Click 'Save'. Tracking scripts will immediately activate across all pages of your website.",
         },
       ],
       tip: "Traffic metrics will start populating in your Google Analytics and Meta Events Manager dashboards within a few hours.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Open Integrations",
       tags: ["analytics", "pixel", "facebook ads", "google analytics", "ga4", "tracking", "meta pixel", "ads"],
     },
@@ -841,7 +841,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Blog articles improve organic SEO. Target relevant keywords in each post to increase Google discoverability.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Open Blog Manager",
       tags: ["blog", "articles", "content", "ai generate", "seo blog", "writing"],
     },
@@ -856,7 +856,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       steps: [
         {
           title: "Open the Leads Menu",
-          desc: "From the dashboard sidebar, click 'Leads' to view all incoming messages from website visitors.",
+          desc: "From the dashboard sidebar, click 'Customer Leads' to view all incoming messages from website visitors.",
         },
         {
           title: "View Lead Details",
@@ -887,7 +887,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       steps: [
         {
           title: "Open the Testimonials Tab",
-          desc: "In the site editor, click the 'Testimoni' tab to manage customer reviews.",
+          desc: "In the site editor, open the 'Testimonials' section to manage customer reviews.",
         },
         {
           title: "Share the Submission Link",
@@ -903,7 +903,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
       ],
       tip: "Testimonials with a full name and role tend to build more trust. Request reviews right after a successful transaction.",
-      actionUrl: "/dashboard",
+      actionUrl: "/dashboard/sites",
       actionLabel: "Manage Testimonials",
       tags: ["testimonials", "reviews", "ratings", "stars", "customer trust", "social proof"],
     },
@@ -917,8 +917,8 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
       illustration: "analytics-dashboard",
       steps: [
         {
-          title: "Open Analytics",
-          desc: "From the dashboard sidebar, click 'Analytics' to view performance summaries across all your websites.",
+          title: "Open Web Statistics",
+          desc: "From the dashboard sidebar, click 'Web Statistics' to view performance summaries across all your websites.",
         },
         {
           title: "Filter by Period & Website",
@@ -984,7 +984,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
         {
           title: "Enter Email & Role",
-          desc: "Type your colleague's email. Select a role: 'Editor' (can edit websites) or 'Admin' (full access including billing).",
+          desc: "Type your colleague's email. Select a role: 'Editor' (can edit websites) or 'Viewer' (view-only access).",
         },
         {
           title: "Send Invitation",
@@ -995,10 +995,10 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
           desc: "Joined members appear in the list. You can change roles or revoke access at any time.",
         },
       ],
-      tip: "Team features are available on the Pro plan. Editor-role members cannot access the Billing & Upgrade section.",
+      tip: "Invited members receive Editor or Viewer access; billing and full account settings remain with the owner.",
       actionUrl: "/dashboard/team",
       actionLabel: "Manage Team",
-      tags: ["team", "invite", "collaboration", "editor", "admin", "members"],
+      tags: ["team", "invite", "collaboration", "editor", "viewer", "members"],
     },
     {
       id: "usage-quota",
@@ -1015,7 +1015,7 @@ const GUIDES_DATA: Record<"id" | "en", GuideItem[]> = {
         },
         {
           title: "Check AI Generate Quota",
-          desc: "See how many times you've used 'AI Create Website' from your plan's total quota.",
+          desc: "See how many AI generations you've used from your plan's total quota.",
         },
         {
           title: "Check Website Slot Usage",
@@ -1079,7 +1079,7 @@ const FAQ_DATA: Record<"id" | "en", FAQCategory[]> = {
         },
         {
           q: "Bagaimana cara membuat website pertama?",
-          a: 'Klik "+ Website Baru" di dashboard, ikuti wizard percakapan untuk memasukkan detail bisnis, lalu pilih template yang sesuai.',
+          a: "Klik 'Buat Website' di dashboard, lalu ikuti wizard percakapan: masukkan nama, deskripsi bisnis, pilih bahasa situs dan gaya visual, kemudian klik 'Edit & Publikasikan'.",
         },
         {
           q: "Apakah saya perlu bisa coding?",
@@ -1097,7 +1097,7 @@ const FAQ_DATA: Record<"id" | "en", FAQCategory[]> = {
       items: [
         {
           q: "Fitur apa saja yang tersedia di Webjoz?",
-          a: "AI website generator, custom domain, inline editor, katalog & menu produk, keranjang belanja WhatsApp, form kontak, dan analitik performa.",
+          a: "AI website generator, editor visual inline, katalog & menu produk, keranjang belanja WhatsApp, blog & testimoni, form kontak & Customer Leads, Pesanan, Web Statistik, SEO, Google Analytics/Meta Pixel, tim, dan Custom Domain.",
         },
         {
           q: "Bisakah saya menggunakan domain sendiri?",
@@ -1106,6 +1106,14 @@ const FAQ_DATA: Record<"id" | "en", FAQCategory[]> = {
         {
           q: "Apakah website sudah SEO-friendly?",
           a: "Ya. Setiap halaman otomatis dilengkapi struktur meta tag, sitemap XML, dan markup responsif untuk mesin pencari.",
+        },
+        {
+          q: "Apakah website bisa dua bahasa?",
+          a: "Satu website memakai satu bahasa yang dipilih saat pembuatan (Bahasa Indonesia atau Inggris). Pengunjung tidak mendapat tombol ganti bahasa di situs; pengalih ID/EN di aplikasi hanya mengubah tampilan dashboard dan halaman Webjoz.",
+        },
+        {
+          q: "Apakah Webjoz berbayar?",
+          a: "Gratis untuk mulai membuat website. Upgrade hanya untuk fitur lebih, seperti custom domain, lebih banyak website, dan fitur lanjutan.",
         },
       ],
     },
@@ -1149,7 +1157,7 @@ const FAQ_DATA: Record<"id" | "en", FAQCategory[]> = {
         },
         {
           q: "How do I create my first website?",
-          a: "Click '+ New Website' in the dashboard, provide your business details in the wizard, and select your preferred template.",
+          a: "Click 'Create Website' in the dashboard, then follow the conversational wizard: enter your name and description, choose your site language and visual style, and click 'Edit & Publish'.",
         },
         {
           q: "Do I need technical skills?",
@@ -1163,11 +1171,19 @@ const FAQ_DATA: Record<"id" | "en", FAQCategory[]> = {
       items: [
         {
           q: "What features are included?",
-          a: "AI website generation, custom domain support, inline visual editing, product catalogs, WhatsApp shopping carts, and analytics.",
+          a: "AI website generation, inline visual editing, product catalogs, WhatsApp shopping carts, blog & testimonials, contact forms & Customer Leads, order tracking, web statistics, SEO, Google Analytics/Meta Pixel, team collaboration, and custom domain support.",
         },
         {
           q: "Can I connect my own domain?",
-          a: "Yes. Connect any custom domain (.com, .id, etc.) easily via the Domain settings in the dashboard.",
+          a: "Yes. Connect any custom domain (.com, .id, etc.) easily via 'Custom Domain' in the dashboard.",
+        },
+        {
+          q: "Can one website be bilingual?",
+          a: "Each site uses a single language chosen at creation (Indonesian or English). Visitors do not get a language switcher on the site; the ID/EN toggle in the app only changes the Webjoz dashboard and marketing UI.",
+        },
+        {
+          q: "Is Webjoz free?",
+          a: "Free to start building your website. Upgrade only for more features, such as a custom domain, more websites, and advanced features.",
         },
       ],
     },
