@@ -7,13 +7,15 @@ export function landingMetadata(purposeId: string, lang: LandingLang): Metadata 
   const p = landingPurpose(purposeId);
   const c = p.copy[lang];
   const url = siteUrl(p.path[lang]);
-  const ogImagePath =
+  const og =
     purposeId === "store"
-      ? "/og-store.jpg"
+      ? { path: `/og-store-${lang}.jpg`, width: 1200, height: 630 }
       : purposeId === "portfolio"
-        ? "/og-portfolio.jpg"
-        : "/og-id.jpg";
-  const ogImageUrl = siteUrl(ogImagePath);
+        ? { path: `/og-portfolio-${lang}.jpg`, width: 1200, height: 630 }
+        : purposeId === "company"
+          ? { path: `/og-company-${lang}.jpg`, width: 1024, height: 538 }
+          : { path: "/og-id.jpg", width: 1024, height: 576 };
+  const ogImageUrl = siteUrl(og.path);
   return {
     title: c.title,
     description: c.description,
@@ -27,7 +29,7 @@ export function landingMetadata(purposeId: string, lang: LandingLang): Metadata 
       description: c.description,
       url,
       siteName: "Webjoz",
-      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: c.title }],
+      images: [{ url: ogImageUrl, width: og.width, height: og.height, alt: c.title }],
       locale: lang === "en" ? "en_US" : "id_ID",
       alternateLocale: [lang === "en" ? "id_ID" : "en_US"],
       type: "website",
