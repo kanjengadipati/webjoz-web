@@ -3754,6 +3754,10 @@ export interface Translations {
       purposeInstitution: string;
       purposeOther: string;
       businessKindPrompt: string;
+      changeChoice: string;
+      allBidang: string;
+      descriptionHint: string;
+      skipMessage: string;
       businessKindUnsure: string;
       businessKindRetailPhysical: string;
       archetypeChip: {
@@ -8487,6 +8491,10 @@ export const translations: Record<Locale, Translations> = {
         purposeInstitution: "Instansi",
         purposeOther: "Lainnya",
         businessKindPrompt: "Usaha seperti apa yang Anda jalankan?",
+        changeChoice: "Ubah",
+        allBidang: "Lihat semua bidang →",
+        descriptionHint: "Tak perlu lengkap — nanti AI bantu rapikan.",
+        skipMessage: "Lewati deskripsi",
         businessKindUnsure: "Belum yakin",
         businessKindRetailPhysical: "Toko Retail",
         archetypeChip: {
@@ -13406,6 +13414,10 @@ export const translations: Record<Locale, Translations> = {
         purposeInstitution: "Institution",
         purposeOther: "Other",
         businessKindPrompt: "What kind of business do you run?",
+        changeChoice: "Change",
+        allBidang: "See all categories →",
+        descriptionHint: "No need to be perfect — AI will tidy it up.",
+        skipMessage: "Skip description",
         businessKindUnsure: "Not sure yet",
         businessKindRetailPhysical: "Physical Store",
         archetypeChip: {

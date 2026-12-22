@@ -5,6 +5,7 @@ import { Loader2, Square, Mic, ArrowRight, FileText } from "lucide-react";
 import { AudioWaveform } from "../audio-waveform";
 import { MicOnboardingHint } from "../mic-onboarding-hint";
 import { getDynamicDescriptionPlaceholder } from "../helpers";
+import { WIZARD_PRESETS, type WizardPresetId } from "../presets";
 import type { PortfolioGoal, SitePurpose } from "../types";
 import { WIZARD_MAX_DESCRIPTION, WIZARD_MAX_NAME, WIZARD_MAX_SHORT_TEXT } from "../types";
 
@@ -34,6 +35,8 @@ interface WizardChatInputProps {
     portfolioGoal?: PortfolioGoal;
     archetypeHint?: string;
     onlineOnly?: boolean | null;
+    /** Entry-point preset from /create?for=… (drives name placeholder examples). */
+    entryPreset?: WizardPresetId | null;
     messages: { widget?: string }[];
   };
   isKeyboardOpen: boolean;
@@ -59,8 +62,14 @@ export function WizardChatInput({
   const [placeholderIndex, setPlaceholderIndex] = React.useState(0);
 
   const rawVariants = t("dashboard.wizard.inputPlaceholderNameVariants") as unknown;
+  // Entry-point presets (/create?for=…) show examples that match the purpose.
+  const presetNameVariants = chat.entryPreset
+    ? WIZARD_PRESETS[chat.entryPreset].namePlaceholders[locale === "en" ? "en" : "id"]
+    : null;
   const namePlaceholderVariants: string[] =
-    Array.isArray(rawVariants) && rawVariants.length > 0
+    presetNameVariants && presetNameVariants.length > 0
+      ? [...presetNameVariants]
+      : Array.isArray(rawVariants) && rawVariants.length > 0
       ? (rawVariants as string[])
       : locale === "en"
       ? [

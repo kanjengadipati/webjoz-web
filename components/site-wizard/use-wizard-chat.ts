@@ -49,7 +49,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const prefill = prefillInput
     ? sanitizeClassificationPair(prefillInput.businessType, prefillInput.businessSubType)
     : prefillInput;
-  const initialMessageText = t("dashboard.wizard.initialMessage", INITIAL_MESSAGE);
+  const entryPresetDef = prefillInput?.preset ? WIZARD_PRESETS[prefillInput.preset] : null;
+  const initialMessageText = entryPresetDef
+    ? entryPresetDef.opening[locale === "en" ? "en" : "id"]
+    : t("dashboard.wizard.initialMessage", INITIAL_MESSAGE);
   const initialMessageWords = useMemo(() => initialMessageText.split(" "), [initialMessageText]);
   const nameAckVariants = (t("dashboard.wizard.nameAckVariants") as unknown as string[]) || NAME_ACK_VARIANTS;
   const nameConfirmVariants = (t("dashboard.wizard.nameConfirmVariants") as unknown as string[]) || NAME_CONFIRM_VARIANTS;
@@ -2442,6 +2445,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   };
 
   return {
+    entryPreset: prefillInput?.preset ?? null,
     // State
     chatStage,
     setChatStage,
