@@ -479,7 +479,7 @@ export default function LandingPageClient() {
                 <div className="min-w-0">
                   <div className="text-[10px] sm:text-xs md:text-[13px] font-bold text-foreground dark:text-white leading-tight truncate">{t("landing.activeInMinutes")}</div>
                   <div className="text-[8.5px] sm:text-[10.5px] text-muted-foreground dark:text-white/50 leading-tight mt-0.5 truncate">
-                    <span className="sm:hidden">{t("landing.activeInMinutes")}</span>
+                    <span className="sm:hidden">{t("landing.activeInMinutesShort", locale === "en" ? "Live in minutes" : "Hitungan menit")}</span>
                     <span className="hidden sm:inline">{translations.landing.featureLiveInstant || "Live dalam hitungan menit"}</span>
                   </div>
                 </div>

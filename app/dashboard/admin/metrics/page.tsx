@@ -125,6 +125,8 @@ export default function AdminMetricsPage() {
       if (statusFilter !== "all") logsParams.set("status", statusFilter);
       if (sourceFilter !== "all") logsParams.set("source", sourceFilter);
       if (providerFilter !== "all") logsParams.set("provider", providerFilter);
+      // Default API menyembunyikan preview; halaman ini menampilkan keduanya (badge preview/saved).
+      logsParams.set("hide_preview", "false");
 
       const [summaryRes, liveRes, trendRes, logsRes] = await Promise.all([
         request<SummaryMetrics>("/admin/metrics/ai-generation", {}, token),
