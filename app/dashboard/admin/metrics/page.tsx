@@ -99,7 +99,7 @@ export default function AdminMetricsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [providerFilter, setProviderFilter] = useState("all");
-  const [hidePreview, setHidePreview] = useState(true);
+  const [hidePreview, setHidePreview] = useState(false);
   const [activeRequests, setActiveRequests] = useState(0);
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [detailTab, setDetailTab] = useState<"variants" | "sources">("variants");
@@ -411,29 +411,26 @@ export default function AdminMetricsPage() {
                       </Button>
                     ))}
                   </div>
-                  <CustomSelect
-                    value={providerFilter}
-                    onChange={setProviderFilter}
-                    options={[
-                      { value: "all", label: "Provider: All" },
-                      { value: "groq", label: "Groq" },
-                      { value: "gemini", label: "Gemini" },
-                      { value: "openrouter", label: "OpenRouter" },
-                      { value: "openai", label: "OpenAI" },
-                      { value: "mock", label: "Mock" },
-                    ]}
-                    size="sm"
-                  />
-                  {hasActiveFilters && (
-                    <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={resetFilters}>
-                      <FilterX className="size-3.5" />
-                      Clear
-                    </Button>
-                  )}
+                  <div className="w-auto min-w-[145px]">
+                    <CustomSelect
+                      value={providerFilter}
+                      onChange={setProviderFilter}
+                      options={[
+                        { value: "all", label: "Provider: All" },
+                        { value: "groq", label: "Groq" },
+                        { value: "gemini", label: "Gemini" },
+                        { value: "openrouter", label: "OpenRouter" },
+                        { value: "openai", label: "OpenAI" },
+                        { value: "mock", label: "Mock" },
+                      ]}
+                      size="sm"
+                    />
+                  </div>
                   {/* Toggle hide preview */}
                   <button
+                    type="button"
                     onClick={() => setHidePreview((v) => !v)}
-                    className={`h-7 inline-flex items-center gap-1.5 px-2.5 rounded-md text-xs font-medium border transition-colors ${
+                    className={`h-7 inline-flex items-center gap-1.5 px-2.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
                       hidePreview
                         ? "bg-primary/10 border-primary/30 text-primary"
                         : "bg-muted/50 border-border text-muted-foreground hover:text-foreground"
@@ -442,6 +439,12 @@ export default function AdminMetricsPage() {
                     <Eye className="size-3.5" />
                     {hidePreview ? "Hanya saved" : "Termasuk preview"}
                   </button>
+                  {hasActiveFilters && (
+                    <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={resetFilters}>
+                      <FilterX className="size-3.5" />
+                      Clear
+                    </Button>
+                  )}
                 </div>
               </CardHeader>
               <CardContent className="p-0 pt-4 w-full min-w-0 max-w-full overflow-hidden">
