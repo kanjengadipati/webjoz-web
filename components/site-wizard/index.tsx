@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable react-hooks/refs */
 
+import { hideEmptySections } from "@/lib/section-status";
 import { WIZARD_PRESETS } from "./presets";
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import Link from "next/link";
@@ -501,14 +502,15 @@ export function SiteWizard({
         if (enrichedContent.seo) enrichedContent.seo.favicon_url = chat.brandLogoUrl;
       }
 
+      // Section opsional yang tetap kosong disembunyikan, bukan tampil sebagai blok kosong.
       const mergedPreview: PreviewData = {
         content: enrichedContent,
-        design_token: finalToken,
+        design_token: hideEmptySections(finalToken, enrichedContent),
         template_id: templateId,
       };
 
       // Riwayat menyimpan versi MENTAH supaya Reset dan resume punya dasar yang bersih.
-      const historyEntry: PreviewData = { ...mergedPreview, design_token: rawToken };
+      const historyEntry: PreviewData = { ...mergedPreview, design_token: hideEmptySections(rawToken, enrichedContent) };
 
       preview.setPreviewHistory((prev) => {
         const base = prev.slice(0, preview.historyIndexRef.current + 1);

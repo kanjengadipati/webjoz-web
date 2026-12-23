@@ -42,3 +42,20 @@ export function addToPlan(order: string[], key: string): string[] {
   next.splice(at, 0, key);
   return next;
 }
+
+/**
+ * Token dengan section opsional yang kosong (dan ada di rencana) disembunyikan.
+ * Dipakai setelah generate, supaya keputusan itu ikut tersimpan bersama situs.
+ */
+export function hideEmptySections<T extends DT>(dt: T, content: any): T {
+  const order = dt?.layout?.section_order;
+  const hidden = dt?.layout?.hidden_sections ?? [];
+  const add = AUTO_HIDEABLE_SECTIONS.filter(
+    (key) =>
+      !hidden.includes(key) &&
+      (Array.isArray(order) ? order.includes(key) : !!content?.[key]) &&
+      isSectionEmpty(content, key),
+  );
+  if (!add.length) return dt;
+  return { ...dt, layout: { ...dt?.layout, hidden_sections: [...hidden, ...add] } } as T;
+}

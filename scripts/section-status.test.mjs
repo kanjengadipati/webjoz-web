@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getSectionStatus, isSectionEmpty, addToPlan } from "../lib/section-status.ts";
+import { getSectionStatus, isSectionEmpty, addToPlan, hideEmptySections } from "../lib/section-status.ts";
 
 const dt = (order, hidden = []) => ({ layout: { section_order: order, hidden_sections: hidden } });
 const order = ["hero", "about", "benefits", "faq", "cta", "contact"];
@@ -44,4 +44,11 @@ test("addToPlan: sebelum cta; fallback contact; fallback akhir; tidak menggandak
   assert.deepEqual(addToPlan(["hero", "about"], "pricing"), ["hero", "about", "pricing"]);
   assert.deepEqual(addToPlan(order, "faq"), order);
   const copy = order.slice(); addToPlan(order, "x"); assert.deepEqual(order, copy);
+});
+
+test("hideEmptySections hides only planned, empty optional sections", () => {
+  const dt = { layout: { section_order: ["hero", "testimonials", "faq"] } };
+  const content = { testimonials: { title: "T", items: [] }, faq: { items: [{ question: "q" }] }, gallery: { items: [] } };
+  assert.deepEqual(hideEmptySections(dt, content).layout.hidden_sections, ["testimonials"]);
+  assert.equal(hideEmptySections(dt, { testimonials: { items: [{}] }, faq: { items: [{}] } }), dt);
 });
