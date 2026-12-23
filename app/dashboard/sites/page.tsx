@@ -549,7 +549,8 @@ export default function SitesPage() {
     const host = typeof window !== "undefined" ? window.location.host : "";
     let domainPart = "webjoz.com";
     if (host && !host.includes("localhost") && !host.includes("127.0.0.1")) {
-      domainPart = host.substring(host.indexOf(".") + 1) || "webjoz.com";
+      const parts = host.split(".");
+      domainPart = parts.length >= 3 ? parts.slice(1).join(".") : host;
     }
     return `${site.subdomain}.${domainPart}`;
   };
