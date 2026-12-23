@@ -178,7 +178,7 @@ function ToastNotice({ toast, dismissToast, labels }: { toast: Toast; dismissToa
       title={toast.title}
       description={toast.message}
       tone={tone}
-      duration={toast.autoClose ? (toast.durationMs ?? 2800) : 0}
+      duration={toast.autoClose ? (toast.durationMs ?? 2800) : undefined}
       onClose={() => dismissToast(toast.id)}
       action={action}
       labels={labels}
