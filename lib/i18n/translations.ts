@@ -19,6 +19,26 @@ export interface Translations {
     storeFaq3A: string;
     storeFaq4Q: string;
     storeFaq4A: string;
+    portfolioFaqTitle: string;
+    portfolioFaqSubtitle: string;
+    portfolioFaq1Q: string;
+    portfolioFaq1A: string;
+    portfolioFaq2Q: string;
+    portfolioFaq2A: string;
+    portfolioFaq3Q: string;
+    portfolioFaq3A: string;
+    portfolioFaq4Q: string;
+    portfolioFaq4A: string;
+    companyFaqTitle: string;
+    companyFaqSubtitle: string;
+    companyFaq1Q: string;
+    companyFaq1A: string;
+    companyFaq2Q: string;
+    companyFaq2A: string;
+    companyFaq3Q: string;
+    companyFaq3A: string;
+    companyFaq4Q: string;
+    companyFaq4A: string;
     chatNotForm: string;
     activeInMinutes: string;
     howItWorksTitle: string;
@@ -4290,6 +4310,26 @@ export const translations: Record<Locale, Translations> = {
       storeFaq3A: "Pembeli dapat membayar lewat transfer manual dengan unggah bukti bayar, atau pembayaran otomatis melalui akun Midtrans Anda sendiri pada paket berbayar.",
       storeFaq4Q: "Bisakah saya menggunakan nama domain sendiri?",
       storeFaq4A: "Bisa. Anda mendapatkan subdomain gratis untuk mulai berjualan, dan dapat menghubungkan domain .com atau .id milik sendiri kapan saja melalui paket berbayar.",
+      portfolioFaqTitle: "Pertanyaan yang Sering Diajukan",
+      portfolioFaqSubtitle: "Jawaban singkat tentang pembuatan website portofolio di Webjoz.",
+      portfolioFaq1Q: "Bagaimana cara membuat website portofolio tanpa coding?",
+      portfolioFaq1A: "Pilih tujuan portofolio (cari kerja, cari klien, atau keduanya), lalu ceritakan keahlian Anda atau unggah CV PDF. AI akan menyusun website portofolio siap pakai dalam hitungan menit.",
+      portfolioFaq2Q: "Apakah saya bisa mengisi portofolio dari file CV?",
+      portfolioFaq2A: "Ya. Anda dapat mengunggah CV dalam format PDF dan AI akan mengekstrak peran, pengalaman, keahlian, serta tautan profil untuk Anda tinjau sebelum disimpan.",
+      portfolioFaq3Q: "Apakah pesan dari rekruter atau calon klien tersimpan?",
+      portfolioFaq3A: "Ya. Formulir kontak di website portofolio Anda otomatis mengirim pesan masuk ke dashboard Webjoz agar mudah Anda tindak lanjuti.",
+      portfolioFaq4Q: "Apakah website portofolio ini gratis?",
+      portfolioFaq4A: "Ya, Anda bisa mulai membuat dan mempublikasikan portofolio secara gratis di subdomain Webjoz tanpa kartu kredit. Custom domain tersedia pada paket berbayar.",
+      companyFaqTitle: "Pertanyaan yang Sering Diajukan",
+      companyFaqSubtitle: "Jawaban singkat tentang pembuatan website company profile di Webjoz.",
+      companyFaq1Q: "Apa saja bagian yang dibuatkan untuk company profile?",
+      companyFaq1A: "AI menyusun bagian utama (hero), tentang kami, layanan/keunggulan, testimoni, FAQ, blog, dan kontak lengkap dari deskripsi singkat usaha Anda.",
+      companyFaq2Q: "Apakah teks dan gambar bisa diubah setelah selesai dibuat?",
+      companyFaq2A: "Bisa. Anda dapat mengedit teks dan gambar langsung di tampilan pratinjau tanpa coding, serta mengganti warna dan gaya desain kapan saja.",
+      companyFaq3Q: "Apakah website company profile sudah mendukung SEO?",
+      companyFaq3A: "Ya. Judul pencarian, deskripsi meta, dan struktur halaman dibuat otomatis agar mudah ditemukan di Google, serta mendukung Bahasa Indonesia dan Inggris.",
+      companyFaq4Q: "Bisakah memakai domain perusahaan sendiri seperti .com atau .co.id?",
+      companyFaq4A: "Bisa. Anda dapat mulai gratis menggunakan subdomain Webjoz, lalu menghubungkan domain perusahaan sendiri kapan saja melalui paket berbayar.",
       chatNotForm: "Chat AI, bukan form",
       activeInMinutes: "Langsung Jadi",
       howItWorksTitle:
@@ -9251,6 +9291,26 @@ export const translations: Record<Locale, Translations> = {
       storeFaq3A: "Customers can pay via manual bank transfer with proof of payment, or pay automatically through your own Midtrans account on paid plans.",
       storeFaq4Q: "Can I connect my own custom domain?",
       storeFaq4A: "Yes. You start with a free subdomain and can connect your own custom domain anytime on a paid plan.",
+      portfolioFaqTitle: "Frequently Asked Questions",
+      portfolioFaqSubtitle: "Quick answers on building your online portfolio with Webjoz.",
+      portfolioFaq1Q: "How do I create an online portfolio without coding?",
+      portfolioFaq1A: "Pick your goal (finding a job, winning clients, or both), then describe your skills or upload your PDF CV. AI builds a ready-to-share portfolio website in minutes.",
+      portfolioFaq2Q: "Can I fill in my portfolio from a PDF CV?",
+      portfolioFaq2A: "Yes. Upload your PDF CV and AI extracts your role, experience, skills, and profile links for you to review before saving.",
+      portfolioFaq3Q: "Where do messages from recruiters or clients go?",
+      portfolioFaq3A: "Messages submitted through your portfolio contact form are saved directly in your Webjoz dashboard so you can follow up easily.",
+      portfolioFaq4Q: "Is it free to publish my portfolio?",
+      portfolioFaq4A: "Yes, you can build and publish your portfolio for free on a Webjoz subdomain with no credit card required. Custom domains are available on paid plans.",
+      companyFaqTitle: "Frequently Asked Questions",
+      companyFaqSubtitle: "Quick answers on building a company profile website with Webjoz.",
+      companyFaq1Q: "What sections are included in a company profile?",
+      companyFaq1A: "AI drafts your hero, about us, services, testimonials, FAQ, blog, and contact sections from a short description of your business.",
+      companyFaq2Q: "Can I edit the text and images after AI generates the site?",
+      companyFaq2A: "Yes. You can edit text and images directly on the preview without coding, and adjust colors and styles anytime.",
+      companyFaq3Q: "Is the company profile website SEO-ready?",
+      companyFaq3A: "Yes. Search titles, meta descriptions, and page structure are generated automatically, with support for both English and Indonesian.",
+      companyFaq4Q: "Can I use my own company domain?",
+      companyFaq4A: "Yes. You can start free on a Webjoz subdomain and connect your own custom domain anytime on a paid plan.",
       chatNotForm: "AI Chat, not forms",
       activeInMinutes: "Live in Minutes",
       howItWorksTitle:
