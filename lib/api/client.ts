@@ -128,7 +128,20 @@ export async function request<T>(
     console.warn(`[API] ${method} ${path} -> ${response.status}`);
   }
 
-  if (response.status === 401 && canRetry && retryCount < MAX_AUTH_RETRIES && path !== "/auth/refresh") {
+  // 401 from credential endpoints means bad credentials/OTP/link, not an expired session.
+  // Don't refresh+redirect here or the login UI loses the error (and waits for refresh timeout).
+  const isCredentialAuthPath =
+    path === "/auth/login" ||
+    path === "/auth/verify-otp" ||
+    path === "/auth/magic-link/verify";
+
+  if (
+    response.status === 401 &&
+    canRetry &&
+    retryCount < MAX_AUTH_RETRIES &&
+    path !== "/auth/refresh" &&
+    !isCredentialAuthPath
+  ) {
     try {
       const body = await refreshAccessToken();
       if (body.data.access_token) {
