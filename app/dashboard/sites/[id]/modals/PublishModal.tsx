@@ -226,15 +226,15 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
         ) : (
         <>
         {/* Celebration Header Banner */}
-        <div className="bg-primary/10 border border-primary/20 rounded-2xl p-4 flex items-center gap-3.5 relative overflow-hidden">
-          <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center shrink-0">
-            <Rocket className="w-6 h-6 text-primary-foreground" />
+        <div className="bg-muted/40 border border-border/70 rounded-2xl p-3.5 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-foreground text-background flex items-center justify-center shrink-0 shadow-xs">
+            <Rocket className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h4 className="text-[13.5px] font-bold text-foreground leading-snug">
               {t("dashboard.sites.publishOneStep")}
             </h4>
-            <p className="text-[11.5px] text-foreground/60 leading-relaxed mt-0.5">
+            <p className="text-[11.5px] text-muted-foreground leading-relaxed mt-0.5">
               {t("dashboard.sites.publishReady", undefined, { name: site.name })}
             </p>
           </div>
@@ -270,8 +270,8 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
           </div>
 
           {previewDomain && (
-            <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-mono transition-all ${statusTone}`}>
-              <span className="shrink-0 text-[14px]">{statusIcon}</span>
+            <div className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-[12px] font-medium transition-all ${statusTone}`}>
+              <span className="shrink-0 text-[13px] font-bold">{statusIcon}</span>
               <span className="truncate leading-none">{statusText}</span>
             </div>
           )}
@@ -283,28 +283,26 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
 
         {/* Custom Domain banner - only shown if site is already live on a subdomain */}
         {site.subdomain && !site.subdomain.startsWith("draft-") && (
-          <div className="bg-card border border-border/70 hover:border-border rounded-xl p-4 flex gap-3 transition-colors relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-tr from-primary/10 to-transparent blur-xl pointer-events-none" />
-            <div className="w-9 h-9 rounded-lg bg-muted/40 border border-border flex items-center justify-center shrink-0 text-primary group-hover:text-white transition-colors">
-              <Globe className="w-4.5 h-4.5" />
+          <div className="bg-muted/35 border border-border/70 hover:border-border rounded-2xl p-3.5 flex items-center gap-3 transition-colors">
+            <div className="w-9 h-9 rounded-full bg-background border border-border flex items-center justify-center shrink-0 text-foreground">
+              <Globe className="w-4 h-4" />
             </div>
-            <div className="space-y-1">
-              <h5 className="text-[12px] font-bold text-foreground flex items-center gap-1.5 leading-none">
-                {t("dashboard.sites.connectCustomDomain")}{" "}
-                <span className="text-[9px] px-1.5 py-0.5 bg-foreground text-background rounded font-extrabold uppercase shrink-0 tracking-wider">
+            <div className="space-y-0.5 min-w-0">
+              <h5 className="text-[12.5px] font-bold text-foreground flex items-center gap-2 leading-none">
+                {t("dashboard.sites.connectCustomDomain")}
+                <span className="text-[9px] px-2 py-0.5 bg-foreground text-background rounded-full font-extrabold uppercase shrink-0 tracking-wider">
                   {t("dashboard.pro")}
                 </span>
               </h5>
-              <p className="text-[11.5px] text-foreground/70 leading-relaxed">
+              <p className="text-[11.5px] text-muted-foreground leading-relaxed">
                 {t("dashboard.sites.customDomainDescPre")}{" "}
                 <Link
                   href="/dashboard/domains"
-                  className="text-primary font-semibold hover:text-foreground underline underline-offset-2 transition-colors"
+                  className="text-foreground font-semibold hover:underline underline-offset-2 transition-colors"
                   onClick={onCancel}
                 >
-                  {t("dashboard.sites.customDomainLink")}
-                </Link>{" "}
-                {t("dashboard.sites.customDomainDescPost")}
+                  {t("dashboard.sites.customDomainLink")} →
+                </Link>
               </p>
             </div>
           </div>
@@ -410,7 +408,7 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
           <Button
             type="button"
             variant="outline"
-            className="flex-1 rounded-xl h-11 text-sm border-border hover:bg-muted/50"
+            className="flex-1 rounded-full h-11 text-sm border-border hover:bg-muted/50"
             onClick={onCancel}
             disabled={loading}
           >
@@ -418,7 +416,7 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
           </Button>
           <Button
             type="submit"
-            className="flex-1 rounded-xl h-11 text-[13.5px] font-bold border-0 transition-all flex items-center justify-center gap-2"
+            className="flex-1 rounded-full h-11 text-[13.5px] font-bold bg-foreground text-background hover:opacity-90 border-0 transition-all flex items-center justify-center gap-2"
             disabled={loading || !isInputValid || !agreed || !contentVerified}
           >
             {loading ? (
@@ -428,7 +426,7 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
               </>
             ) : (
               <>
-                <Rocket className="w-4 h-4 animate-bounce" style={{ animationDuration: "2.5s" }} />
+                <Rocket className="w-4 h-4" />
                 {t("dashboard.sites.launchWebsite")}
               </>
             )}
