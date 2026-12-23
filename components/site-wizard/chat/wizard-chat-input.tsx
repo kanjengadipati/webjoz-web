@@ -66,23 +66,109 @@ export function WizardChatInput({
   const presetNameVariants = chat.entryPreset
     ? WIZARD_PRESETS[chat.entryPreset].namePlaceholders[locale === "en" ? "en" : "id"]
     : null;
+  // When no preset, adapt name examples to the chosen/inferred industry (archetype)
+  // so popular industries get relevant placeholders (same idea as description placeholders).
+  const archetypeNameVariants: string[] | null = React.useMemo(() => {
+    const isEN = locale === "en";
+    const hint = chat.archetypeHint;
+    if (hint === "food_venue") {
+      return isEN
+        ? ["e.g. Amber Cafe & Roastery (Coffee Shop)", "e.g. Sari's Kitchen (Restaurant)", "e.g. Melati Bakery (Bakery)", "e.g. Rasa Nusantara Catering (Catering)"]
+        : ["Cth: Kopi Kenanga (Kedai Kopi)", "Cth: Warung Makan Bu Sari (Rumah Makan)", "Cth: Roti Melati (Toko Roti)", "Cth: Rasa Nusantara (Katering)"];
+    }
+    if (hint === "retail_catalog") {
+      if (chat.onlineOnly) {
+        return isEN
+          ? ["e.g. Nara Skincare (Beauty Store)", "e.g. Loom & Co (Fashion)", "e.g. Rina's Snack House (Snacks)", "e.g. Gadget Corner (Electronics)"]
+          : ["Cth: Nara Skincare (Skincare & Kosmetik)", "Cth: Loom & Co (Fashion)", "Cth: Rumah Snack Bu Rina (Camilan)", "Cth: Gadget Corner (Elektronik)"];
+      }
+      return isEN
+        ? ["e.g. Sumber Jaya Hardware (Hardware Store)", "e.g. Gadget Corner (Electronics Shop)", "e.g. Melati Bakery (Bakery)", "e.g. Sehat Sentosa Pharmacy (Pharmacy)"]
+        : ["Cth: Toko Bangunan Sumber Jaya (Toko Bangunan)", "Cth: Gadget Corner Jogja (Toko Gadget)", "Cth: Toko Roti Melati (Toko Roti)", "Cth: Apotek Sehat Sentosa (Apotek)"];
+    }
+    if (hint === "booking_service") {
+      return isEN
+        ? ["e.g. Glow & Co Studio (Salon & Barbershop)", "e.g. SwiftWash Laundry (Laundry)", "e.g. Prime Auto Garage (Auto Repair)", "e.g. FitZone Studio (Gym / Fitness)"]
+        : ["Cth: Glow & Co Salon (Salon & Barbershop)", "Cth: Cuci Kilat Berkah (Laundry)", "Cth: Bengkel Jaya Motor (Bengkel)", "Cth: FitZone Studio (Gym / Fitness)"];
+    }
+    if (hint === "lodging") {
+      return isEN
+        ? ["e.g. Hillside Homestay (Homestay)", "e.g. Puncak Asri Villa (Villa)", "e.g. The Nara Guesthouse (Guesthouse)", "e.g. Seaview Inn (Inn)"]
+        : ["Cth: Homestay Puncak Asri (Homestay)", "Cth: Villa Puncak Asri (Villa)", "Cth: The Nara Guesthouse (Guesthouse)", "Cth: Penginapan Seaview (Penginapan)"];
+    }
+    if (hint === "professional_firm") {
+      return isEN
+        ? ["e.g. Lumina Studio (Design Studio)", "e.g. Apex Consulting (Consulting Firm)", "e.g. Frame & Co (Photography Studio)", "e.g. Cakra Digital (Agency)"]
+        : ["Cth: Studio Lensa Kreatif (Studio Foto/Video)", "Cth: Cakra Digital (Agensi Digital)", "Cth: Arunika Konsultan (Konsultan)", "Cth: Studio Desain Nara (Studio Desain)"];
+    }
+    if (hint === "corporate_org") {
+      return isEN
+        ? ["e.g. Apex Construction Co (Contractor)", "e.g. Nusantara Logistics (Logistics)", "e.g. Cakra Digital (Software House)", "e.g. Sinar Agro Group (Agribusiness)"]
+        : ["Cth: CV Jaya Bangun Persada (Kontraktor)", "Cth: PT Nusantara Logistik (Logistik)", "Cth: Teknologi Cakra Digital (Software House)", "Cth: PT Sinar Agro Mandiri (Agribisnis)"];
+    }
+    if (hint === "institution_org") {
+      return isEN
+        ? ["e.g. Bright Future Foundation (Education Foundation)", "e.g. Riverside Vocational School (School)", "e.g. Youth Forum Yogyakarta (Community)", "e.g. Skills Academy (Training Center)"]
+        : ["Cth: Yayasan Cahaya Ilmu (Yayasan Pendidikan)", "Cth: SMK Negeri 2 Yogyakarta (Sekolah)", "Cth: Karang Taruna Sinar Muda (Komunitas)", "Cth: Pelatihan Kerja Mandiri (Lembaga Kursus)"];
+    }
+    if (hint === "destination") {
+      return isEN
+        ? ["e.g. Blue Lagoon Beach (Tourist Spot)", "e.g. Heritage City Tour (Tour & Travel)", "e.g. Puncak Sunrise Camp (Nature Destination)", "e.g. Old Town Museum (Attraction)"]
+        : ["Cth: Pantai Teluk Biru (Wisata Alam)", "Cth: Heritage City Tour (Tur & Travel)", "Cth: Camping Sunrise Puncak (Wisata Alam)", "Cth: Museum Kota Lama (Destinasi Wisata)"];
+    }
+    if (hint === "software_product") {
+      return isEN
+        ? ["e.g. Flowboard (Productivity App)", "e.g. Paylink (Fintech Product)", "e.g. KlinikOS (SaaS Platform)", "e.g. Shipfast (Developer Tool)"]
+        : ["Cth: Flowboard (Aplikasi Produktivitas)", "Cth: Paylink (Produk Fintech)", "Cth: KlinikOS (Platform SaaS)", "Cth: Shipfast (Developer Tool)"];
+    }
+    // Purpose-based fallback for personal (portfolio) when no archetype hint yet.
+    if (chat.sitePurpose === "personal") {
+      return isEN
+        ? ["e.g. Alex Morgan (UI/UX Designer)", "e.g. Maya Chen (Photographer)", "e.g. Daniel Reyes (Software Engineer)", "e.g. Sofia Lindqvist (Illustrator)"]
+        : ["Cth: Dimas Pratama (Desainer UI/UX)", "Cth: Rina Anggraini (Fotografer)", "Cth: Bagas Wicaksono (Software Engineer)", "Cth: Alya Putri (Ilustrator)"];
+    }
+    if (chat.sitePurpose === "company_profile") {
+      return isEN
+        ? ["e.g. Apex Construction Co (Contractor)", "e.g. Nusantara Logistics (Logistics)", "e.g. Cakra Digital (Software House)", "e.g. Sinar Agro Group (Agribusiness)"]
+        : ["Cth: CV Jaya Bangun Persada (Kontraktor)", "Cth: PT Nusantara Logistik (Logistik)", "Cth: Teknologi Cakra Digital (Software House)", "Cth: PT Sinar Agro Mandiri (Agribisnis)"];
+    }
+    if (chat.sitePurpose === "institution") {
+      return isEN
+        ? ["e.g. Bright Future Foundation (Education Foundation)", "e.g. Riverside Vocational School (School)", "e.g. Youth Forum Yogyakarta (Community)", "e.g. Skills Academy (Training Center)"]
+        : ["Cth: Yayasan Cahaya Ilmu (Yayasan Pendidikan)", "Cth: SMK Negeri 2 Yogyakarta (Sekolah)", "Cth: Karang Taruna Sinar Muda (Komunitas)", "Cth: Pelatihan Kerja Mandiri (Lembaga Kursus)"];
+    }
+    return null;
+  }, [locale, chat.archetypeHint, chat.onlineOnly, chat.sitePurpose]);
+
   const namePlaceholderVariants: string[] =
     presetNameVariants && presetNameVariants.length > 0
       ? [...presetNameVariants]
+      : archetypeNameVariants && archetypeNameVariants.length > 0
+      ? archetypeNameVariants
       : Array.isArray(rawVariants) && rawVariants.length > 0
       ? (rawVariants as string[])
       : locale === "en"
       ? [
-          "e.g. Amber Cafe & Roastery (Café)",
+          "e.g. Amber Cafe & Roastery (Coffee Shop)",
+          "e.g. Sari's Kitchen (Restaurant)",
+          "e.g. Glow & Co Studio (Salon & Barbershop)",
+          "e.g. SwiftWash Laundry (Laundry)",
+          "e.g. BrightCare Clinic (Clinic/Pharmacy)",
+          "e.g. Prime Auto Garage (Auto Repair)",
+          "e.g. Hillside Homestay (Lodging)",
           "e.g. Apex Construction Co (Contractor)",
           "e.g. Alex Morgan (Portfolio)",
-          "e.g. Studio Lumina Design (Design Studio)",
         ]
       : [
-          "Cth: Kopi Kenanga (Toko Kopi)",
+          "Cth: Kopi Kenanga (Kedai Kopi)",
+          "Cth: Warung Makan Bu Sari (Kuliner)",
+          "Cth: Glow & Co Salon (Salon & Barbershop)",
+          "Cth: Cuci Kilat Berkah (Laundry)",
+          "Cth: Apotek Sehat Sentosa (Apotek/Klinik)",
+          "Cth: Bengkel Jaya Motor (Bengkel)",
+          "Cth: Homestay Puncak Asri (Penginapan)",
           "Cth: CV Jaya Bangun Persada (Kontraktor)",
           "Cth: Dimas Pratama (Portofolio)",
-          "Cth: Studio Lensa Kreatif (Fotografer)",
         ];
 
   const descriptionPlaceholderVariants: string[] = React.useMemo(() => {
