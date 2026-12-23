@@ -99,7 +99,6 @@ export default function AdminMetricsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [providerFilter, setProviderFilter] = useState("all");
-  const [hidePreview, setHidePreview] = useState(false);
   const [activeRequests, setActiveRequests] = useState(0);
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [detailTab, setDetailTab] = useState<"variants" | "sources">("variants");
@@ -126,7 +125,6 @@ export default function AdminMetricsPage() {
       if (statusFilter !== "all") logsParams.set("status", statusFilter);
       if (sourceFilter !== "all") logsParams.set("source", sourceFilter);
       if (providerFilter !== "all") logsParams.set("provider", providerFilter);
-      logsParams.set("hide_preview", hidePreview ? "true" : "false");
 
       const [summaryRes, liveRes, trendRes, logsRes] = await Promise.all([
         request<SummaryMetrics>("/admin/metrics/ai-generation", {}, token),
@@ -146,7 +144,7 @@ export default function AdminMetricsPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [token, isSuperAdmin, t, logsLimit, logsPage, statusFilter, sourceFilter, providerFilter, hidePreview]);
+  }, [token, isSuperAdmin, t, logsLimit, logsPage, statusFilter, sourceFilter, providerFilter]);
 
   useEffect(() => {
     fetchAll();
@@ -156,7 +154,7 @@ export default function AdminMetricsPage() {
 
   useEffect(() => {
     setLogsPage(1);
-  }, [statusFilter, sourceFilter, providerFilter, hidePreview]);
+  }, [statusFilter, sourceFilter, providerFilter]);
 
   const totalPages = Math.max(1, Math.ceil(logsTotal / logsLimit));
   const canPrev = logsPage > 1;
@@ -426,19 +424,6 @@ export default function AdminMetricsPage() {
                       size="sm"
                     />
                   </div>
-                  {/* Toggle hide preview */}
-                  <button
-                    type="button"
-                    onClick={() => setHidePreview((v) => !v)}
-                    className={`h-7 inline-flex items-center gap-1.5 px-2.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
-                      hidePreview
-                        ? "bg-primary/10 border-primary/30 text-primary"
-                        : "bg-muted/50 border-border text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <Eye className="size-3.5" />
-                    {hidePreview ? "Hanya saved" : "Termasuk preview"}
-                  </button>
                   {hasActiveFilters && (
                     <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={resetFilters}>
                       <FilterX className="size-3.5" />
@@ -510,11 +495,9 @@ export default function AdminMetricsPage() {
                                     <span className={`inline-flex text-[10px] font-medium px-1.5 py-0.5 rounded ${log.status === "ok" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
                                       {log.status}
                                     </span>
-                                    {log.is_preview && (
-                                      <span className="inline-flex text-[10px] font-medium px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-600">
-                                        preview
-                                      </span>
-                                    )}
+                                    <span className={`inline-flex text-[10px] font-medium px-1.5 py-0.5 rounded ${log.is_preview ? "bg-sky-500/10 text-sky-600" : "bg-emerald-500/10 text-emerald-600"}`}>
+                                      {log.is_preview ? "preview" : "saved"}
+                                    </span>
                                   </div>
                                 </td>
                                 <td className="px-3 py-2.5 align-top text-right whitespace-nowrap">
