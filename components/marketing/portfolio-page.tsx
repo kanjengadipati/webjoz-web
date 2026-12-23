@@ -17,19 +17,21 @@ import {
   Target,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { translations } from "@/lib/i18n/translations";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const PORTFOLIO_WIZARD_HREF = "/create?for=portfolio";
 
 export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const isEN = (lang ?? locale) === "en";
+  const L = translations[isEN ? "en" : "id"].landing;
 
   const faqs = [
-    { q: t("landing.portfolioFaq1Q"), a: t("landing.portfolioFaq1A") },
-    { q: t("landing.portfolioFaq2Q"), a: t("landing.portfolioFaq2A") },
-    { q: t("landing.portfolioFaq3Q"), a: t("landing.portfolioFaq3A") },
-    { q: t("landing.portfolioFaq4Q"), a: t("landing.portfolioFaq4A") },
+    { q: L.portfolioFaq1Q, a: L.portfolioFaq1A },
+    { q: L.portfolioFaq2Q, a: L.portfolioFaq2A },
+    { q: L.portfolioFaq3Q, a: L.portfolioFaq3A },
+    { q: L.portfolioFaq4Q, a: L.portfolioFaq4A },
   ];
 
   const faqJsonLd = {
@@ -419,10 +421,10 @@ export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
         />
         <div className="text-center space-y-1.5">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            {t("landing.portfolioFaqTitle")}
+            {L.portfolioFaqTitle}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {t("landing.portfolioFaqSubtitle")}
+            {L.portfolioFaqSubtitle}
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

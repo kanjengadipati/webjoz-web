@@ -19,19 +19,21 @@ import {
   Truck,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { translations } from "@/lib/i18n/translations";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const STORE_WIZARD_HREF = "/create?for=store";
 
 export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const isEN = (lang ?? locale) === "en";
+  const L = translations[isEN ? "en" : "id"].landing;
 
   const faqs = [
-    { q: t("landing.storeFaq1Q"), a: t("landing.storeFaq1A") },
-    { q: t("landing.storeFaq2Q"), a: t("landing.storeFaq2A") },
-    { q: t("landing.storeFaq3Q"), a: t("landing.storeFaq3A") },
-    { q: t("landing.storeFaq4Q"), a: t("landing.storeFaq4A") },
+    { q: L.storeFaq1Q, a: L.storeFaq1A },
+    { q: L.storeFaq2Q, a: L.storeFaq2A },
+    { q: L.storeFaq3Q, a: L.storeFaq3A },
+    { q: L.storeFaq4Q, a: L.storeFaq4A },
   ];
 
   const faqJsonLd = {
@@ -300,10 +302,10 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
         />
         <div className="text-center space-y-1.5">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            {t("landing.storeFaqTitle")}
+            {L.storeFaqTitle}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {t("landing.storeFaqSubtitle")}
+            {L.storeFaqSubtitle}
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

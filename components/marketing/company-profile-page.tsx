@@ -17,19 +17,21 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { translations } from "@/lib/i18n/translations";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const COMPANY_PROFILE_WIZARD_HREF = "/create?for=company";
 
 export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const isEN = (lang ?? locale) === "en";
+  const L = translations[isEN ? "en" : "id"].landing;
 
   const faqs = [
-    { q: t("landing.companyFaq1Q"), a: t("landing.companyFaq1A") },
-    { q: t("landing.companyFaq2Q"), a: t("landing.companyFaq2A") },
-    { q: t("landing.companyFaq3Q"), a: t("landing.companyFaq3A") },
-    { q: t("landing.companyFaq4Q"), a: t("landing.companyFaq4A") },
+    { q: L.companyFaq1Q, a: L.companyFaq1A },
+    { q: L.companyFaq2Q, a: L.companyFaq2A },
+    { q: L.companyFaq3Q, a: L.companyFaq3A },
+    { q: L.companyFaq4Q, a: L.companyFaq4A },
   ];
 
   const faqJsonLd = {
@@ -390,10 +392,10 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
         />
         <div className="text-center space-y-1.5">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            {t("landing.companyFaqTitle")}
+            {L.companyFaqTitle}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {t("landing.companyFaqSubtitle")}
+            {L.companyFaqSubtitle}
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
