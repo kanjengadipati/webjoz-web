@@ -13,6 +13,8 @@ import {
   ShoppingBag,
   UtensilsCrossed,
   Globe,
+  HeartHandshake,
+  Star,
 } from "lucide-react";
 
 const ARCHETYPE_ICON_MAP: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
@@ -26,6 +28,8 @@ const ARCHETYPE_ICON_MAP: Record<string, React.ComponentType<{ className?: strin
   institution_org: GraduationCap,
   destination: MapPin,
   software_product: Laptop,
+  nonprofit_cause: HeartHandshake,
+  personal_brand_creator: Star,
 };
 
 export function ArchetypeIcon({

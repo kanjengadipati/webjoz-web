@@ -13,8 +13,9 @@ import {
 } from "@/lib/api/showcase";
 import {
   ARCHETYPE_GROUPS,
-  archetypeGroup,
+  applyArchetypeGroups,
   archetypeGroupLabel,
+  archetypeLabel,
   inferArchetypeFromText,
 } from "@/lib/showcase-archetypes";
 import { ArchetypeIcon } from "@/components/archetype-icon";
@@ -93,6 +94,7 @@ export default function AdminShowcaseSitesPage() {
     try {
       setLoading(true);
       const res = await fetchAdminShowcase(token);
+      applyArchetypeGroups(res.data?.archetypes ?? []);
       const raw = res.data?.items ?? [];
       const next: DraftItem[] = raw.map((it) => ({
         site_id: it.site_id,
@@ -312,35 +314,27 @@ export default function AdminShowcaseSitesPage() {
                           const effectiveOwn =
                             item.own_archetype ||
                             inferArchetypeFromText(`${item.business_name} ${item.site_name} ${item.host}`);
+                          // "Group · Archetype": the dropdown has no group headers.
+                          const optionLabel = (id: string) =>
+                            `${archetypeGroupLabel(id, isIndonesian)} · ${archetypeLabel(id, isIndonesian)}`;
+                          const icon = (id: string) => (
+                            <ArchetypeIcon id={id} className="size-3.5 text-muted-foreground" />
+                          );
                           return (
                             <CustomSelect
                               size="sm"
-                              value={
-                                item.archetype_override
-                                  ? archetypeGroup(item.archetype_override).archetypes[0]
-                                  : ""
-                              }
+                              value={item.archetype_override}
                               onChange={(value) => update(item.site_id, { archetype_override: value })}
                               options={[
                                 {
                                   value: "",
-                                  icon: (
-                                    <ArchetypeIcon
-                                      id={archetypeGroup(effectiveOwn).archetypes[0]}
-                                      className="size-3.5 text-muted-foreground"
-                                    />
-                                  ),
-                                  label: `${tr("Otomatis", "Auto")}: ${archetypeGroupLabel(effectiveOwn, isIndonesian)}`,
+                                  icon: icon(effectiveOwn),
+                                  label: `${tr("Otomatis", "Auto")}: ${optionLabel(effectiveOwn)}`,
                                 },
-                                ...ARCHETYPE_GROUPS.map((g) => ({
-                                  value: g.archetypes[0],
-                                  icon: (
-                                    <ArchetypeIcon
-                                      id={g.archetypes[0]}
-                                      className="size-3.5 text-muted-foreground"
-                                    />
-                                  ),
-                                  label: isIndonesian ? g.labelId : g.labelEn,
+                                ...ARCHETYPE_GROUPS.flatMap((g) => g.archetypes).map((id) => ({
+                                  value: id,
+                                  icon: icon(id),
+                                  label: optionLabel(id),
                                 })),
                               ]}
                             />
@@ -393,7 +387,6 @@ export default function AdminShowcaseSitesPage() {
                 const picked = selectedIds.has(c.site_id);
                 const effectiveArch =
                   c.archetype || inferArchetypeFromText(`${c.business_name} ${c.site_name} ${c.host}`);
-                const groupRep = archetypeGroup(effectiveArch).archetypes[0];
                 const groupText = archetypeGroupLabel(effectiveArch, isIndonesian);
                 return (
                   <div
@@ -408,7 +401,7 @@ export default function AdminShowcaseSitesPage() {
                           variant={c.archetype ? "secondary" : "outline"}
                           className="inline-flex items-center gap-1"
                         >
-                          <ArchetypeIcon id={groupRep} className="size-3" />
+                          <ArchetypeIcon id={effectiveArch} className="size-3" />
                           <span>{c.archetype ? groupText : `Auto · ${groupText}`}</span>
                         </Badge>
                         {c.owner_name && (

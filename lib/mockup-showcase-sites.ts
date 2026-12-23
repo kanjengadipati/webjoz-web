@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { inferArchetypeFromText } from "@/lib/showcase-archetypes";
+import { applyArchetypeGroups, inferArchetypeFromText } from "@/lib/showcase-archetypes";
 
 export const MOCKUP_SHOWCASE_API_BASE =
   process.env.NEXT_PUBLIC_MOCKUP_SITES_API_BASE ?? "https://api.webjoz.com";
@@ -23,6 +23,7 @@ export interface ShowcaseArchetype {
   id: string;
   label_id: string;
   label_en: string;
+  display_group?: string;
 }
 
 interface ShowcasePayload {
@@ -57,6 +58,7 @@ export async function fetchMockupShowcaseSites(force = false): Promise<ShowcaseP
       const json = await res.json();
       const items: unknown[] = Array.isArray(json?.data?.items) ? json.data.items : [];
       const archetypes: ShowcaseArchetype[] = Array.isArray(json?.data?.archetypes) ? json.data.archetypes : [];
+      applyArchetypeGroups(archetypes);
       _payload = {
         sites: items.map(toSite).filter((x): x is MockupShowcaseSite => x !== null),
         archetypes,

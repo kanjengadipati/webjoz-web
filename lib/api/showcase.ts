@@ -4,6 +4,7 @@ export interface ShowcaseArchetypeOption {
   id: string;
   label_id: string;
   label_en: string;
+  display_group?: string;
 }
 
 export interface ShowcaseSiteItem {

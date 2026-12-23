@@ -29,28 +29,28 @@ const GROUP_ASSETS: Record<
     cta: { id: string; en: string };
   }
 > = {
-  kuliner_toko: {
+  jualan: {
     icon: "/inspiration/icon_kuliner.png",
     thumbnail: "/inspiration/thumbnail_kuliner_resto.png",
-    headline: { id: "Good Food\nGood Mood", en: "Good Food\nGood Mood" },
-    cta: { id: "Lihat Menu", en: "View Menu" },
+    headline: { id: "Jualan\nJadi Lebih\nMudah", en: "Selling\nMade\nEasy" },
+    cta: { id: "Lihat Produk", en: "View Products" },
   },
-  jasa_reservasi: {
+  jasa: {
     icon: "/inspiration/icon_jasa_reservasi.png",
     thumbnail: "/inspiration/thumbnail_jasa_bookly.png",
     headline: { id: "Pesan\nLayanan\nLebih Mudah", en: "Book Your\nService\nEasily" },
     cta: { id: "Pesan Sekarang", en: "Book Now" },
   },
-  kreatif_pro: {
+  portofolio: {
     icon: "/inspiration/icon_kreatif_pro.png",
     thumbnail: "/inspiration/thumbnail_kreatif_studio.png",
-    headline: { id: "Karya Kreatif\nTanpa Batas", en: "Turn Ideas\nInto Reality" },
+    headline: { id: "Tunjukkan\nKaryamu", en: "Show Your\nWork" },
     cta: { id: "Lihat Karya", en: "View Work" },
   },
-  bisnis_institusi: {
+  organisasi: {
     icon: "/inspiration/icon_bisnis_institusi.png",
     thumbnail: "/inspiration/thumbnail_bizcorp.png",
-    headline: { id: "Bersama\nMembangun\nMasa Depan", en: "Build a\nStronger\nBusiness" },
+    headline: { id: "Bersama\nMembangun\nMasa Depan", en: "Building\nthe Future\nTogether" },
     cta: { id: "Pelajari", en: "Learn More" },
   },
 };
@@ -155,7 +155,7 @@ export function ExampleThumbnailCard({
         {displaySites.map(({ site, index: idx, archetype }) => {
           const group = archetypeGroup(archetype);
           const groupLabel = isIndonesian ? group.shortId : group.shortEn;
-          const asset = GROUP_ASSETS[group.key] ?? GROUP_ASSETS.bisnis_institusi;
+          const asset = GROUP_ASSETS[group.key] ?? GROUP_ASSETS.organisasi;
           const isFocused = focusGroup === group.key;
 
           return (

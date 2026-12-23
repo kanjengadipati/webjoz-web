@@ -93,7 +93,7 @@ export function archetypeChipWindow(selected: string, size = 4): string[] {
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * ARCHETYPE GROUP SYSTEM
- * 10 archetypes → 4 parent groups (for thumbnails, dropdown, mockup chips).
+ * 12 archetypes → 4 parent groups (for thumbnails, dropdown, mockup chips).
  * ═══════════════════════════════════════════════════════════════════════════ */
 
 export interface ArchetypeGroup {
@@ -110,43 +110,47 @@ export interface ArchetypeGroup {
   archetypes: string[];
 }
 
-/** 4 parent groups — single source of truth for grouping everywhere. */
+/**
+ * 4 parent groups, by what a visitor comes to do. Labels live here; membership
+ * comes from the API (`display_group`, see applyArchetypeGroups). The lists
+ * below mirror api/internal/taxonomy/archetypes.go and are used until then.
+ */
 export const ARCHETYPE_GROUPS: ArchetypeGroup[] = [
   {
-    key: "kuliner_toko",
+    key: "jualan",
     emoji: "🍜",
-    labelId: "Kuliner & Toko",
+    labelId: "Jualan",
     labelEn: "Food & Shop",
-    shortId: "Kuliner & Toko",
+    shortId: "Jualan",
     shortEn: "Food & Shop",
     archetypes: ["food_venue", "retail_catalog"],
   },
   {
-    key: "jasa_reservasi",
+    key: "jasa",
     emoji: "🔧",
-    labelId: "Jasa & Layanan",
-    labelEn: "Services & Booking",
-    shortId: "Jasa & Layanan",
+    labelId: "Jasa",
+    labelEn: "Services",
+    shortId: "Jasa",
     shortEn: "Services",
-    archetypes: ["booking_service", "lodging", "destination"],
+    archetypes: ["booking_service", "lodging", "destination", "professional_firm"],
   },
   {
-    key: "kreatif_pro",
+    key: "portofolio",
     emoji: "🎨",
-    labelId: "Kreatif & Pro",
-    labelEn: "Creative & Pro",
-    shortId: "Kreatif & Pro",
-    shortEn: "Creative & Pro",
-    archetypes: ["portfolio_individual", "personal_brand_creator", "professional_firm", "software_product"],
+    labelId: "Portofolio",
+    labelEn: "Portfolio",
+    shortId: "Portofolio",
+    shortEn: "Portfolio",
+    archetypes: ["portfolio_individual", "personal_brand_creator"],
   },
   {
-    key: "bisnis_institusi",
+    key: "organisasi",
     emoji: "🏢",
-    labelId: "Bisnis & Institusi",
-    labelEn: "Business & Institution",
-    shortId: "Bisnis & Institusi",
-    shortEn: "Business",
-    archetypes: ["corporate_org", "institution_org", "nonprofit_cause"],
+    labelId: "Organisasi",
+    labelEn: "Organization",
+    shortId: "Organisasi",
+    shortEn: "Organization",
+    archetypes: ["corporate_org", "institution_org", "nonprofit_cause", "software_product"],
   },
 ];
 
@@ -156,7 +160,23 @@ for (const g of ARCHETYPE_GROUPS) {
   for (const id of g.archetypes) _ARCHETYPE_TO_GROUP[id] = g;
 }
 
-/** Returns the parent group for an archetype id. Falls back to "jasa_reservasi" group. */
+/**
+ * Apply the group membership sent by the API. Entries without a known
+ * `display_group` (older API) keep their current group. Arrays are updated in
+ * place because MOCKUP_CHIP_GROUPS shares them.
+ */
+export function applyArchetypeGroups(list: ReadonlyArray<{ id: string; display_group?: string }>): void {
+  for (const { id, display_group } of list) {
+    const next = ARCHETYPE_GROUPS.find((g) => g.key === display_group);
+    const prev = _ARCHETYPE_TO_GROUP[id];
+    if (!next || next === prev) continue;
+    if (prev) prev.archetypes.splice(prev.archetypes.indexOf(id), 1);
+    next.archetypes.push(id);
+    _ARCHETYPE_TO_GROUP[id] = next;
+  }
+}
+
+/** Returns the parent group for an archetype id. Falls back to the "jasa" group. */
 export function archetypeGroup(id: string): ArchetypeGroup {
   return _ARCHETYPE_TO_GROUP[id] ?? ARCHETYPE_GROUPS[1];
 }

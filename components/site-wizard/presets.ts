@@ -30,7 +30,7 @@ export interface WizardPreset {
 
 export const WIZARD_PRESETS = {
   store: {
-    showcaseGroup: "kuliner_toko",
+    showcaseGroup: "jualan",
     purpose: "business",
     archetype: "retail_catalog",
     businessType: "Toko",
@@ -47,7 +47,7 @@ export const WIZARD_PRESETS = {
     },
   },
   "store-physical": {
-    showcaseGroup: "kuliner_toko",
+    showcaseGroup: "jualan",
     purpose: "business",
     archetype: "retail_catalog",
     businessType: "Toko",
@@ -64,7 +64,7 @@ export const WIZARD_PRESETS = {
     },
   },
   portfolio: {
-    showcaseGroup: "kreatif_pro",
+    showcaseGroup: "portofolio",
     purpose: "personal",
     goal: "both",
     introId: "Siap, kita buat portofolio Anda.",
@@ -79,7 +79,7 @@ export const WIZARD_PRESETS = {
     },
   },
   "portfolio-hire": {
-    showcaseGroup: "kreatif_pro",
+    showcaseGroup: "portofolio",
     purpose: "personal",
     goal: "hire",
     introId: "Siap, kita buat portofolio untuk melamar kerja.",
@@ -94,7 +94,7 @@ export const WIZARD_PRESETS = {
     },
   },
   "portfolio-clients": {
-    showcaseGroup: "kreatif_pro",
+    showcaseGroup: "portofolio",
     purpose: "personal",
     goal: "clients",
     introId: "Siap, kita buat portofolio untuk menjaring klien.",
@@ -109,7 +109,7 @@ export const WIZARD_PRESETS = {
     },
   },
   company: {
-    showcaseGroup: "bisnis_institusi",
+    showcaseGroup: "organisasi",
     purpose: "company_profile",
     introId: "Siap, kita buat profil perusahaan Anda.",
     introEn: "Great, let's build your company profile.",
@@ -123,7 +123,7 @@ export const WIZARD_PRESETS = {
     },
   },
   institution: {
-    showcaseGroup: "bisnis_institusi",
+    showcaseGroup: "organisasi",
     purpose: "institution",
     introId: "Siap, kita buat website untuk instansi Anda.",
     introEn: "Great, let's build your organization's website.",

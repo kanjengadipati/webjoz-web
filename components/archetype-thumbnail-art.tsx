@@ -10,14 +10,14 @@ interface ArchetypeThumbnailArtProps {
 
 /**
  * Monochrome light editorial SVG background decoration for mini-site preview cards.
- * Supports both group keys ("kuliner_toko", etc.) and individual archetype IDs.
+ * Supports both group keys ("jualan", etc.) and individual archetype IDs.
  */
 export function ArchetypeThumbnailArt({ id, className = "w-full h-full" }: ArchetypeThumbnailArtProps) {
   const groupKey =
-    id === "kuliner_toko" ||
-    id === "jasa_reservasi" ||
-    id === "kreatif_pro" ||
-    id === "bisnis_institusi"
+    id === "jualan" ||
+    id === "jasa" ||
+    id === "portofolio" ||
+    id === "organisasi"
       ? id
       : archetypeGroup(id).key;
 
@@ -36,13 +36,13 @@ export function ArchetypeThumbnailArt({ id, className = "w-full h-full" }: Arche
 
 function renderGroupArt(groupKey: string): React.ReactNode {
   switch (groupKey) {
-    case "kuliner_toko":
+    case "jualan":
       return <KulinerTokoArt />;
-    case "jasa_reservasi":
+    case "jasa":
       return <JasaReservasiArt />;
-    case "kreatif_pro":
+    case "portofolio":
       return <KreatifProArt />;
-    case "bisnis_institusi":
+    case "organisasi":
     default:
       return <BisnisInstitusiArt />;
   }

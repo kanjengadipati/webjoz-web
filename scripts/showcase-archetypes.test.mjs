@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  ARCHETYPE_GROUPS,
   ARCHETYPE_ORDER,
+  MOCKUP_CHIP_GROUPS,
+  applyArchetypeGroups,
+  archetypeGroup,
   archetypeChipWindow,
   archetypeToCategoryIndex,
   inferArchetypeFromText,
@@ -35,4 +39,18 @@ test("keyword inference covers the new archetypes", () => {
   assert.equal(inferArchetypeFromText("Heriyadi software engineer portfolio"), "software_product");
   assert.equal(inferArchetypeFromText("CV Jaya Bangun Persada konstruksi"), "corporate_org");
   assert.equal(inferArchetypeFromText("Klinik Gigi Smile"), "booking_service");
+});
+
+test("every archetype belongs to exactly one display group", () => {
+  const all = ARCHETYPE_GROUPS.flatMap((g) => g.archetypes);
+  assert.deepEqual([...all].sort(), [...ARCHETYPE_ORDER].sort());
+});
+
+test("API display_group overrides the fallback and keeps chips in sync", () => {
+  applyArchetypeGroups([{ id: "software_product", display_group: "jasa" }, { id: "lodging" }]);
+  assert.equal(archetypeGroup("software_product").key, "jasa");
+  assert.equal(archetypeGroup("lodging").key, "jasa");
+  assert.ok(MOCKUP_CHIP_GROUPS.find((g) => g.key === "jasa").archetypes.includes("software_product"));
+  applyArchetypeGroups([{ id: "software_product", display_group: "organisasi" }]);
+  assert.equal(archetypeGroup("software_product").key, "organisasi");
 });
