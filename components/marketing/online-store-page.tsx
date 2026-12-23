@@ -24,8 +24,25 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export const STORE_WIZARD_HREF = "/create?for=store";
 
 export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
   const isEN = (lang ?? locale) === "en";
+
+  const faqs = [
+    { q: t("landing.storeFaq1Q"), a: t("landing.storeFaq1A") },
+    { q: t("landing.storeFaq2Q"), a: t("landing.storeFaq2A") },
+    { q: t("landing.storeFaq3Q"), a: t("landing.storeFaq3A") },
+    { q: t("landing.storeFaq4Q"), a: t("landing.storeFaq4A") },
+  ];
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
 
   const features = [
     {
@@ -272,6 +289,30 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
               </li>
             </ul>
           </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+        <div className="text-center space-y-1.5">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            {t("landing.storeFaqTitle")}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {t("landing.storeFaqSubtitle")}
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {faqs.map((item) => (
+            <div key={item.q} className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-xs">
+              <h3 className="text-sm font-bold leading-snug">{item.q}</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">{item.a}</p>
+            </div>
+          ))}
         </div>
       </section>
 

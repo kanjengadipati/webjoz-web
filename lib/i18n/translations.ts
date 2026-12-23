@@ -9,6 +9,16 @@ export interface Translations {
     ctaFloating: string;
     tryFree: string;
     quickStartLabel: string;
+    storeFaqTitle: string;
+    storeFaqSubtitle: string;
+    storeFaq1Q: string;
+    storeFaq1A: string;
+    storeFaq2Q: string;
+    storeFaq2A: string;
+    storeFaq3Q: string;
+    storeFaq3A: string;
+    storeFaq4Q: string;
+    storeFaq4A: string;
     chatNotForm: string;
     activeInMinutes: string;
     howItWorksTitle: string;
@@ -4270,6 +4280,16 @@ export const translations: Record<Locale, Translations> = {
       ctaFloating: "Buat Website Sekarang",
       tryFree: "100% Gratis",
       quickStartLabel: "Mulai cepat:",
+      storeFaqTitle: "Pertanyaan yang Sering Diajukan",
+      storeFaqSubtitle: "Jawaban singkat tentang cara membuat toko online gratis di Webjoz.",
+      storeFaq1Q: "Bagaimana cara membuat toko online gratis tanpa coding?",
+      storeFaq1A: "Cukup ceritakan produk yang Anda jual ke AI kami. Dalam hitungan menit, toko online dengan katalog, manajemen stok, dan halaman pesanan langsung siap digunakan.",
+      storeFaq2Q: "Apakah membuat toko online di Webjoz benar-benar gratis?",
+      storeFaq2A: "Ya, Anda bisa mulai membuat dan mempublikasikan toko online secara gratis di subdomain Webjoz tanpa kartu kredit. Upgrade hanya diperlukan jika butuh custom domain atau Midtrans otomatis.",
+      storeFaq3Q: "Bagaimana pembeli membayar pesanan di toko online saya?",
+      storeFaq3A: "Pembeli dapat membayar lewat transfer manual dengan unggah bukti bayar, atau pembayaran otomatis melalui akun Midtrans Anda sendiri pada paket berbayar.",
+      storeFaq4Q: "Bisakah saya menggunakan nama domain sendiri?",
+      storeFaq4A: "Bisa. Anda mendapatkan subdomain gratis untuk mulai berjualan, dan dapat menghubungkan domain .com atau .id milik sendiri kapan saja melalui paket berbayar.",
       chatNotForm: "Chat AI, bukan form",
       activeInMinutes: "Langsung Jadi",
       howItWorksTitle:
@@ -9221,6 +9241,16 @@ export const translations: Record<Locale, Translations> = {
       ctaFloating: "Create Website Now",
       tryFree: "100% Free",
       quickStartLabel: "Quick start:",
+      storeFaqTitle: "Frequently Asked Questions",
+      storeFaqSubtitle: "Quick answers on how to create a free online store with Webjoz.",
+      storeFaq1Q: "How do I create a free online store without coding?",
+      storeFaq1A: "Simply tell our AI what you sell. In minutes, your free online store with a product catalog, stock tracking, and order management is ready to launch.",
+      storeFaq2Q: "Is this online store maker really free to start?",
+      storeFaq2A: "Yes. You can build and publish your online store for free on a Webjoz subdomain with no credit card required. Upgrade only when you need a custom domain or automated payments.",
+      storeFaq3Q: "How do customers pay for orders?",
+      storeFaq3A: "Customers can pay via manual bank transfer with proof of payment, or pay automatically through your own Midtrans account on paid plans.",
+      storeFaq4Q: "Can I connect my own custom domain?",
+      storeFaq4A: "Yes. You start with a free subdomain and can connect your own custom domain anytime on a paid plan.",
       chatNotForm: "AI Chat, not forms",
       activeInMinutes: "Live in Minutes",
       howItWorksTitle:
