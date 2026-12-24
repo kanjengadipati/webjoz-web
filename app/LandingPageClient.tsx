@@ -36,18 +36,18 @@ const InteractiveMockup = dynamic(
 
 function MockupSkeleton() {
   return (
-    <div className="w-full rounded-[2rem] border border-white/10 bg-card/50 p-1.5 animate-pulse" aria-hidden>
+    <div className="w-full rounded-xl border border-border/60 dark:border-white/10 bg-card/50 overflow-hidden animate-pulse" aria-hidden>
       <div className="flex items-center gap-2 px-4 py-3 border-b border-border/30">
         <div className="flex gap-1.5">
           {["bg-[#ff5f57]", "bg-[#febc2e]", "bg-[#28c840]"].map((c) => (
             <div key={c} className={`h-2.5 w-2.5 rounded-full ${c} opacity-80`} />
           ))}
         </div>
-        <div className="flex-1 rounded-full bg-muted/40 h-7" />
+        <div className="flex-1 rounded-full bg-muted/40 h-6" />
       </div>
-      <div className="grid md:grid-cols-[1fr_1.1fr] min-h-[260px] md:min-h-[480px]">
-        <div className="bg-background/20 min-h-[260px] md:min-h-[480px]" />
-        <div className="hidden md:block bg-[#0c0c0e]" />
+      <div className="grid md:grid-cols-[1fr_1.1fr]">
+        <div className="bg-background/20 min-h-[460px] md:min-h-[500px] border-b md:border-b-0 md:border-r border-border/20" />
+        <div className="bg-[#0c0c0e] min-h-[360px] sm:min-h-[440px] md:min-h-[500px]" />
       </div>
     </div>
   );
