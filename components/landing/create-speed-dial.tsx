@@ -3,9 +3,10 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Building2, Briefcase, Landmark, Plus, Store } from "lucide-react";
+import { ArrowUpRight, Building2, Briefcase, Landmark, Plus, Store } from "lucide-react";
 import type { ComponentType } from "react";
 import { SparkleIcon } from "@/components/sparkle-icon";
+import { SculptedPurposeIcon } from "@/components/landing/sculpted-purpose-icon";
 
 export type SpeedDialLang = "id" | "en";
 
@@ -18,7 +19,7 @@ interface DialItem {
 
 /** "Buat" menu of the mobile bottom nav: each item opens the wizard with that preset. */
 export const CREATE_DIAL_ITEMS: DialItem[] = [
-  { id: "other", href: "/create", icon: SparkleIcon, label: { id: "Mulai dari awal", en: "Start from scratch" } },
+  { id: "other", href: "/create", icon: SparkleIcon, label: { id: "Custom", en: "Custom" } },
   { id: "institution", href: "/create?for=institution", icon: Landmark, label: { id: "Instansi", en: "Institution" } },
   { id: "company", href: "/create?for=company", icon: Building2, label: { id: "Company profile", en: "Company profile" } },
   { id: "portfolio", href: "/create?for=portfolio", icon: Briefcase, label: { id: "Portofolio", en: "Portfolio" } },
@@ -96,27 +97,24 @@ export function CreateSpeedDial({
             transition={{ duration: 0.18 }}
             onClick={onClose}
           />
-          {/* Anchor: centered above the nav's "+" button. */}
+          {/* Anchor: centered uniform-width pills stacked above the nav's "+" button. */}
           <div
             role="menu"
-            className="fixed z-[55] left-1/2 w-0"
+            className="fixed z-[55] left-1/2 -translate-x-1/2 flex flex-col-reverse items-center gap-2.5"
             style={{ bottom: "calc(env(safe-area-inset-bottom) + 5.6rem)" }}
           >
             {CREATE_DIAL_ITEMS.map((item, i) => {
               const Icon = item.icon;
-              const x = ARC_X[i] ?? 0;
               return (
                 <motion.div
                   key={item.id}
-                  className="absolute right-0 flex items-center gap-3"
-                  style={{ bottom: i * STEP, marginRight: -(x + 24) }}
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 36, scale: 0.4, rotate: -10 }}
-                  animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: 36, scale: 0.4, rotate: -10 }}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.9 }}
                   transition={
                     reduce
                       ? { duration: 0.12 }
-                      : { ...SPRING, delay: i * 0.045 }
+                      : { ...SPRING, delay: i * 0.04 }
                   }
                 >
                   <Link
@@ -126,13 +124,20 @@ export function CreateSpeedDial({
                     className="group"
                   >
                     <motion.span
-                      whileHover={{ scale: 1.04 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="inline-flex items-center gap-3 whitespace-nowrap rounded-full bg-[#1c1c1e] pl-5 pr-2 py-2 text-base font-semibold text-white shadow-xl ring-1 ring-white/15"
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.96 }}
+                      className="inline-flex w-52 items-center gap-2.5 whitespace-nowrap rounded-full bg-[#1c1c1e] pl-3 pr-2 py-2 text-sm font-semibold text-white shadow-xl ring-1 ring-white/15"
                     >
-                      <span>{item.label[lang]}</span>
-                      <span className="size-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-                        <Icon className="size-4.5 text-white" />
+                      <span className="size-7 flex items-center justify-center shrink-0">
+                        {item.id === "store" || item.id === "portfolio" || item.id === "company" || item.id === "institution" ? (
+                          <SculptedPurposeIcon id={item.id} className="w-7 h-7" />
+                        ) : (
+                          <Icon className="size-5 text-white" />
+                        )}
+                      </span>
+                      <span className="flex-1 min-w-0 text-left truncate">{item.label[lang]}</span>
+                      <span className="size-7 rounded-full bg-white/12 flex items-center justify-center shrink-0">
+                        <ArrowUpRight className="size-3.5 text-white" strokeWidth={2.25} />
                       </span>
                     </motion.span>
                   </Link>
