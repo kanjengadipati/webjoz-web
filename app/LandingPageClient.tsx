@@ -7,7 +7,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card } from "webjoz-ui";
-import { Zap, Home, Tag, UserCircle, ShieldCheck, MessageCircle, Globe, BarChart3, Pencil, Layers, Search, Rocket, ShoppingBag, CreditCard, UtensilsCrossed, MessageSquare } from "lucide-react";
+import { Zap, Home, Tag, UserCircle, ShieldCheck, MessageCircle, Globe, BarChart3, Pencil, Layers, Search, Rocket, ShoppingBag, CreditCard, UtensilsCrossed, MessageSquare, ShoppingCart, User, Building2, ChevronRight } from "lucide-react";
 import { SolutionsDrawer } from "@/components/landing/solutions-drawer";
 import { CreateDialButton, CreateSpeedDial } from "@/components/landing/create-speed-dial";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -453,51 +453,44 @@ export default function LandingPageClient() {
               </Button>
             </div>
 
-            {/* Highlights Row */}
-            <div className="grid grid-cols-3 divide-x divide-border/80 dark:divide-white/10 w-full max-w-xl pt-1.5 text-left">
-              <div className="flex items-center gap-1.5 sm:gap-2.5 pr-1.5 sm:pr-4">
-                <ShieldCheck className="size-3.5 sm:size-5 text-primary dark:text-white shrink-0 stroke-[1.75]" />
-                <div className="min-w-0">
-                  <div className="text-[10px] sm:text-xs md:text-[13px] font-bold text-foreground dark:text-white leading-tight truncate">{t("landing.tryFree")}</div>
-                  <div className="text-[8.5px] sm:text-[10.5px] text-muted-foreground dark:text-white/50 leading-tight mt-0.5 truncate">{translations.landing.featureFreeCard || "Upgrade untuk fitur lebih"}</div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 sm:gap-2.5 px-1.5 sm:px-4">
-                <MessageCircle className="size-3.5 sm:size-5 text-primary dark:text-white shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-[10px] sm:text-xs md:text-[13px] font-bold text-foreground dark:text-white leading-tight truncate">
-                    <span className="sm:hidden">{t("landing.chatNotForm")}</span>
-                    <span className="hidden sm:inline">{t("landing.chatNotForm")}</span>
-                  </div>
-                  <div className="text-[8.5px] sm:text-[10.5px] text-muted-foreground dark:text-white/50 leading-tight mt-0.5 truncate">{translations.landing.featureChatEasy || "Lebih cepat & mudah"}</div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 sm:gap-2.5 pl-1.5 sm:pl-4">
-                <Zap className="size-3.5 sm:size-5 text-primary dark:text-white shrink-0 stroke-[1.75]" />
-                <div className="min-w-0">
-                  <div className="text-[10px] sm:text-xs md:text-[13px] font-bold text-foreground dark:text-white leading-tight truncate">{t("landing.activeInMinutes")}</div>
-                  <div className="text-[8.5px] sm:text-[10.5px] text-muted-foreground dark:text-white/50 leading-tight mt-0.5 truncate">
-                    <span className="sm:hidden">{t("landing.activeInMinutesShort", locale === "en" ? "Live in minutes" : "Hitungan menit")}</span>
-                    <span className="hidden sm:inline">{translations.landing.featureLiveInstant || "Live dalam hitungan menit"}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             {/* Desktop-only Quick Start Entry Points */}
-            <div className="hidden md:flex items-center flex-wrap gap-2 pt-1 text-xs text-muted-foreground dark:text-white/60">
-              <span>{t("landing.quickStartLabel")}</span>
-              {LANDING_PURPOSES.map((p) => (
-                <Link
-                  key={p.id}
-                  href={`/create?for=${p.id}`}
-                  className="inline-flex items-center gap-1 rounded-full border border-border/80 dark:border-white/15 bg-muted/40 dark:bg-white/[0.04] hover:bg-muted dark:hover:bg-white/10 px-3 py-1 font-medium text-foreground dark:text-white transition-colors"
-                >
-                  {p.copy[locale === "en" ? "en" : "id"].linkLabel}
-                </Link>
-              ))}
+            <div className="hidden md:block w-full max-w-xl pt-2 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-border/80 dark:bg-white/10" />
+                <span className="text-xs font-medium text-muted-foreground dark:text-white/60">
+                  {t("landing.quickStartLabel").replace(/:$/, "")}
+                </span>
+                <div className="h-px flex-1 bg-border/80 dark:bg-white/10" />
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                {LANDING_PURPOSES.map((p) => {
+                  const Icon = p.id === "store" ? ShoppingCart : p.id === "portfolio" ? User : Building2;
+                  const sub =
+                    p.id === "store"
+                      ? t("landing.quickStartStoreSub")
+                      : p.id === "portfolio"
+                        ? t("landing.quickStartPortfolioSub")
+                        : t("landing.quickStartCompanySub");
+                  return (
+                    <Link
+                      key={p.id}
+                      href={`/create?for=${p.id}`}
+                      className="group flex items-center gap-2.5 rounded-xl border border-border/80 dark:border-white/12 bg-muted/30 dark:bg-white/[0.03] hover:bg-muted/70 dark:hover:bg-white/[0.07] hover:border-border dark:hover:border-white/25 px-3 py-2.5 text-left transition-all"
+                    >
+                      <Icon className="size-4.5 text-foreground dark:text-white shrink-0 stroke-[1.75]" />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-semibold text-foreground dark:text-white leading-tight truncate">
+                          {p.copy[locale === "en" ? "en" : "id"].linkLabel}
+                        </div>
+                        <div className="text-[10.5px] text-muted-foreground dark:text-white/50 leading-tight mt-0.5 truncate">
+                          {sub}
+                        </div>
+                      </div>
+                      <ChevronRight className="size-3.5 text-muted-foreground dark:text-white/40 group-hover:text-foreground dark:group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
