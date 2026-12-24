@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Building2, Briefcase, LayoutGrid, Store, X } from "lucide-react";
 import type { ComponentType } from "react";
 import { LANDING_PURPOSES, type LandingLang } from "@/lib/landing-purposes";
+import { SculptedPurposeIcon } from "@/components/landing/sculpted-purpose-icon";
 
 const ICONS: Record<string, ComponentType<{ className?: string }>> = {
   store: Store,
@@ -109,8 +110,8 @@ export function SolutionsDrawer({
                     transition={reduce ? { duration: 0 } : { ...SPRING, delay: 0.05 + i * 0.05 }}
                   >
                     <div className="flex items-start gap-3">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
-                        <Icon className="size-5" />
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 dark:bg-white/10">
+                        <SculptedPurposeIcon id={p.id} className="w-6 h-6" />
                       </span>
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-foreground">{copy.linkLabel}</p>

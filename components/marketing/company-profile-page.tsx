@@ -19,6 +19,7 @@ import {
 import { useI18n } from "@/lib/i18n/context";
 import { translations } from "@/lib/i18n/translations";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SculptedPurposeIcon } from "@/components/landing/sculpted-purpose-icon";
 
 export const COMPANY_PROFILE_WIZARD_HREF = "/create?for=company";
 
@@ -173,8 +174,10 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
 
       {/* Top Pill */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-4 flex justify-center md:justify-start">
-        <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border bg-muted/40 text-xs font-medium text-muted-foreground">
-          <Building2 className="size-3.5 text-foreground" />
+        <span className="inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full border border-border bg-muted/40 text-sm font-semibold text-foreground">
+          <span className="size-7 rounded-full bg-zinc-900 dark:bg-white/15 flex items-center justify-center shrink-0">
+            <SculptedPurposeIcon id="company" className="w-5 h-5" />
+          </span>
           {isEN ? "Company profiles for businesses and firms" : "Company profile untuk usaha dan perusahaan"}
         </span>
       </div>
