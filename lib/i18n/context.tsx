@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { translations, type Locale, type Translations } from "./translations";
 
 export const LOCALE_STORAGE_KEY = "webjoz_locale";
+const LOCALE_CHANGE_EVENT = "webjoz:locale-change";
 
 type TranslationFunction = (key: string, fallback?: string, params?: Record<string, string>) => string;
 
@@ -70,6 +71,19 @@ export function I18nProvider({ children, defaultLocale = "id", forcedLocale }: {
     }
   }, [forcedLocale, defaultLocale]);
 
+  useEffect(() => {
+    if (typeof window === "undefined" || forcedLocale) return;
+    const onLocaleChange = (e: Event) => {
+      const next = (e as CustomEvent<Locale>).detail;
+      if (next === "id" || next === "en") {
+        setLocaleState(next);
+        document.documentElement.lang = next === "id" ? "id" : "en";
+      }
+    };
+    window.addEventListener(LOCALE_CHANGE_EVENT, onLocaleChange);
+    return () => window.removeEventListener(LOCALE_CHANGE_EVENT, onLocaleChange);
+  }, [forcedLocale]);
+
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
     if (typeof document !== "undefined") {
@@ -85,6 +99,9 @@ export function I18nProvider({ children, defaultLocale = "id", forcedLocale }: {
         LOCALE_STORAGE_KEY + "=" + next + "; path=/; max-age=31536000; SameSite=Lax";
     } catch {
       /* ignore cookie errors */
+    }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent<Locale>(LOCALE_CHANGE_EVENT, { detail: next }));
     }
   }, []);
 

@@ -29,6 +29,50 @@ import {
 import { descriptionPromptForArchetype, pickFieldPromptForPurpose } from "./business-kind";
 import { WIZARD_PRESETS, type WizardPreset, type WizardPresetId } from "./presets";
 import { useI18n } from "@/lib/i18n/context";
+import { translations, type Locale } from "@/lib/i18n/translations";
+
+const WIZARD_PROMPT_KEYS = [
+  "initialMessage",
+  "purposePrompt",
+  "purposePersonalSubPrompt",
+  "businessKindPrompt",
+  "selectMoodPrompt",
+  "logoPrompt",
+  "preparingWebsite",
+  "descriptionPrompt",
+  "descriptionHintSubtype",
+  "descriptionInferenceSuggest",
+  "descriptionPromptFoodVenue",
+  "descriptionPromptRetail",
+  "descriptionPromptBooking",
+  "descriptionPromptLodging",
+  "descriptionPromptPersonalHire",
+  "descriptionPromptPersonalClients",
+  "descriptionPromptPersonalBrand",
+  "descriptionPromptCompany",
+  "descriptionPromptInstitution",
+  "descriptionPromptBusiness",
+  "nameChangePrompt",
+] as const;
+
+function localizeRestoredAiMessage(m: Message, targetLocale: Locale, initText: string): Message {
+  if (m.sender !== "ai" || !m.text) return m;
+  if (m.id === "init") {
+    return { ...m, text: initText };
+  }
+  const hasSkip = m.text.endsWith("\n[SKIP]");
+  const body = hasSkip ? m.text.slice(0, -"\n[SKIP]".length) : m.text;
+  const fromLocale: Locale = targetLocale === "en" ? "id" : "en";
+  const fromDict = translations[fromLocale].dashboard.wizard;
+  const toDict = translations[targetLocale].dashboard.wizard;
+
+  for (const key of WIZARD_PROMPT_KEYS) {
+    if (body === fromDict[key]) {
+      return { ...m, text: hasSkip ? `${toDict[key]}\n[SKIP]` : toDict[key] };
+    }
+  }
+  return m;
+}
 import { useToast } from "@/components/toast-provider";
 import { refineTranscript, processBusinessDescription } from "@/lib/api/ai";
 import { validateClassification, sanitizeClassificationPair, categoryI18nKey } from "./taxonomy";
@@ -2258,7 +2302,9 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setMessages(
       ensureStageWidget(
         Array.isArray(snap.messages) && snap.messages.length > 0
-          ? sanitizeMessages(snap.messages)
+          ? sanitizeMessages(snap.messages).map((m) =>
+              localizeRestoredAiMessage(m, locale, initialMessageText)
+            )
           : [{ id: "init", sender: "ai", text: initialMessageText }],
         snap.chatStage
       )

@@ -22,13 +22,18 @@ export function proxy(request: NextRequest) {
   }
   const next = () => NextResponse.next({ request: { headers: requestHeaders } })
 
-  // Explicit locale segment pins the locale so SSR + client render in that language
+  // Explicit locale segment pins the locale so SSR + client render in that language.
+  // Skip cookie writes on background prefetches so hovering/prefetching a link
+  // doesn't overwrite the user's active locale cookie.
+  const isPrefetch =
+    request.headers.get('next-router-prefetch') === '1' ||
+    request.headers.get('purpose') === 'prefetch'
   const { pathname } = request.nextUrl
-  if (pathname === '/en' || pathname.startsWith('/en/')) {
+  if (!isPrefetch && (pathname === '/en' || pathname.startsWith('/en/'))) {
     const res = next()
     res.cookies.set('webjoz_locale', 'en', { path: '/', maxAge: 60 * 60 * 24 * 365 })
     return res
-  } else if (pathname === '/id' || pathname.startsWith('/id/')) {
+  } else if (!isPrefetch && (pathname === '/id' || pathname.startsWith('/id/'))) {
     const res = next()
     res.cookies.set('webjoz_locale', 'id', { path: '/', maxAge: 60 * 60 * 24 * 365 })
     return res
