@@ -229,7 +229,7 @@ export function ServicesPage({ lang }: { lang?: "id" | "en" } = {}) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6 sm:gap-6 relative">
           {steps.map((s) => {
             const Icon = s.icon;
             return (
@@ -238,7 +238,7 @@ export function ServicesPage({ lang }: { lang?: "id" | "en" } = {}) {
                   <span className="absolute -top-2 left-1/2 -translate-x-1/2 size-5 rounded-full bg-foreground text-background text-[11px] font-bold flex items-center justify-center z-10">
                     {s.num}
                   </span>
-                  <div className="size-16 rounded-full border border-border bg-card flex items-center justify-center shadow-xs pt-1">
+                  <div className="size-16 rounded-full border border-border dark:border-white/20 bg-card dark:bg-white/[0.06] flex items-center justify-center shadow-xs pt-1">
                     <Icon className="size-6 text-foreground" />
                   </div>
                 </div>
