@@ -175,9 +175,7 @@ export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
       {/* Top Pill */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-4 flex justify-center">
         <span className="inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full border border-border bg-muted/40 text-sm font-semibold text-foreground">
-          <span className="size-7 rounded-full bg-zinc-900 dark:bg-white/15 flex items-center justify-center shrink-0">
-            <SculptedPurposeIcon id="portfolio" className="w-5 h-5" />
-          </span>
+          <SculptedPurposeIcon id="portfolio" className="w-7 h-7" />
           {isEN ? "Portfolios for professionals and freelancers" : "Portofolio untuk profesional & freelancer"}
         </span>
       </div>

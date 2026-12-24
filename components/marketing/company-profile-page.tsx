@@ -175,9 +175,7 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
       {/* Top Pill */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-4 flex justify-center md:justify-start">
         <span className="inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full border border-border bg-muted/40 text-sm font-semibold text-foreground">
-          <span className="size-7 rounded-full bg-zinc-900 dark:bg-white/15 flex items-center justify-center shrink-0">
-            <SculptedPurposeIcon id="company" className="w-5 h-5" />
-          </span>
+          <SculptedPurposeIcon id="company" className="w-7 h-7" />
           {isEN ? "Company profiles for businesses and firms" : "Company profile untuk usaha dan perusahaan"}
         </span>
       </div>
