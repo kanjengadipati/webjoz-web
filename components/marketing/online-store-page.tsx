@@ -340,6 +340,13 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
         <p className="text-xs text-muted-foreground pt-2">
           {isEN ? "Other needs:" : "Kebutuhan lain:"}{" "}
           <Link
+            href={isEN ? "/en/services" : "/jasa"}
+            className="hover:underline text-foreground font-medium"
+          >
+            {isEN ? "Services" : "Jasa"}
+          </Link>
+          {" · "}
+          <Link
             href={isEN ? "/en/portfolio" : "/portofolio"}
             className="hover:underline text-foreground font-medium"
           >

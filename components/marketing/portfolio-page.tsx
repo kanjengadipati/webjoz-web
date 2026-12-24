@@ -466,6 +466,13 @@ export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
           </Link>
           {" · "}
           <Link
+            href={isEN ? "/en/services" : "/jasa"}
+            className="hover:underline text-foreground font-medium"
+          >
+            {isEN ? "Services" : "Jasa"}
+          </Link>
+          {" · "}
+          <Link
             href={isEN ? "/en/company-profile" : "/company-profile"}
             className="hover:underline text-foreground font-medium"
           >

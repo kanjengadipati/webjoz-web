@@ -51,6 +51,29 @@ export const LANDING_PURPOSES: LandingPurpose[] = [
     },
   },
   {
+    id: "service",
+    preset: "service",
+    path: { id: "/jasa", en: "/en/services" },
+    copy: {
+      id: {
+        title: "Buat Website Jasa & Layanan Tanpa Coding | Webjoz",
+        description:
+          "Buat website usaha jasa dengan AI: daftar layanan, tarif, tombol WhatsApp, form permintaan, testimoni, dan FAQ. Tanpa coding.",
+        keywords: ["buat website jasa", "website usaha jasa", "website layanan", "landing page jasa", "webjoz"],
+        linkLabel: "Jasa",
+        tagline: "Tawarkan layanan Anda lengkap dengan tarif, FAQ, testimoni, dan kontak WhatsApp.",
+      },
+      en: {
+        title: "Build a Service Business Website with AI | Webjoz",
+        description:
+          "Build a website for your service business with AI: service list, pricing, WhatsApp button, inquiry form, testimonials and FAQ. No coding.",
+        keywords: ["service business website", "website for services", "local service website", "create service site", "webjoz"],
+        linkLabel: "Services",
+        tagline: "Showcase your services with pricing, FAQs, testimonials and WhatsApp contact.",
+      },
+    },
+  },
+  {
     id: "portfolio",
     preset: "portfolio",
     path: { id: "/portofolio", en: "/en/portfolio" },

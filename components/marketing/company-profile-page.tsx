@@ -437,6 +437,13 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
           </Link>
           {" · "}
           <Link
+            href={isEN ? "/en/services" : "/jasa"}
+            className="hover:underline text-foreground font-medium"
+          >
+            {isEN ? "Services" : "Jasa"}
+          </Link>
+          {" · "}
+          <Link
             href={isEN ? "/en/portfolio" : "/portofolio"}
             className="hover:underline text-foreground font-medium"
           >

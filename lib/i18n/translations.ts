@@ -24,6 +24,16 @@ export interface Translations {
     storeFaq3A: string;
     storeFaq4Q: string;
     storeFaq4A: string;
+    serviceFaqTitle: string;
+    serviceFaqSubtitle: string;
+    serviceFaq1Q: string;
+    serviceFaq1A: string;
+    serviceFaq2Q: string;
+    serviceFaq2A: string;
+    serviceFaq3Q: string;
+    serviceFaq3A: string;
+    serviceFaq4Q: string;
+    serviceFaq4A: string;
     portfolioFaqTitle: string;
     portfolioFaqSubtitle: string;
     portfolioFaq1Q: string;
@@ -4323,6 +4333,16 @@ export const translations: Record<Locale, Translations> = {
       storeFaq3A: "Pembeli dapat membayar lewat transfer manual dengan unggah bukti bayar, atau pembayaran otomatis melalui akun Midtrans Anda sendiri pada paket berbayar.",
       storeFaq4Q: "Bisakah saya menggunakan nama domain sendiri?",
       storeFaq4A: "Bisa. Anda mendapatkan subdomain gratis untuk mulai berjualan, dan dapat menghubungkan domain .com atau .id milik sendiri kapan saja melalui paket berbayar.",
+      serviceFaqTitle: "Pertanyaan yang Sering Diajukan",
+      serviceFaqSubtitle: "Jawaban singkat tentang pembuatan website jasa di Webjoz.",
+      serviceFaq1Q: "Usaha jasa apa saja yang cocok menggunakan Webjoz?",
+      serviceFaq1A: "Cocok untuk teknisi (AC, listrik, renovasi), salon & MUA, jasa kebersihan, fotografer, studio, bengkel, kursus, hingga konsultan.",
+      serviceFaq2Q: "Bagaimana cara pelanggan menghubungi atau memesan jasa saya?",
+      serviceFaq2A: "Pelanggan dapat menekan tombol WhatsApp untuk langsung chat, atau mengirim formulir permintaan yang otomatis masuk ke dashboard Anda.",
+      serviceFaq3Q: "Apakah membuat website jasa di Webjoz gratis?",
+      serviceFaq3A: "Ya, Anda bisa mulai membuat dan mempublikasikan website secara gratis di subdomain Webjoz tanpa kartu kredit. Upgrade hanya jika butuh custom domain atau fitur tambahan.",
+      serviceFaq4Q: "Apakah saya bisa menampilkan daftar layanan dan tarif?",
+      serviceFaq4A: "Bisa. Anda dapat menyusun daftar layanan beserta penjelasan, kisaran harga atau paket, jam operasional, FAQ, dan testimoni pelanggan.",
       portfolioFaqTitle: "Pertanyaan yang Sering Diajukan",
       portfolioFaqSubtitle: "Jawaban singkat tentang pembuatan website portofolio di Webjoz.",
       portfolioFaq1Q: "Bagaimana cara membuat website portofolio tanpa coding?",
@@ -9312,6 +9332,16 @@ export const translations: Record<Locale, Translations> = {
       storeFaq3A: "Customers can pay via manual bank transfer with proof of payment, or pay automatically through your own Midtrans account on paid plans.",
       storeFaq4Q: "Can I connect my own custom domain?",
       storeFaq4A: "Yes. You start with a free subdomain and can connect your own custom domain anytime on a paid plan.",
+      serviceFaqTitle: "Frequently Asked Questions",
+      serviceFaqSubtitle: "Quick answers on building a service business website with Webjoz.",
+      serviceFaq1Q: "What types of service businesses work well on Webjoz?",
+      serviceFaq1A: "It fits technicians (AC, electrical, renovation), salons & MUAs, cleaning services, photographers, studios, repair shops, tutors, and consultants.",
+      serviceFaq2Q: "How do customers contact me or request a service?",
+      serviceFaq2A: "Customers can tap the WhatsApp button to chat immediately, or submit an inquiry form saved directly in your dashboard.",
+      serviceFaq3Q: "Is it free to create a service website on Webjoz?",
+      serviceFaq3A: "Yes. You can build and publish for free on a Webjoz subdomain with no credit card required. Upgrade only when you need a custom domain or extra features.",
+      serviceFaq4Q: "Can I display my services and pricing?",
+      serviceFaq4A: "Yes. You can list your services with descriptions, starting prices or packages, operating hours, FAQs, and customer testimonials.",
       portfolioFaqTitle: "Frequently Asked Questions",
       portfolioFaqSubtitle: "Quick answers on building your online portfolio with Webjoz.",
       portfolioFaq1Q: "How do I create an online portfolio without coding?",
