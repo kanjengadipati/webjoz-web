@@ -1231,7 +1231,7 @@ export function InteractiveMockup() {
           <div className="grid gap-0 grid-rows-[auto_1fr] md:grid-rows-none md:grid-cols-[0.8fr_1.4fr] overflow-hidden rounded-b-[11px]">
 
             {/* ── Left: Chat panel ──────────────────────────────────────── */}
-            <div className="flex flex-col justify-between p-4 md:p-5 border-b md:border-b-0 md:border-r border-border/20 bg-background/20 min-h-[460px] md:min-h-[500px]">
+            <div className="flex flex-col justify-between p-4 md:p-5 border-b md:border-b-0 md:border-r border-border/20 bg-background/20 h-[460px] md:h-[520px]">
               
               {/* Chat Messages Container */}
               <div className="space-y-2 overflow-hidden">
@@ -1364,7 +1364,7 @@ export function InteractiveMockup() {
             </div>
 
             {/* ── Right: Live Preview panel ──────────────────────────── */}
-            <div className="relative block overflow-hidden bg-[#0c0c0e] min-h-[360px] sm:min-h-[440px] md:min-h-[480px]">
+            <div className="relative block overflow-hidden bg-[#0c0c0e] h-[380px] sm:h-[440px] md:h-[520px]">
               {/* Skeleton — visible during AI chat (steps 0-7), or while preview isn't ready yet */}
               <LiveAdaptiveSkeleton
                 sample={activeShowcaseItem}

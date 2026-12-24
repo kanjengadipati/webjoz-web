@@ -2,79 +2,91 @@
 
 import { useId } from "react";
 
+const ACCENTS: Record<string, { primary: string; secondary: string }> = {
+  store: { primary: "#475569", secondary: "#334155" },
+  portfolio: { primary: "#7c3aed", secondary: "#5b21b6" },
+  company: { primary: "#2563eb", secondary: "#1e40af" },
+  institution: { primary: "#0d9488", secondary: "#115e59" },
+};
+
 export function SculptedPurposeIcon({ id, className = "w-8 h-8" }: { id: string; className?: string }) {
   const uid = useId();
+  const accent = ACCENTS[id] ?? ACCENTS.company;
+  const clipId = `sp-clip-${uid}`;
+  const bgId = `sp-bg-${uid}`;
 
-  if (id === "store") {
-    const gId = `sc-cart-${uid}`;
-    return (
-      <svg viewBox="0 0 36 36" className={`${className} drop-shadow-sm`} fill="none" aria-hidden>
-        <defs>
-          <linearGradient id={gId} x1="4" y1="6" x2="32" y2="30" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="55%" stopColor="#a1a1aa" />
-            <stop offset="100%" stopColor="#3f3f46" />
-          </linearGradient>
-        </defs>
-        <path d="M5 8h4.2l2.8 13.2a2 2 0 0 0 2 1.6h12.2a2 2 0 0 0 1.9-1.5L30.5 12H10.5" fill={`url(#${gId})`} opacity="0.92" />
-        <circle cx="14.5" cy="27.5" r="2.3" fill={`url(#${gId})`} />
-        <circle cx="25.5" cy="27.5" r="2.3" fill={`url(#${gId})`} />
-      </svg>
-    );
-  }
-  if (id === "portfolio") {
-    const gId = `sc-user-${uid}`;
-    return (
-      <svg viewBox="0 0 36 36" className={`${className} drop-shadow-sm`} fill="none" aria-hidden>
-        <defs>
-          <linearGradient id={gId} x1="8" y1="4" x2="28" y2="32" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="55%" stopColor="#a1a1aa" />
-            <stop offset="100%" stopColor="#27272a" />
-          </linearGradient>
-        </defs>
-        <circle cx="18" cy="12" r="5.5" fill={`url(#${gId})`} />
-        <path d="M7 30c0-5.5 4.9-9.5 11-9.5S29 24.5 29 30H7Z" fill={`url(#${gId})`} opacity="0.92" />
-      </svg>
-    );
-  }
-  if (id === "institution") {
-    const gId = `sc-inst-${uid}`;
-    return (
-      <svg viewBox="0 0 36 36" className={`${className} drop-shadow-sm`} fill="none" aria-hidden>
-        <defs>
-          <linearGradient id={gId} x1="6" y1="5" x2="30" y2="32" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="55%" stopColor="#a1a1aa" />
-            <stop offset="100%" stopColor="#27272a" />
-          </linearGradient>
-        </defs>
-        <path d="M18 5 5 12h26L18 5Z" fill={`url(#${gId})`} />
-        <rect x="8" y="14" width="3.5" height="12" rx="1" fill={`url(#${gId})`} opacity="0.92" />
-        <rect x="16.25" y="14" width="3.5" height="12" rx="1" fill={`url(#${gId})`} opacity="0.92" />
-        <rect x="24.5" y="14" width="3.5" height="12" rx="1" fill={`url(#${gId})`} opacity="0.92" />
-        <rect x="5" y="28" width="26" height="3.5" rx="1.2" fill={`url(#${gId})`} />
-      </svg>
-    );
-  }
-  const gMain = `sc-bldg-main-${uid}`;
-  const gSide = `sc-bldg-side-${uid}`;
   return (
-    <svg viewBox="0 0 36 36" className={`${className} drop-shadow-sm`} fill="none" aria-hidden>
+    <svg viewBox="0 0 44 44" className={`${className} shrink-0 drop-shadow-sm`} fill="none" aria-hidden>
       <defs>
-        <linearGradient id={gMain} x1="12" y1="4" x2="24" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="55%" stopColor="#a1a1aa" />
-          <stop offset="100%" stopColor="#27272a" />
-        </linearGradient>
-        <linearGradient id={gSide} x1="6" y1="14" x2="14" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#d4d4d8" />
-          <stop offset="100%" stopColor="#18181b" />
+        <clipPath id={clipId}>
+          <rect x="1" y="1" width="42" height="42" rx="10" />
+        </clipPath>
+        <linearGradient id={bgId} x1="4" y1="2" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1e2026" />
+          <stop offset="100%" stopColor="#0f1013" />
         </linearGradient>
       </defs>
-      <path d="M5 32V16l7-2.5V32H5Z" fill={`url(#${gSide})`} opacity="0.88" />
-      <path d="M12 32V8l8-4v28h-8Z" fill={`url(#${gMain})`} />
-      <path d="M20 32V13l9 3v16h-9Z" fill={`url(#${gSide})`} opacity="0.78" />
+
+      <g clipPath={`url(#${clipId})`}>
+        <rect x="1" y="1" width="42" height="42" rx="10" fill={`url(#${bgId})`} />
+        {/* Subtle organic colored accent at bottom-right */}
+        <path
+          d="M12 43c3-10 12-16 22-15 4 .4 7 2 9 4v11H12Z"
+          fill={accent.secondary}
+          opacity="0.55"
+        />
+        <path
+          d="M20 43c2-8 9-13 18-12 2.2.2 4 .8 5 1.8V43H20Z"
+          fill={accent.primary}
+          opacity="0.7"
+        />
+
+        {id === "store" && (
+          <g transform="translate(8, 9)">
+            <path
+              d="M2 3h3.6l2.4 11.4a1.6 1.6 0 0 0 1.6 1.3h10.8a1.6 1.6 0 0 0 1.5-1.2l2-7.8H7.2"
+              fill="#f4f2ed"
+            />
+            <circle cx="10.5" cy="20.5" r="2" fill="#f4f2ed" />
+            <circle cx="19.5" cy="20.5" r="2" fill="#f4f2ed" />
+          </g>
+        )}
+
+        {id === "portfolio" && (
+          <g transform="translate(8, 7)">
+            <circle cx="14" cy="9" r="4.8" fill="#f4f2ed" />
+            <path d="M4.5 25.5c0-4.8 4.2-8.2 9.5-8.2s9.5 3.4 9.5 8.2H4.5Z" fill="#f4f2ed" />
+          </g>
+        )}
+
+        {id === "institution" && (
+          <g transform="translate(8, 7)">
+            <path d="M14 2.5 3 8.5h22L14 2.5Z" fill="#f4f2ed" />
+            <rect x="5.5" y="10.5" width="3" height="10" rx="0.8" fill="#f4f2ed" />
+            <rect x="12.5" y="10.5" width="3" height="10" rx="0.8" fill="#f4f2ed" />
+            <rect x="19.5" y="10.5" width="3" height="10" rx="0.8" fill="#f4f2ed" />
+            <rect x="3" y="22.2" width="22" height="3" rx="1" fill="#f4f2ed" />
+          </g>
+        )}
+
+        {id !== "store" && id !== "portfolio" && id !== "institution" && (
+          <g transform="translate(9, 6)">
+            <path d="M3 29V14.5l5-2V29H3Z" fill="#e7e5e4" />
+            <path d="M8 29V6l7-3.5V29H8Z" fill="#f4f2ed" />
+            <path d="M15 29V8.5l7 2.8V29h-7Z" fill="#9ca3af" opacity="0.85" />
+          </g>
+        )}
+      </g>
+
+      <rect
+        x="1.5"
+        y="1.5"
+        width="41"
+        height="41"
+        rx="9.5"
+        stroke="rgba(255,255,255,0.14)"
+        strokeWidth="1"
+      />
     </svg>
   );
 }
