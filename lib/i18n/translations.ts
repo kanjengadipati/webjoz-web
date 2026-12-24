@@ -682,6 +682,9 @@ export interface Translations {
       publishExampleHeroHours: string;
       publishExampleContactHours: string;
       publishExampleBenefitStats: string;
+      publishExampleBenefitClaims: string;
+      publishExampleBenefitComparison: string;
+      publishExampleFaqClaims: string;
       publishExampleMenuPrices: string;
       publishExampleCatalogPrices: string;
       publishExampleGalleryPhotos: string;
@@ -5080,6 +5083,9 @@ export const translations: Record<Locale, Translations> = {
         publishExampleHeroHours: "Jam buka (Hero)",
         publishExampleContactHours: "Jam buka (Kontak)",
         publishExampleBenefitStats: "Angka di bagian keunggulan",
+        publishExampleBenefitClaims: "Kartu keunggulan berisi garansi atau angka",
+        publishExampleBenefitComparison: "Tabel perbandingan",
+        publishExampleFaqClaims: "Tanya jawab berisi garansi atau angka",
         publishExampleMenuPrices: "Harga menu (nama menu tetap tayang)",
         publishExampleCatalogPrices: "Harga katalog (nama produk tetap tayang)",
         publishExampleGalleryPhotos: "Foto stok di galeri",
@@ -10055,6 +10061,9 @@ export const translations: Record<Locale, Translations> = {
         publishExampleHeroHours: "Opening hours (Hero)",
         publishExampleContactHours: "Opening hours (Contact)",
         publishExampleBenefitStats: "Numbers in the benefits section",
+        publishExampleBenefitClaims: "Benefit cards with guarantees or numbers",
+        publishExampleBenefitComparison: "Comparison table",
+        publishExampleFaqClaims: "FAQ answers with guarantees or numbers",
         publishExampleMenuPrices: "Menu prices (item names stay live)",
         publishExampleCatalogPrices: "Catalog prices (product names stay live)",
         publishExampleGalleryPhotos: "Stock photos in the gallery",

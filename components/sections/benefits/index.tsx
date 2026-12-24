@@ -37,7 +37,10 @@ export default function BenefitsSection({
   onEditingStateChange?: (isEditing: boolean) => void;
   language?: "id" | "en";
 }) {
-  const variant = design_token?.layout?.section_variants?.benefits ?? "grid";
+  const picked = design_token?.layout?.section_variants?.benefits ?? "grid";
+  // Tabel contoh tidak ikut terbit; tanpa baris, tampilkan kartunya sebagai grid.
+  const variant =
+    picked === "comparison-table" && !isEditorMode && !benefits?.comparison?.rows?.length ? "grid" : picked;
   const Renderer = resolveVariant<BenefitVariantProps>(BENEFITS_VARIANTS, variant, "grid");
   const isEditor = !!isEditorMode;
   const isEN = language === "en";

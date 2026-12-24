@@ -11,6 +11,8 @@ export const SAMPLE_KEY = "_sample";
 export const SAMPLE_FIELDS_KEY = "_sample_fields";
 /** Foto stok pada item; hanya menyidik fotonya, bukan nama/caption. */
 export const SAMPLE_PHOTO_KEY = "_sample_photo";
+/** Seluruh kartu adalah contoh; terpisah dari SAMPLE_KEY yang menyidik angkanya. */
+export const SAMPLE_CARD_KEY = "_sample_card";
 
 type Kind = "list" | "object" | "field";
 
@@ -28,6 +30,8 @@ interface SampleRule {
   claim?: (value: string) => boolean;
   /** Aturan foto stok; hashed[0] adalah field URL fotonya. */
   photo?: boolean;
+  /** Pengganti SAMPLE_KEY bila unitnya sudah dipakai aturan lain. */
+  mark?: string;
 }
 
 const PRICE_FIELDS = ["price", "price_amount", "price_display", "price_label", "price_note",
@@ -62,6 +66,10 @@ export const SAMPLE_RULES: SampleRule[] = [
   field("hero.badge_text", "hero", "badge_text"),
   field("hero.opening_hours", "hero", "opening_hours"),
   field("contact.opening_hours", "contact", "opening_hours"),
+  // Harus sebelum benefits.stats: penghapusan berjalan dari belakang.
+  { ...list("benefits.claims", "benefits", ["items"], ["title", "description"]), mark: SAMPLE_CARD_KEY },
+  object("benefits.comparison", "benefits", ["comparison"], ["column_a_label", "column_b_label", "rows"]),
+  list("faq.claims", "faq", ["items"], ["question", "answer"]),
   list("benefits.stats", "benefits", ["items"], ["stat", "stat_label"], ["stat", "stat_label"]),
   { ...list("menu.prices", "menu", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS), value: "price", claim: hasDigit },
   { ...list("catalog.prices", "catalog", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS), value: "price", claim: hasDigit },
@@ -109,7 +117,7 @@ export function fingerprint(value: unknown, hashed?: string[]): string {
   return h.toString(16).padStart(8, "0");
 }
 
-const markKey = (rule: SampleRule) => (rule.photo ? SAMPLE_PHOTO_KEY : SAMPLE_KEY);
+const markKey = (rule: SampleRule) => (rule.photo ? SAMPLE_PHOTO_KEY : (rule.mark ?? SAMPLE_KEY));
 
 const unitPrint = (rule: SampleRule, unit: Obj) =>
   rule.photo ? fingerprint(unit[rule.hashed![0]]) : fingerprint(unit, rule.hashed);
@@ -278,6 +286,9 @@ export const SAMPLE_LABEL_KEYS: Record<string, string> = Object.fromEntries(
     "hero.opening_hours": "HeroHours",
     "contact.opening_hours": "ContactHours",
     "benefits.stats": "BenefitStats",
+    "benefits.claims": "BenefitClaims",
+    "benefits.comparison": "BenefitComparison",
+    "faq.claims": "FaqClaims",
     "menu.prices": "MenuPrices",
     "catalog.prices": "CatalogPrices",
     "gallery.photos": "GalleryPhotos",

@@ -296,5 +296,75 @@
         ]
       }
     }
+  },
+  {
+    "input": {
+      "benefits": {
+        "comparison": {
+          "_sample": "94a04699",
+          "column_a_label": "Kami",
+          "column_b_label": "Lain",
+          "rows": [
+            {
+              "label": "Garansi",
+              "value_a": "✓",
+              "value_b": "✗"
+            }
+          ]
+        },
+        "items": [
+          {
+            "_sample": "e9bec7e4",
+            "_sample_card": "c2c90c74",
+            "description": "Bisa ditukar.",
+            "stat": "7",
+            "stat_label": "Hari",
+            "title": "Garansi Tukar 7 Hari"
+          },
+          {
+            "description": "Mudah.",
+            "title": "Pesan lewat chat"
+          }
+        ]
+      },
+      "faq": {
+        "items": [
+          {
+            "_sample": "f8c9b894",
+            "answer": "Garansi 7 hari.",
+            "question": "Ada garansi?"
+          },
+          {
+            "answer": "Lewat chat.",
+            "question": "Cara pesan?"
+          }
+        ]
+      }
+    },
+    "keys": [
+      "benefits.claims",
+      "benefits.comparison",
+      "faq.claims",
+      "benefits.stats"
+    ],
+    "name": "claim cards, comparison, faq",
+    "publish": {
+      "benefits": {
+        "items": [
+          {
+            "description": "Mudah.",
+            "title": "Pesan lewat chat"
+          }
+        ]
+      },
+      "faq": {
+        "items": [
+          {
+            "answer": "Lewat chat.",
+            "question": "Cara pesan?"
+          }
+        ]
+      }
+    }
   }
 ]
