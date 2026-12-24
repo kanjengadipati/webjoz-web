@@ -4,6 +4,7 @@ import { useId } from "react";
 
 const ACCENTS: Record<string, { primary: string; secondary: string }> = {
   store: { primary: "#475569", secondary: "#334155" },
+  service: { primary: "#d97706", secondary: "#92400e" },
   portfolio: { primary: "#7c3aed", secondary: "#5b21b6" },
   company: { primary: "#2563eb", secondary: "#1e40af" },
   institution: { primary: "#0d9488", secondary: "#115e59" },
@@ -52,6 +53,15 @@ export function SculptedPurposeIcon({ id, className = "w-8 h-8" }: { id: string;
           </g>
         )}
 
+        {id === "service" && (
+          <g transform="translate(10, 10)">
+            <path
+              d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"
+              fill="#f4f2ed"
+            />
+          </g>
+        )}
+
         {id === "portfolio" && (
           <g transform="translate(8, 7)">
             <circle cx="14" cy="9" r="4.8" fill="#f4f2ed" />
@@ -69,7 +79,7 @@ export function SculptedPurposeIcon({ id, className = "w-8 h-8" }: { id: string;
           </g>
         )}
 
-        {id !== "store" && id !== "portfolio" && id !== "institution" && (
+        {id !== "store" && id !== "service" && id !== "portfolio" && id !== "institution" && (
           <g transform="translate(9, 6)">
             <path d="M3 29V14.5l5-2V29H3Z" fill="#e7e5e4" />
             <path d="M8 29V6l7-3.5V29H8Z" fill="#f4f2ed" />

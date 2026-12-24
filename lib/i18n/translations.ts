@@ -12,6 +12,8 @@ export interface Translations {
     quickStartStoreSub: string;
     quickStartPortfolioSub: string;
     quickStartCompanySub: string;
+    quickStartServiceLabel: string;
+    quickStartServiceSub: string;
     storeFaqTitle: string;
     storeFaqSubtitle: string;
     storeFaq1Q: string;
@@ -4309,6 +4311,8 @@ export const translations: Record<Locale, Translations> = {
       quickStartStoreSub: "Jual produk",
       quickStartPortfolioSub: "Profil diri",
       quickStartCompanySub: "Profil bisnis",
+      quickStartServiceLabel: "Jasa",
+      quickStartServiceSub: "Tawarkan jasa",
       storeFaqTitle: "Pertanyaan yang Sering Diajukan",
       storeFaqSubtitle: "Jawaban singkat tentang cara membuat toko online gratis di Webjoz.",
       storeFaq1Q: "Bagaimana cara membuat toko online gratis tanpa coding?",
@@ -9296,6 +9300,8 @@ export const translations: Record<Locale, Translations> = {
       quickStartStoreSub: "Sell products",
       quickStartPortfolioSub: "Personal profile",
       quickStartCompanySub: "Business profile",
+      quickStartServiceLabel: "Services",
+      quickStartServiceSub: "Offer services",
       storeFaqTitle: "Frequently Asked Questions",
       storeFaqSubtitle: "Quick answers on how to create a free online store with Webjoz.",
       storeFaq1Q: "How do I create a free online store without coding?",

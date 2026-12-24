@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Building2, Briefcase, Landmark, Plus, Store } from "lucide-react";
+import { ArrowUpRight, Building2, Briefcase, Plus, Store, Wrench } from "lucide-react";
 import type { ComponentType } from "react";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import { SculptedPurposeIcon } from "@/components/landing/sculpted-purpose-icon";
@@ -20,9 +20,9 @@ interface DialItem {
 /** "Buat" menu of the mobile bottom nav: each item opens the wizard with that preset. */
 export const CREATE_DIAL_ITEMS: DialItem[] = [
   { id: "other", href: "/create", icon: SparkleIcon, label: { id: "Custom", en: "Custom" } },
-  { id: "institution", href: "/create?for=institution", icon: Landmark, label: { id: "Instansi", en: "Institution" } },
   { id: "company", href: "/create?for=company", icon: Building2, label: { id: "Company profile", en: "Company profile" } },
   { id: "portfolio", href: "/create?for=portfolio", icon: Briefcase, label: { id: "Portofolio", en: "Portfolio" } },
+  { id: "service", href: "/create?for=service", icon: Wrench, label: { id: "Jasa", en: "Services" } },
   { id: "store", href: "/create?for=store", icon: Store, label: { id: "Toko online", en: "Online store" } },
 ];
 

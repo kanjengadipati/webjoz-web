@@ -1,6 +1,6 @@
 "use client";
 
-import { LANDING_PURPOSES } from "@/lib/landing-purposes";
+import { LANDING_PURPOSES, landingPurpose } from "@/lib/landing-purposes";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,6 +20,15 @@ import { useAuthToken, useAuthReady } from "@/lib/auth-store";
 import { API_BASE_URL } from "@/lib/config";
 import { getWhatsAppUrl } from "@/lib/site-config";
 import { BottomNavBar } from "webjoz-ui";
+
+/** "Mulai cepat" cards, in grid order. "service" has a wizard preset but no landing page yet. */
+const QUICK_START_IDS = ["store", "service", "portfolio", "company"] as const;
+const QUICK_START_SUB_KEYS = {
+  store: "quickStartStoreSub",
+  service: "quickStartServiceSub",
+  portfolio: "quickStartPortfolioSub",
+  company: "quickStartCompanySub",
+} as const;
 
 const LandingTemplateShowcase = dynamic(
   () =>
@@ -463,35 +472,37 @@ export default function LandingPageClient() {
                 </span>
                 <div className="h-px flex-1 bg-border/80 dark:bg-white/10" />
               </div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                {LANDING_PURPOSES.map((p) => {
-                  const sub =
-                    p.id === "store"
-                      ? t("landing.quickStartStoreSub")
-                      : p.id === "portfolio"
-                        ? t("landing.quickStartPortfolioSub")
-                        : t("landing.quickStartCompanySub");
-                  return (
-                    <Link
-                      key={p.id}
-                      href={`/create?for=${p.id}`}
-                      className="group flex items-center gap-2.5 rounded-2xl border border-border/80 dark:border-white/12 bg-muted/30 dark:bg-white/[0.03] hover:bg-muted/70 dark:hover:bg-white/[0.07] hover:border-border dark:hover:border-white/25 px-3.5 py-2.5 text-left transition-all"
-                    >
-                      <div className="size-8 shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5">
-                        <SculptedPurposeIcon id={p.id} />
-                      </div>
-                      <div className="whitespace-nowrap">
-                        <div className="text-xs font-semibold text-foreground dark:text-white leading-tight">
-                          {p.copy[locale === "en" ? "en" : "id"].linkLabel}
-                        </div>
-                        <div className="text-[10.5px] text-muted-foreground dark:text-white/50 leading-tight mt-0.5">
-                          {sub}
-                        </div>
-                      </div>
-                      <ChevronRight className="size-3.5 text-muted-foreground dark:text-white/40 group-hover:text-foreground dark:group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
-                    </Link>
-                  );
-                })}
+              <div className="space-y-2.5">
+                {[QUICK_START_IDS.slice(0, 3), QUICK_START_IDS.slice(3)].map((row, rowIdx) => (
+                  <div key={rowIdx} className="flex flex-wrap items-center gap-2.5">
+                    {row.map((id) => {
+                      const lang = locale === "en" ? "en" : "id";
+                      const label =
+                        id === "service" ? t("landing.quickStartServiceLabel") : landingPurpose(id).copy[lang].linkLabel;
+                      const sub = t(`landing.${QUICK_START_SUB_KEYS[id]}`);
+                      return (
+                        <Link
+                          key={id}
+                          href={`/create?for=${id}`}
+                          className="group flex items-center gap-2.5 rounded-2xl border border-border/80 dark:border-white/12 bg-muted/30 dark:bg-white/[0.03] hover:bg-muted/70 dark:hover:bg-white/[0.07] hover:border-border dark:hover:border-white/25 px-3.5 py-2.5 text-left transition-all"
+                        >
+                          <div className="size-8 shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5">
+                            <SculptedPurposeIcon id={id} />
+                          </div>
+                          <div className="whitespace-nowrap">
+                            <div className="text-xs font-semibold text-foreground dark:text-white leading-tight">
+                              {label}
+                            </div>
+                            <div className="text-[10.5px] text-muted-foreground dark:text-white/50 leading-tight mt-0.5">
+                              {sub}
+                            </div>
+                          </div>
+                          <ChevronRight className="size-3.5 text-muted-foreground dark:text-white/40 group-hover:text-foreground dark:group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
             </div>
           </div>

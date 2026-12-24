@@ -63,6 +63,22 @@ export const WIZARD_PRESETS = {
       en: "Let's build a website for your shop. What's your shop's name?",
     },
   },
+  service: {
+    showcaseGroup: "jasa",
+    purpose: "business",
+    archetype: "booking_service",
+    businessType: "Layanan & Reservasi",
+    introId: "Siap, kita buat website untuk jasa Anda.",
+    introEn: "Great, let's build a website for your service.",
+    namePlaceholders: {
+      id: ["Cth: Sejuk Teknik (Servis AC)", "Cth: Ayu Wedding (Rias Pengantin)", "Cth: Bersih Kilat (Jasa Kebersihan)", "Cth: Karya Renovasi (Renovasi Rumah)"],
+      en: ["e.g. CoolFix (AC Service)", "e.g. Ayu Bridal (Makeup Artist)", "e.g. Swift Clean (Cleaning Service)", "e.g. Craft Renovation (Home Renovation)"],
+    },
+    opening: {
+      id: "Mari buat website untuk jasa Anda. Apa nama usaha Anda?",
+      en: "Let's build a website for your service. What's your business name?",
+    },
+  },
   portfolio: {
     showcaseGroup: "portofolio",
     purpose: "personal",
