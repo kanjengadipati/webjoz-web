@@ -9017,7 +9017,7 @@ export const translations: Record<Locale, Translations> = {
         cardName: "Nama usaha",
         cardPortfolioName: "Nama",
         cardBidang: "Bidang",
-        cardSpec: "Spesialisasi",
+        cardSpec: "Jenis usaha",
         cardLocation: "Lokasi",
         cardPortfolioLocation: "Domisili",
         cardMood: "Mood",

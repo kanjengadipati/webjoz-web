@@ -7,8 +7,6 @@ import {
   Check,
   Store,
   User,
-  Shirt,
-  Briefcase,
   Star,
   MapPin,
   Pencil,
@@ -243,18 +241,6 @@ export function InferenceConfirmCard({
   const effectiveBidangId = taxonomyV2
     ? taxonomyV2.groups.find((g: any) => g.industries.some((i: any) => i.id === chat.industryId))?.id ?? ""
     : "";
-  const bidangLabel = (() => {
-    if (taxonomyV2 && effectiveBidangId) {
-      const g = taxonomyV2.groups.find((gr: any) => gr.id === effectiveBidangId);
-      if (g) return isEN ? g.label_en || g.label : g.label_id || g.label;
-    }
-    if (taxonomyV2 && chat.archetype) {
-      const g = taxonomyV2.groups.find((gr: any) => gr.industries.some((i: any) => i.id === chat.industryId));
-      if (g) return isEN ? g.label_en || g.label : g.label_id || g.label;
-    }
-    return chat.businessType || "-";
-  })();
-
   const specLabel = (() => {
     if (taxonomyV2 && chat.industryId) {
       const ind = taxonomyV2.groups.flatMap((g: any) => g.industries).find((i: any) => i.id === chat.industryId);
@@ -262,14 +248,6 @@ export function InferenceConfirmCard({
     }
     return chat.businessSubType || "-";
   })();
-
-  const FieldIcon =
-    effectiveBidangId === "fashion" ||
-    specLabel.toLowerCase().includes("fashion") ||
-    specLabel.toLowerCase().includes("baju") ||
-    specLabel.toLowerCase().includes("pakaian")
-      ? Shirt
-      : Briefcase;
 
   const commitDrafts = useCallback(() => {
     const oldName = chat.businessName || "";
@@ -413,7 +391,6 @@ export function InferenceConfirmCard({
     },
     ...allGroups.filter((g) => g.id !== effectiveBidangId).flatMap((g) => g.industries.map(toOption(g))),
   ];
-  const BidangIcon = BIDANG_ICONS[effectiveBidangId] ?? FieldIcon;
   const activeIndustryKey = draftIndustry && draftIndustry !== "__other__" ? draftIndustry : (chat.industryId || chat.businessSubType || "");
   const SpecIcon = SUB_TYPE_ICONS[activeIndustryKey] ?? Star;
   const ProfileBoxIcon = SUB_TYPE_ICONS[activeIndustryKey] ?? BIDANG_ICONS[effectiveBidangId] ?? NameIcon;
@@ -693,10 +670,6 @@ export function InferenceConfirmCard({
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-1 mt-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
-                    <BidangIcon className="w-2.5 h-2.5 text-zinc-300 shrink-0" />
-                    <span className="truncate max-w-[130px]">{bidangLabel || "—"}</span>
-                  </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
                     <SpecIcon className="w-2.5 h-2.5 text-zinc-300 shrink-0" />
                     <span className="truncate max-w-[135px]">{specLabel || "—"}</span>
