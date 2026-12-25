@@ -116,7 +116,24 @@ export function ExampleThumbnailCard({
           aria-expanded={expanded}
           className="flex flex-1 items-center gap-2 min-w-0 text-left cursor-pointer group focus:outline-none"
         >
-          <Lightbulb className="w-3.5 h-3.5 text-white/60 group-hover:text-white shrink-0 transition-colors" />
+          <motion.span
+            className="shrink-0 inline-flex items-center justify-center"
+            animate={
+              reduceMotion
+                ? undefined
+                : {
+                    scale: [1, 1.15, 1],
+                    filter: [
+                      "drop-shadow(0 0 0px rgba(251,191,36,0))",
+                      "drop-shadow(0 0 6px rgba(251,191,36,0.75))",
+                      "drop-shadow(0 0 0px rgba(251,191,36,0))",
+                    ],
+                  }
+            }
+            transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <Lightbulb className="w-3.5 h-3.5 text-amber-400/90 group-hover:text-amber-300 transition-colors" />
+          </motion.span>
           <span className="text-xs font-semibold text-white truncate flex-1">
             {t("dashboard.wizard.exampleCardTitle", isIndonesian ? "Inspirasi Website" : "Website Inspiration")}
           </span>
