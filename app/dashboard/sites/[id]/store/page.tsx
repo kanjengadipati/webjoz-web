@@ -10,6 +10,7 @@ import { useActiveTenant } from "@/lib/tenant-store";
 import { request } from "@/lib/api/client";
 import { useToast } from "@/components/toast-provider";
 import { ShippingSettingsCard } from "@/components/shipping-settings-card";
+import { StoreVouchersCard } from "@/components/store-vouchers-card";
 import { SiteSubNav } from "@/components/site-sub-nav";
 import { PaymentGatewayCard } from "@/components/payment-gateway-card";
 import { useI18n } from "@/lib/i18n/context";
@@ -286,6 +287,10 @@ export default function StoreSettingsPage() {
       </Card>
 
       <ShippingSettingsCard siteId={siteId} />
+
+      {token && activeTenantId && (
+        <StoreVouchersCard siteId={siteId} tenantId={activeTenantId} token={token} />
+      )}
 
       <PaymentGatewayCard siteId={siteId} />
     </div>
