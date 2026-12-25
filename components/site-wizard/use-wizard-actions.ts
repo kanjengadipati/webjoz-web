@@ -15,7 +15,6 @@ import { goToEditorOrSave } from "./wizard-save";
 import { MAX_QUALITY_RETRIES, QUALITY_GATE_THRESHOLD, persistCustomFonts, pickCompatibleVariants } from "./wizard-theme-utils";
 import { fallbackArchetypeForEntity, fallbackTypeForEntity } from "./archetype-meta";
 import { archetypeForEntity, nextEntityFromArchetype } from "./entity";
-import { generateDescriptionFromBusinessName } from "./helpers";
 import { saveWizardSnapshot } from "./wizard-persistence";
 import { MOOD_OPTIONS, PENDING_KEY } from "./constants";
 import type { PreviewData } from "./types";
@@ -356,7 +355,8 @@ export function useWizardActions({
 
   const handleSelectCustomIndustry = (text: string) => {
     const clean = text.replace(/<[^>]*>?/gm, "").trim().slice(0, 80); // sama dengan batas server
-    if (!clean) return;
+    if (!clean || chat.selectionLockRef.current) return;
+    const chosenArch = chat.archetypeRef.current; // sebelum diisi cadangan, agar petunjuk AI tidak bias
     const fallbackArch = fallbackArchetypeForEntity(chat.entity);
     const fallbackType = fallbackTypeForEntity(chat.entity);
     chat.setIndustryId("");
@@ -372,25 +372,11 @@ export function useWizardActions({
       chat.archetypeRef.current = fallbackArch;
       chat.setEntityState((prev) => nextEntityFromArchetype(prev, fallbackArch));
     }
-    // Jika deskripsi belum diisi manual oleh pengguna, bangkitkan deskripsi awal dari custom industry
-    if (chat.descriptionSource !== "user" || !chat.descriptionRef?.current) {
-      const autoDesc = generateDescriptionFromBusinessName(
-        chat.businessName || "",
-        { subType: clean },
-        wizardLang
-      );
-      if (autoDesc) {
-        if (chat.descriptionRef) chat.descriptionRef.current = autoDesc;
-        chat.setDescription(autoDesc);
-        if (chat.setDescriptionSource) chat.setDescriptionSource("ai");
-      }
-    }
-    // lanjut ke card konfirmasi interaktif seperti handleSelectSubType
-    chat.setMessages((prev) => [
-      ...prev,
-      { id: Date.now().toString(), sender: "user", text: clean },
-    ]);
-    chat.showInferenceConfirmCard();
+    void chat.confirmCategory(clean, clean, {
+      type: chat.businessType || fallbackType,
+      archetypeHint: chosenArch,
+      lang: wizardLang,
+    });
   };
 
   const handleSelectMood = (mood: string) => {

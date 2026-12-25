@@ -14,6 +14,7 @@ export interface WizardResumeChat {
   businessType: string;
   businessSubType: string;
   description: string;
+  descriptionSource?: "user" | "ai" | "none";
   whatsapp: string;
   /** Opsional: snapshot lama belum punya field ini. */
   email?: string;

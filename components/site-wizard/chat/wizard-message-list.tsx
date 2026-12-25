@@ -138,6 +138,7 @@ export function WizardMessageList({
 }: WizardMessageListProps) {
   // Satu pintu untuk semua chip industri: id, archetype, dan jenis usaha selalu berubah bersama.
   const selectIndustry = (id: string) => {
+    if (chat.selectionLockRef.current) return;
     const owner = isEntityLocked(chat.entitySource) ? chat.entity : null;
     const picked = industrySelection(taxonomyV2?.groups, id, owner, uiLang);
     if (!picked) return;
@@ -441,7 +442,7 @@ export function WizardMessageList({
                         .filter((ind): ind is NonNullable<typeof ind> => Boolean(ind));
                       if (altIndustries.length > 0) {
                         return (
-                          <div key={m.id} className="space-y-2.5 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                          <div key={m.id} inert={chat.isAnalyzingDescription} className="space-y-2.5 animate-in fade-in slide-in-from-bottom-2 duration-300">
                             <div className="flex flex-wrap gap-2">
                               {altIndustries.map((ind) => {
                                 const label = uiLang === "en" ? (ind.label_en || ind.label_id) : (ind.label_id || ind.label_en);
@@ -564,7 +565,7 @@ export function WizardMessageList({
                       }
                     }
                     return (
-                      <div key={m.id} className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-400">
+                      <div key={m.id} inert={chat.isAnalyzingDescription} className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-400">
                         {chat.typeWasInferred && (
                           <button
                             type="button"
@@ -589,7 +590,8 @@ export function WizardMessageList({
                                 type="button"
                                 onClick={() => {
                                   chat.setEntityState((prev) => toggleUserEntity(prev, "individual"));
-                                  chat.setSelectedBidang(null);
+                                  // "" = user minta grid penuh; jangan kembali ke Bidang saran AI
+                                  chat.setSelectedBidang(chat.selectedBidang === "" ? "" : null);
                                 }}
                                 className={`flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${pickerEntity === "individual"
                                     ? "bg-white text-slate-950 border-white shadow-sm font-semibold"
@@ -603,7 +605,8 @@ export function WizardMessageList({
                                 type="button"
                                 onClick={() => {
                                   chat.setEntityState((prev) => toggleUserEntity(prev, "organization"));
-                                  chat.setSelectedBidang(null);
+                                  // "" = user minta grid penuh; jangan kembali ke Bidang saran AI
+                                  chat.setSelectedBidang(chat.selectedBidang === "" ? "" : null);
                                 }}
                                 className={`flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${pickerEntity === "organization"
                                     ? "bg-white text-slate-950 border-white shadow-sm font-semibold"
@@ -1048,7 +1051,7 @@ export function WizardMessageList({
                       }
                     }
                     return (
-                      <div key={m.id} className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-400 space-y-2.5">
+                      <div key={m.id} inert={chat.isAnalyzingDescription} className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-400 space-y-2.5">
                         <div className="flex flex-wrap gap-1.5 mt-1.5">
                           {(isLocked && chat.businessType
                             ? dynamicBusinessTypes.filter((bt) => bt.value === chat.businessType)

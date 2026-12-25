@@ -19,7 +19,7 @@ import {
 import type { WizardResumeChat } from "./wizard-persistence";
 import { isIndividualWizard } from "./portfolio-goal";
 
-import { routeInference, classifyInference, preInferredFromClassify, type PreInferred } from "./inference-v2";
+import { routeInference, classifyInference } from "./inference-v2";
 import {
   archetypeForLegacyType,
   archetypeToLegacyType,
@@ -74,7 +74,7 @@ function localizeRestoredAiMessage(m: Message, targetLocale: Locale, initText: s
   return m;
 }
 import { useToast } from "@/components/toast-provider";
-import { refineTranscript, processBusinessDescription } from "@/lib/api/ai";
+import { processBusinessDescription } from "@/lib/api/ai";
 import { validateClassification, sanitizeClassificationPair, categoryI18nKey } from "./taxonomy";
 import { markMicHintAsSeen } from "./mic-onboarding-hint";
 import {
@@ -85,6 +85,12 @@ import {
   toggleUserEntity,
   isEntityLocked,
 } from "./entity";
+
+/** Teks balasan model yang membicarakan prompt-nya sendiri, bukan deskripsi usaha. */
+type Classification = Awaited<ReturnType<typeof processBusinessDescription>>;
+
+const isMetaText = (text: string) =>
+  /(?:requesting a json|the user is|the business name is|the raw input is|the refined text|refined text should|should describe|should be classified|under the business name|to sell special|to provide special|classified under|in polished|```json)/i.test(text);
 
 export function useWizardChat(prefillInput?: { businessType?: string; businessSubType?: string; preset?: WizardPresetId | null }) {
   const { t, locale } = useI18n();
@@ -498,26 +504,21 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     const voiceRunId = runIdRef.current;
     const minDelay = new Promise((resolve) => setTimeout(resolve, 800));
 
-    let refinedText = rawTranscript;
-    let inferredResult: PreInferred | null = null;
+    let description = rawTranscript;
+    let classification: Classification | undefined;
     const voiceLang = sttLang === "en-US" ? "en" : "id";
     try {
       const [res] = await Promise.all([
-        refineTranscript(rawTranscript, businessNameRef.current, voiceLang),
+        processBusinessDescription(rawTranscript, businessNameRef.current, voiceLang, {
+          purpose: sitePurposeRef.current || undefined,
+          entity: entityRef.current || undefined,
+          archetypeHint: archetypeHintRef.current || undefined,
+        }),
         minDelay,
       ]);
-      if (res && res.data) {
-        if (res.data.refined_text) {
-          refinedText = res.data.refined_text;
-        }
-        const sttValid = validateClassification(res.data.type, res.data.sub_type) ?? validateClassification(res.data.type, "");
-        if (routeInference(res.data) === "confirm" && (res.data.industry_id || sttValid?.type)) {
-          inferredResult = preInferredFromClassify(
-            { type: sttValid?.type, subType: sttValid?.subType },
-            res.data,
-          );
-        }
-      }
+      classification = res;
+      const refined = res?.data?.refined_text?.trim();
+      if (refined && !isMetaText(refined)) description = refined;
     } catch (err) {
       console.warn("Refine transcript failed, using raw transcript", err);
       await minDelay;
@@ -529,7 +530,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
     // Directly submit the spoken description into chat & classification flow:
     // tampilkan transkrip mentah di bubble chat, gunakan hasil refine untuk ringkasan AI.
-    void submitDescription(refinedText || rawTranscript, inferredResult, rawTranscript);
+    // Hasil klasifikasi diteruskan supaya AI tidak dipanggil dua kali.
+    void submitDescription(description, classification, rawTranscript);
   };
 
   const cancelRecording = () => {
@@ -580,6 +582,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const runIdRef = useRef(0);
   // Mencegah submit deskripsi ganda (Enter ganda, chip Lewati, suara) selama analisis berjalan.
   const submittingRef = useRef(false);
+  // Mengunci pilihan kategori sejak chip diklik sampai card konfirmasi muncul.
+  const selectionLockRef = useRef(false);
   // Chip jenis usaha sudah pernah dipilih → klik ulang pilihan yang sama diabaikan.
   const kindChosenRef = useRef(false);
   // Landing entry point (?for=store|portfolio|...): purpose (and kind) are already decided,
@@ -902,84 +906,82 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }, 120);
   };
 
+  /**
+   * Buat deskripsi dari kategori final lewat AI, dengan template lokal sebagai cadangan.
+   * Deskripsi tulisan user tidak disentuh.
+   */
+  const describeFromCategory = async (
+    label: string,
+    opts: { type?: string; archetypeHint?: string; lang: string }
+  ) => {
+    if (descriptionSource === "user" && descriptionRef.current) return;
+    const currentName = businessNameRef.current || businessName;
+    const runId = runIdRef.current;
+    let next = "";
+
+    setIsAnalyzingDescription(true);
+    try {
+      const aiRes = await processBusinessDescription(`${currentName} (${label})`, currentName, opts.lang, {
+        purpose: sitePurposeRef.current || undefined,
+        entity: entityRef.current || undefined,
+        archetypeHint: opts.archetypeHint || undefined,
+      });
+      const refined = aiRes?.data?.refined_text?.trim();
+      if (refined && !isMetaText(refined)) next = refined;
+    } catch {
+      // AI gagal: pakai template lokal di bawah
+    }
+    if (runId !== runIdRef.current) return;
+
+    next ||= generateDescriptionFromBusinessName(currentName, { subType: label, type: opts.type }, opts.lang);
+    if (next) {
+      descriptionRef.current = next;
+      setDescription(next);
+      setDescriptionSource("ai");
+    }
+    setIsAnalyzingDescription(false);
+  };
+
+  /** Kunci pilihan, tampilkan bubble user, siapkan deskripsi, lalu card konfirmasi. */
+  const confirmCategory = async (
+    bubbleText: string,
+    label: string,
+    opts: { type?: string; archetypeHint?: string; lang: string }
+  ) => {
+    selectionLockRef.current = true;
+    const runId = runIdRef.current;
+    setInputValue("");
+    setMessages((prev) => [...prev, { id: uid("user"), sender: "user", text: bubbleText }]);
+    await describeFromCategory(label, opts);
+    if (runId !== runIdRef.current) return; // chat di-reset; kunci sudah dilepas oleh reset
+    showInferenceConfirmCard();
+  };
+
   const handleSelectSubType = async (
     subType: string,
     _onGenerate: (name: string, type: string, overrides: any) => void
   ) => {
+    if (selectionLockRef.current) return;
     setBusinessSubType(subType);
     businessSubTypeRef.current = subType;
-    setInputValue("");
-
-    setMessages((prev) => [
-      ...prev,
-      { id: uid("user"), sender: "user", text: t(`dashboard.wizard.subtypes.${subType}`, subType) },
-    ]);
-
-    // Jika deskripsi belum diisi manual oleh pengguna (mis. lewati deskripsi atau nama tidak teridentifikasi),
-    // panggil AI refine terlebih dahulu berdasarkan kategori final sebelum menampilkan card konfirmasi.
-    if (descriptionSource !== "user" || !descriptionRef.current) {
-      const currentName = businessNameRef.current || businessName;
-      const currentLang = siteLanguageRef.current || locale;
-      const subTypeLabel = t(`dashboard.wizard.subtypes.${subType}`, subType);
-      const runId = runIdRef.current;
-
-      setIsAnalyzingDescription(true);
-      try {
-        const aiRes = await processBusinessDescription(
-          `${currentName} (${subTypeLabel})`,
-          currentName,
-          currentLang,
-          {
-            purpose: sitePurposeRef.current || undefined,
-            entity: entityRef.current || undefined,
-            archetypeHint: archetypeRef.current || undefined,
-          }
-        );
-        if (runId !== runIdRef.current) return;
-        const refined = aiRes?.data?.refined_text?.trim();
-        if (refined) {
-          descriptionRef.current = refined;
-          setDescription(refined);
-          if (setDescriptionSource) setDescriptionSource("ai");
-        } else {
-          const autoDesc = generateDescriptionFromBusinessName(
-            currentName,
-            { subType: subTypeLabel, type: businessTypeRef.current || businessType },
-            currentLang
-          );
-          if (autoDesc) {
-            descriptionRef.current = autoDesc;
-            setDescription(autoDesc);
-            if (setDescriptionSource) setDescriptionSource("ai");
-          }
-        }
-      } catch {
-        if (runId !== runIdRef.current) return;
-        const autoDesc = generateDescriptionFromBusinessName(
-          currentName,
-          { subType: subTypeLabel, type: businessTypeRef.current || businessType },
-          currentLang
-        );
-        if (autoDesc) {
-          descriptionRef.current = autoDesc;
-          setDescription(autoDesc);
-          if (setDescriptionSource) setDescriptionSource("ai");
-        }
-      } finally {
-        if (runId === runIdRef.current) setIsAnalyzingDescription(false);
-      }
-    }
-
-    showInferenceConfirmCard();
+    const label = t(`dashboard.wizard.subtypes.${subType}`, subType);
+    await confirmCategory(label, label, {
+      type: businessTypeRef.current || businessType,
+      archetypeHint: archetypeRef.current,
+      lang: siteLanguageRef.current || locale,
+    });
   };
 
   /** Tampilkan card konfirmasi interaktif setelah user memilih kategori. */
   const showInferenceConfirmCard = () => {
+    const runId = runIdRef.current;
     setTimeout(() => {
+      if (runId !== runIdRef.current) return;
       setMessages((prev) => [
         ...prev,
         { id: `widget-inference-confirm-${Date.now()}`, sender: "ai", text: "", widget: "inference-confirm-card" as const },
       ]);
+      selectionLockRef.current = false;
     }, 300);
   };
 
@@ -1029,7 +1031,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         .then((aiRes) => {
           const translated = aiRes?.data?.refined_text?.trim();
           if (!translated || siteLanguageRef.current !== lang) return;
-          const isMeta = /(?:requesting a json|the user is|the business name is|the raw input is|the refined text|refined text should|should describe|should be classified|under the business name|to sell special|to provide special|classified under|in polished|```json)/i.test(translated);
+          const isMeta = isMetaText(translated);
           if (isMeta) return;
           descriptionRef.current = translated;
           setDescription(translated);
@@ -1076,7 +1078,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         .then((aiRes) => {
           const translated = aiRes?.data?.refined_text?.trim();
           if (!translated || siteLanguageRef.current !== lang) return;
-          const isMeta = /(?:requesting a json|the user is|the business name is|the raw input is|the refined text|refined text should|should describe|should be classified|under the business name|to sell special|to provide special|classified under|in polished|```json)/i.test(translated);
+          const isMeta = isMetaText(translated);
           if (isMeta) return;
           descriptionRef.current = translated;
           setDescription(translated);
@@ -1727,7 +1729,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
   const processDescriptionSubmission = async (
     rawVal: string,
-    preInferred?: PreInferred | null,
+    prefetched?: Classification,
     displayTextOverride?: string
   ) => {
     const runId = runIdRef.current;
@@ -1744,21 +1746,12 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       return;
     }
 
-    const fromAI = Boolean(preInferred?.skipMsgId);
-    const userMsgId = preInferred?.skipMsgId || `user-desc-${Date.now()}`;
-    if (fromAI && preInferred?.skipMsgId) {
-      // Perbarui pesan skip ("Next") dengan teks deskripsi hasil polesan AI
-      setDescriptionMessageId(userMsgId);
-      setMessages((prev) =>
-        prev.map((m) => (m.id === userMsgId ? { ...m, text: val, isRefined: true } : m))
-      );
-    } else if (!fromAI) {
-      setDescriptionMessageId(userMsgId);
-      setMessages((prev) => [...prev, { id: userMsgId, sender: "user", text: displayTextOverride?.trim() || val }]);
-    }
+    const userMsgId = `user-desc-${Date.now()}`;
+    setDescriptionMessageId(userMsgId);
+    setMessages((prev) => [...prev, { id: userMsgId, sender: "user", text: displayTextOverride?.trim() || val }]);
     setDescription(val);
     descriptionRef.current = val;
-    setDescriptionSource(preInferred?.descriptionFromAI ? "ai" : "user");
+    setDescriptionSource("user");
 
     if (!serviceArea) {
       const detected = extractLocationFromDescription(val);
@@ -1770,158 +1763,115 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
     // =========================================================================
     // STEP 3: TAXONOMY CLASSIFICATION & COPYWRITING REFINEMENT
-    // Option A: If pre-inferred (e.g. from descriptive name or voice STT), use it directly.
-    // Option B: Call backend AI service to refine grammar and classify category.
+    // `prefetched` (jalur suara) dipakai langsung bila ada.
     // Classification is server-side only — the client never guesses categories.
     // =========================================================================
-    const preValid =
-      preInferred?.type
-        ? (validateClassification(preInferred.type, preInferred.subType) ?? validateClassification(preInferred.type, ""))
-        : null;
-    const hasPre = !!preInferred && (preInferred.industryId || preInferred.type);
-    if (preValid?.type || hasPre) {
-      if (preValid?.type) {
-        result = {
-          type: preValid.type,
-          subType: preValid.subType || "",
-          confidence: preValid.subType ? "high" : "medium",
-        };
-      } else {
-        // hasPre but no valid type — use preInferred data directly
-        result = {
-          type: preInferred?.type,
-          subType: preInferred?.subType || "",
-          confidence: preInferred?.confidence === "high" ? "high" : "medium",
-        };
-      }
-      // Inferensi classify — sinkronkan state v2 hanya bila confidence === "high" dan industryId valid
-      const aiResult = preInferred
-        ? { archetype: preInferred.archetype, industry_id: preInferred.industryId, confidence: preInferred.confidence }
-        : null;
-      result = classifyInference(result, preInferred, aiResult);
-      if (result.confidence === "high" && result.industryId) {
-        setManualPicker(false);
-        setSuggestedIndustryId("");
-        setIndustryId(result.industryId);
-        industryIdRef.current = result.industryId;
-        if (preInferred?.archetype) {
-          setArchetype(preInferred.archetype);
-          archetypeRef.current = preInferred.archetype;
-          if (preInferred.entity === "individual" || preInferred.entity === "organization") {
-            setEntityState((prev) => isEntityLocked(prev.source) ? prev : { value: preInferred.entity as "individual" | "organization", source: "inferred" });
-          } else {
-            setEntityState((prev) => nextEntityFromArchetype(prev, preInferred.archetype));
+    setIsAnalyzingDescription(true);
+    // 3A. Primary: Call AI Classifier Server (understands context & semantics)
+    try {
+      const aiRes = prefetched ?? await processBusinessDescription(val, businessNameRef.current, locale, {
+        purpose: sitePurposeRef.current || undefined,
+        entity: entityRef.current || undefined,
+        archetypeHint: archetypeHintRef.current || undefined,
+      });
+      if (runId !== runIdRef.current) return; // chat di-reset saat menunggu AI
+      if (aiRes && aiRes.data) {
+        const aiLoc = aiRes.data.location?.trim();
+        if (aiLoc && !serviceArea) {
+          setServiceArea(aiLoc);
+        }
+        // Pre-fill portfolioDetails from AI semantic extraction (only empty fields)
+        const aiRole = aiRes.data.owner_role?.trim();
+        const aiExp = aiRes.data.owner_experience?.trim();
+        const aiSkills = Array.isArray(aiRes.data.owner_skills)
+          ? aiRes.data.owner_skills.map((s) => s.trim()).filter(Boolean).slice(0, 3)
+          : [];
+        if (aiRole || aiExp || aiSkills.length > 0) {
+          setPortfolioDetails((prev) => {
+            const nextSkills = [...prev.ownerSkills];
+            aiSkills.forEach((sk, idx) => {
+              if (!nextSkills[idx]?.trim()) nextSkills[idx] = sk;
+            });
+            return {
+              ...prev,
+              ownerRole: prev.ownerRole.trim() ? prev.ownerRole : (aiRole || prev.ownerRole),
+              ownerExperience: prev.ownerExperience.trim() ? prev.ownerExperience : (aiExp || prev.ownerExperience),
+              ownerSkills: nextSkills,
+            };
+          });
+        }
+        if (aiRes.data.refined_text && aiRes.data.refined_text.trim()) {
+          const refined = aiRes.data.refined_text.trim();
+          const isMeta = isMetaText(refined);
+          if (!isMeta) {
+            setDescription(refined);
+            descriptionRef.current = refined;
+            // Simpan refined_text AI secara terpisah untuk wireframe tagline
+            setRefinedText(refined);
+            // descriptionSource tetap "user" — ini hanya poles gaya, bukan teks baru dari AI
+            // Bubble user tetap menampilkan teks asli. Hasil poles hanya tampil di kartu
+            // konfirmasi ("Ringkasan AI"), supaya tidak ada dua salinan identik dan kata
+            // asli user tidak hilang.
+            // Also attempt to detect location from refined text if not already found
+            if (!serviceArea && !aiLoc) {
+              const detected = extractLocationFromDescription(refined);
+              if (detected) setServiceArea(detected);
+            }
           }
         }
-      }
-    } else {
-      setIsAnalyzingDescription(true);
-      // 3A. Primary: Call AI Classifier Server (understands context & semantics)
-      try {
-        const aiRes = await processBusinessDescription(val, businessNameRef.current, locale, {
-          purpose: sitePurposeRef.current || undefined,
-          entity: entityRef.current || undefined,
-          archetypeHint: archetypeHintRef.current || undefined,
-        });
-        if (runId !== runIdRef.current) return; // chat di-reset saat menunggu AI
-        if (aiRes && aiRes.data) {
-          const aiLoc = aiRes.data.location?.trim();
-          if (aiLoc && !serviceArea) {
-            setServiceArea(aiLoc);
-          }
-          // Pre-fill portfolioDetails from AI semantic extraction (only empty fields)
-          const aiRole = aiRes.data.owner_role?.trim();
-          const aiExp = aiRes.data.owner_experience?.trim();
-          const aiSkills = Array.isArray(aiRes.data.owner_skills)
-            ? aiRes.data.owner_skills.map((s) => s.trim()).filter(Boolean).slice(0, 3)
-            : [];
-          if (aiRole || aiExp || aiSkills.length > 0) {
-            setPortfolioDetails((prev) => {
-              const nextSkills = [...prev.ownerSkills];
-              aiSkills.forEach((sk, idx) => {
-                if (!nextSkills[idx]?.trim()) nextSkills[idx] = sk;
-              });
-              return {
-                ...prev,
-                ownerRole: prev.ownerRole.trim() ? prev.ownerRole : (aiRole || prev.ownerRole),
-                ownerExperience: prev.ownerExperience.trim() ? prev.ownerExperience : (aiExp || prev.ownerExperience),
-                ownerSkills: nextSkills,
-              };
-            });
-          }
-          if (aiRes.data.refined_text && aiRes.data.refined_text.trim()) {
-            const refined = aiRes.data.refined_text.trim();
-            const isMeta = /(?:requesting a json|the user is|the business name is|the raw input is|the refined text|refined text should|should describe|should be classified|under the business name|to sell special|to provide special|classified under|in polished|```json)/i.test(refined);
-            if (!isMeta) {
-              setDescription(refined);
-              descriptionRef.current = refined;
-              // Simpan refined_text AI secara terpisah untuk wireframe tagline
-              setRefinedText(refined);
-              // descriptionSource tetap "user" — ini hanya poles gaya, bukan teks baru dari AI
-              // Bubble user tetap menampilkan teks asli. Hasil poles hanya tampil di kartu
-              // konfirmasi ("Ringkasan AI"), supaya tidak ada dua salinan identik dan kata
-              // asli user tidak hilang.
-              // Also attempt to detect location from refined text if not already found
-              if (!serviceArea && !aiLoc) {
-                const detected = extractLocationFromDescription(refined);
-                if (detected) setServiceArea(detected);
-              }
-            }
-          }
-          const aiValid = validateClassification(aiRes.data.type, aiRes.data.sub_type) ?? validateClassification(aiRes.data.type, "");
-          if (aiValid?.type) {
-            result = {
-              type: aiValid.type,
-              subType: aiValid.subType || "",
-              confidence: aiRes.data.confidence === "high" && aiValid.subType ? "high" : "medium",
-            };
-          }
-          // B1: gunakan routeInference — jangan simpan archetype/industry_id bila needs_choice
-          const route = routeInference(aiRes.data);
-          if (route === "confirm") {
-            setManualPicker(false);
-            setSuggestedIndustryId("");
-            if (aiRes.data.archetype) {
-              setArchetype(aiRes.data.archetype); archetypeRef.current = aiRes.data.archetype;
-              // Prefer AI-inferred entity over archetype-derived inference
-              if (aiRes.data.entity === "individual" || aiRes.data.entity === "organization") {
-                setEntityState((prev) => isEntityLocked(prev.source) ? prev : { value: aiRes.data.entity as "individual" | "organization", source: "inferred" });
-              } else {
-                setEntityState((prev) => nextEntityFromArchetype(prev, aiRes.data.archetype));
-              }
-            }
-            if (aiRes.data.industry_id) { setIndustryId(aiRes.data.industry_id); industryIdRef.current = aiRes.data.industry_id; }
-          } else {
-            setArchetype(""); archetypeRef.current = "";
-            setIndustryId(""); industryIdRef.current = "";
-            setSuggestedIndustryId(route === "suggest" ? (aiRes.data.suggested_industry_id ?? "") : "");
-            // Terapkan entity AI untuk semua route (pick/suggest) — bukan hanya confirm
+        const aiValid = validateClassification(aiRes.data.type, aiRes.data.sub_type) ?? validateClassification(aiRes.data.type, "");
+        if (aiValid?.type) {
+          result = {
+            type: aiValid.type,
+            subType: aiValid.subType || "",
+            confidence: aiRes.data.confidence === "high" && aiValid.subType ? "high" : "medium",
+          };
+        }
+        // B1: gunakan routeInference — jangan simpan archetype/industry_id bila needs_choice
+        const route = routeInference(aiRes.data);
+        if (route === "confirm") {
+          setManualPicker(false);
+          setSuggestedIndustryId("");
+          if (aiRes.data.archetype) {
+            setArchetype(aiRes.data.archetype); archetypeRef.current = aiRes.data.archetype;
+            // Prefer AI-inferred entity over archetype-derived inference
             if (aiRes.data.entity === "individual" || aiRes.data.entity === "organization") {
               setEntityState((prev) => isEntityLocked(prev.source) ? prev : { value: aiRes.data.entity as "individual" | "organization", source: "inferred" });
+            } else {
+              setEntityState((prev) => nextEntityFromArchetype(prev, aiRes.data.archetype));
             }
           }
-          if (aiRes.data.industry_custom) {
-            setIndustryCustom(aiRes.data.industry_custom);
-            setAiIndustryCustom(aiRes.data.industry_custom);
-          } else if (aiRes.data.needs_choice && aiRes.data.owner_role) {
-            setIndustryCustom(aiRes.data.owner_role);
-            setAiIndustryCustom(aiRes.data.owner_role);
-          }
-          // Gunakan classifyInference untuk menentukan flow (confirm/suggest/pick)
-          const aiResult = route === "confirm"
-            ? { archetype: aiRes.data.archetype, industry_id: aiRes.data.industry_id, confidence: aiRes.data.confidence }
-            : { confidence: "low" };
-          result = classifyInference(result, null, aiResult);
-          if (Array.isArray(aiRes.data.alternatives) && aiRes.data.alternatives.length > 0) {
-            result = { ...result, alternatives: aiRes.data.alternatives };
+          if (aiRes.data.industry_id) { setIndustryId(aiRes.data.industry_id); industryIdRef.current = aiRes.data.industry_id; }
+        } else {
+          setArchetype(""); archetypeRef.current = "";
+          setIndustryId(""); industryIdRef.current = "";
+          setSuggestedIndustryId(route === "suggest" ? (aiRes.data.suggested_industry_id ?? "") : "");
+          // Terapkan entity AI untuk semua route (pick/suggest) — bukan hanya confirm
+          if (aiRes.data.entity === "individual" || aiRes.data.entity === "organization") {
+            setEntityState((prev) => isEntityLocked(prev.source) ? prev : { value: aiRes.data.entity as "individual" | "organization", source: "inferred" });
           }
         }
-      } catch (err) {
-        console.warn("AI classification failed, showing manual category selection", err);
-        aiFailed = true;
-      } finally {
-        if (runId === runIdRef.current) setIsAnalyzingDescription(false);
+        if (aiRes.data.industry_custom) {
+          setIndustryCustom(aiRes.data.industry_custom);
+          setAiIndustryCustom(aiRes.data.industry_custom);
+        } else if (aiRes.data.needs_choice && aiRes.data.owner_role) {
+          setIndustryCustom(aiRes.data.owner_role);
+          setAiIndustryCustom(aiRes.data.owner_role);
+        }
+        // Gunakan classifyInference untuk menentukan flow (confirm/suggest/pick)
+        const aiResult = route === "confirm"
+          ? { archetype: aiRes.data.archetype, industry_id: aiRes.data.industry_id, confidence: aiRes.data.confidence }
+          : { confidence: "low" };
+        result = classifyInference(result, null, aiResult);
+        if (Array.isArray(aiRes.data.alternatives) && aiRes.data.alternatives.length > 0) {
+          result = { ...result, alternatives: aiRes.data.alternatives };
+        }
       }
+    } catch (err) {
+      console.warn("AI classification failed, showing manual category selection", err);
+      aiFailed = true;
+    } finally {
+      if (runId === runIdRef.current) setIsAnalyzingDescription(false);
     }
 
     setInferenceResult(result);
@@ -2027,14 +1977,14 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   /** Pintu masuk tunggal untuk kirim / skip / suara: menolak submit kedua selama yang pertama berjalan. */
   const submitDescription = async (
     rawVal: string,
-    preInferred?: PreInferred | null,
+    prefetched?: Classification,
     displayTextOverride?: string
   ) => {
     if (submittingRef.current) return;
     submittingRef.current = true;
     const runId = runIdRef.current;
     try {
-      await processDescriptionSubmission(rawVal, preInferred, displayTextOverride);
+      await processDescriptionSubmission(rawVal, prefetched, displayTextOverride);
     } finally {
       if (runId === runIdRef.current) submittingRef.current = false;
     }
@@ -2175,6 +2125,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }
     runIdRef.current += 1;
     submittingRef.current = false;
+    selectionLockRef.current = false;
     moodPromptLockRef.current = false;
     moodSelectLockRef.current = false;
     generationStartedRef.current = false;
@@ -2246,7 +2197,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     entityRef.current = restoredEntity;
     entitySourceRef.current = restoredSource;
     setDescription(snap.description ?? "");
-    setDescriptionSource(snap.description ? "user" : "none"); // konservatif: resume dianggap user
+    setDescriptionSource(snap.descriptionSource ?? (snap.description ? "user" : "none")); // snapshot lama: anggap tulisan user
     setWhatsapp(snap.whatsapp ?? "");
     setEmail(snap.email ?? "");
     setServiceArea(snap.serviceArea ?? "");
@@ -2306,6 +2257,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }
     runIdRef.current += 1; // buang respons AI yang masih berjalan
     submittingRef.current = false;
+    selectionLockRef.current = false;
     kindChosenRef.current = false;
     moodPromptLockRef.current = false;
     moodSelectLockRef.current = false;
@@ -2539,6 +2491,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     handleSelectStarter,
     handleSelectType,
     handleSelectSubType,
+    confirmCategory,
+    selectionLockRef,
     showManualPicker,
     showInferenceConfirmCard,
     continueToLanguage,

@@ -23,6 +23,8 @@ import { SUB_TYPE_ICONS, BIDANG_ICONS } from "./icons-map";
 import { generateDescriptionFromBusinessName, prefersReducedMotion, sanitizeWizardText } from "./helpers";
 import { isIndividualWizard } from "./portfolio-goal";
 import { WIZARD_MAX_DESCRIPTION, WIZARD_MAX_NAME, WIZARD_MAX_SHORT_TEXT } from "./types";
+import { industrySelection, isEntityLocked, nextEntityFromArchetype } from "./entity";
+import { archetypeToLegacyType } from "./archetype-meta";
 
 const INFERENCE_CHIP_LIMIT = 5;
 
@@ -200,7 +202,6 @@ export function InferenceConfirmCard({
     chat.chatStage === "mood" ||
     chat.chatStage === "brand-logo" ||
     chat.chatStage === "done";
-  const [draftBidang, setDraftBidang] = useState<string>("");
   const fallbackTriggeredRef = useRef(false);
 
   const isV2Resolved = Boolean(
@@ -239,11 +240,9 @@ export function InferenceConfirmCard({
     if (cur) setDraftDesc(cur);
   }, [chat.description]);
 
-  const effectiveBidangId =
-    draftBidang ||
-    (taxonomyV2
-      ? taxonomyV2.groups.find((g: any) => g.industries.some((i: any) => i.id === chat.industryId))?.id ?? ""
-      : "");
+  const effectiveBidangId = taxonomyV2
+    ? taxonomyV2.groups.find((g: any) => g.industries.some((i: any) => i.id === chat.industryId))?.id ?? ""
+    : "";
   const bidangLabel = (() => {
     if (taxonomyV2 && effectiveBidangId) {
       const g = taxonomyV2.groups.find((gr: any) => gr.id === effectiveBidangId);
@@ -312,9 +311,19 @@ export function InferenceConfirmCard({
         if (taxonomyV2) {
           const ind = taxonomyV2.groups.flatMap((g: any) => g.industries).find((i: any) => i.id === draftIndustry);
           if (ind) {
-            chat.setArchetype(ind.archetype);
-            chat.archetypeRef.current = ind.archetype;
+            const owner = isEntityLocked(chat.entitySource) ? chat.entity : null;
+            const archetype = industrySelection(taxonomyV2.groups, ind.id, owner, wizardLang === "en" ? "en" : "id")?.archetype ?? ind.archetype;
+            chat.setArchetype(archetype);
+            chat.archetypeRef.current = archetype;
+            chat.setEntityState((prev: any) => nextEntityFromArchetype(prev, archetype));
+            const legacyType = archetypeToLegacyType(archetype);
+            if (legacyType) {
+              chat.setBusinessType(legacyType);
+              chat.businessTypeRef.current = legacyType;
+            }
             const newLabel = wizardLang === "en" ? ind.label_en || ind.label : ind.label_id || ind.label;
+            chat.setBusinessSubType(newLabel);
+            chat.businessSubTypeRef.current = newLabel;
             if (chat.descriptionSource !== "user" && !newDesc) {
               const refreshed = generateDescriptionFromBusinessName(
                 chat.businessName || "",
@@ -354,7 +363,7 @@ export function InferenceConfirmCard({
     commitDrafts();
     const selectedValue = draftIndustry && draftIndustry !== "__other__" ? draftIndustry : "";
     onConfirm(selectedValue);
-  }, [chat, draftName, draftArea, draftDesc, draftIndustry, draftBidang, taxonomyV2, wizardLang, onConfirm]);
+  }, [chat, draftName, draftArea, draftDesc, draftIndustry, taxonomyV2, wizardLang, onConfirm]);
 
   // Press Enter (when not editing a field) to confirm
   useEffect(() => {
@@ -388,6 +397,22 @@ export function InferenceConfirmCard({
     businessType: chat.businessType,
   });
   const NameIcon = isPortfolioContext ? User : Store;
+  const toOption = (g: any) => (i: any) => ({
+    value: i.id as string,
+    label: (isEN ? i.label_en || i.label : i.label_id || i.label) as string,
+    sublabel: (isEN ? g.label_en || g.label : g.label_id || g.label) as string,
+  });
+  const allGroups: any[] = taxonomyV2?.groups ?? [];
+  const specOptions = [
+    ...allGroups.filter((g) => g.id === effectiveBidangId).flatMap((g) => g.industries.map(toOption(g))),
+    {
+      value: "__other__",
+      label: chat.industryCustom
+        ? `${chat.industryCustom} (${isEN ? "AI Suggestion" : "Saran AI"})`
+        : t("dashboard.wizard.otherIndustry", "Lainnya (ketik spesialisasi)..."),
+    },
+    ...allGroups.filter((g) => g.id !== effectiveBidangId).flatMap((g) => g.industries.map(toOption(g))),
+  ];
   const BidangIcon = BIDANG_ICONS[effectiveBidangId] ?? FieldIcon;
   const activeIndustryKey = draftIndustry && draftIndustry !== "__other__" ? draftIndustry : (chat.industryId || chat.businessSubType || "");
   const SpecIcon = SUB_TYPE_ICONS[activeIndustryKey] ?? Star;
@@ -398,7 +423,6 @@ export function InferenceConfirmCard({
     setDraftArea(chat.serviceArea || "");
     setDraftIndustry(chat.industryId || chat.businessSubType || "");
     setDraftDesc(chat.descriptionRef?.current || chat.description || "");
-    setDraftBidang("");
     setEditing(null);
   };
   const purpose = chat.sitePurposeRef?.current ?? chat.sitePurpose;
@@ -550,69 +574,24 @@ export function InferenceConfirmCard({
                   </div>
                 </div>
 
-                {/* Category & Specialty 2-column grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {taxonomyV2 && (
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-zinc-400 block">
-                        {t("dashboard.wizard.cardBidang")}
-                      </label>
-                      <CustomSelect
-                        value={
-                          draftBidang ||
-                          (taxonomyV2.groups.find((g: any) => g.industries.some((i: any) => i.id === chat.industryId))?.id ?? "")
-                        }
-                        onChange={(val) => {
-                          setDraftBidang(val);
-                          const group = taxonomyV2?.groups.find((g: any) => g.id === val);
-                          const first = group?.industries?.[0]?.id;
-                          setDraftIndustry(first || "");
-                        }}
-                        options={taxonomyV2.groups.map((g: any) => ({
-                          value: g.id,
-                          label: isEN ? g.label_en || g.label : g.label_id || g.label,
-                        }))}
-                        size="sm"
-                        searchable
-                        searchPlaceholder={isEN ? "Search sector..." : "Cari bidang..."}
-                        triggerClassName="border-white/10 bg-white/[0.05] text-white rounded-xl"
-                        menuClassName="dark border-white/10 bg-[#16191E]/98 text-slate-200"
-                      />
-                    </div>
-                  )}
-                  {taxonomyV2 && (
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-zinc-400 block">
-                        {t("dashboard.wizard.cardSpec")}
-                      </label>
-                      <CustomSelect
-                        value={draftIndustry || "__other__"}
-                        onChange={(val) => setDraftIndustry(val)}
-                        options={[
-                          ...taxonomyV2.groups
-                            .filter((g: any) => !draftBidang || g.id === draftBidang)
-                            .flatMap((g: any) => g.industries)
-                            .filter((i: any) => (!draftBidang && chat.archetype ? i.archetype === chat.archetype : true))
-                            .map((i: any) => ({
-                              value: i.id,
-                              label: isEN ? i.label_en || i.label : i.label_id || i.label,
-                            })),
-                          {
-                            value: "__other__",
-                            label: chat.industryCustom
-                              ? `${chat.industryCustom} (${isEN ? "AI Suggestion" : "Saran AI"})`
-                              : t("dashboard.wizard.otherIndustry", "Lainnya (ketik spesialisasi)..."),
-                          },
-                        ]}
-                        size="sm"
-                        searchable
-                        searchPlaceholder={isEN ? "Search specialization..." : "Cari spesialisasi..."}
-                        triggerClassName="border-white/10 bg-white/[0.05] text-white rounded-xl"
-                        menuClassName="dark border-white/10 bg-[#16191E]/98 text-slate-200"
-                      />
-                    </div>
-                  )}
-                </div>
+                {/* Satu pilihan yang bisa dicari; bidang hanya jadi keterangan tiap opsi */}
+                {taxonomyV2 && (
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-medium text-zinc-400 block">
+                      {t("dashboard.wizard.cardSpec")}
+                    </label>
+                    <CustomSelect
+                      value={draftIndustry || "__other__"}
+                      onChange={(val) => setDraftIndustry(val)}
+                      options={specOptions}
+                      size="sm"
+                      searchable
+                      searchPlaceholder={isEN ? "Search specialization..." : "Cari spesialisasi..."}
+                      triggerClassName="border-white/10 bg-white/[0.05] text-white rounded-xl"
+                      menuClassName="dark border-white/10 bg-[#16191E]/98 text-slate-200"
+                    />
+                  </div>
+                )}
 
                 {draftIndustry === "__other__" && (
                   <div className="relative flex items-center">

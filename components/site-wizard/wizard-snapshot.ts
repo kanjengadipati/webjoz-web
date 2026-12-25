@@ -29,6 +29,7 @@ export function buildWizardSnapshot(args: {
       businessType: chat.businessType,
       businessSubType: chat.businessSubType,
       description: chat.description,
+      descriptionSource: chat.descriptionSource,
       whatsapp: chat.whatsapp,
       email: chat.email,
       serviceArea: chat.serviceArea,
