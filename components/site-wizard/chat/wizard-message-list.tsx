@@ -17,7 +17,7 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
-import { Badge } from "webjoz-ui";
+import { Badge, Dialog, Input } from "webjoz-ui";
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
 import { AudioProcessingCard } from "../audio-processing-card";
 import { MOOD_OPTIONS } from "../constants";
@@ -136,6 +136,8 @@ export function WizardMessageList({
   setShowPortfolioDetailsSheet,
   pushToast,
 }: WizardMessageListProps) {
+  const [categoryModalOpen, setCategoryModalOpen] = React.useState(false);
+  const [categoryQuery, setCategoryQuery] = React.useState("");
   // Satu pintu untuk semua chip industri: id, archetype, dan jenis usaha selalu berubah bersama.
   const selectIndustry = (id: string) => {
     const owner = isEntityLocked(chat.entitySource) ? chat.entity : null;
@@ -487,10 +489,10 @@ export function WizardMessageList({
                       ? archetypeIndustries.length || v1SubTypes.length
                       : v1SubTypes.length;
 
-                    // Threshold: ≥8 kandidat pakai step Bidang; <8 langsung tampilkan chip.
-                    // Bila belum ada archetype (belum pilih kategori), selalu tampilkan step Bidang agar tidak kosong.
-                    const BIDANG_THRESHOLD = 8;
-                    const needsBidangStep = !!taxonomyV2 && (chat.manualPicker || !currentArchetype || totalCandidates >= BIDANG_THRESHOLD);
+                    // Ketika archetype sudah diketahui (mis. Toko Online, Kuliner, Jasa) dan user tidak
+                    // membuka picker manual, langsung tampilkan 10 sub-kategori terpopuler tanpa step Bidang.
+                    const showTopSubtypesDirect = Boolean(taxonomyV2 && currentArchetype && !chat.manualPicker && !selectedBidang);
+                    const needsBidangStep = !!taxonomyV2 && !showTopSubtypesDirect && (chat.manualPicker || !currentArchetype);
 
                     // Bila archetype diketahui dan belum ada selectedBidang, pre-select Bidang yang
                     // mengandung industri saran AI (industryId) atau grup yang punya industri archetype terbanyak.
@@ -548,7 +550,7 @@ export function WizardMessageList({
                           hintId,
                           lang: uiLang,
                         });
-                        subTypes = chipResult.items;
+                        subTypes = showTopSubtypesDirect ? chipResult.items.slice(0, 10) : chipResult.items;
                         isFallbackCategory = chipResult.fallback;
                       }
                       if (subTypes.length === 0) {
@@ -728,6 +730,19 @@ export function WizardMessageList({
                                 </button>
                               );
                             })}
+
+                          {!isLocked && showTopSubtypesDirect && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCategoryQuery("");
+                                setCategoryModalOpen(true);
+                              }}
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-dashed border-white/20 bg-white/[0.03] text-slate-300 hover:border-white/40 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
+                            >
+                              <span>{isIndonesian ? "Kategori lainnya..." : "Other categories..."}</span>
+                            </button>
+                          )}
 
                           {/* Smart Chip: Rekomendasi AI jika ada industryCustom yang belum terpilih */}
                           {!isLocked && chat.industryCustom && !customSubTypeOpen && (
@@ -1475,6 +1490,84 @@ export function WizardMessageList({
                 )}
 
                 <div ref={chat.chatEndRef} />
+
+                <Dialog
+                  open={categoryModalOpen}
+                  onOpenChange={setCategoryModalOpen}
+                  title={isIndonesian ? "Cari Kategori Usaha" : "Search Business Category"}
+                  className="bg-slate-950 border-white/10 text-white max-w-md"
+                >
+                    <div className="space-y-3 pt-1">
+                      <Input
+                        autoFocus
+                        value={categoryQuery}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCategoryQuery(e.target.value)}
+                        placeholder={isIndonesian ? "Ketik usaha Anda, mis. buku, skincare, kopi..." : "Type your business, e.g. books, skincare, coffee..."}
+                        className="bg-white/[0.06] border-white/15 text-white placeholder:text-slate-400"
+                      />
+                      <div className="max-h-64 overflow-y-auto space-y-1 pr-1">
+                        {(() => {
+                          const q = categoryQuery.trim().toLowerCase();
+                          const currentArch = chat.archetypeRef?.current || chat.archetype;
+                          const all = taxonomyV2 ? taxonomyV2.groups.flatMap((g) => g.industries) : [];
+                          const matched = all
+                            .filter((ind) => {
+                              if (!q) return !currentArch || industryHasArchetype(ind, currentArch);
+                              const hay = [
+                                ind.label_id,
+                                ind.label_en,
+                                ...(ind.aliases_id || []),
+                                ...(ind.aliases_en || []),
+                              ]
+                                .filter(Boolean)
+                                .join(" ")
+                                .toLowerCase();
+                              return hay.includes(q);
+                            })
+                            .sort((a, b) => {
+                              const aMatch = currentArch && industryHasArchetype(a, currentArch) ? 0 : 1;
+                              const bMatch = currentArch && industryHasArchetype(b, currentArch) ? 0 : 1;
+                              if (aMatch !== bMatch) return aMatch - bMatch;
+                              return (a.rank ?? 999) - (b.rank ?? 999);
+                            })
+                            .slice(0, 30);
+
+                          if (matched.length === 0 && q) {
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCategoryModalOpen(false);
+                                  handleSelectCustomIndustry(categoryQuery.trim());
+                                }}
+                                className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium bg-primary/15 border border-primary/40 text-white hover:bg-primary/25 transition-colors cursor-pointer"
+                              >
+                                {isIndonesian ? `Gunakan "${categoryQuery.trim()}"` : `Use "${categoryQuery.trim()}"`}
+                              </button>
+                            );
+                          }
+
+                          return matched.map((ind) => {
+                            const label = uiLang === "en" ? (ind.label_en || ind.label_id) : (ind.label_id || ind.label_en);
+                            return (
+                              <button
+                                key={ind.id}
+                                type="button"
+                                onClick={() => {
+                                  setCategoryModalOpen(false);
+                                  selectIndustry(ind.id);
+                                }}
+                                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
+                              >
+                                {ind.emoji && <span className="shrink-0">{ind.emoji}</span>}
+                                <span>{label}</span>
+                              </button>
+                            );
+                          });
+                        })()}
+                      </div>
+                    </div>
+                </Dialog>
               </div>
   );
 }
