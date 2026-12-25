@@ -587,6 +587,11 @@ export function InferenceConfirmCard({
                       size="sm"
                       searchable
                       searchPlaceholder={isEN ? "Search specialization..." : "Cari spesialisasi..."}
+                      onCreateOption={(q) => {
+                        chat.setIndustryCustom(q);
+                        setDraftIndustry("__other__");
+                      }}
+                      createOptionLabel={(q) => (isEN ? `+ Use "${q}"` : `+ Gunakan "${q}"`)}
                       triggerClassName="border-white/10 bg-white/[0.05] text-white rounded-xl"
                       menuClassName="dark border-white/10 bg-[#16191E]/98 text-slate-200"
                     />
