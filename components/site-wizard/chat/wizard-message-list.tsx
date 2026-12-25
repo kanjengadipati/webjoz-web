@@ -825,9 +825,6 @@ export function WizardMessageList({
                                 if (matches.length === 0) return null;
                                 return (
                                   <div className="absolute left-0 bottom-full mb-2 w-72 rounded-2xl bg-zinc-900/95 backdrop-blur-md border border-white/20 ring-1 ring-white/10 shadow-[0_14px_40px_rgba(0,0,0,0.75)] overflow-hidden z-40">
-                                    <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-400 border-b border-white/[0.08] bg-white/[0.03]">
-                                      {isIndonesian ? "Saran kategori" : "Suggestions"}
-                                    </div>
                                     <div className="max-h-48 overflow-y-auto p-1.5 space-y-0.5">
                                       {matches.map((ind) => {
                                         const label = uiLang === "en" ? (ind.label_en || ind.label_id) : (ind.label_id || ind.label_en);
