@@ -215,7 +215,7 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
             <div className="space-y-2.5">
               {businessName ? (
                 <div
-                  className="min-h-10 py-1 px-3 flex items-center rounded-xl font-black text-lg sm:text-2xl truncate leading-tight animate-in fade-in slide-in-from-bottom-2 duration-500 shadow-sm"
+                  className="inline-flex max-w-full min-h-10 py-1 px-3 items-center rounded-xl font-black text-lg sm:text-2xl truncate leading-tight animate-in fade-in slide-in-from-bottom-2 duration-500 shadow-sm"
                   style={{
                     background: designToken ? "var(--dt-surface)" : "rgba(255,255,255,0.06)",
                     color: designToken ? "var(--dt-text)" : "white",
@@ -229,7 +229,7 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
               )}
               {description ? (
                 <div
-                  className="min-h-7 py-1 px-3 flex items-center rounded-lg text-xs animate-in fade-in duration-500"
+                  className="inline-flex max-w-full min-h-7 py-1 px-3 items-center rounded-lg text-xs animate-in fade-in duration-500"
                   style={{
                     background: designToken ? "var(--dt-surface)" : "rgba(255,255,255,0.04)",
                     color: designToken ? "var(--dt-text-muted)" : "#cbd5e1"
