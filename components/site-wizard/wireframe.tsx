@@ -212,7 +212,7 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
               <div className="h-5 w-24 rounded-full" style={skeletonStrong} />
             )}
 
-            <div className="space-y-2.5">
+            <div className="flex flex-col items-start gap-2.5">
               {businessName ? (
                 <div
                   className="inline-flex max-w-full min-h-10 py-1 px-3 items-center rounded-xl font-black text-lg sm:text-2xl truncate leading-tight animate-in fade-in slide-in-from-bottom-2 duration-500 shadow-sm"
