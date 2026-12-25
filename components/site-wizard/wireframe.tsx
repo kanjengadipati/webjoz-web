@@ -92,9 +92,6 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
         ...cssVars
       }}
     >
-      {/* ── Glowing AI Scanline Beam traversing down the canvas ── */}
-      {isChatStarted && <div className="animate-canvas-scanline pointer-events-none" />}
-
       <div className="w-full max-w-xl lg:max-w-3xl mx-auto space-y-6 sm:space-y-8 relative z-10">
         {designToken && (
           <div
