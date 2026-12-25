@@ -186,7 +186,7 @@ export function ExampleThumbnailCard({
             className="overflow-hidden"
           >
             <div
-              className="grid gap-1.5"
+              className="grid gap-1.5 p-1"
               style={{
                 gridTemplateColumns: `repeat(${displaySites.length}, minmax(0, 1fr))`,
               }}
