@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Pencil, Plus, TicketPercent, Trash2 } from "lucide-react";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, Input, Switch } from "webjoz-ui";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, CustomSelect, Dialog, Input, Switch } from "webjoz-ui";
 import { useI18n } from "@/lib/i18n/context";
 import { useToast } from "@/components/toast-provider";
 import {
@@ -274,15 +274,15 @@ export function StoreVouchersCard({ siteId, tenantId, token }: StoreVouchersCard
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold">{isEN ? "Currency" : "Mata Uang"}</label>
-                <select
+                <CustomSelect
                   value={form.currency_scope}
-                  onChange={(e) => setForm({ ...form, currency_scope: e.target.value as VoucherCurrencyScope })}
-                  className="w-full h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="both">IDR + USD</option>
-                  <option value="idr">IDR</option>
-                  <option value="usd">USD</option>
-                </select>
+                  onChange={(val) => setForm({ ...form, currency_scope: val as VoucherCurrencyScope })}
+                  options={[
+                    { value: "both", label: "IDR + USD" },
+                    { value: "idr", label: "IDR" },
+                    { value: "usd", label: "USD" },
+                  ]}
+                />
               </div>
             </div>
 
@@ -298,14 +298,14 @@ export function StoreVouchersCard({ siteId, tenantId, token }: StoreVouchersCard
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold">{isEN ? "Discount Type" : "Tipe Diskon"}</label>
-                <select
+                <CustomSelect
                   value={form.discount_type}
-                  onChange={(e) => setForm({ ...form, discount_type: e.target.value as VoucherDiscountType })}
-                  className="w-full h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="percent">{isEN ? "Percent (%)" : "Persen (%)"}</option>
-                  <option value="fixed">{isEN ? "Fixed Amount" : "Nominal Tetap"}</option>
-                </select>
+                  onChange={(val) => setForm({ ...form, discount_type: val as VoucherDiscountType })}
+                  options={[
+                    { value: "percent", label: isEN ? "Percent (%)" : "Persen (%)" },
+                    { value: "fixed", label: isEN ? "Fixed Amount" : "Nominal Tetap" },
+                  ]}
+                />
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold">{isEN ? "Discount Value" : "Nilai Diskon"} *</label>

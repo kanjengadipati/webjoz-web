@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Copy, CreditCard, Loader2, Lock, Plug, Save, Trash2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "webjoz-ui";
+import { Card, CardContent, CardHeader, CardTitle, CustomSelect } from "webjoz-ui";
 import { request } from "@/lib/api/client";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
@@ -164,13 +164,17 @@ export function PaymentGatewayCard({ siteId }: { siteId: number }) {
             </p>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="text-xs font-semibold">
-                {t("dashboard.paymentGateway.environment", "Environment")}
-                <select value={environment} onChange={(e) => setEnvironment(e.target.value as any)} className={`${INPUT} mt-1`}>
-                  <option value="sandbox">{t("dashboard.paymentGateway.sandbox", "Sandbox (uji coba)")}</option>
-                  <option value="production">{t("dashboard.paymentGateway.production", "Production")}</option>
-                </select>
-              </label>
+              <div className="text-xs font-semibold space-y-1">
+                <label className="block">{t("dashboard.paymentGateway.environment", "Environment")}</label>
+                <CustomSelect
+                  value={environment}
+                  onChange={(val) => setEnvironment(val as "sandbox" | "production")}
+                  options={[
+                    { value: "sandbox", label: t("dashboard.paymentGateway.sandbox", "Sandbox (uji coba)") },
+                    { value: "production", label: t("dashboard.paymentGateway.production", "Production") },
+                  ]}
+                />
+              </div>
               <label className="text-xs font-semibold">
                 {t("dashboard.paymentGateway.merchantId", "Merchant ID (opsional)")}
                 <input value={merchantId} onChange={(e) => setMerchantId(e.target.value)} maxLength={64} className={`${INPUT} mt-1`} />
