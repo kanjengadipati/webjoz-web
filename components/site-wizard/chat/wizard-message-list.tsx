@@ -802,6 +802,8 @@ export function WizardMessageList({
                                     const hay = [
                                       ind.label_id,
                                       ind.label_en,
+                                      (ind as any).desc_id,
+                                      (ind as any).desc_en,
                                       ...(ind.aliases_id || []),
                                       ...(ind.aliases_en || []),
                                     ]
@@ -819,7 +821,7 @@ export function WizardMessageList({
                                   .slice(0, 6);
                                 if (matches.length === 0) return null;
                                 return (
-                                  <div className="absolute left-0 top-full mt-1.5 w-64 max-h-48 overflow-y-auto rounded-xl bg-[#14171d] border border-white/[0.12] shadow-xl p-1 z-30 space-y-0.5">
+                                  <div className="absolute left-0 bottom-full mb-1.5 w-64 max-h-48 overflow-y-auto rounded-xl bg-[#14171d] border border-white/[0.12] shadow-xl p-1 z-30 space-y-0.5">
                                     {matches.map((ind) => {
                                       const label = uiLang === "en" ? (ind.label_en || ind.label_id) : (ind.label_id || ind.label_en);
                                       return (
