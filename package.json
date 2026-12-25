@@ -63,7 +63,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sqids": "^0.3.0",
-    "webjoz-ui": "github:kanjengadipati/webjoz-ui#3a78ec3",
+    "webjoz-ui": "github:kanjengadipati/webjoz-ui#28f7e28",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

@@ -573,6 +573,8 @@ export function InferenceConfirmCard({
                           label: isEN ? g.label_en || g.label : g.label_id || g.label,
                         }))}
                         size="sm"
+                        searchable
+                        searchPlaceholder={isEN ? "Search sector..." : "Cari bidang..."}
                         triggerClassName="border-white/10 bg-white/[0.05] text-white rounded-xl"
                         menuClassName="dark border-white/10 bg-[#16191E]/98 text-slate-200"
                       />
@@ -603,6 +605,8 @@ export function InferenceConfirmCard({
                           },
                         ]}
                         size="sm"
+                        searchable
+                        searchPlaceholder={isEN ? "Search specialization..." : "Cari spesialisasi..."}
                         triggerClassName="border-white/10 bg-white/[0.05] text-white rounded-xl"
                         menuClassName="dark border-white/10 bg-[#16191E]/98 text-slate-200"
                       />
