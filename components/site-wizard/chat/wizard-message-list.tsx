@@ -824,6 +824,7 @@ export function WizardMessageList({
                                   <div className="absolute left-0 bottom-full mb-1.5 w-64 max-h-48 overflow-y-auto rounded-xl bg-[#14171d] border border-white/[0.12] shadow-xl p-1 z-30 space-y-0.5">
                                     {matches.map((ind) => {
                                       const label = uiLang === "en" ? (ind.label_en || ind.label_id) : (ind.label_id || ind.label_en);
+                                      const MatchIcon = SUB_TYPE_ICONS[ind.id] ?? Tag;
                                       return (
                                         <button
                                           key={ind.id}
@@ -835,7 +836,7 @@ export function WizardMessageList({
                                           }}
                                           className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-slate-200 hover:bg-white/[0.08] hover:text-white transition-colors text-left cursor-pointer"
                                         >
-                                          {ind.emoji && <span className="shrink-0">{ind.emoji}</span>}
+                                          <MatchIcon className="w-3.5 h-3.5 shrink-0 text-slate-400" />
                                           <span className="truncate">{label}</span>
                                         </button>
                                       );
