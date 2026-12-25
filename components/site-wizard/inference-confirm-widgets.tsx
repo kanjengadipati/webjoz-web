@@ -394,7 +394,7 @@ export function InferenceConfirmCard({
     ...allGroups.filter((g) => g.id === effectiveBidangId).flatMap((g) => g.industries.map(toOption(g))),
     {
       value: "__other__",
-      label: t("dashboard.wizard.otherIndustry", "Lainnya (ketik spesialisasi)..."),
+      label: t("dashboard.wizard.otherIndustry", "Lainnya"),
     },
     ...allGroups.filter((g) => g.id !== effectiveBidangId).flatMap((g) => g.industries.map(toOption(g))),
   ];
@@ -595,7 +595,7 @@ export function InferenceConfirmCard({
                         chat.setIndustryCustom(e.target.value);
                         setDraftIndustry("__other__");
                       }}
-                      placeholder={t("dashboard.wizard.otherIndustry", "Ketik spesialisasi...")}
+                      placeholder={isEN ? "Type category..." : "Ketik jenis usaha..."}
                       className="w-full px-3 py-1.5 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
                     />
                   </div>
