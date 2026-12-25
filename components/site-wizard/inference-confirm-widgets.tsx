@@ -381,12 +381,23 @@ export function InferenceConfirmCard({
     sublabel: (isEN ? g.label_en || g.label : g.label_id || g.label) as string,
   });
   const allGroups: any[] = taxonomyV2?.groups ?? [];
+  const isKnownDraftIndustry = Boolean(
+    draftIndustry &&
+      draftIndustry !== "__other__" &&
+      allGroups.some((g) => g.industries?.some((i: any) => i.id === draftIndustry))
+  );
+  const customIndustryLabel =
+    chat.industryCustom ||
+    (draftIndustry && draftIndustry !== "__other__" && !isKnownDraftIndustry ? draftIndustry : "") ||
+    (!chat.industryId ? chat.businessSubType || "" : "");
   const specOptions = [
     ...allGroups.filter((g) => g.id === effectiveBidangId).flatMap((g) => g.industries.map(toOption(g))),
     {
       value: "__other__",
-      label: chat.industryCustom
-        ? `${chat.industryCustom} (${isEN ? "AI Suggestion" : "Saran AI"})`
+      label: customIndustryLabel
+        ? (chat.industryCustom
+            ? `${customIndustryLabel} (${isEN ? "AI Suggestion" : "Saran AI"})`
+            : customIndustryLabel)
         : t("dashboard.wizard.otherIndustry", "Lainnya (ketik spesialisasi)..."),
     },
     ...allGroups.filter((g) => g.id !== effectiveBidangId).flatMap((g) => g.industries.map(toOption(g))),
@@ -558,8 +569,13 @@ export function InferenceConfirmCard({
                       {t("dashboard.wizard.cardSpec")}
                     </label>
                     <CustomSelect
-                      value={draftIndustry || "__other__"}
-                      onChange={(val) => setDraftIndustry(val)}
+                      value={isKnownDraftIndustry ? draftIndustry : "__other__"}
+                      onChange={(val) => {
+                        setDraftIndustry(val);
+                        if (val === "__other__" && !chat.industryCustom && customIndustryLabel) {
+                          chat.setIndustryCustom(customIndustryLabel);
+                        }
+                      }}
                       options={specOptions}
                       size="sm"
                       searchable
@@ -575,11 +591,14 @@ export function InferenceConfirmCard({
                   </div>
                 )}
 
-                {draftIndustry === "__other__" && (
+                {!isKnownDraftIndustry && (
                   <div className="relative flex items-center">
                     <input
-                      value={chat.industryCustom || ""}
-                      onChange={(e) => chat.setIndustryCustom(e.target.value)}
+                      value={chat.industryCustom || customIndustryLabel || ""}
+                      onChange={(e) => {
+                        chat.setIndustryCustom(e.target.value);
+                        setDraftIndustry("__other__");
+                      }}
                       placeholder={t("dashboard.wizard.otherIndustry", "Ketik spesialisasi...")}
                       className="w-full px-3 py-1.5 pr-8 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
                     />
