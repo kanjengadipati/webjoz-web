@@ -791,6 +791,7 @@ export interface Translations {
       linkIntegrations: string;
       linkTestimonials: string;
       linkCustomDomain: string;
+      manageSite: string;
       linkStore: string;
       linkDomain: string;
       loadMore: string;
@@ -5255,6 +5256,7 @@ export const translations: Record<Locale, Translations> = {
         linkTestimonials: "Testimoni",
         linkCustomDomain: "Custom Domain",
         linkStore: "Pengaturan Toko",
+        manageSite: "Kelola website",
         linkDomain: "Domain",
         loadMore: "Muat Lebih Banyak",
         congratsTitle: "Website Anda Telah Live",
@@ -10288,6 +10290,7 @@ export const translations: Record<Locale, Translations> = {
         linkTestimonials: "Testimonials",
         linkCustomDomain: "Custom Domain",
         linkStore: "Store settings",
+        manageSite: "Manage website",
         linkDomain: "Domain",
         loadMore: "Load More",
         congratsTitle: "Your Website Is Live",
