@@ -71,6 +71,7 @@ export default function AdminSitesPage() {
   const [moveTarget, setMoveTarget] = useState<AdminSiteItem | null>(null);
   const [tenants, setTenants] = useState<Array<{ id: number; name: string; slug: string; owner_email?: string }>>([]);
   const [targetTenantId, setTargetTenantId] = useState<string>("");
+  const [tenantFilter, setTenantFilter] = useState<string>("");
   const [loadingTenants, setLoadingTenants] = useState(false);
 
   const loadSites = useCallback(async () => {
@@ -101,6 +102,7 @@ export default function AdminSitesPage() {
   const openMove = async (site: AdminSiteItem) => {
     setMoveTarget(site);
     setTargetTenantId("");
+    setTenantFilter("");
     if (tenants.length === 0 && token) {
       setLoadingTenants(true);
       try {
@@ -210,6 +212,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -232,15 +237,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -298,6 +320,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -320,15 +345,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -345,6 +387,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -367,15 +412,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -391,6 +453,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -413,15 +478,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -456,6 +538,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -478,15 +563,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -499,6 +601,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -521,15 +626,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -546,6 +668,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -568,15 +693,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -609,6 +751,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -631,15 +776,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -651,6 +813,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -673,15 +838,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -694,6 +876,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -716,15 +901,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -757,6 +959,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -779,15 +984,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -816,6 +1038,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -838,15 +1063,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -888,6 +1130,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -910,15 +1155,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -954,6 +1216,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -976,15 +1241,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -996,6 +1278,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -1018,15 +1303,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -1079,6 +1381,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -1101,15 +1406,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -1121,6 +1443,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -1143,15 +1468,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
@@ -1187,6 +1529,9 @@ export default function AdminSitesPage() {
           if (!open && !submitting) setMoveTarget(null);
         }}
         title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        backdrop="dim"
+        size="xl"
+        className="max-w-lg"
         footer={
           <>
             <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
@@ -1209,15 +1554,32 @@ export default function AdminSitesPage() {
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <CustomSelect
-              value={targetTenantId}
-              onChange={(val) => setTargetTenantId(val)}
-              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
-              options={tenants.map((tn) => ({
-                value: String(tn.id),
-                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
-              }))}
-            />
+            <div className="space-y-2.5">
+              <Input
+                value={tenantFilter}
+                onChange={(e) => setTenantFilter(e.target.value)}
+                placeholder={locale === "en" ? "Filter by name, slug, or email..." : "Cari nama, slug, atau email..."}
+              />
+              <CustomSelect
+                value={targetTenantId}
+                onChange={(val) => setTargetTenantId(val)}
+                placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+                options={tenants
+                  .filter((tn) => {
+                    const q = tenantFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      tn.name.toLowerCase().includes(q) ||
+                      tn.slug.toLowerCase().includes(q) ||
+                      (tn.owner_email ?? "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((tn) => ({
+                    value: String(tn.id),
+                    label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+                  }))}
+              />
+            </div>
           )}
         </div>
       </Dialog>
