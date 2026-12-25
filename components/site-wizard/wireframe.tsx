@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { BarChart3, Image as ImageIcon, LayoutGrid, Zap } from "lucide-react";
 import { WIREFRAME_STEPS } from "./constants";
 import type { ChatStage } from "./types";
 import { buildCssVars, loadGoogleFont, resolveSiteTheme } from "../templates/helpers";
@@ -258,25 +259,41 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
             </div>
           </div>
           
-          {/* Subtle background gradient shape */}
-          <div className="absolute right-0 inset-y-0 w-2/5" style={skeletonSubtle} />
+          {/* Subtle background gradient shape + image placeholder icon */}
+          <div
+            className="absolute right-0 inset-y-0 w-2/5 rounded-l-[100px] flex items-center justify-center pointer-events-none"
+            style={skeletonSubtle}
+          >
+            <ImageIcon
+              className="w-16 h-16 sm:w-20 sm:h-20 opacity-20"
+              style={{ color: designToken ? "var(--dt-text)" : "#ffffff" }}
+            />
+          </div>
         </section>
 
         {/* ── Grid Cards Skeleton ── */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          {[0, 1, 2].map((i) => (
+          {[LayoutGrid, Zap, BarChart3].map((CardIcon, i) => (
             <div
               key={i}
-              className={`p-4 rounded-2xl space-y-2.5 transition-all duration-300 ${shimmerClass} ${!designToken && description && i === 0 ? "ring-1 ring-primary/40" : ""}`}
+              className={`p-4 rounded-2xl space-y-3 transition-all duration-300 ${shimmerClass} ${!designToken && description && i === 0 ? "ring-1 ring-primary/40" : ""}`}
               style={{
                 ...skeletonPanel,
                 animationDelay: `${i * 200}ms`,
                 border: (designToken && description && i === 0) ? "1px solid var(--dt-primary)" : undefined
               }}
             >
-              <div className="w-8 h-8 rounded-xl" style={skeletonStrong} />
-              <div className="h-3.5 w-2/3 rounded-md" style={skeletonStrong} />
-              <div className="h-2.5 w-full rounded-md" style={skeletonSoft} />
+              <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={skeletonStrong}>
+                <CardIcon
+                  className="w-4 h-4 opacity-50"
+                  style={{ color: designToken ? "var(--dt-text)" : "#ffffff" }}
+                />
+              </div>
+              <div className="space-y-2">
+                <div className="h-2.5 w-full rounded-md" style={skeletonStrong} />
+                <div className="h-2.5 w-3/4 rounded-md" style={skeletonSoft} />
+              </div>
+              <div className="h-3 w-1/3 rounded-full" style={skeletonSoft} />
             </div>
           ))}
         </section>
