@@ -25,12 +25,15 @@ import { getRecommendedMoods, sortMoodsByRecommendation } from "../mood-recommen
 import {
   groupIdOfIndustry,
   groupsForEntity,
+  groupsForArchetype,
+  industrySelection,
+  isEntityLocked,
   industryHasArchetype,
   buildSubTypeChips,
   toggleUserEntity,
   nextEntityFromArchetype,
 } from "../entity";
-import { fallbackArchetypeForEntity, fallbackTypeForEntity } from "../archetype-meta";
+import { archetypeToLegacyType, fallbackArchetypeForEntity, fallbackTypeForEntity } from "../archetype-meta";
 import { categoryI18nKey, normalizeLegacyType } from "../taxonomy";
 import { formatText, prefersReducedMotion } from "../helpers";
 import { TypingText } from "./typing-text";
@@ -133,6 +136,24 @@ export function WizardMessageList({
   setShowPortfolioDetailsSheet,
   pushToast,
 }: WizardMessageListProps) {
+  // Satu pintu untuk semua chip industri: id, archetype, dan jenis usaha selalu berubah bersama.
+  const selectIndustry = (id: string) => {
+    const owner = isEntityLocked(chat.entitySource) ? chat.entity : null;
+    const picked = industrySelection(taxonomyV2?.groups, id, owner, uiLang);
+    if (!picked) return;
+    chat.setIndustryId(picked.id);
+    chat.industryIdRef.current = picked.id;
+    chat.setArchetype(picked.archetype);
+    chat.archetypeRef.current = picked.archetype;
+    chat.setEntityState((prev) => nextEntityFromArchetype(prev, picked.archetype));
+    const legacyType = archetypeToLegacyType(picked.archetype);
+    if (legacyType) {
+      chat.setBusinessType(legacyType);
+      chat.businessTypeRef.current = legacyType;
+    }
+    handleSelectSubType(picked.label);
+  };
+
   // ── Auto-scroll ────────────────────────────────────────────────────────────
   // Satu rAF per perubahan, tanpa smooth saat mengetik (smooth yang direstart tiap
   // karakter membuat layar tertinggal). Hanya mengikuti bila user memang di dekat
@@ -430,7 +451,7 @@ export function WizardMessageList({
                                     key={ind.id}
                                     type="button"
                                     disabled={isLocked}
-                                    onClick={() => !isLocked && handleSelectSubType(ind.id)}
+                                    onClick={() => !isLocked && selectIndustry(ind.id)}
                                     className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
                                       isChosen
                                         ? "bg-white text-slate-900 shadow-xs"
@@ -503,7 +524,12 @@ export function WizardMessageList({
                       ? groupsForEntity(taxonomyV2.groups, pickerEntity, groupIdOfIndustry(taxonomyV2.groups, hintId))
                       : [];
 
-                    const bidangChips = filteredGroups.map((g) => ({
+                    // Archetype sudah diketahui: tampilkan bidang yang relevan dulu, kecuali user minta semua.
+                    const bidangSplit = !chat.manualPicker && currentArchetype
+                      ? groupsForArchetype(filteredGroups, currentArchetype, groupIdOfIndustry(filteredGroups, hintId))
+                      : { primary: filteredGroups, rest: [] };
+
+                    const bidangChips = bidangSplit.primary.map((g) => ({
                       value: g.id,
                       label: uiLang === "en" ? (g.label_en || g.label) : (g.label_id || g.label),
                       emoji: g.emoji ?? "🏷️",
@@ -606,6 +632,15 @@ export function WizardMessageList({
                                 );
                               })}
                             </div>
+                            {bidangSplit.rest.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => chat.setManualPicker(true)}
+                                className="text-[10px] text-slate-500 hover:text-slate-300 underline mb-2"
+                              >
+                                {t("dashboard.wizard.allBidang", "Lihat semua bidang →")}
+                              </button>
+                            )}
                           </>
                         )}
 
@@ -672,17 +707,7 @@ export function WizardMessageList({
                                     if (isLocked) return;
                                     if (isV2Id) {
                                       // v2 chip: update industryId + set archetype from taxonomy
-                                      chat.setIndustryId(st.value);
-                                      chat.industryIdRef.current = st.value;
-                                      if (taxonomyV2) {
-                                        const entry = taxonomyV2.groups.flatMap(g => g.industries).find(i => i.id === st.value);
-                                        if (entry) {
-                                          chat.setArchetype(entry.archetype);
-                                          chat.archetypeRef.current = entry.archetype;
-                                          chat.setEntityState((prev) => nextEntityFromArchetype(prev, entry.archetype));
-                                        }
-                                      }
-                                      handleSelectSubType(labelText);
+                                      selectIndustry(st.value);
                                     } else {
                                       // v1 chip
                                       chat.setIndustryId("");
@@ -942,7 +967,10 @@ export function WizardMessageList({
                     const tcFilteredGroups = taxonomyV2
                       ? groupsForEntity(taxonomyV2.groups, pickerEntity, groupIdOfIndustry(taxonomyV2.groups, tcIndustryId))
                       : [];
-                    const tcBidangChips = tcFilteredGroups.map((g) => ({
+                    const tcBidangSplit = !chat.manualPicker && tcArchetype
+                      ? groupsForArchetype(tcFilteredGroups, tcArchetype, groupIdOfIndustry(tcFilteredGroups, tcIndustryId))
+                      : { primary: tcFilteredGroups, rest: [] };
+                    const tcBidangChips = tcBidangSplit.primary.map((g) => ({
                       value: g.id,
                       label: uiLang === "en" ? (g.label_en || g.label) : (g.label_id || g.label),
                       emoji: g.emoji ?? "🏷️",
@@ -1035,6 +1063,15 @@ export function WizardMessageList({
                                     );
                                   })}
                                 </div>
+                                {tcBidangSplit.rest.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => chat.setManualPicker(true)}
+                                    className="text-[10px] text-slate-500 hover:text-slate-300 underline mb-2"
+                                  >
+                                    {t("dashboard.wizard.allBidang", "Lihat semua bidang →")}
+                                  </button>
+                                )}
                               </>
                             )}
                             {tcEffectiveBidang && tcNeedsBidang && (() => {
@@ -1068,17 +1105,7 @@ export function WizardMessageList({
                                     onClick={() => {
                                       if (isLocked) return;
                                       if (isV2Id) {
-                                        chat.setIndustryId(st.value);
-                                        chat.industryIdRef.current = st.value;
-                                        if (taxonomyV2) {
-                                          const entry = taxonomyV2.groups.flatMap(g => g.industries).find(i => i.id === st.value);
-                                          if (entry) {
-                                            chat.setArchetype(entry.archetype);
-                                            chat.archetypeRef.current = entry.archetype;
-                                            chat.setEntityState((prev) => nextEntityFromArchetype(prev, entry.archetype));
-                                          }
-                                        }
-                                        handleSelectSubType(labelText);
+                                        selectIndustry(st.value);
                                       } else {
                                         chat.setIndustryId("");
                                         chat.industryIdRef.current = "";

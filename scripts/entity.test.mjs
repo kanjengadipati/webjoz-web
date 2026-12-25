@@ -2,15 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   entityFromArchetype, nextEntityFromArchetype, toggleUserEntity,
-  groupsForEntity, groupIdOfIndustry, industriesForEntity, buildSubTypeChips,
+  groupsForEntity, groupsForArchetype, industrySelection, groupIdOfIndustry, industriesForEntity, buildSubTypeChips,
 } from "../components/site-wizard/entity.ts";
 
 const groups = [
   { id: "tech", industries: [
     { id: "tech.cloud", archetype: "professional_firm", rank: 2 },
     { id: "creator.developer", archetype: "portfolio_individual", rank: 1 },
-    { id: "tech.saas", archetype: "software_product", rank: 3 } ] },
-  { id: "food", industries: [{ id: "food.cafe", archetype: "food_venue", rank: 1 }] },
+    { id: "tech.saas", archetype: "corporate_org", rank: 3 } ] },
+  { id: "food", industries: [{ id: "food.cafe", archetype: "corporate_org", rank: 1 }] },
   { id: "creative", industries: [{ id: "creator.photographer", archetype: "portfolio_individual", rank: 1 }] },
 ];
 
@@ -173,7 +173,7 @@ test("kasus 'Dekorasi Interior': pemilik organisasi melihat interior di antara y
 });
 
 test("groupsForEntity: bidang dengan industri dua-pemilik tampil untuk kedua entitas", () => {
-  const gs = [{ id: "creative", industries: [interior] }, { id: "food", industries: [{ id: "food.cafe", archetype: "food_venue" }] }];
+  const gs = [{ id: "creative", industries: [interior] }, { id: "food", industries: [{ id: "food.cafe", archetype: "corporate_org" }] }];
   assert.deepEqual(groupsForEntity(gs, "organization").map((g) => g.id), ["creative", "food"]);
   assert.deepEqual(groupsForEntity(gs, "individual").map((g) => g.id), ["creative"]);
 });
@@ -189,4 +189,39 @@ test("kontrak picker: untuk setiap (bidang, entitas) semua industri aktif tetap 
     const r = buildSubTypeChips({ groups: sample, bidangId: "mix", entity, lang: "id" });
     assert.deepEqual([...r.items.map((i) => i.value)].sort(), ["a", "b", "c", "d"], `entitas ${entity}`);
   }
+});
+
+const svc = (id, n) => ({ id, industries: Array.from({ length: n }, (_, k) => ({ id: `${id}.${k}`, archetype: "booking_service" })) });
+const bidang = [svc("food", 0), svc("biz", 3), svc("fashion", 1), svc("health", 5)];
+const ids = (list) => list.map((g) => g.id);
+
+test("groupsForArchetype: bidang relevan dulu, sisanya tetap terjangkau", () => {
+  const r = groupsForArchetype(bidang, "booking_service");
+  assert.deepEqual(ids(r.primary), ["health", "biz"]);
+  assert.deepEqual(ids(r.rest), ["food", "fashion"]);
+});
+
+test("groupsForArchetype: bidang saran AI tidak disembunyikan", () => {
+  assert.deepEqual(ids(groupsForArchetype(bidang, "booking_service", "fashion").primary), ["health", "biz", "fashion"]);
+});
+
+test("groupsForArchetype: tanpa sinyal, daftar tidak dipersempit", () => {
+  assert.equal(groupsForArchetype(bidang, "lodging", "food").primary.length, 4);
+  assert.equal(groupsForArchetype(bidang, "").primary.length, 4);
+});
+
+test("industrySelection: archetype mengikuti pemilik, label bukan id", () => {
+  const g = [{ id: "home", industries: [{ id: "home.interior", label_id: "Desain Interior", archetype: "professional_firm",
+    archetype_by_entity: { individual: "portfolio_individual", organization: "professional_firm" } }] }];
+  assert.deepEqual(industrySelection(g, "home.interior", "individual", "id"),
+    { id: "home.interior", archetype: "portfolio_individual", label: "Desain Interior" });
+  assert.equal(industrySelection(g, "home.interior", null, "id").archetype, "professional_firm");
+  assert.equal(industrySelection(g, "tidak.ada", null, "id"), null);
+});
+
+test("archetype netral cocok untuk perorangan maupun organisasi", () => {
+  const gs = [{ id: "beauty", industries: [{ id: "beauty.barber", archetype: "booking_service" }] },
+    { id: "biz", industries: [{ id: "biz.firm", archetype: "professional_firm" }] }];
+  assert.deepEqual(groupsForEntity(gs, "individual").map((g) => g.id), ["beauty"]);
+  assert.deepEqual(groupsForEntity(gs, "organization").map((g) => g.id), ["beauty", "biz"]);
 });

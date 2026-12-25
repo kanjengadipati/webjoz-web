@@ -1,6 +1,5 @@
 import {
   entityOfArchetype,
-  isIndividualArchetype,
 } from "./archetype-meta.ts";
 
 export type Entity = "individual" | "organization" | null;
@@ -59,8 +58,6 @@ export function toggleUserEntity(state: EntityState, picked: "individual" | "org
   return { value: picked, source: "user" };
 }
 
-const isIndividual = (i: IndustryLite) => isIndividualArchetype(i.archetype);
-
 /**
  * Entitas adalah atribut pemilik situs, bukan industri. Industri dengan
  * `archetype_by_entity` cocok untuk setiap pemilik yang terdaftar; industri lain
@@ -70,7 +67,9 @@ export function industryMatchesEntity(i: IndustryLite, entity: Entity): boolean 
   if (!entity) return true;
   const map = i.archetype_by_entity;
   if (map && Object.keys(map).length > 0) return Boolean(map[entity]);
-  return entity === "individual" ? isIndividual(i) : !isIndividual(i);
+  // Archetype netral (jasa, retail, kuliner, dll.) bisa dimiliki siapa saja.
+  const owner = entityFromArchetype(i.archetype);
+  return !owner || owner === entity;
 }
 
 /** Apakah industri melayani archetype ini (default atau salah satu archetype per entitas). */
@@ -184,3 +183,38 @@ export function buildSubTypeChips(args: {
 }
 
 
+
+/**
+ * Bagi bidang menurut relevansinya dengan archetype: `primary` (≥ minCount industri,
+ * terbanyak dulu) tampil langsung, `rest` lewat "Lihat semua bidang".
+ * Bidang saran AI (`keepGroupId`) tidak pernah disembunyikan.
+ */
+export function groupsForArchetype<G extends GroupLite>(
+  groups: G[],
+  archetype?: string | null,
+  keepGroupId?: string | null,
+  minCount = 3,
+): { primary: G[]; rest: G[] } {
+  const scored = groups.map((g) => ({
+    g,
+    n: g.industries.filter((i) => industryHasArchetype(i, archetype)).length,
+  }));
+  const isPrimary = (x: { g: G; n: number }) => x.n >= minCount || x.g.id === keepGroupId;
+  const primary = scored.filter(isPrimary).sort((a, b) => b.n - a.n).map((x) => x.g);
+  // Tanpa bidang yang cukup relevan, jangan persempit apa pun.
+  if (!scored.some((x) => x.n >= minCount)) return { primary: groups, rest: [] };
+  return { primary, rest: scored.filter((x) => !isPrimary(x)).map((x) => x.g) };
+}
+
+/** Semua yang harus ikut berubah saat satu industri dipilih. null bila id tidak dikenal. */
+export function industrySelection(
+  groups: GroupLite[] | null | undefined,
+  id: string,
+  entity: Entity,
+  lang: "id" | "en",
+): { id: string; archetype: string; label: string } | null {
+  const entry: any = groups?.flatMap((g) => g.industries).find((i) => i.id === id);
+  if (!entry) return null;
+  const label = (lang === "en" ? entry.label_en || entry.label_id : entry.label_id || entry.label_en) || entry.label || id;
+  return { id, archetype: archetypeForEntity(entry, entity) ?? "", label };
+}
