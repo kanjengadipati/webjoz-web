@@ -15,6 +15,8 @@ import { ShoppingCart, X, Plus, Minus, Trash2, MessageSquare, ArrowLeft, CheckCi
 import type { ItemVariantGroup, PaymentConfig } from "@/components/templates/types";
 import { formatIdNumber, formatPriceWithAmount } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site-config";
+import { CheckoutShipping } from "@/components/checkout-shipping";
+import type { ShippingChoice } from "@/lib/shipping";
 import { KIND_CONFIG, useProductKind } from "@/components/sections/product/kind-config";
 
 /**
@@ -127,6 +129,9 @@ export interface StoreRules {
   min_order_amount: number;
 }
 export const StoreRulesContext = createContext<StoreRules | null>(null);
+
+/** Set on the public site when the store prices shipping automatically. */
+export const ShippingContext = createContext<{ siteId: number } | null>(null);
 
 export function useSitePayments(): SitePaymentsValue {
   return useContext(SitePaymentsContext);
@@ -881,6 +886,9 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
     type?: string;
     total_amount?: number | null;
     payload?: string;
+    shipping_destination_id?: number;
+    shipping_courier?: string;
+    shipping_service?: string;
   }) => Promise<string | void>;
 }) {
   const { items, open, setOpen, increment, decrement, remove, setItemNote, clear, totalQty, primaryColor, primaryFg } = useCart();
@@ -901,6 +909,8 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
   const [noteOpen, setNoteOpen] = useState<Record<string, boolean>>({});
   const [orderError, setOrderError] = useState<string | null>(null);
   const storeRules = useContext(StoreRulesContext);
+  const shipping = useContext(ShippingContext);
+  const [shippingChoice, setShippingChoice] = useState<ShippingChoice | null>(null);
 
   useEffect(() => {
     if (!open) {
@@ -910,6 +920,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
       setCustomerEmail("");
       setCustomerAddress("");
       setCustomerNotes("");
+      setShippingChoice(null);
       setIsSuccess(false);
       setOrderNo("");
       setWaUrl("");
@@ -967,6 +978,14 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
     const buyerEmail = customerEmail.trim();
     const shippingAddress = customerAddress.trim();
     const notes = customerNotes.trim();
+    const choice = shipping ? shippingChoice : null;
+    if (choice && !shippingAddress) {
+      setOrderError(isEN ? "Fill in the full shipping address." : "Isi alamat lengkap pengiriman.");
+      return;
+    }
+    const shippingLine = choice
+      ? `*${isEN ? "Shipping" : "Ongkir"} (${choice.rate.courier.toUpperCase()} ${choice.rate.service}):* ${formatIdNumber(choice.rate.cost)} — ${choice.destination.label}`
+      : "";
 
     setLeadLoading(true);
     setOrderError(null);
@@ -986,6 +1005,11 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
           type: "order",
           total_amount: total > 0 ? total : null,
           payload: JSON.stringify(items),
+          ...(choice && {
+            shipping_destination_id: choice.destination.id,
+            shipping_courier: choice.rate.courier,
+            shipping_service: choice.rate.service,
+          }),
         });
       } else {
         // Simulate submission for preview modes (e.g. site wizard preview)
@@ -999,6 +1023,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
         const phone = normalizePhone(waPhone);
         const waLines = [cartMessage, "", `*Nama:* ${buyerName}`, `*No. WhatsApp:* ${buyerPhone}`];
         if (shippingAddress) waLines.push(`*Alamat Pengiriman:*\n${shippingAddress}`);
+        if (shippingLine) waLines.push(shippingLine);
         if (notes) waLines.push(`*Catatan:*\n${notes}`);
         if (resolvedOrderNo) {
           waLines.push(`*No. Pesanan: ${resolvedOrderNo}*`);
@@ -1029,6 +1054,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
         const phone = normalizePhone(waPhone);
         const waLines = [buildWAMessage(items, brandName), "", `*Nama:* ${buyerName}`, `*No. WhatsApp:* ${buyerPhone}`];
         if (shippingAddress) waLines.push(`*Alamat Pengiriman:*\n${shippingAddress}`);
+        if (shippingLine) waLines.push(shippingLine);
         if (notes) waLines.push(`*Catatan:*\n${notes}`);
         window.open(`https://wa.me/${phone}?text=${encodeURIComponent(waLines.join("\n"))}`, "_blank", "noopener,noreferrer");
         setOpen(false);
@@ -1220,6 +1246,15 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
                 }}
               />
             </div>
+            {shipping && (
+              <CheckoutShipping
+                siteId={shipping.siteId}
+                items={items}
+                isEN={isEN}
+                value={shippingChoice}
+                onChange={setShippingChoice}
+              />
+            )}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wide mb-1 opacity-75">{isEN ? "Notes" : "Catatan"}</label>
               <textarea
@@ -1241,6 +1276,12 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
           <div className="px-4 py-3 shrink-0 space-y-2"
             style={{ borderTop: "1px solid color-mix(in srgb, var(--dt-text, #1e293b) 8%, transparent)" }}
           >
+            {shipping && shippingChoice && computeSubtotal(items).total > 0 && (
+              <div className="flex justify-between text-xs font-bold">
+                <span>{isEN ? "Total incl. shipping" : "Total termasuk ongkir"}</span>
+                <span>{formatIdNumber(computeSubtotal(items).total + shippingChoice.rate.cost)}</span>
+              </div>
+            )}
             {(orderError ?? storeBlock) && (
               <p className="text-[11px] font-medium text-red-600 bg-red-500/10 border border-red-500/20 rounded-lg px-2.5 py-1.5">
                 {orderError ?? storeBlock}

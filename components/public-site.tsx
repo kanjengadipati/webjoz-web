@@ -4,7 +4,8 @@ import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "@/lib/config";
 import { ProductLinks } from "@/components/product-links";
 import { applyStockToContent, fetchPublicStock, fetchPublicStoreSettings, type PublicStoreRules, type StockMap } from "@/lib/stock";
-import { StoreRulesContext } from "@/components/cart";
+import { StoreRulesContext, ShippingContext } from "@/components/cart";
+import { fetchShippingEnabled } from "@/lib/shipping";
 import type { PublicSiteInitial } from "@/lib/public-site-data";
 import { Loader2, AlertCircle, ExternalLink } from "lucide-react";
 import { ColorModeFloatingToggle } from "@/components/color-mode-floating-toggle";
@@ -272,6 +273,19 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     };
   }, [stockSiteId]);
 
+  // Automatic shipping rates (paid stores that configured them).
+  const [autoShipping, setAutoShipping] = useState(false);
+  useEffect(() => {
+    if (!stockSiteId) return;
+    let cancelled = false;
+    fetchShippingEnabled(stockSiteId).then((on) => {
+      if (!cancelled) setAutoShipping(on);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [stockSiteId]);
+
   // Lead states
   const [leadSubmitting, setLeadSubmitting] = useState(false);
   const [leadSuccess, setLeadSuccess] = useState(false);
@@ -467,6 +481,9 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     type?: string;
     total_amount?: number | null;
     payload?: string;
+    shipping_destination_id?: number;
+    shipping_courier?: string;
+    shipping_service?: string;
   }): Promise<string | void> => {
     if (!siteData) return;
     try {
@@ -487,6 +504,9 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
           type: data.type || "contact",
           total_amount: data.total_amount ?? null,
           payload: data.payload || null,
+          shipping_destination_id: data.shipping_destination_id ?? 0,
+          shipping_courier: data.shipping_courier ?? "",
+          shipping_service: data.shipping_service ?? "",
           source_url: window.location.href,
         }),
       });
@@ -582,6 +602,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
 
   const renderedTemplate = (
     <StoreRulesContext.Provider value={storeRules}>
+    <ShippingContext.Provider value={autoShipping && stockSiteId ? { siteId: stockSiteId } : null}>
       <TemplateComponent
         viewMode="public"
         content={content}
@@ -593,6 +614,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
         isPremium={is_premium === true}
         language={isEN ? "en" : "id"}
       />
+    </ShippingContext.Provider>
     </StoreRulesContext.Provider>
   );
 

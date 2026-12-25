@@ -9,6 +9,7 @@ import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { request } from "@/lib/api/client";
 import { useToast } from "@/components/toast-provider";
+import { ShippingSettingsCard } from "@/components/shipping-settings-card";
 import { SiteSubNav } from "@/components/site-sub-nav";
 import { PaymentGatewayCard } from "@/components/payment-gateway-card";
 import { useI18n } from "@/lib/i18n/context";
@@ -283,6 +284,8 @@ export default function StoreSettingsPage() {
           </Link>
         </CardContent>
       </Card>
+
+      <ShippingSettingsCard siteId={siteId} />
 
       <PaymentGatewayCard siteId={siteId} />
     </div>

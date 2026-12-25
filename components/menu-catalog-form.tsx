@@ -854,6 +854,19 @@ function SortableItemRow({
             )}
 
             {showAdvanced && hasPrice && (
+              <div>
+                <label className={MCF_INPUT_LABEL}>{isEN ? "Weight (grams), for shipping" : "Berat (gram), untuk ongkir"}</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={100000}
+                  value={item.weight_grams ?? ""}
+                  onChange={(e) => updateItem(catIdx, itemIdx, "weight_grams", e.target.value === "" ? null : Number(e.target.value))}
+                  className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm"
+                />
+              </div>
+            )}
+            {showAdvanced && hasPrice && (
               <div className="space-y-1 rounded-xl border border-dashed p-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-semibold flex items-center gap-1.5">
