@@ -564,6 +564,9 @@ export function generateDescriptionFromBusinessName(
       if (/frozen|fozen|nugget|dimsum/i.test(`${name} ${subType || ""}`)) {
         return `Menyediakan aneka produk frozen food berkualitas dan makanan lezat praktis untuk kebutuhan keluarga di ${name}.`;
       }
+      if (subType && !subType.includes(".")) {
+        return `Menyediakan produk dan layanan ${subType} berkualitas tinggi yang terpercaya untuk pelanggan setia ${name}.`;
+      }
       return `Menyediakan produk dan layanan berkualitas tinggi yang terpercaya untuk pelanggan setia ${name}.`;
   }
 }

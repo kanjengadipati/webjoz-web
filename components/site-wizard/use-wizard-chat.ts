@@ -888,6 +888,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setBusinessSubType("");
     setTypeWasInferred(false);
     setInputValue("");
+    setManualPicker(false); // jenis usaha baru dipilih: persempit lagi daftar bidangnya
     // v2: set archetype so sub-type chips use catalog v2 industries.
     // Reverse lookup comes from /taxonomy/v2 metadata (single source).
     const arch = archetypeForLegacyType(type);
@@ -910,18 +911,43 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setInputValue("");
 
     // Jika deskripsi belum diisi manual oleh pengguna (mis. lewati deskripsi atau nama tidak teridentifikasi),
-    // deskripsi final dibangkitkan dari kategori bisnis yang dipilih.
+    // tampilkan fallback cepat berbasis sub-kategori, lalu perkaya dengan AI berdasarkan kategori final.
     if (descriptionSource !== "user" || !descriptionRef.current) {
+      const currentName = businessNameRef.current || businessName;
+      const currentLang = siteLanguageRef.current || locale;
+      const subTypeLabel = t(`dashboard.wizard.subtypes.${subType}`, subType);
       const autoDesc = generateDescriptionFromBusinessName(
-        businessNameRef.current || businessName,
-        { subType, type: businessTypeRef.current || businessType },
-        siteLanguageRef.current || locale
+        currentName,
+        { subType: subTypeLabel, type: businessTypeRef.current || businessType },
+        currentLang
       );
       if (autoDesc) {
         descriptionRef.current = autoDesc;
         setDescription(autoDesc);
         if (setDescriptionSource) setDescriptionSource("ai");
       }
+
+      const runId = runIdRef.current;
+      void processBusinessDescription(
+        `${currentName} (${subTypeLabel})`,
+        currentName,
+        currentLang,
+        {
+          purpose: sitePurposeRef.current || undefined,
+          entity: entityRef.current || undefined,
+          archetypeHint: archetypeRef.current || undefined,
+        }
+      ).then((aiRes) => {
+        if (runId !== runIdRef.current) return;
+        const refined = aiRes?.data?.refined_text?.trim();
+        if (refined && descriptionSource !== "user") {
+          descriptionRef.current = refined;
+          setDescription(refined);
+          if (setDescriptionSource) setDescriptionSource("ai");
+        }
+      }).catch(() => {
+        // Fallback lokal sudah terpasang di atas
+      });
     }
 
     setMessages((prev) => [
