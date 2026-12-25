@@ -2326,6 +2326,43 @@ export interface Translations {
       chipMenu: string;
       chipCatalog: string;
       chipCategoryCount: string;
+      importButton: string;
+      importTitle: string;
+      importDescription: string;
+      importTip: string;
+      importDownloadTemplate: string;
+      importReading: string;
+      importDropHint: string;
+      importDropSub: string;
+      importReadError: string;
+      importFormatLabel: string;
+      importFormatWebjoz: string;
+      importFormatUnknown: string;
+      importCountNew: string;
+      importCountUpdated: string;
+      importCountVariants: string;
+      importModeMerge: string;
+      importModeAppend: string;
+      importNotes: string;
+      importMoreNotes: string;
+      importColProduct: string;
+      importColCategory: string;
+      importColPrice: string;
+      importColWeight: string;
+      importColStock: string;
+      importColStatus: string;
+      importStockPerVariant: string;
+      importStatusNew: string;
+      importStatusUpdate: string;
+      importPreviewLimit: string;
+      importCancel: string;
+      importConfirm: string;
+      importDone: string;
+      importDoneEmpty: string;
+      importAddedLabel: string;
+      importUpdatedLabel: string;
+      importDefaultCategoryMenu: string;
+      importDefaultCategoryProducts: string;
       statCategories: string;
       statTotalItems: string;
       statAvailable: string;
@@ -6876,6 +6913,43 @@ export const translations: Record<Locale, Translations> = {
         chipMenu: "Menu",
         chipCatalog: "Katalog",
         chipCategoryCount: "{count} kategori",
+        importButton: "Impor CSV/Excel",
+        importTitle: "Impor Produk (CSV / Excel)",
+        importDescription: "Unggah file ekspor Shopee, Tokopedia, atau template CSV Webjoz.",
+        importTip: "Tips: Untuk file ekspor Shopee yang terpisah (Info Penjualan, Info Dasar, Pengiriman), unggah satu per satu dengan mode Gabungkan.",
+        importDownloadTemplate: "Unduh Template CSV",
+        importReading: "Membaca file...",
+        importDropHint: "Klik atau seret file .csv / .xlsx ke sini",
+        importDropSub: "Mendukung Shopee, Tokopedia, dan template Webjoz",
+        importReadError: "Gagal membaca file. Pastikan formatnya .csv atau .xlsx yang valid.",
+        importFormatLabel: "Format",
+        importFormatWebjoz: "Template Webjoz",
+        importFormatUnknown: "CSV / Excel",
+        importCountNew: "baru",
+        importCountUpdated: "diperbarui",
+        importCountVariants: "varian",
+        importModeMerge: "Gabungkan (update jika nama sama)",
+        importModeAppend: "Tambahkan semua sebagai baru",
+        importNotes: "catatan",
+        importMoreNotes: "...dan {count} lainnya",
+        importColProduct: "Produk",
+        importColCategory: "Kategori",
+        importColPrice: "Harga",
+        importColWeight: "Berat",
+        importColStock: "Stok",
+        importColStatus: "Status",
+        importStockPerVariant: "per varian",
+        importStatusNew: "Baru",
+        importStatusUpdate: "Update",
+        importPreviewLimit: "Menampilkan 30 dari {total} produk.",
+        importCancel: "Batal",
+        importConfirm: "Impor Produk",
+        importDone: "Impor selesai ({summary}).",
+        importDoneEmpty: "0 perubahan",
+        importAddedLabel: "ditambahkan",
+        importUpdatedLabel: "diperbarui",
+        importDefaultCategoryMenu: "Menu",
+        importDefaultCategoryProducts: "Produk",
         statCategories: "Kategori",
         statTotalItems: "Total Produk",
         statAvailable: "Tersedia",
@@ -11859,6 +11933,43 @@ export const translations: Record<Locale, Translations> = {
         chipMenu: "Menu",
         chipCatalog: "Catalog",
         chipCategoryCount: "{count} categories",
+        importButton: "Import CSV/Excel",
+        importTitle: "Import Products (CSV / Excel)",
+        importDescription: "Upload an export from Shopee, Tokopedia, or the Webjoz CSV template.",
+        importTip: "Tip: For Shopee split exports (Sales Info, Basic Info, Shipping), upload one by one with Merge mode.",
+        importDownloadTemplate: "Download CSV Template",
+        importReading: "Reading file...",
+        importDropHint: "Click or drag a .csv / .xlsx file here",
+        importDropSub: "Supports Shopee, Tokopedia, and Webjoz template",
+        importReadError: "Failed to read file. Make sure it is a valid .csv or .xlsx file.",
+        importFormatLabel: "Format",
+        importFormatWebjoz: "Webjoz Template",
+        importFormatUnknown: "CSV / Excel",
+        importCountNew: "new",
+        importCountUpdated: "updated",
+        importCountVariants: "variants",
+        importModeMerge: "Merge (update matching names)",
+        importModeAppend: "Add all as new",
+        importNotes: "notes",
+        importMoreNotes: "...and {count} more",
+        importColProduct: "Product",
+        importColCategory: "Category",
+        importColPrice: "Price",
+        importColWeight: "Weight",
+        importColStock: "Stock",
+        importColStatus: "Status",
+        importStockPerVariant: "per variant",
+        importStatusNew: "New",
+        importStatusUpdate: "Update",
+        importPreviewLimit: "Showing first 30 of {total} products.",
+        importCancel: "Cancel",
+        importConfirm: "Import Products",
+        importDone: "Import complete ({summary}).",
+        importDoneEmpty: "0 changes",
+        importAddedLabel: "added",
+        importUpdatedLabel: "updated",
+        importDefaultCategoryMenu: "Menu",
+        importDefaultCategoryProducts: "Products",
         statCategories: "Categories",
         statTotalItems: "Total Products",
         statAvailable: "Available",

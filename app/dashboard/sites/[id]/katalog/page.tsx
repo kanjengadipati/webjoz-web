@@ -12,13 +12,15 @@ import { PageLoading, Spinner, Switch } from "webjoz-ui";
 import Link from "next/link";
 import {
   ChevronLeft, Save, Check, ShoppingBag, ClipboardList,
-  Utensils, CreditCard, Truck, RotateCcw, Plus, X,
+  Utensils, CreditCard, Truck, RotateCcw, Plus, X, Upload,
 } from "lucide-react";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import { useI18n } from "@/lib/i18n/context";
 import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, paymentMethodDetailPlaceholder, paymentMethodImageField, paymentMethodTypeLabel } from "@/lib/payment-methods";
 import { decodeSiteId } from "@/lib/sqids";
 import { MenuCatalogForm } from "@/components/menu-catalog-form";
+import { CatalogImportDialog } from "@/components/catalog-import-dialog";
+import type { StockSyncEntry } from "@/lib/catalog-import";
 import { StockContext } from "@/components/stock-context";
 import type { StockMap } from "@/lib/stock";
 import { setSidebarAiRewrite } from "@/components/sidebar-field";
@@ -62,6 +64,7 @@ export default function KatalogManagerPage() {
   } | null>(null);
   const [aiPromptInput, setAiPromptInput] = useState("");
   const [upgradePromptOpen, setUpgradePromptOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   // Per-item stock (seller side). Missing id = unlimited.
   const [stock, setStock] = useState<StockMap>({});
@@ -364,6 +367,38 @@ export default function KatalogManagerPage() {
     }
   }, [token, activeTenantId, siteId, sectionKey, updateField, pushToast, t]);
 
+  const handleImportApply = useCallback(
+    async (result: {
+      categories: any[];
+      addedCount: number;
+      updatedCount: number;
+      stockEntries: StockSyncEntry[];
+    }) => {
+      if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
+      const nextSection = { ...sectionDataRef.current, categories: result.categories };
+      setSectionData(nextSection);
+      sectionDataRef.current = nextSection;
+      await saveContent(nextSection, sectionKey);
+
+      // Sync stock in small chunks to avoid overloading the API
+      for (let i = 0; i < result.stockEntries.length; i += 5) {
+        const chunk = result.stockEntries.slice(i, i + 5);
+        await Promise.all(chunk.map((e) => setItemStock(e.itemId, e.qty)));
+      }
+
+      const parts: string[] = [];
+      if (result.addedCount > 0) parts.push(`${result.addedCount} ${t("dashboard.sitesKatalog.importAddedLabel", "ditambahkan")}`);
+      if (result.updatedCount > 0) parts.push(`${result.updatedCount} ${t("dashboard.sitesKatalog.importUpdatedLabel", "diperbarui")}`);
+      pushToast(
+        t("dashboard.sitesKatalog.importDone", "Impor selesai ({summary}).", {
+          summary: parts.join(", ") || t("dashboard.sitesKatalog.importDoneEmpty", "0 perubahan"),
+        }),
+        "success",
+      );
+    },
+    [saveContent, sectionKey, setItemStock, t, pushToast],
+  );
+
   if (loading) {
     return <PageLoading message={t("dashboard.sitesKatalog.loading", "Memuat katalog...")} className="min-h-[400px]" />;
   }
@@ -403,8 +438,15 @@ export default function KatalogManagerPage() {
           </div>
         </div>
 
-        {/* Orders shortcut, save status & manual save button */}
-        <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
+        {/* Orders shortcut, import, save status & manual save button */}
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0 self-end sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setImportOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-border bg-background hover:bg-muted transition-colors cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" /> {t("dashboard.sitesKatalog.importButton", "Impor CSV/Excel")}
+          </button>
           <Link
             href={`/dashboard/sites/${siteId}/orders`}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-border bg-background hover:bg-muted transition-colors"
@@ -682,6 +724,17 @@ export default function KatalogManagerPage() {
           </div>
         </div>
       )}
+      <CatalogImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        existingCategories={categoriesList}
+        defaultCategory={
+          isMenu
+            ? t("dashboard.sitesKatalog.importDefaultCategoryMenu", "Menu")
+            : t("dashboard.sitesKatalog.importDefaultCategoryProducts", "Produk")
+        }
+        onApply={handleImportApply}
+      />
     </div>
   );
 }
