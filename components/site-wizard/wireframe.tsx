@@ -263,37 +263,22 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
         </section>
 
         {/* ── Grid Cards Skeleton ── */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          {[0, 1, 2, 3].map((i) => (
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className={`p-4 rounded-2xl space-y-3 transition-all duration-300 ${shimmerClass} ${!designToken && description && i === 0 ? "ring-1 ring-primary/40" : ""}`}
+              className={`p-4 rounded-2xl space-y-2.5 transition-all duration-300 ${shimmerClass} ${!designToken && description && i === 0 ? "ring-1 ring-primary/40" : ""}`}
               style={{
                 ...skeletonPanel,
                 animationDelay: `${i * 200}ms`,
                 border: (designToken && description && i === 0) ? "1px solid var(--dt-primary)" : undefined
               }}
             >
-              <div className="w-9 h-9 rounded-xl" style={skeletonStrong} />
-              <div className="h-3.5 w-3/4 rounded-md" style={skeletonStrong} />
+              <div className="w-8 h-8 rounded-xl" style={skeletonStrong} />
+              <div className="h-3.5 w-2/3 rounded-md" style={skeletonStrong} />
               <div className="h-2.5 w-full rounded-md" style={skeletonSoft} />
-              <div className="h-2.5 w-2/3 rounded-md" style={skeletonSoft} />
             </div>
           ))}
-        </section>
-
-        {/* ── Story / About Section Skeleton ── */}
-        <section 
-          className={`flex flex-col sm:flex-row gap-6 items-center p-6 sm:p-8 rounded-3xl animate-in fade-in duration-500 ${shimmerClass}`} 
-          style={skeletonPanel}
-        >
-          <div className="flex-1 w-full space-y-3.5">
-            <div className="h-6 w-2/3 rounded-lg" style={skeletonStrong} />
-            <div className="h-3 w-full rounded-md" style={skeletonSoft} />
-            <div className="h-3 w-5/6 rounded-md" style={skeletonSoft} />
-            <div className="h-3 w-4/6 rounded-md" style={skeletonSoft} />
-          </div>
-          <div className="w-full sm:w-36 h-32 sm:h-36 rounded-2xl shrink-0" style={skeletonStrong} />
         </section>
 
         {chatStage === "done" && (
