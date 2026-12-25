@@ -254,12 +254,24 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
                   }
                 : {
                     background: designToken
-                      ? "color-mix(in srgb, var(--dt-text) 38%, transparent)"
-                      : "rgba(255, 255, 255, 0.38)",
+                      ? "color-mix(in srgb, var(--dt-text) 24%, transparent)"
+                      : "rgba(255, 255, 255, 0.22)",
+                    color: designToken ? "var(--dt-text)" : "#ffffff",
                   }
               }
             >
-              {highlight ? (effectiveLang === "en" ? "Order Now →" : "Pesan Sekarang →") : null}
+              {(businessType || highlight) ? (() => {
+                const isEN = effectiveLang === "en";
+                switch (businessType) {
+                  case "culinary": return isEN ? "View Menu →" : "Lihat Menu →";
+                  case "service": return isEN ? "Book Service →" : "Pesan Layanan →";
+                  case "store": return isEN ? "Shop Now →" : "Belanja Sekarang →";
+                  case "creative": return isEN ? "View Portfolio →" : "Lihat Portofolio →";
+                  case "corporate": return isEN ? "Contact Us →" : "Hubungi Kami →";
+                  case "personal": return isEN ? "About Me →" : "Tentang Saya →";
+                  default: return isEN ? "Get Started →" : "Mulai Sekarang →";
+                }
+              })() : null}
             </div>
           </div>
           
