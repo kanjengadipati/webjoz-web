@@ -47,6 +47,7 @@ export default function PaymentSuccessPage() {
   const [pendingDraft, setPendingDraft] = useState<PendingUpgradeSiteDraft | null>(null);
   const [isSavingSite, setIsSavingSite] = useState(false);
   const settledRef = useRef(false);
+  const autoSaveTriggeredRef = useRef(false);
   const tenantRef = useRef(activeTenant);
   tenantRef.current = activeTenant;
 
@@ -165,6 +166,14 @@ export default function PaymentSuccessPage() {
     // activeTenant not in deps — we use ref to re-read latest value inside the loop
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settled, refreshTenant]);
+
+  // Auto-save pending website draft once the upgraded plan is confirmed
+  useEffect(() => {
+    if (!confirmed || !pendingDraft || !token || autoSaveTriggeredRef.current) return;
+    autoSaveTriggeredRef.current = true;
+    void handleSavePendingSite();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confirmed, pendingDraft, token]);
 
   const isPending = !settled && !error;
 
