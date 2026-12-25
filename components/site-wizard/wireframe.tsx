@@ -28,6 +28,8 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
   const { t } = useI18n();
   const effectiveLang: "id" | "en" = language === "en" ? "en" : "id";
   const highlight = isHighlighted(chatStage);
+  const isChatStarted = chatStage !== "name" || businessName.trim().length > 0;
+  const shimmerClass = isChatStarted ? "animate-skeleton-card-shimmer" : "";
   const wireframeStepLabels = effectiveLang === "en"
     ? ["About", "Features", "Contact"]
     : ["Tentang", "Keunggulan", "Kontak"];
@@ -172,7 +174,7 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
 
         {/* ── Hero Banner Skeleton ── */}
         <section
-          className="relative rounded-3xl overflow-hidden transition-all duration-500 animate-skeleton-card-shimmer"
+          className={`relative rounded-3xl overflow-hidden transition-all duration-500 ${shimmerClass}`}
           style={{
             ...skeletonPanel,
             minHeight: 260,
@@ -265,7 +267,7 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className={`p-4 rounded-2xl space-y-3 transition-all duration-300 animate-skeleton-card-shimmer ${!designToken && description && i === 0 ? "ring-1 ring-primary/40" : ""}`}
+              className={`p-4 rounded-2xl space-y-3 transition-all duration-300 ${shimmerClass} ${!designToken && description && i === 0 ? "ring-1 ring-primary/40" : ""}`}
               style={{
                 ...skeletonPanel,
                 animationDelay: `${i * 200}ms`,
@@ -282,7 +284,7 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
 
         {/* ── Story / About Section Skeleton ── */}
         <section 
-          className="flex flex-col sm:flex-row gap-6 items-center p-6 sm:p-8 rounded-3xl animate-in fade-in duration-500 animate-skeleton-card-shimmer" 
+          className={`flex flex-col sm:flex-row gap-6 items-center p-6 sm:p-8 rounded-3xl animate-in fade-in duration-500 ${shimmerClass}`} 
           style={skeletonPanel}
         >
           <div className="flex-1 w-full space-y-3.5">
