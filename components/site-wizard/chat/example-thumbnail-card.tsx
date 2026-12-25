@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Lightbulb, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useI18n } from "@/lib/i18n/context";
 import {
@@ -101,7 +101,11 @@ export function ExampleThumbnailCard({
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduceMotion ? { duration: 0.12 } : { type: "spring", stiffness: 360, damping: 28 }}
-      className="relative rounded-2xl border border-white/15 px-3 py-2 backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.06]"
+      className={`relative border border-white/12 backdrop-blur-xl transition-all duration-200 ${
+        expanded
+          ? "rounded-2xl px-3 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.06]"
+          : "rounded-full px-3.5 py-2 shadow-sm hover:border-white/20"
+      }`}
       style={{ background: "rgba(20, 23, 30, 0.94)" }}
     >
       {/* Compact toggle header row */}
@@ -110,37 +114,20 @@ export function ExampleThumbnailCard({
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className="flex flex-1 items-center gap-2.5 min-w-0 text-left cursor-pointer group focus:outline-none"
+          className="flex flex-1 items-center gap-2 min-w-0 text-left cursor-pointer group focus:outline-none"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/inspiration/icon_grid_section.png"
-            alt=""
-            className="shrink-0 w-7 h-7 rounded-lg object-cover border border-white/[0.08]"
-          />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <p className="text-[12.5px] font-bold text-white leading-snug truncate">
-                {t("dashboard.wizard.exampleCardTitle", isIndonesian ? "Inspirasi Website" : "Website Inspiration")}
-              </p>
-              <span className="text-[10px] font-medium text-white/45 shrink-0">
-                ({isIndonesian ? "Opsional" : "Optional"})
-              </span>
-            </div>
-            {!expanded && (
-              <p className="text-[11px] text-white/50 leading-tight truncate">
-                {isIndonesian ? "Klik untuk lihat contoh hasil jadi" : "Click to view example websites"}
-              </p>
-            )}
-          </div>
+          <Lightbulb className="w-3.5 h-3.5 text-white/60 group-hover:text-white shrink-0 transition-colors" />
+          <span className="text-xs font-semibold text-white truncate flex-1">
+            {t("dashboard.wizard.exampleCardTitle", isIndonesian ? "Inspirasi Website" : "Website Inspiration")}
+          </span>
           <ChevronDown
-            className={`w-4 h-4 text-white/50 group-hover:text-white shrink-0 transition-transform duration-200 ${
+            className={`w-3.5 h-3.5 text-white/50 group-hover:text-white shrink-0 transition-transform duration-200 ${
               expanded ? "rotate-180" : ""
             }`}
           />
         </button>
-        <div className="shrink-0 flex items-center gap-1.5">
-          {expanded && (
+        {expanded && (
+          <div className="shrink-0 flex items-center gap-1.5">
             <button
               type="button"
               onClick={onSeeAll}
@@ -149,19 +136,17 @@ export function ExampleThumbnailCard({
               {t("dashboard.wizard.exampleCardSeeAll", isIndonesian ? "Lihat semua" : "See all")}
               <ChevronRight className="w-3 h-3" />
             </button>
-          )}
-          {onDismiss && (
             <button
               type="button"
-              onClick={onDismiss}
+              onClick={() => setExpanded(false)}
               aria-label={isIndonesian ? "Tutup" : "Close"}
               title={isIndonesian ? "Tutup" : "Close"}
               className="w-6 h-6 rounded-lg bg-white/[0.06] hover:bg-white/15 border border-white/10 text-white/60 hover:text-white flex items-center justify-center transition-all active:scale-90 cursor-pointer"
             >
               <X className="w-3.5 h-3.5 stroke-[2.2]" />
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Expandable portrait 1-row grid */}
