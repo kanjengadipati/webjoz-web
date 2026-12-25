@@ -18,6 +18,7 @@ import { logoutCurrentSession } from "@/lib/api";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { useI18n } from "@/lib/i18n/context";
 import { getWhatsAppUrl } from "@/lib/site-config";
+import { isPaidPlan } from "@/lib/plan";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { BottomNavBar } from "webjoz-ui";
 
@@ -281,7 +282,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const isAdmin = userRole === "superadmin" || userRole === "admin";
   const isSuperAdmin = userRole === "superadmin";
   const isSales = userRole === "sales";
-  const isPremiumPlan = activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise";
+  const isPremiumPlan = isPaidPlan(activeTenant?.tenant?.plan);
   const filteredNavItems = DASHBOARD_NAVIGATION.filter((item) => {
     if ("superAdminOnly" in item && item.superAdminOnly && !isSuperAdmin) return false;
     if ("adminOnly" in item && item.adminOnly && !isAdmin) return false;

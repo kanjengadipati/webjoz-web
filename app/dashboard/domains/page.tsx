@@ -5,6 +5,7 @@ import { Dialog, CustomSelect } from "webjoz-ui";
 import React, { useState, useEffect, useCallback } from "react";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
+import { isPaidPlan } from "@/lib/plan";
 import { isTenantSuspended } from "@/lib/plan-status";
 import { request } from "@/lib/api/client";
 import { useRouter } from "next/navigation";
@@ -133,7 +134,7 @@ export default function DomainsPage() {
   const { pushToast } = useToast();
   const { t, locale } = useI18n();
   const { activeTenantId, activeTenant } = useActiveTenant();
-  const isPremium = activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise";
+  const isPremium = isPaidPlan(activeTenant?.tenant?.plan);
   // A lapsed tenant (cron marker OR passed deadline) parks every host. The
   // clock is read after mount to avoid a hydration mismatch, and the shared
   // helper mirrors the backend rule so it matches the public gate.
@@ -770,7 +771,7 @@ export default function DomainsPage() {
         <section className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="text-sm font-bold text-foreground">{t("dashboard.planExpiredBanner")}</p>
-            <p className="text-xs text-muted-foreground">{t("dashboard.planExpiringSoonDesc")}</p>
+            <p className="text-xs text-muted-foreground">{t("dashboard.planExpiredDesc")}</p>
           </div>
           <button
             type="button"

@@ -18,6 +18,7 @@ import { SparkleIcon } from "@/components/sparkle-icon";
 import { useI18n } from "@/lib/i18n/context";
 import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, paymentMethodDetailPlaceholder, paymentMethodImageField, paymentMethodTypeLabel } from "@/lib/payment-methods";
 import { decodeSiteId } from "@/lib/sqids";
+import { isPaidPlan } from "@/lib/plan";
 import { MenuCatalogForm } from "@/components/menu-catalog-form";
 import { CatalogImportDialog } from "@/components/catalog-import-dialog";
 import type { StockSyncEntry } from "@/lib/catalog-import";
@@ -33,7 +34,7 @@ export default function KatalogManagerPage() {
   const { activeTenantId, activeTenant } = useActiveTenant();
   const { pushToast } = useToast();
   const { t, locale } = useI18n();
-  const isPremium = activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise";
+  const isPremium = isPaidPlan(activeTenant?.tenant?.plan);
 
   const siteId = decodeSiteId(id as string);
   const tenantHeaders = useMemo(() => ({ "X-Tenant-ID": activeTenantId?.toString() ?? "" }), [activeTenantId]);

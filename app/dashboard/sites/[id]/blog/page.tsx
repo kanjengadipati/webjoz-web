@@ -14,6 +14,7 @@ import { SiteSubNav } from "@/components/site-sub-nav";
 import type { BlogLayout } from "@/components/templates/types";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId } from "@/lib/sqids";
+import { isPaidPlan } from "@/lib/plan";
 
 interface BlogPost {
   id: number;
@@ -48,7 +49,7 @@ export default function BlogManagerPage() {
   const token = useAuthToken();
   const { activeTenantId, activeTenant } = useActiveTenant();
   const { pushToast } = useToast();
-  const isPremium = activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise";
+  const isPremium = isPaidPlan(activeTenant?.tenant?.plan);
 
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);

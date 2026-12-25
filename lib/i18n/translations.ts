@@ -94,6 +94,10 @@ export interface Translations {
     monthly: string;
     yearly: string;
     saveBadge: string;
+    planNameFree: string;
+    planNameStarter: string;
+    planNamePro: string;
+    planNameEnterprise: string;
     saveText: string;
     popularBadge: string;
     priceFree: string;
@@ -4463,7 +4467,11 @@ export const translations: Record<Locale, Translations> = {
       pricingSubtitle: "Mulai gratis, kembangkan kapan pun Anda siap.",
       monthly: "Bulanan",
       yearly: "Tahunan",
-      saveBadge: "Hemat ~16%",
+      saveBadge: "Gratis 2 bulan",
+      planNameFree: "Gratis",
+      planNameStarter: "Usaha",
+      planNamePro: "Pro",
+      planNameEnterprise: "Agensi",
       saveText: "Hemat hingga 2 bulan dengan langganan tahunan",
       popularBadge: "Terpopuler",
       priceFree: "Rp 0",
@@ -4912,11 +4920,11 @@ export const translations: Record<Locale, Translations> = {
       planExpiringSoonDesc:
         "Perpanjang sekarang agar website dan custom domain tetap aktif. Setelah masa aktif habis, website ditampilkan dalam mode penangguhan.",
       planExpiredBanner:
-        "Masa aktif paket Anda telah berakhir. Website Anda sementara ditampilkan dalam mode penangguhan.",
+        "Masa aktif paket Anda telah berakhir. Akun Anda sementara mengikuti batas paket Free.",
       planExpiredDesc:
-        "Website Anda sedang ditangguhkan. Data, konten, dan domain tetap aman — perpanjang paket dan website aktif kembali secara otomatis.",
+        "Satu website tetap online di subdomain. Custom domain, website lainnya, dan fitur Pro dijeda sampai paket diperpanjang.",
       planInGrace:
-        "Paket Anda sudah jatuh tempo dan sedang dalam masa tenggang. Segera perpanjang sebelum {date} agar website tidak ditangguhkan.",
+        "Paket Anda sudah jatuh tempo dan sedang dalam masa tenggang. Segera perpanjang sebelum {date} agar custom domain, website tambahan, dan fitur Pro tidak dijeda.",
       renewPlan: "Perpanjang Sekarang",
       statWebsites: "Website",
       statLeads: "Leads",
@@ -9495,7 +9503,11 @@ export const translations: Record<Locale, Translations> = {
       pricingSubtitle: "Start free, expand whenever you're ready.",
       monthly: "Monthly",
       yearly: "Yearly",
-      saveBadge: "Save ~16%",
+      saveBadge: "2 months free",
+      planNameFree: "Free",
+      planNameStarter: "Starter",
+      planNamePro: "Pro",
+      planNameEnterprise: "Agency",
       saveText: "Save up to 2 months with annual subscription",
       popularBadge: "Most Popular",
       priceFree: "$0",
@@ -9943,11 +9955,11 @@ export const translations: Record<Locale, Translations> = {
       planExpiringSoonDesc:
         "Renew now to keep your websites and custom domains active. After the plan lapses, websites show a suspension page.",
       planExpiredBanner:
-        "Your subscription has expired. Your websites are temporarily showing a suspension page.",
+        "Your subscription has expired. Your account is on the Free plan limits for now.",
       planExpiredDesc:
-        "Your websites are suspended. Your data, content, and domains are safe — renew and they go back online automatically.",
+        "One website stays online on its subdomain. Custom domains, other websites and Pro features are paused until you renew.",
       planInGrace:
-        "Your plan is past due and in its grace period. Renew before {date} to avoid suspension.",
+        "Your plan is past due and in its grace period. Renew before {date} to keep your custom domain, extra websites and Pro features.",
       renewPlan: "Renew Now",
       statWebsites: "Websites",
       statLeads: "Leads",

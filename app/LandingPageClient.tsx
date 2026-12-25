@@ -745,6 +745,7 @@ export default function LandingPageClient() {
               noCustomDomainLabel={t("landing.noCustomDomain")}
               customDomainLabel={t("landing.customDomainFeature")}
               customDomainSubtext={t("landing.customDomainSubtext")}
+              onlinePaymentLabel={locale === "en" ? "Accept online payments (your own Midtrans account; gateway fees paid by the seller)" : undefined}
               seoLabel={t("landing.seoBooster")}
               subdomainLabel={t("landing.subdomainFeature")}
               hostingLabel={t("landing.hostingFeature")}

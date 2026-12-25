@@ -12,6 +12,7 @@ import { SiteSubNav } from "@/components/site-sub-nav";
 import FileUpload from "@/components/file-upload";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId, encodeSiteId } from "@/lib/sqids";
+import { isPaidPlan } from "@/lib/plan";
 import { SidebarField, setSidebarAiRewrite } from "@/components/sidebar-field";
 import { marked } from "marked";
 import {
@@ -71,7 +72,7 @@ export default function EditBlogPostPage() {
 
   const siteId = decodeSiteId(id as string);
   const tenantHeaders = { "X-Tenant-ID": activeTenantId?.toString() ?? "" };
-  const isPremium = activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise";
+  const isPremium = isPaidPlan(activeTenant?.tenant?.plan);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

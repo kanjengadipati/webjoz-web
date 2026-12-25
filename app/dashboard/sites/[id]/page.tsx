@@ -5,7 +5,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { useParams, useRouter } from "next/navigation";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
-import { isTenantSuspended } from "@/lib/plan-status";
+import { isPaidPlan, hasSEO } from "@/lib/plan";
 import { previewSetByPath } from "@/lib/preview-set-by-path";
 import { carryAutoSample, sampleKeys } from "@/lib/sample-content";
 import { mergeInboxTestimonials } from "@/lib/merge-testimonials";
@@ -113,18 +113,7 @@ export default function SiteEditorPage() {
   const token = useAuthToken();
   const { pushToast } = useToast();
   const { activeTenantId, activeTenant } = useActiveTenant();
-  const isPremium = activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise";
-  // Read the clock after mount so the suspension rule (which mirrors the
-  // backend's deadline fallback) matches without a hydration mismatch.
-  const [nowTs, setNowTs] = useState<number | null>(null);
-  useEffect(() => {
-    const id = window.setTimeout(() => setNowTs(Date.now()), 0);
-    return () => window.clearTimeout(id);
-  }, []);
-  const isSuspended = useMemo(
-    () => isTenantSuspended(activeTenant?.tenant, nowTs),
-    [activeTenant, nowTs]
-  );
+  const isPremium = isPaidPlan(activeTenant?.tenant?.plan);
 
   const siteId = params.id ? decodeSiteId(params.id as string) || null : null;
 
@@ -496,10 +485,6 @@ export default function SiteEditorPage() {
 
   const handlePublishWithSubdomain = async (subdomain: string, contentVerified?: boolean) => {
     if (!siteDetails || !token || !activeTenantId) return;
-    if (isSuspended) {
-      pushToast(t("dashboard.planExpiredBanner"), "error");
-      return;
-    }
     try {
       setPublishing(true);
       // Yang terbit adalah draft di server: simpan dulu perubahan yang masih menunggu autosave.
@@ -2203,7 +2188,7 @@ export default function SiteEditorPage() {
                               {t(badge.key as any) || badge.fallback}
                             </span>
                           )}
-                          {key === "seo" && !(activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise") && (
+                          {key === "seo" && !hasSEO(activeTenant?.tenant?.plan) && (
                             <span className="text-[7px] px-1 py-0.5 bg-primary/30 text-primary rounded font-extrabold uppercase tracking-wider leading-none ml-1">
                               Pro
                             </span>
@@ -2954,7 +2939,7 @@ export default function SiteEditorPage() {
                   setModerationViolations(null);
                   setAppealed(false);
                 }}
-                    disabled={publishing || isSuspended}
+                    disabled={publishing}
                     className="flex h-7 items-center gap-1 rounded-lg px-2.5 text-[11px] font-semibold text-primary-foreground transition-all hover:brightness-110 disabled:opacity-60"
                     style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
                   >
@@ -2971,7 +2956,6 @@ export default function SiteEditorPage() {
                   setAppealed(false);
                 }}
                   data-edu="publish-btn"
-                  disabled={isSuspended}
                   className="flex h-7 items-center gap-1 rounded-lg px-3 text-[11px] font-semibold text-primary-foreground"
                   style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
                 >
@@ -3188,7 +3172,6 @@ export default function SiteEditorPage() {
                     setModerationViolations(null);
                     setAppealed(false);
                   }}
-                  disabled={isSuspended}
                   className="flex h-7 items-center gap-1.5 rounded-md border border-border/70 bg-foreground px-3 text-[11px] font-semibold text-background transition-all hover:opacity-80 disabled:opacity-50"
                 >
                   <Rocket className="w-3.5 h-3.5" />
@@ -3351,7 +3334,7 @@ export default function SiteEditorPage() {
                         onEditingStateChange={(editing) => { isInlineEditingRef.current = editing; }}
                         onSubmitLead={async () => { }}
                         tenantDomain={siteDetails?.subdomain ? tenantHost(siteDetails.subdomain) : ""}
-                        isPremium={activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise"}
+                        isPremium={hasSEO(activeTenant?.tenant?.plan)}
                         language={siteDetails?.language}
                       />
                       <SeoPreviewSection
@@ -3946,7 +3929,7 @@ export default function SiteEditorPage() {
                   setModerationViolations(null);
                   setAppealed(false);
                 }}
-                  disabled={publishing || isSuspended}
+                  disabled={publishing}
                   className="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
                 >
                   {publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : (
@@ -3962,7 +3945,6 @@ export default function SiteEditorPage() {
                   setModerationViolations(null);
                   setAppealed(false);
                 }}
-                  disabled={isSuspended}
                   className="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
                 >
                   <Rocket className="w-4 h-4" />

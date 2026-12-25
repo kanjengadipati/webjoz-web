@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId } from "@/lib/sqids";
 import { tenantHost } from "@/lib/site-config";
+import { hasSEO } from "@/lib/plan";
 
 export default function SeoManagerPage() {
   const { id } = useParams();
@@ -25,7 +26,7 @@ export default function SeoManagerPage() {
   const { pushToast } = useToast();
   const { t, locale } = useI18n();
   const router = useRouter();
-  const isPremium = activeTenant?.tenant?.plan === "pro" || activeTenant?.tenant?.plan === "enterprise";
+  const isPremium = hasSEO(activeTenant?.tenant?.plan);
 
   const siteId = decodeSiteId(id as string);
   const tenantHeaders = { "X-Tenant-ID": activeTenantId?.toString() ?? "" };

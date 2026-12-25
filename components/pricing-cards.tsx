@@ -6,6 +6,8 @@ import React from "react";
 
 import { Check, Loader2, X } from "lucide-react";
 import { BillingCycleSwitcher, BillingCycle } from "@/components/billing-cycle-switcher";
+import { useI18n } from "@/lib/i18n/context";
+import { getLocalizedPlanName, hasSEO, isPaidPlan } from "@/lib/plan";
 
 export interface PlanItem {
   id: number;
@@ -70,6 +72,7 @@ interface PricingCardsProps {
   seoLabel?: string;                 // e.g. "SEO Booster"
   subdomainLabel?: string;           // e.g. "Subdomain .webjoz.com"
   hostingLabel?: string;             // e.g. "Hosting & SSL gratis"
+  onlinePaymentLabel?: string;       // paid plans only
   // ── CTA label ─────────────────────────────────────────────────────────────
   currentPlanLabel?: string;
   choosePlanLabel?: string;
@@ -107,7 +110,7 @@ export function PricingCards({
   currency = "IDR",
   monthlyLabel = "Bulanan",
   yearlyLabel = "Tahunan",
-  saveBadgeLabel = "Hemat ~16%",
+  saveBadgeLabel = "Gratis 2 bulan",
   saveText,
   popularBadgeLabel = "Terpopuler",
   activeBadgeLabel = "Aktif",
@@ -130,10 +133,12 @@ export function PricingCards({
   seoLabel = "SEO Booster",
   subdomainLabel = "Subdomain .webjoz.com",
   hostingLabel = "Hosting & SSL gratis",
+  onlinePaymentLabel = "Terima pembayaran online (akun Midtrans sendiri, biaya gateway ditanggung penjual)",
   currentPlanLabel = "Paket Saat Ini",
   choosePlanLabel = "Pilih {plan} ({cycle})",
   downgradePlanLabel = "Downgrade",
 }: PricingCardsProps) {
+  const { t } = useI18n();
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
@@ -156,10 +161,18 @@ export function PricingCards({
       />
 
       {/* Pricing Cards Grid */}
-      <div className="grid gap-6 md:grid-cols-3 max-w-5xl mx-auto">
+      <div
+        className={`grid gap-6 mx-auto ${
+          plans.length >= 4
+            ? "sm:grid-cols-2 lg:grid-cols-4 max-w-6xl"
+            : "md:grid-cols-3 max-w-5xl"
+        }`}
+      >
         {plans.map((plan) => {
-          const isFree = plan.slug === "free";
+          const isFree = !isPaidPlan(plan.slug);
           const isPro = plan.slug === "pro";
+          const planHasSEO = hasSEO(plan.slug);
+          const displayName = getLocalizedPlanName(plan.slug, plan.name, t);
           const isCurrent = currentPlanSlug === plan.slug;
           const isYearly = billingCycle === "yearly";
 
@@ -191,15 +204,18 @@ export function PricingCards({
           const yearlySavings = (isUSD ? plan.price_monthly_usd * 12 : plan.price_monthly * 12) - effectiveYearly;
 
           // ── Feature list (localised via props) ────────────────────────────
+          const domainLine =
+            plan.max_custom_domain > 0
+              ? `${plan.max_custom_domain} ${customDomainLabel}`
+              : noCustomDomainLabel;
           const featureList = [
             plan.max_sites > 0 && fill(websiteCountLabel, plan.max_sites),
             plan.max_ai_generates > 0 && fill(aiGenerateLabel, plan.max_ai_generates),
             plan.max_section_regens > 0 && fill(aiRegenLabel, plan.max_section_regens),
             plan.max_design_regens > 0 && fill(aiDesignLabel, plan.max_design_regens),
-            !isFree
-              ? customDomainLabel
-              : noCustomDomainLabel,
-            seoLabel,
+            domainLine,
+            !isFree && onlinePaymentLabel,
+            planHasSEO && seoLabel,
             subdomainLabel,
             hostingLabel,
           ].filter(Boolean) as string[];
@@ -233,7 +249,7 @@ export function PricingCards({
                     isPro ? "text-muted-foreground" : "text-primary"
                   }`}
                 >
-                  {plan.name}
+                  {displayName}
                 </div>
 
                 {/* ── Price display ──────────────────────────────────────── */}
@@ -314,7 +330,7 @@ export function PricingCards({
                 {/* ── Feature list ───────────────────────────────────────── */}
                 <ul className="space-y-2.5 text-sm text-left mb-8">
                   {featureList.map((item) => {
-                    const isCustomDomain = item === customDomainLabel && !isFree;
+                    const isCustomDomain = item === domainLine && !isFree;
                     const isNegative = item === noCustomDomainLabel && isFree;
                     return (
                       <li key={item} className="flex items-start gap-2">
@@ -362,7 +378,7 @@ export function PricingCards({
                     freePlanButtonLabel
                   ) : (
                     choosePlanLabel
-                      .replace("{plan}", plan.name)
+                      .replace("{plan}", displayName)
                       .replace("{cycle}", isYearly ? yearlyLabel : monthlyLabel)
                   )}
                 </Button>
