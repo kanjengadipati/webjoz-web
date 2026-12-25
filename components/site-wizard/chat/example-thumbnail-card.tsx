@@ -101,12 +101,12 @@ export function ExampleThumbnailCard({
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduceMotion ? { duration: 0.12 } : { type: "spring", stiffness: 360, damping: 28 }}
-      className={`relative border border-white/12 backdrop-blur-xl transition-all duration-200 ${
+      className={`relative transition-all duration-200 ${
         expanded
-          ? "rounded-2xl px-3 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.06]"
-          : "rounded-full px-3.5 py-2 shadow-sm hover:border-white/20"
+          ? "rounded-2xl border border-white/12 px-3 py-2.5 backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.06]"
+          : "px-1 py-0.5"
       }`}
-      style={{ background: "rgba(20, 23, 30, 0.94)" }}
+      style={expanded ? { background: "rgba(20, 23, 30, 0.94)" } : undefined}
     >
       {/* Compact toggle header row */}
       <div className="flex items-center justify-between gap-2">
