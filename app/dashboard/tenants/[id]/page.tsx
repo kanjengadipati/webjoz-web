@@ -58,6 +58,7 @@ export default function AdminTenantDetailPage() {
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [usage, setUsage] = useState<AIUsage | null>(null);
   const [selectedPlanId, setSelectedPlanId] = useState("");
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [assigning, setAssigning] = useState(false);
 
   const isAdmin = role === "superadmin" || role === "admin";
@@ -101,7 +102,7 @@ export default function AdminTenantDetailPage() {
     try {
       await request(`/admin/tenants/${id}/plan`, {
         method: "POST",
-        body: JSON.stringify({ plan_id: parseInt(selectedPlanId) }),
+        body: JSON.stringify({ plan_id: parseInt(selectedPlanId), billing_cycle: billingCycle }),
       }, token);
       pushToast(t("dashboard.tenantDetail.planUpdated"), "success");
       const tenantRes = await request<TenantDetail>(`/tenants/${id}`, {}, token);
@@ -193,14 +194,25 @@ export default function AdminTenantDetailPage() {
             </div>
             <div className="flex-1">
               <label className="mb-2 block text-xs font-medium text-muted-foreground">{t("dashboard.tenantDetail.changePlanLabel")}</label>
-              <div className="flex gap-2">
-                <div className="flex-1">
+              <div className="flex flex-wrap gap-2">
+                <div className="flex-1 min-w-[140px]">
                   <CustomSelect
                     value={selectedPlanId}
                     onChange={setSelectedPlanId}
                     options={[
                       { value: "", label: t("dashboard.tenantDetail.selectPlan") },
                       ...plans.map((p) => ({ value: p.id.toString(), label: p.name })),
+                    ]}
+                    size="sm"
+                  />
+                </div>
+                <div className="w-32">
+                  <CustomSelect
+                    value={billingCycle}
+                    onChange={(val) => setBillingCycle(val as "monthly" | "yearly")}
+                    options={[
+                      { value: "monthly", label: locale === "en" ? "1 Month" : "1 Bulan" },
+                      { value: "yearly", label: locale === "en" ? "1 Year" : "1 Tahun" },
                     ]}
                     size="sm"
                   />
