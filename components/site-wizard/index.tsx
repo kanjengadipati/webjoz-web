@@ -1007,7 +1007,7 @@ export function SiteWizard({
                 chat.messages.length <= 1 &&
                 !chat.isInitialTyping &&
                 !dismissedExamplePopup && (
-                  <div className="pointer-events-none absolute inset-x-3 bottom-3 z-30 animate-in fade-in slide-in-from-bottom-3 duration-500">
+                  <div className="pointer-events-none absolute inset-x-3 bottom-1 z-30 animate-in fade-in slide-in-from-bottom-3 duration-500">
                     <div className="pointer-events-auto">
                       <ExampleThumbnailCard
                         focusGroup={focusGroup}
