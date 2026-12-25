@@ -35,6 +35,7 @@ export function ShippingSettingsCard({ siteId }: { siteId: number }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ShippingDestination[]>([]);
   const [saving, setSaving] = useState(false);
+  const [changingOrigin, setChangingOrigin] = useState(false);
 
   useEffect(() => {
     if (!token || !activeTenantId) return;
@@ -77,6 +78,12 @@ export function ShippingSettingsCard({ siteId }: { siteId: number }) {
 
   const set = (patch: Partial<ShippingSettings>) => setForm((f) => (f ? { ...f, ...patch } : f));
   const incomplete = form.enabled && (!form.origin_id || form.couriers.length === 0);
+  const searching = changingOrigin || !form.origin_id;
+  const stopSearching = () => {
+    setChangingOrigin(false);
+    setQuery("");
+    setResults([]);
+  };
 
   const save = async () => {
     setSaving(true);
@@ -112,14 +119,26 @@ export function ShippingSettingsCard({ siteId }: { siteId: number }) {
         </label>
 
         <div>
-          <label className="text-xs font-semibold">{tr("Lokasi asal pengiriman", "Ships from")}</label>
-          {form.origin_label && <p className="text-sm">{form.origin_label}</p>}
-          <input
-            className={INPUT}
-            value={query}
-            placeholder={tr("Ketik kecamatan atau kode pos untuk mencari", "Type a district or postal code")}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <label className="text-xs font-semibold">{tr("Lokasi asal (alamat tokomu)", "Ships from (your store's location)")}</label>
+          {form.origin_label && (
+            <div className="flex items-start justify-between gap-2 text-sm">
+              <span>{form.origin_label}</span>
+              <button type="button" className="shrink-0 text-xs underline cursor-pointer" onClick={() => (searching ? stopSearching() : setChangingOrigin(true))}>
+                {searching ? tr("Batal", "Cancel") : tr("Ganti lokasi asal", "Change origin")}
+              </button>
+            </div>
+          )}
+          {searching && (
+            <input
+              className={INPUT}
+              value={query}
+              placeholder={tr("Cari kecamatan atau kode pos toko", "Search your store's district or postal code")}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          )}
+          <p className="text-[11px] text-muted-foreground mt-1">
+            {tr("Tujuan tidak diatur di sini. Pembeli memilihnya sendiri saat checkout.", "The destination isn't set here. Buyers choose it themselves at checkout.")}
+          </p>
           {results.length > 0 && (
             <ul className="max-h-40 overflow-y-auto rounded-lg border border-border text-sm">
               {results.map((r) => (
@@ -129,8 +148,7 @@ export function ShippingSettingsCard({ siteId }: { siteId: number }) {
                     className="w-full px-2.5 py-1.5 text-left hover:bg-muted"
                     onClick={() => {
                       set({ origin_id: r.id, origin_label: r.label });
-                      setQuery("");
-                      setResults([]);
+                      stopSearching();
                     }}
                   >
                     {r.label}
