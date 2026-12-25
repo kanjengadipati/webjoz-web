@@ -394,11 +394,7 @@ export function InferenceConfirmCard({
     ...allGroups.filter((g) => g.id === effectiveBidangId).flatMap((g) => g.industries.map(toOption(g))),
     {
       value: "__other__",
-      label: customIndustryLabel
-        ? (chat.industryCustom
-            ? `${customIndustryLabel} (${isEN ? "AI Suggestion" : "Saran AI"})`
-            : customIndustryLabel)
-        : t("dashboard.wizard.otherIndustry", "Lainnya (ketik spesialisasi)..."),
+      label: t("dashboard.wizard.otherIndustry", "Lainnya (ketik spesialisasi)..."),
     },
     ...allGroups.filter((g) => g.id !== effectiveBidangId).flatMap((g) => g.industries.map(toOption(g))),
   ];
@@ -600,11 +596,8 @@ export function InferenceConfirmCard({
                         setDraftIndustry("__other__");
                       }}
                       placeholder={t("dashboard.wizard.otherIndustry", "Ketik spesialisasi...")}
-                      className="w-full px-3 py-1.5 pr-8 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
+                      className="w-full px-3 py-1.5 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
                     />
-                    {chat.industryCustom && (
-                      <SparkleGenAI className="w-3.5 h-3.5 text-primary absolute right-2.5 pointer-events-none" />
-                    )}
                   </div>
                 )}
 
