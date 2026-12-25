@@ -55,12 +55,16 @@ export function preInferredFromClassify(
  * Anything else keeps the v1 result unchanged. */
 export function routeInference(
   d?: {
+    next_step?: InferenceRoute;
     needs_choice?: boolean;
     industry_id?: string;
     suggested_industry_id?: string;
   } | null,
 ): InferenceRoute {
   if (!d) return "pick";
+  if (d.next_step === "confirm" || d.next_step === "suggest" || d.next_step === "pick") {
+    return d.next_step;
+  }
   if (!d.needs_choice && d.industry_id) return "confirm";
   if (d.suggested_industry_id) return "suggest";
   return "pick";

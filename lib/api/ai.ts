@@ -23,6 +23,8 @@ export type ProcessBusinessDescriptionResult = {
   // needs_choice: true when FE should show picker instead of auto-confirming
   needs_choice?: boolean;
   suggested_industry_id?: string;
+  // Server-first routing decision ("confirm" | "suggest" | "pick")
+  next_step?: "confirm" | "suggest" | "pick";
   entity?: "individual" | "organization";
   location?: string;
   owner_role?: string;

@@ -1720,144 +1720,16 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     const isSkip = !val || val.toLowerCase() === DESCRIPTION_SKIP_KEYWORD || val.toLowerCase() === t("dashboard.wizard.descriptionSkipKeyword", "lewat").toLowerCase() || val.toLowerCase() === "skip";
 
     // [STEP 1: HANDLING SKIP / EMPTY INPUT]
-    // If the user skips, call AI with the business name only to infer category.
+    // Jika user skip deskripsi, langsung tampilkan picker kategori manual tanpa memanggil refine.
     if (isSkip) {
-      const currentBizName = businessNameRef.current || businessName;
       const skipMsgId = `user-desc-${Date.now()}`;
       setMessages((prev) => [...prev, { id: skipMsgId, sender: "user", text: t("dashboard.wizard.btnNext", "Lanjut") }]);
-      setIsAnalyzingDescription(true);
-      try {
-        const aiRes = await processBusinessDescription("", currentBizName, locale, {
-          purpose: sitePurposeRef.current || undefined,
-          entity: entityRef.current || undefined,
-          archetypeHint: archetypeHintRef.current || undefined,
-        });
-        if (runId !== runIdRef.current) return; // chat di-reset saat menunggu AI
-        const d = aiRes?.data;
-        if (d && (d.confidence === "high" || d.confidence === "medium")) {
-          // B1: gunakan routeInference — jangan simpan archetype/industry_id bila needs_choice
-          const route = routeInference(d);
-          if (route === "confirm") {
-            setManualPicker(false);
-            setSuggestedIndustryId("");
-            if (d.archetype) {
-              setArchetype(d.archetype); archetypeRef.current = d.archetype;
-              // Prefer AI-inferred entity over archetype-derived inference
-              if (d.entity === "individual" || d.entity === "organization") {
-                setEntityState((prev) => isEntityLocked(prev.source) ? prev : { value: d.entity as "individual" | "organization", source: "inferred" });
-              } else {
-                setEntityState((prev) => nextEntityFromArchetype(prev, d.archetype));
-              }
-            }
-            if (d.industry_id) { setIndustryId(d.industry_id); industryIdRef.current = d.industry_id; }
-          } else {
-            setArchetype(""); archetypeRef.current = "";
-            setIndustryId(""); industryIdRef.current = "";
-            setSuggestedIndustryId(route === "suggest" ? (d.suggested_industry_id ?? "") : "");
-            // Terapkan entity AI untuk semua route (pick/suggest) — bukan hanya confirm
-            if (d.entity === "individual" || d.entity === "organization") {
-              setEntityState((prev) => isEntityLocked(prev.source) ? prev : { value: d.entity as "individual" | "organization", source: "inferred" });
-            }
-          }
-          if (d.industry_custom) {
-            setIndustryCustom(d.industry_custom);
-            setAiIndustryCustom(d.industry_custom);
-          } else if (d.needs_choice && d.owner_role) {
-            setIndustryCustom(d.owner_role);
-            setAiIndustryCustom(d.owner_role);
-          }
-
-          const refinedText = d.refined_text?.trim() || "";
-          const aiLoc = d.location?.trim() || "";
-          const detectedLoc = aiLoc || locationFallback(currentBizName);
-          if (detectedLoc && !serviceArea) setServiceArea(detectedLoc);
-
-          // Bila ada refined_text dari AI, rekursi ke typed path agar STEP 2-4 berjalan normal.
-          // Bila refined_text kosong (nama abstrak), jangan rekursi — biarkan deskripsi kosong
-          // dan langsung tampilkan kategori agar pengguna tidak melihat deskripsi asal-asalan.
-          const validHint = validateClassification(d.type, d.sub_type) ?? validateClassification(d.type, "");
-
-          if (refinedText) {
-            // Ada teks dari AI — rekursi ke typed path dengan teks itu
-            setIsAnalyzingDescription(false);
-            processDescriptionSubmission(refinedText, {
-              type: validHint?.type,
-              subType: validHint?.subType || "",
-              archetype: d.archetype || "",
-              industryId: d.industry_id || "",
-              confidence: d.confidence === "high" ? "high" : "medium",
-              descriptionFromAI: true,
-              skipMsgId,
-            });
-            return;
-          }
-
-          // refined_text kosong (nama abstrak) — jangan rekursi.
-          // Pakai hasil classify langsung: tampilkan inference-confirm atau picker.
-          setIsAnalyzingDescription(false);
-          // description tetap kosong — tidak ada teks untuk dipoles
-          const preInferredHint: PreInferred = {
-            type: validHint?.type,
-            subType: validHint?.subType || "",
-            archetype: d.archetype || "",
-            industryId: d.industry_id || "",
-            confidence: d.confidence === "high" ? "high" : "medium",
-            descriptionFromAI: true,
-          };
-          // Bangun InferenceResult langsung tanpa rekursi
-          let skipResult: InferenceResult = {
-            confidence: d.confidence === "high" ? "high" : "medium",
-            type: validHint?.type,
-            subType: validHint?.subType || "",
-          };
-          skipResult = classifyInference(skipResult, preInferredHint, {
-            archetype: d.archetype,
-            industry_id: d.industry_id,
-            confidence: d.confidence,
-          });
-          setInferenceResult(skipResult);
-
-          if (route === "confirm" && skipResult.industryId) {
-            // v2 resolved: industryId diketahui — tampilkan inference-confirm card
-            if (skipResult.type) setBusinessType(skipResult.type);
-            if (skipResult.subType) setBusinessSubType(skipResult.subType);
-            setTypeWasInferred(true);
-            inferenceAutoConfirmRef.current = (subType: string) => {
-              if (subType) setBusinessSubType(subType);
-              continueToLanguage();
-            };
-            setTimeout(() => {
-              setMessages((prev) => [
-                ...prev,
-                { id: `widget-inference-confirm-${Date.now()}`, sender: "ai", text: "", widget: "inference-confirm-card" as const },
-              ]);
-            }, 300);
-            return;
-          }
-
-          // Tidak cukup yakin — bila user sudah memilih jenis usaha, persempit ke archetype itu;
-          // selain itu tampilkan picker manual (Bidang → Spesialisasi).
-          setIsAnalyzingDescription(false);
-          if (!showHintedSubtypePicker()) showManualPicker();
-          return;
-        }
-      } catch (err) {
-        console.warn("AI business name inference failed, falling back to manual chips", err);
-      } finally {
-        if (runId === runIdRef.current) setIsAnalyzingDescription(false);
-      }
-
-      // Fallback for truly non-descriptive business names (e.g. "Abc", "Delta", "123") -> show manual category picker
       setInferenceResult({ confidence: "low" } as InferenceResult);
       if (!showHintedSubtypePicker()) showManualPicker();
       return;
     }
 
-    // =========================================================================
-    // STEP 2: DISPLAY USER MESSAGE & ATTEMPT LOCATION EXTRACTION
-    // Render the user message bubble and extract geographic location if mentioned.
-    // =========================================================================
-    const fromAI = !!preInferred?.descriptionFromAI;
+    const fromAI = Boolean(preInferred?.skipMsgId);
     const userMsgId = preInferred?.skipMsgId || `user-desc-${Date.now()}`;
     if (fromAI && preInferred?.skipMsgId) {
       // Perbarui pesan skip ("Next") dengan teks deskripsi hasil polesan AI
