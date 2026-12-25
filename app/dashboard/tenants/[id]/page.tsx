@@ -58,7 +58,7 @@ export default function AdminTenantDetailPage() {
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [usage, setUsage] = useState<AIUsage | null>(null);
   const [selectedPlanId, setSelectedPlanId] = useState("");
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
+  const [durationMonths, setDurationMonths] = useState<string>("1");
   const [assigning, setAssigning] = useState(false);
 
   const isAdmin = role === "superadmin" || role === "admin";
@@ -100,9 +100,14 @@ export default function AdminTenantDetailPage() {
     if (!token || !selectedPlanId) return;
     setAssigning(true);
     try {
+      const monthsNum = parseInt(durationMonths, 10) || 1;
       await request(`/admin/tenants/${id}/plan`, {
         method: "POST",
-        body: JSON.stringify({ plan_id: parseInt(selectedPlanId), billing_cycle: billingCycle }),
+        body: JSON.stringify({
+          plan_id: parseInt(selectedPlanId),
+          billing_cycle: monthsNum >= 12 ? "yearly" : "monthly",
+          months: monthsNum,
+        }),
       }, token);
       pushToast(t("dashboard.tenantDetail.planUpdated"), "success");
       const tenantRes = await request<TenantDetail>(`/tenants/${id}`, {}, token);
@@ -206,13 +211,16 @@ export default function AdminTenantDetailPage() {
                     size="sm"
                   />
                 </div>
-                <div className="w-32">
+                <div className="w-36">
                   <CustomSelect
-                    value={billingCycle}
-                    onChange={(val) => setBillingCycle(val as "monthly" | "yearly")}
+                    value={durationMonths}
+                    onChange={(val) => setDurationMonths(val)}
                     options={[
-                      { value: "monthly", label: locale === "en" ? "1 Month" : "1 Bulan" },
-                      { value: "yearly", label: locale === "en" ? "1 Year" : "1 Tahun" },
+                      { value: "1", label: locale === "en" ? "1 Month" : "1 Bulan" },
+                      { value: "2", label: locale === "en" ? "2 Months" : "2 Bulan" },
+                      { value: "3", label: locale === "en" ? "3 Months" : "3 Bulan" },
+                      { value: "6", label: locale === "en" ? "6 Months" : "6 Bulan" },
+                      { value: "12", label: locale === "en" ? "12 Months (1 Yr)" : "12 Bulan (1 Thn)" },
                     ]}
                     size="sm"
                   />
