@@ -902,7 +902,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }, 120);
   };
 
-  const handleSelectSubType = (
+  const handleSelectSubType = async (
     subType: string,
     _onGenerate: (name: string, type: string, overrides: any) => void
   ) => {
@@ -910,50 +910,65 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     businessSubTypeRef.current = subType;
     setInputValue("");
 
-    // Jika deskripsi belum diisi manual oleh pengguna (mis. lewati deskripsi atau nama tidak teridentifikasi),
-    // tampilkan fallback cepat berbasis sub-kategori, lalu perkaya dengan AI berdasarkan kategori final.
-    if (descriptionSource !== "user" || !descriptionRef.current) {
-      const currentName = businessNameRef.current || businessName;
-      const currentLang = siteLanguageRef.current || locale;
-      const subTypeLabel = t(`dashboard.wizard.subtypes.${subType}`, subType);
-      const autoDesc = generateDescriptionFromBusinessName(
-        currentName,
-        { subType: subTypeLabel, type: businessTypeRef.current || businessType },
-        currentLang
-      );
-      if (autoDesc) {
-        descriptionRef.current = autoDesc;
-        setDescription(autoDesc);
-        if (setDescriptionSource) setDescriptionSource("ai");
-      }
-
-      const runId = runIdRef.current;
-      void processBusinessDescription(
-        `${currentName} (${subTypeLabel})`,
-        currentName,
-        currentLang,
-        {
-          purpose: sitePurposeRef.current || undefined,
-          entity: entityRef.current || undefined,
-          archetypeHint: archetypeRef.current || undefined,
-        }
-      ).then((aiRes) => {
-        if (runId !== runIdRef.current) return;
-        const refined = aiRes?.data?.refined_text?.trim();
-        if (refined && descriptionSource !== "user") {
-          descriptionRef.current = refined;
-          setDescription(refined);
-          if (setDescriptionSource) setDescriptionSource("ai");
-        }
-      }).catch(() => {
-        // Fallback lokal sudah terpasang di atas
-      });
-    }
-
     setMessages((prev) => [
       ...prev,
       { id: uid("user"), sender: "user", text: t(`dashboard.wizard.subtypes.${subType}`, subType) },
     ]);
+
+    // Jika deskripsi belum diisi manual oleh pengguna (mis. lewati deskripsi atau nama tidak teridentifikasi),
+    // panggil AI refine terlebih dahulu berdasarkan kategori final sebelum menampilkan card konfirmasi.
+    if (descriptionSource !== "user" || !descriptionRef.current) {
+      const currentName = businessNameRef.current || businessName;
+      const currentLang = siteLanguageRef.current || locale;
+      const subTypeLabel = t(`dashboard.wizard.subtypes.${subType}`, subType);
+      const runId = runIdRef.current;
+
+      setIsAnalyzingDescription(true);
+      try {
+        const aiRes = await processBusinessDescription(
+          `${currentName} (${subTypeLabel})`,
+          currentName,
+          currentLang,
+          {
+            purpose: sitePurposeRef.current || undefined,
+            entity: entityRef.current || undefined,
+            archetypeHint: archetypeRef.current || undefined,
+          }
+        );
+        if (runId !== runIdRef.current) return;
+        const refined = aiRes?.data?.refined_text?.trim();
+        if (refined) {
+          descriptionRef.current = refined;
+          setDescription(refined);
+          if (setDescriptionSource) setDescriptionSource("ai");
+        } else {
+          const autoDesc = generateDescriptionFromBusinessName(
+            currentName,
+            { subType: subTypeLabel, type: businessTypeRef.current || businessType },
+            currentLang
+          );
+          if (autoDesc) {
+            descriptionRef.current = autoDesc;
+            setDescription(autoDesc);
+            if (setDescriptionSource) setDescriptionSource("ai");
+          }
+        }
+      } catch {
+        if (runId !== runIdRef.current) return;
+        const autoDesc = generateDescriptionFromBusinessName(
+          currentName,
+          { subType: subTypeLabel, type: businessTypeRef.current || businessType },
+          currentLang
+        );
+        if (autoDesc) {
+          descriptionRef.current = autoDesc;
+          setDescription(autoDesc);
+          if (setDescriptionSource) setDescriptionSource("ai");
+        }
+      } finally {
+        if (runId === runIdRef.current) setIsAnalyzingDescription(false);
+      }
+    }
 
     showInferenceConfirmCard();
   };
