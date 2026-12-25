@@ -260,13 +260,13 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
               {(businessType || highlight) ? (() => {
                 const isEN = effectiveLang === "en";
                 switch (businessType) {
-                  case "culinary": return isEN ? "View Menu →" : "Lihat Menu →";
-                  case "service": return isEN ? "Book Service →" : "Pesan Layanan →";
-                  case "store": return isEN ? "Shop Now →" : "Belanja Sekarang →";
-                  case "creative": return isEN ? "View Portfolio →" : "Lihat Portofolio →";
-                  case "corporate": return isEN ? "Contact Us →" : "Hubungi Kami →";
-                  case "personal": return isEN ? "About Me →" : "Tentang Saya →";
-                  default: return isEN ? "Get Started →" : "Mulai Sekarang →";
+                  case "culinary": return isEN ? "View Menu" : "Lihat Menu";
+                  case "service": return isEN ? "Book Service" : "Pesan Layanan";
+                  case "store": return isEN ? "Shop Now" : "Belanja Sekarang";
+                  case "creative": return isEN ? "View Portfolio" : "Lihat Portofolio";
+                  case "corporate": return isEN ? "Contact Us" : "Hubungi Kami";
+                  case "personal": return isEN ? "About Me" : "Tentang Saya";
+                  default: return isEN ? "Get Started" : "Mulai Sekarang";
                 }
               })() : null}
             </div>
