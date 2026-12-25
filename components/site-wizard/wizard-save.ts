@@ -88,7 +88,7 @@ export async function goToEditorOrSave(args: {
 
   try {
     let tenantId: number | string | null = activeTenantId;
-    if (mode === "public" && resolveBusinessTenant) {
+    if (!tenantId && mode === "public" && resolveBusinessTenant) {
       tenantId = await resolveBusinessTenant(chat.businessName);
     } else if (!tenantId && mode === "public" && createTenant) {
       const slug = generateSlug(chat.businessName);

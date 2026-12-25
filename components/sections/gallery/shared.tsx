@@ -398,11 +398,9 @@ export function GalleryAddTile({
 
   return (
     <div
-      className="group flex flex-col items-center justify-center gap-2 border border-dashed rounded-xl transition-all duration-200 cursor-pointer px-4 py-2.5 select-none min-h-[52px] self-start w-full max-w-[260px] md:opacity-0 md:[section:hover_&]:opacity-100 md:focus-within:opacity-100"
+      className="group flex flex-col items-center justify-center gap-2.5 border border-dashed rounded-xl transition-all duration-200 cursor-pointer px-4 py-4 select-none w-full md:opacity-0 md:[section:hover_&]:opacity-100 md:focus-within:opacity-100"
       style={{
         ...style,
-        aspectRatio: undefined,
-        height: "auto",
         borderColor: "color-mix(in srgb, var(--dt-primary, #6366f1) 30%, rgba(100, 116, 139, 0.3))",
         background: "color-mix(in srgb, var(--dt-primary, #6366f1) 3%, rgba(100, 116, 139, 0.02))",
       }}
@@ -413,29 +411,19 @@ export function GalleryAddTile({
       <input type="file" ref={fileInputRef} accept="image/*" onChange={handleFile} className="hidden" />
       {cropModal}
 
-      <div className="flex items-center gap-2">
-        <div
-          className="flex items-center justify-center w-7 h-7 rounded-full transition-transform duration-200 group-hover:scale-105"
-          style={{
-            background: "color-mix(in srgb, var(--dt-primary, #6366f1) 14%, rgba(100, 116, 139, 0.1))",
-            color: "var(--dt-primary, #6366f1)",
-            border: "1px solid color-mix(in srgb, var(--dt-primary, #6366f1) 25%, transparent)",
-          }}
-        >
-          {uploading ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          ) : (
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-          )}
-        </div>
-
-        {/* Label */}
-        <span
-          className="text-xs font-semibold tracking-wide"
-          style={{ color: "var(--dt-text, currentColor)" }}
-        >
-          {L.addImage}
-        </span>
+      <div
+        className="flex items-center justify-center w-9 h-9 rounded-full transition-transform duration-200 group-hover:scale-105"
+        style={{
+          background: "color-mix(in srgb, var(--dt-primary, #6366f1) 14%, rgba(100, 116, 139, 0.1))",
+          color: "var(--dt-primary, #6366f1)",
+          border: "1px solid color-mix(in srgb, var(--dt-primary, #6366f1) 25%, transparent)",
+        }}
+      >
+        {uploading ? (
+          <Loader2 className="w-4 h-4 animate-spin" />
+        ) : (
+          <Plus className="w-4 h-4 stroke-[2.5]" />
+        )}
       </div>
 
       {/* Quick Action Chips or URL input */}

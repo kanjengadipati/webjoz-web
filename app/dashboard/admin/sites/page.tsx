@@ -17,8 +17,9 @@ import {
   ExternalLink,
   ChevronLeft,
   ChevronRight,
+  ArrowRightLeft,
 } from "lucide-react";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, Input, Textarea } from "webjoz-ui";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, CustomSelect, Dialog, Input, Textarea } from "webjoz-ui";
 
 interface AdminSiteItem {
   id: number;
@@ -67,6 +68,10 @@ export default function AdminSitesPage() {
   const [reasonError, setReasonError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [unlockTarget, setUnlockTarget] = useState<AdminSiteItem | null>(null);
+  const [moveTarget, setMoveTarget] = useState<AdminSiteItem | null>(null);
+  const [tenants, setTenants] = useState<Array<{ id: number; name: string; slug: string; owner_email?: string }>>([]);
+  const [targetTenantId, setTargetTenantId] = useState<string>("");
+  const [loadingTenants, setLoadingTenants] = useState(false);
 
   const loadSites = useCallback(async () => {
     if (!token || !isAdmin) return;
@@ -92,6 +97,44 @@ export default function AdminSitesPage() {
       await loadSites();
     })();
   }, [loadSites]);
+
+  const openMove = async (site: AdminSiteItem) => {
+    setMoveTarget(site);
+    setTargetTenantId("");
+    if (tenants.length === 0 && token) {
+      setLoadingTenants(true);
+      try {
+        const res = await request<Array<{ id: number; name: string; slug: string; owner_email?: string }>>("/tenants/admin/all", {}, token);
+        setTenants(res.data ?? []);
+      } catch (err) {
+        pushToast(errorMessage(err, "Gagal memuat daftar tenant"), "error");
+      } finally {
+        setLoadingTenants(false);
+      }
+    }
+  };
+
+  const confirmMove = async () => {
+    if (!moveTarget || !targetTenantId || !token) return;
+    setSubmitting(true);
+    try {
+      await request(
+        `/admin/sites/${moveTarget.id}/move`,
+        {
+          method: "POST",
+          body: JSON.stringify({ target_tenant_id: Number(targetTenantId) }),
+        },
+        token,
+      );
+      pushToast(locale === "en" ? "Website moved to target tenant" : "Website berhasil dipindahkan", "success");
+      setMoveTarget(null);
+      await loadSites();
+    } catch (err) {
+      pushToast(errorMessage(err, locale === "en" ? "Failed to move website" : "Gagal memindahkan website"), "error");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const rangeLabel = useMemo(() => {
@@ -160,7 +203,48 @@ export default function AdminSitesPage() {
       <div className="flex flex-col items-center justify-center h-80 text-muted-foreground gap-4">
         <ShieldOff className="size-12 opacity-40" />
         <p className="text-sm">{t("dashboard.adminSites.accessDenied")}</p>
-      </div>
+        {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
     );
   }
 
@@ -207,18 +291,141 @@ export default function AdminSitesPage() {
                 aria-label={t("dashboard.adminSites.searchPlaceholder")}
               />
             </form>
-          </div>
+            {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
             <div className="flex items-center justify-center py-20">
               <Loader2 className="size-6 animate-spin text-muted-foreground" />
+              {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
           ) : sites.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-3">
               <Globe className="size-10 opacity-30" />
               <p className="text-sm">{t("dashboard.adminSites.emptyTitle")}</p>
+              {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
             </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
           ) : (
             <>
               {/* Mobile: card layout */}
@@ -242,15 +449,138 @@ export default function AdminSitesPage() {
                             <ExternalLink className="size-3 shrink-0" />
                           </a>
                         )}
-                      </div>
+                        {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
                       <StatusBadge status={site.status} />
-                    </div>
+                      {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       <span className="truncate">{site.tenant_name}</span>
                       {site.admin_locked && (
                         <Badge variant="destructive">{t("dashboard.adminSites.lockedBadge")}</Badge>
                       )}
-                    </div>
+                      {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
                     {site.admin_locked && site.admin_lock_reason && (
                       <p className="text-xs text-rose-500/90 leading-relaxed">
                         {t("dashboard.adminSites.lockedReason")}: {site.admin_lock_reason}
@@ -268,10 +598,137 @@ export default function AdminSitesPage() {
                           {t("dashboard.adminSites.lock")}
                         </Button>
                       )}
-                    </div>
-                  </div>
+                      <Button variant="outline" size="sm" className="w-full mt-2" onClick={() => void openMove(site)}>
+                        <ArrowRightLeft className="size-3.5 mr-1.5" />
+                        {locale === "en" ? "Move Tenant" : "Pindahkan"}
+                      </Button>
+                      {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
+                    {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
                 ))}
-              </div>
+                {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
 
               {/* Desktop: table layout */}
               <div className="hidden sm:block overflow-x-auto">
@@ -293,7 +750,48 @@ export default function AdminSitesPage() {
                             {site.admin_locked && (
                               <Badge variant="destructive">{t("dashboard.adminSites.lockedBadge")}</Badge>
                             )}
-                          </div>
+                            {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
                           {isDraftSubdomain(site.subdomain) ? (
                             <div className="text-xs text-muted-foreground">{site.subdomain}</div>
                           ) : (
@@ -311,7 +809,48 @@ export default function AdminSitesPage() {
                           {site.admin_locked && site.admin_lock_reason && (
                             <div className="text-xs text-rose-500/90 mt-1 max-w-md truncate" title={site.admin_lock_reason}>
                               {t("dashboard.adminSites.lockedReason")}: {site.admin_lock_reason}
-                            </div>
+                              {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
                           )}
                         </td>
                         <td className="px-6 py-4">
@@ -333,12 +872,57 @@ export default function AdminSitesPage() {
                               {t("dashboard.adminSites.lock")}
                             </Button>
                           )}
+                          <Button variant="outline" size="sm" className="text-xs ml-2" onClick={() => void openMove(site)}>
+                            <ArrowRightLeft className="size-3.5 mr-1.5" />
+                            {locale === "en" ? "Move" : "Pindahkan"}
+                          </Button>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-              </div>
+                {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
 
               {/* Pagination */}
               <div className="flex items-center justify-between border-t border-border/20 px-6 py-4">
@@ -363,8 +947,90 @@ export default function AdminSitesPage() {
                   >
                     <ChevronRight className="size-4" />
                   </Button>
-                </div>
-              </div>
+                  {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
+                {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
             </>
           )}
         </CardContent>
@@ -406,8 +1072,90 @@ export default function AdminSitesPage() {
               rows={4}
               error={reasonError ? t("dashboard.adminSites.reasonRequired") : undefined}
             />
-          </div>
+            {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
         </div>
+      </Dialog>
+    </div>
+          {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
       </Dialog>
 
       {/* Unlock dialog */}
@@ -431,6 +1179,47 @@ export default function AdminSitesPage() {
         <p className="text-sm text-muted-foreground">
           {t("dashboard.adminSites.unlockDesc", undefined, { name: unlockTarget?.name ?? "" })}
         </p>
+      </Dialog>
+      {/* Move site to another tenant dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitting) setMoveTarget(null);
+        }}
+        title={locale === "en" ? "Move Website to Tenant" : "Pindahkan Website ke Tenant"}
+        footer={
+          <>
+            <Button variant="ghost" className="flex-1" disabled={submitting} onClick={() => setMoveTarget(null)}>
+              {t("dashboard.adminSites.cancel")}
+            </Button>
+            <Button className="flex-1" disabled={submitting || !targetTenantId} onClick={() => void confirmMove()}>
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : locale === "en" ? "Move" : "Pindahkan"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? `Move "${moveTarget?.name ?? ""}" (currently in ${moveTarget?.tenant_name ?? ""}) and all its orders, domains, and vouchers to:`
+              : `Pindahkan "${moveTarget?.name ?? ""}" (saat ini di ${moveTarget?.tenant_name ?? ""}) beserta pesanan, domain, dan vouchernya ke:`}
+          </p>
+          {loadingTenants ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <CustomSelect
+              value={targetTenantId}
+              onChange={(val) => setTargetTenantId(val)}
+              placeholder={locale === "en" ? "Select target tenant..." : "Pilih tenant tujuan..."}
+              options={tenants.map((tn) => ({
+                value: String(tn.id),
+                label: `${tn.name} (${tn.slug})${tn.owner_email ? ` — ${tn.owner_email}` : ""}`,
+              }))}
+            />
+          )}
+        </div>
       </Dialog>
     </div>
   );
