@@ -783,7 +783,7 @@ export function WizardMessageList({
                                 value={customSubTextInput}
                                 onChange={(e) => setCustomSubTextInput(e.target.value)}
                                 placeholder={t("dashboard.wizard.otherSubTypePlaceholder", "Tulis sub-kategori spesifik...")}
-                                className="px-2.5 py-1 text-xs bg-black/40 border border-white/20 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-white/40"
+                                className="h-7 px-2.5 text-xs bg-black/40 border border-white/20 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-white/40"
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter") {
                                     e.preventDefault();
