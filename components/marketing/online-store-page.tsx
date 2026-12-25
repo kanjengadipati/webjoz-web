@@ -50,13 +50,17 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
   const features = [
     {
       icon: Database,
-      title: isEN ? "Catalog with variants and stock" : "Katalog dengan varian dan stok",
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
+      title: isEN ? "Catalog, variants, stock & CSV/Excel import" : "Katalog, varian, stok & impor CSV/Excel",
       desc: isEN
-        ? "Photos, prices, size or flavor options, and stock per product or per option. Sold-out items are marked automatically."
-        : "Foto, harga, pilihan ukuran atau rasa, dan stok per produk atau varian. Produk habis otomatis ditandai.",
+        ? "Photos, prices, variants, weights, and stock per product. Bulk import from Shopee, Tokopedia, or CSV templates."
+        : "Foto, harga, varian, berat, dan stok per produk. Bisa impor massal dari Shopee, Tokopedia, atau template CSV.",
     },
     {
       icon: ClipboardList,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Orders in your dashboard" : "Pesanan di dashboard Anda",
       desc: isEN
         ? "Every order has a number, status, notes and a change history. Buyers can also send the details over WhatsApp."
@@ -64,13 +68,17 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: Truck,
-      title: isEN ? "Shipping fee set by you" : "Ongkir Anda tentukan sendiri",
+      tier: isEN ? "Auto: Paid plan" : "Otomatis: Berbayar",
+      isPaid: true,
+      title: isEN ? "Automatic or manual shipping" : "Ongkir otomatis atau manual",
       desc: isEN
-        ? "You get the shipping fee per order. The buyer pays the total once the fee is confirmed."
-        : "Anda atur ongkos kirim per pesanan. Pembeli membayar total tagihan setelah ongkir dikonfirmasi.",
+        ? "Enable automatic courier rate calculation by origin city and weight, or set shipping fees manually per order."
+        : "Aktifkan hitung ongkir otomatis berdasarkan kota asal, kurir, dan berat barang, atau atur ongkir manual per pesanan.",
     },
     {
       icon: CreditCard,
+      tier: isEN ? "Midtrans: Paid plan" : "Midtrans: Berbayar",
+      isPaid: true,
       title: isEN ? "Pay online or by transfer" : "Bayar online atau transfer",
       desc: isEN
         ? "Connect your own Midtrans account (paid plan), or accept manual transfers with a proof of payment. The money goes to you, not to Webjoz."
@@ -78,6 +86,8 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: FileText,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Invoice and order tracking" : "Invoice dan lacak pesanan",
       desc: isEN
         ? "Buyers get a tracking page with status, tracking number and a pay button. Status emails are sent automatically when the buyer gives an email."
@@ -85,10 +95,12 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: BarChart3,
-      title: isEN ? "Reports and store settings" : "Laporan dan pengaturan toko",
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
+      title: isEN ? "Store vouchers & reports" : "Voucher toko & laporan",
       desc: isEN
-        ? "Order and revenue summary, CSV export, plus a close-store switch, minimum order and payment deadline."
-        : "Ringkasan pesanan dan omzet, ekspor CSV, serta sakelar tutup toko, minimal order, dan batas waktu bayar.",
+        ? "Create store discount vouchers (IDR & USD), view order/revenue summaries, export CSV, and toggle close-store."
+        : "Buat kode voucher diskon toko (IDR & USD), lihat ringkasan omzet, ekspor CSV, serta atur sakelar tutup toko.",
     },
   ];
 
@@ -218,8 +230,19 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
                 <div className="size-11 shrink-0 rounded-xl bg-muted/60 border border-border/60 flex items-center justify-center">
                   <Icon className="size-5 text-foreground" />
                 </div>
-                <div className="space-y-1 min-w-0">
-                  <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${
+                        f.isPaid
+                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25"
+                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                      }`}
+                    >
+                      {f.tier}
+                    </span>
+                  </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
                 </div>
               </div>
@@ -278,8 +301,8 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
                 <Check className="size-3.5 text-foreground shrink-0 mt-0.5" />
                 <span>
                   {isEN
-                    ? "Shipping fees are entered manually by the seller. There is no automatic courier rate lookup yet."
-                    : "Ongkos kirim diisi manual oleh penjual. Belum ada cek tarif kurir otomatis."}
+                    ? "Automatic shipping rates use your store's origin city, selected couriers, and product weight (in grams). You can also switch to manual shipping anytime."
+                    : "Ongkir otomatis menggunakan kota asal toko, kurir pilihan, dan berat produk (gram). Anda juga bisa memakai ongkir manual kapan saja."}
                 </span>
               </li>
               <li className="flex items-start gap-2">

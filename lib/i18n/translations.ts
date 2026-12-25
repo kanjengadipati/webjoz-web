@@ -4540,13 +4540,13 @@ export const translations: Record<Locale, Translations> = {
         "Setiap website langsung aktif di subdomain Webjoz. Tidak perlu setup server atau DNS manual.",
       featureCatalogTitle: "Katalog Produk",
       featureCatalogDesc:
-        "Tampilkan koleksi produk atau layanan Anda dengan katalog yang rapi, profesional, dan menarik.",
+        "Tampilkan produk atau layanan Anda dengan rapi. Mendukung impor massal CSV/Excel dari Shopee & Tokopedia, varian, dan berat produk.",
       featureMenuTitle: "Menu Jualan",
       featureMenuDesc:
         "Mudahkan pelanggan memesan dengan fitur menu interaktif yang siap digunakan untuk bertransaksi.",
       featureOrdersTitle: "Pesanan & Pembayaran",
       featureOrdersDesc:
-        "Terima pesanan dengan stok, ongkir, invoice, dan halaman lacak untuk pembeli. Bayar online lewat akun Midtrans Anda sendiri atau transfer manual.",
+        "Terima pesanan lengkap dengan stok, ongkir otomatis, voucher toko (IDR & USD), invoice, dan lacak pesanan via Midtrans atau transfer manual.",
       navHowItWorks: "Cara Kerja",
       navFeatures: "Fitur",
       navPricing: "Harga",
@@ -9577,13 +9577,13 @@ export const translations: Record<Locale, Translations> = {
         "Every website is instantly active on a Webjoz subdomain. No server setup or manual DNS needed.",
       featureCatalogTitle: "Product Catalog",
       featureCatalogDesc:
-        "Showcase your products or services with a neat, professional, and attractive catalog.",
+        "Showcase your products or services neatly. Supports bulk CSV/Excel import from Shopee & Tokopedia, variants, and product weights.",
       featureMenuTitle: "Sales Menu",
       featureMenuDesc:
         "Make it easy for customers to order with an interactive menu ready for transactions.",
       featureOrdersTitle: "Orders & Payments",
       featureOrdersDesc:
-        "Take orders with stock, shipping fees, invoices and a tracking page for buyers. Get paid online through your own Midtrans account or by manual transfer.",
+        "Take orders with stock, automatic shipping rates, store vouchers (IDR & USD), invoices and order tracking via Midtrans or manual transfer.",
       navHowItWorks: "How It Works",
       navFeatures: "Features",
       navPricing: "Pricing",
