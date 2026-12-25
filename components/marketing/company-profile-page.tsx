@@ -76,6 +76,8 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
   const features = [
     {
       icon: Sparkles,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Content written by AI" : "Konten ditulis AI",
       desc: isEN
         ? "Hero, about us, services, FAQ and contact sections are drafted from your short story, and you can edit everything."
@@ -83,6 +85,8 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: Palette,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Edit directly on preview" : "Edit langsung di tampilan",
       desc: isEN
         ? "Change text and images right on the preview, and adjust colors and styles without coding."
@@ -90,6 +94,8 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: LayoutGrid,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Contact form to your dashboard" : "Formulir kontak masuk ke dashboard",
       desc: isEN
         ? "Prospective clients reach out through the form, and their messages are saved in your dashboard."
@@ -97,6 +103,8 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: FileText,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Testimonials and blog" : "Testimoni dan blog",
       desc: isEN
         ? "Showcase customer testimonials and publish articles to build trust and organic search traffic."
@@ -104,6 +112,8 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: Globe,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Choose your site language" : "Pilih bahasa situs",
       desc: isEN
         ? "Pick Indonesian or English when creating your site. Your site uses the one language you choose."
@@ -111,6 +121,8 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: Search,
+      tier: isEN ? "Domain & SEO: Paid" : "Domain & SEO: Berbayar",
+      isPaid: true,
       title: isEN ? "Your own address and SEO" : "Alamat sendiri dan SEO",
       desc: isEN
         ? "Free subdomain or your own domain, with search title and description generated automatically."
@@ -300,8 +312,19 @@ export function CompanyProfilePage({ lang }: { lang?: "id" | "en" } = {}) {
                 <div className="size-10 shrink-0 rounded-xl bg-muted/60 border border-border/60 flex items-center justify-center">
                   <Icon className="size-5 text-foreground" />
                 </div>
-                <div className="space-y-1 min-w-0">
-                  <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${
+                        f.isPaid
+                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25"
+                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                      }`}
+                    >
+                      {f.tier}
+                    </span>
+                  </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
                 </div>
               </div>

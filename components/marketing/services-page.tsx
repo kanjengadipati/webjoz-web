@@ -48,6 +48,8 @@ export function ServicesPage({ lang }: { lang?: "id" | "en" } = {}) {
   const features = [
     {
       icon: LayoutList,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Service list and pricing" : "Daftar layanan dan tarif",
       desc: isEN
         ? "Present each service clearly with descriptions, starting prices or packages, and service areas."
@@ -55,6 +57,8 @@ export function ServicesPage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: MessageCircle,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "WhatsApp & inquiry form" : "Tombol WhatsApp & form permintaan",
       desc: isEN
         ? "Customers can message you straight on WhatsApp or send a request form that appears in your dashboard."
@@ -62,6 +66,8 @@ export function ServicesPage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: Star,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Customer testimonials" : "Testimoni pelanggan",
       desc: isEN
         ? "Collect and display real reviews from clients using a shareable testimonial link."
@@ -69,6 +75,8 @@ export function ServicesPage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: HelpCircle,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "FAQ to answer common questions" : "FAQ untuk pertanyaan umum",
       desc: isEN
         ? "Explain your process, turnaround time, and terms up front so you spend less time repeating answers."
@@ -76,6 +84,8 @@ export function ServicesPage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: Clock,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Hours, location and contact" : "Jam operasional, lokasi & kontak",
       desc: isEN
         ? "Share opening hours, service area, address and contact details so customers know when and where you operate."
@@ -83,6 +93,8 @@ export function ServicesPage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: UserCheck,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Easy to edit anytime" : "Mudah diubah kapan saja",
       desc: isEN
         ? "Update service details, prices, photos and wording directly from the visual editor without coding."
@@ -206,8 +218,19 @@ export function ServicesPage({ lang }: { lang?: "id" | "en" } = {}) {
                 <div className="size-11 shrink-0 rounded-xl bg-muted/60 border border-border/60 flex items-center justify-center">
                   <Icon className="size-5 text-foreground" />
                 </div>
-                <div className="space-y-1 min-w-0">
-                  <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${
+                        f.isPaid
+                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25"
+                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                      }`}
+                    >
+                      {f.tier}
+                    </span>
+                  </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
                 </div>
               </div>

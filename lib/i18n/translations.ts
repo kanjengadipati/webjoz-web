@@ -60,6 +60,8 @@ export interface Translations {
     howItWorksSubtitle: string;
     howItWorksCta: string;
     featuresEyebrow: string;
+    featureFreeBadge: string;
+    featurePaidBadge: string;
     featuresTitle: string;
     featuresTitleAccent: string;
     dashboardBadge: string;
@@ -4412,6 +4414,8 @@ export const translations: Record<Locale, Translations> = {
       howItWorksSubtitle: "CARA KERJANYA",
       howItWorksCta: "Coba Sekarang — Gratis",
       featuresEyebrow: "FITUR UNGGULAN",
+      featureFreeBadge: "Gratis",
+      featurePaidBadge: "Paket berbayar",
       featuresTitle:
         'Lebih dari sekadar <span class="text-primary">website biasa</span>',
       featuresTitleAccent: "website biasa",
@@ -9453,6 +9457,8 @@ export const translations: Record<Locale, Translations> = {
       howItWorksSubtitle: "HOW IT WORKS",
       howItWorksCta: "Try Now — Free",
       featuresEyebrow: "KEY FEATURES",
+      featureFreeBadge: "Free",
+      featurePaidBadge: "Paid plan",
       featuresTitle:
         'More than just a <span class="text-primary">regular website</span>',
       featuresTitleAccent: "regular website",

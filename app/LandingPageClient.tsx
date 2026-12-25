@@ -570,9 +570,14 @@ export default function LandingPageClient() {
             <Card className="overflow-hidden border-border bg-card shadow-lg dark:border-white/10 dark:bg-[#111318]">
               <div className="p-8 lg:p-10">
                 <div className="space-y-5">
-                  <Badge variant="outline" className="border-border/80 bg-muted/50 text-foreground font-semibold dark:border-white/15 dark:bg-white/5 dark:text-white">
-                    {t("landing.dashboardBadge")}
-                  </Badge>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className="border-border/80 bg-muted/50 text-foreground font-semibold dark:border-white/15 dark:bg-white/5 dark:text-white">
+                      {t("landing.dashboardBadge")}
+                    </Badge>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25">
+                      {t("landing.featureFreeBadge", "Gratis")}
+                    </span>
+                  </div>
                   <div className="space-y-3">
                     <h3 className="text-2xl font-bold tracking-tight lg:text-3xl text-foreground">
                       {t("landing.dashboardTitle")}
@@ -595,9 +600,14 @@ export default function LandingPageClient() {
             <Card className="overflow-hidden border-border bg-card shadow-lg dark:border-white/10 dark:bg-[#111318]">
               <div className="p-8 lg:p-10">
                 <div className="space-y-5">
-                  <Badge variant="outline" className="border-border/80 bg-muted/50 text-foreground font-semibold dark:border-white/15 dark:bg-white/5 dark:text-white">
-                    {t("landing.domainBadge")}
-                  </Badge>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className="border-border/80 bg-muted/50 text-foreground font-semibold dark:border-white/15 dark:bg-white/5 dark:text-white">
+                      {t("landing.domainBadge")}
+                    </Badge>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25">
+                      {t("landing.featurePaidBadge", "Paket berbayar")}
+                    </span>
+                  </div>
                   <div className="space-y-3">
                     <h3 className="text-2xl font-bold tracking-tight lg:text-3xl text-foreground">
                       {t("landing.domainTitle")}
@@ -620,9 +630,14 @@ export default function LandingPageClient() {
             <Card className="overflow-hidden border-border bg-card shadow-lg dark:border-white/10 dark:bg-[#111318]">
               <div className="p-8 lg:p-10">
                 <div className="space-y-5">
-                  <Badge variant="outline" className="border-border/80 bg-muted/50 text-foreground font-semibold dark:border-white/15 dark:bg-white/5 dark:text-white">
-                    {t("landing.catalogBadge")}
-                  </Badge>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className="border-border/80 bg-muted/50 text-foreground font-semibold dark:border-white/15 dark:bg-white/5 dark:text-white">
+                      {t("landing.catalogBadge")}
+                    </Badge>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25">
+                      {t("landing.featureFreeBadge", "Gratis")}
+                    </span>
+                  </div>
                   <div className="space-y-3">
                     <h3 className="text-2xl font-bold tracking-tight lg:text-3xl text-foreground">
                       {t("landing.catalogTitle")}

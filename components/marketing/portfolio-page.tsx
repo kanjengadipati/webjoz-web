@@ -76,6 +76,8 @@ export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
   const features = [
     {
       icon: Target,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Built around your goal" : "Dirancang sesuai tujuan Anda",
       desc: isEN
         ? "Choose finding a job, finding clients, or both. Content and the main button adapt, for example a Download CV button for job seekers."
@@ -83,6 +85,8 @@ export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: FileText,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Fill in from your CV" : "Isi otomatis dari CV Anda",
       desc: isEN
         ? "Upload a PDF CV. AI reads your role, experience, skills and profile links, and you review it before saving."
@@ -90,6 +94,8 @@ export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: ImageIcon,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Skills, work and gallery" : "Keahlian, karya, dan galeri",
       desc: isEN
         ? "Show your main skills, projects and a gallery of your work on one tidy page."
@@ -97,6 +103,8 @@ export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: Link2,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Profile links" : "Tautan profil lengkap",
       desc: isEN
         ? "Add GitHub, LinkedIn and other links so recruiters and clients can find you."
@@ -104,6 +112,8 @@ export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: MessageSquare,
+      tier: isEN ? "Free" : "Gratis",
+      isPaid: false,
       title: isEN ? "Contact form to your dashboard" : "Formulir kontak ke dashboard",
       desc: isEN
         ? "Messages from visitors are saved in your dashboard so you can follow up."
@@ -111,6 +121,8 @@ export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: Search,
+      tier: isEN ? "Domain & SEO: Paid" : "Domain & SEO: Berbayar",
+      isPaid: true,
       title: isEN ? "Your own address and SEO" : "Alamat web sendiri & SEO",
       desc: isEN
         ? "A free subdomain or your own domain, search title and description generated automatically."
@@ -316,8 +328,19 @@ export function PortfolioPage({ lang }: { lang?: "id" | "en" } = {}) {
                 <div className="size-10 shrink-0 rounded-xl bg-muted/60 border border-border/60 flex items-center justify-center">
                   <Icon className="size-5 text-foreground" />
                 </div>
-                <div className="space-y-1 min-w-0">
-                  <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-bold leading-snug">{f.title}</h3>
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${
+                        f.isPaid
+                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25"
+                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                      }`}
+                    >
+                      {f.tier}
+                    </span>
+                  </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
                 </div>
               </div>
