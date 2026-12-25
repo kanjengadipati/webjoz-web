@@ -252,22 +252,54 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
                     color: designToken ? "var(--dt-primary-foreground)" : "var(--primary-foreground)",
                     border: designToken ? "1px solid var(--dt-primary)" : "1px solid color-mix(in srgb, var(--primary) 85%, transparent)"
                   }
-                : { ...skeletonStrong }
+                : {
+                    background: designToken
+                      ? "color-mix(in srgb, var(--dt-text) 25%, transparent)"
+                      : "rgba(255, 255, 255, 0.24)",
+                  }
               }
             >
-              {highlight ? (effectiveLang === "en" ? "Order Now →" : "Pesan Sekarang →") : <div className="h-full w-full rounded-xl" style={skeletonStrong} />}
+              {highlight ? (effectiveLang === "en" ? "Order Now →" : "Pesan Sekarang →") : null}
             </div>
           </div>
           
-          {/* Subtle background gradient shape + image placeholder icon */}
-          <div
-            className="absolute right-0 inset-y-0 w-2/5 rounded-l-[100px] flex items-center justify-center pointer-events-none"
-            style={skeletonSubtle}
-          >
-            <ImageIcon
-              className="w-16 h-16 sm:w-20 sm:h-20 opacity-20"
-              style={{ color: designToken ? "var(--dt-text)" : "#ffffff" }}
-            />
+          {/* Layered curved wave backdrop + borderless mountain/sun placeholder */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl">
+            <svg
+              viewBox="0 0 800 320"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full"
+            >
+              <defs>
+                <linearGradient id="heroWave1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="currentColor" stopOpacity="0.06" />
+                  <stop offset="100%" stopColor="currentColor" stopOpacity="0.02" />
+                </linearGradient>
+                <linearGradient id="heroWave2" x1="20%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="currentColor" stopOpacity="0.09" />
+                  <stop offset="100%" stopColor="currentColor" stopOpacity="0.01" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 460 320 C 490 190, 560 70, 660 0 L 800 0 L 800 320 Z"
+                fill="url(#heroWave1)"
+              />
+              <path
+                d="M 520 320 C 570 180, 680 80, 800 60 L 800 320 Z"
+                fill="url(#heroWave2)"
+              />
+            </svg>
+            <div className="absolute right-8 sm:right-14 inset-y-0 flex items-center justify-center">
+              <svg
+                viewBox="0 0 64 48"
+                className="w-20 h-16 sm:w-24 sm:h-20 opacity-20"
+                fill="currentColor"
+                style={{ color: designToken ? "var(--dt-text)" : "#ffffff" }}
+              >
+                <circle cx="48" cy="12" r="6" />
+                <path d="M4 42 C2 42 1 40 2.5 38 L19 15 C20.5 13 23.5 13 25 15 L35 28 L42 20 C43.5 18 46.5 18 48 20 L61.5 38 C63 40 62 42 60 42 Z" />
+              </svg>
+            </div>
           </div>
         </section>
 
