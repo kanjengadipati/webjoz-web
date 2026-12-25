@@ -769,18 +769,11 @@ export function InferenceConfirmCard({
 
             {/* Add more business/profile details Row */}
             {!isLocked && (() => {
-              const isCommercialBiz =
-                chat.businessType === "store" ||
-                chat.businessType === "culinary" ||
-                chat.businessType === "service" ||
-                chat.businessType === "corporate";
-              const isPortfolio =
-                !isCommercialBiz &&
-                isIndividualWizard({
-                  entity: chat.entity,
-                  archetype: chat.archetype,
-                  businessType: chat.businessType,
-                });
+              const isPortfolio = isIndividualWizard({
+                entity: chat.entity,
+                archetype: chat.archetype,
+                businessType: chat.businessType,
+              });
               const hasPortfolioData = Boolean(
                 chat.portfolioDetailsConfirmed && (
                   chat.whatsapp ||

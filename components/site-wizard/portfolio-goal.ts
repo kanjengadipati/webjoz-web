@@ -30,18 +30,41 @@ export function recommendPortfolioGoal(
   return null;
 }
 
+const COMMERCIAL_ARCHETYPES = new Set([
+  "food_venue",
+  "retail_catalog",
+  "booking_service",
+  "corporate_org",
+  "lodging",
+]);
+
+const COMMERCIAL_BUSINESS_TYPES = new Set([
+  "Kuliner",
+  "Toko",
+  "Layanan & Reservasi",
+  "Company Profile",
+  "culinary",
+  "store",
+  "service",
+  "corporate",
+]);
+
 export function isIndividualWizard(args: {
   entity?: "individual" | "organization" | null;
   archetype?: string | null;
   businessType?: string | null;
 }): boolean {
-  // Organisasi tidak pernah mendapat bingkai portofolio/CV.
+  // 1. Organisasi tidak pernah mendapat bingkai portofolio/CV.
   if (args.entity === "organization") return false;
-  return (
-    args.entity === "individual" ||
-    args.archetype === "portfolio_individual" ||
-    args.businessType === "Portofolio"
-  );
+  // 2. Archetype portofolio eksplisit selalu true.
+  if (args.archetype === "portfolio_individual") return true;
+  // 3. Archetype komersial tidak mendapat bingkai portofolio/CV meski entitas perorangan.
+  if (args.archetype && COMMERCIAL_ARCHETYPES.has(args.archetype)) return false;
+  // 4. Fallback bila archetype belum terisi: cek businessType komersial.
+  if (!args.archetype && args.businessType && COMMERCIAL_BUSINESS_TYPES.has(args.businessType)) {
+    return false;
+  }
+  return args.entity === "individual" || args.businessType === "Portofolio";
 }
 
 /** Snake_case payload consumed by the API's GenerateSiteRequest. */
