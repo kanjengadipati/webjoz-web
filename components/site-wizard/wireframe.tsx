@@ -19,13 +19,46 @@ interface WireframeProps {
   designToken?: Record<string, any> | null;
   language?: "id" | "en";
   logoUrl?: string | null;
+  archetype?: string;
 }
 
 function isHighlighted(stage: ChatStage): boolean {
   return stage === "done";
 }
 
-export function Wireframe({ businessName, businessType, businessSubType, description, chatStage, designToken, language, logoUrl }: WireframeProps) {
+function resolveHeroCtaLabel(archetype: string | undefined, businessType: string, isEN: boolean): string {
+  switch (archetype) {
+    case "food_venue": return isEN ? "View Menu" : "Lihat Menu";
+    case "retail_catalog": return isEN ? "Shop Now" : "Belanja Sekarang";
+    case "booking_service": return isEN ? "Book Service" : "Pesan Layanan";
+    case "portfolio_individual": return isEN ? "View Portfolio" : "Lihat Portofolio";
+    case "corporate_org": return isEN ? "Contact Us" : "Hubungi Kami";
+    case "professional_firm": return isEN ? "Book Consultation" : "Konsultasi Sekarang";
+    case "lodging": return isEN ? "Book Now" : "Pesan Kamar";
+  }
+  switch (businessType) {
+    case "culinary":
+    case "Kuliner":
+      return isEN ? "View Menu" : "Lihat Menu";
+    case "service":
+    case "Layanan & Reservasi":
+      return isEN ? "Book Service" : "Pesan Layanan";
+    case "store":
+    case "Toko":
+      return isEN ? "Shop Now" : "Belanja Sekarang";
+    case "creative":
+    case "personal":
+    case "Portofolio":
+      return isEN ? "View Portfolio" : "Lihat Portofolio";
+    case "corporate":
+    case "Company Profile":
+      return isEN ? "Contact Us" : "Hubungi Kami";
+    default:
+      return isEN ? "Get Started" : "Mulai Sekarang";
+  }
+}
+
+export function Wireframe({ businessName, businessType, businessSubType, description, chatStage, designToken, language, logoUrl, archetype }: WireframeProps) {
   const { t } = useI18n();
   const effectiveLang: "id" | "en" = language === "en" ? "en" : "id";
   const highlight = isHighlighted(chatStage);
@@ -257,18 +290,9 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
                   }
               }
             >
-              {(businessType || highlight) ? (() => {
-                const isEN = effectiveLang === "en";
-                switch (businessType) {
-                  case "culinary": return isEN ? "View Menu" : "Lihat Menu";
-                  case "service": return isEN ? "Book Service" : "Pesan Layanan";
-                  case "store": return isEN ? "Shop Now" : "Belanja Sekarang";
-                  case "creative": return isEN ? "View Portfolio" : "Lihat Portofolio";
-                  case "corporate": return isEN ? "Contact Us" : "Hubungi Kami";
-                  case "personal": return isEN ? "About Me" : "Tentang Saya";
-                  default: return isEN ? "Get Started" : "Mulai Sekarang";
-                }
-              })() : null}
+              {(archetype || businessType || highlight)
+                ? resolveHeroCtaLabel(archetype, businessType, effectiveLang === "en")
+                : null}
             </div>
           </div>
           
