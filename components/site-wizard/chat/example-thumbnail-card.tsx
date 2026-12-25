@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Lightbulb, X } from "lucide-react";
+import { ChevronRight, Lightbulb, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useI18n } from "@/lib/i18n/context";
 import {
@@ -137,11 +137,6 @@ export function ExampleThumbnailCard({
           <span className="text-xs font-semibold text-white truncate flex-1">
             {t("dashboard.wizard.exampleCardTitle", isIndonesian ? "Inspirasi Website" : "Website Inspiration")}
           </span>
-          <ChevronDown
-            className={`w-3.5 h-3.5 text-white/50 group-hover:text-white shrink-0 transition-transform duration-200 ${
-              expanded ? "rotate-180" : ""
-            }`}
-          />
         </button>
         {expanded && (
           <div className="shrink-0 flex items-center gap-1.5">
