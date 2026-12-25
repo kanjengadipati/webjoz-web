@@ -104,7 +104,7 @@ export default function AdminSitesPage() {
     if (tenants.length === 0 && token) {
       setLoadingTenants(true);
       try {
-        const res = await request<Array<{ id: number; name: string; slug: string; owner_email?: string }>>("/tenants/admin/all", {}, token);
+        const res = await request<Array<{ id: number; name: string; slug: string; owner_email?: string }>>("/tenants/admin", {}, token);
         setTenants(res.data ?? []);
       } catch (err) {
         pushToast(errorMessage(err, "Gagal memuat daftar tenant"), "error");
