@@ -196,8 +196,8 @@ export function StoreVouchersCard({ siteId, tenantId, token }: StoreVouchersCard
       <CardContent className="space-y-3">
         <p className="text-xs text-muted-foreground">
           {isEN
-            ? "Create discount vouchers for your customers (supports IDR and USD)."
-            : "Buat kode voucher diskon untuk pelanggan toko Anda (mendukung IDR dan USD)."}
+            ? "Discount codes your buyers enter at checkout. Paid plans only. Checkout is in Rupiah, so USD-only vouchers can't be used yet."
+            : "Kode diskon yang dimasukkan pembeli saat checkout. Khusus paket berbayar. Checkout memakai Rupiah, jadi voucher khusus USD belum bisa dipakai."}
         </p>
 
         {loading ? (

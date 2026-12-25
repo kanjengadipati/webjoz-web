@@ -4,8 +4,9 @@ import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "@/lib/config";
 import { ProductLinks } from "@/components/product-links";
 import { applyStockToContent, fetchPublicStock, fetchPublicStoreSettings, type PublicStoreRules, type StockMap } from "@/lib/stock";
-import { StoreRulesContext, ShippingContext } from "@/components/cart";
+import { StoreRulesContext, ShippingContext, VoucherContext } from "@/components/cart";
 import { fetchShippingEnabled } from "@/lib/shipping";
+import { fetchVoucherEnabled } from "@/lib/checkout-voucher";
 import type { PublicSiteInitial } from "@/lib/public-site-data";
 import { Loader2, AlertCircle, ExternalLink } from "lucide-react";
 import { ColorModeFloatingToggle } from "@/components/color-mode-floating-toggle";
@@ -286,6 +287,19 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     };
   }, [stockSiteId]);
 
+  // Voucher codes (paid stores with an active voucher).
+  const [vouchersOn, setVouchersOn] = useState(false);
+  useEffect(() => {
+    if (!stockSiteId) return;
+    let cancelled = false;
+    fetchVoucherEnabled(stockSiteId).then((on) => {
+      if (!cancelled) setVouchersOn(on);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [stockSiteId]);
+
   // Lead states
   const [leadSubmitting, setLeadSubmitting] = useState(false);
   const [leadSuccess, setLeadSuccess] = useState(false);
@@ -484,6 +498,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     shipping_destination_id?: number;
     shipping_courier?: string;
     shipping_service?: string;
+    voucher_code?: string;
   }): Promise<string | void> => {
     if (!siteData) return;
     try {
@@ -507,6 +522,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
           shipping_destination_id: data.shipping_destination_id ?? 0,
           shipping_courier: data.shipping_courier ?? "",
           shipping_service: data.shipping_service ?? "",
+          voucher_code: data.voucher_code ?? "",
           source_url: window.location.href,
         }),
       });
@@ -603,6 +619,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
   const renderedTemplate = (
     <StoreRulesContext.Provider value={storeRules}>
     <ShippingContext.Provider value={autoShipping && stockSiteId ? { siteId: stockSiteId } : null}>
+    <VoucherContext.Provider value={vouchersOn && stockSiteId ? { siteId: stockSiteId } : null}>
       <TemplateComponent
         viewMode="public"
         content={content}
@@ -614,6 +631,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
         isPremium={is_premium === true}
         language={isEN ? "en" : "id"}
       />
+    </VoucherContext.Provider>
     </ShippingContext.Provider>
     </StoreRulesContext.Provider>
   );

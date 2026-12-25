@@ -17,6 +17,8 @@ import { formatIdNumber, formatPriceWithAmount } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site-config";
 import { CheckoutShipping } from "@/components/checkout-shipping";
 import type { ShippingChoice } from "@/lib/shipping";
+import { CheckoutVoucher } from "@/components/checkout-voucher";
+import type { AppliedVoucher } from "@/lib/checkout-voucher";
 import { KIND_CONFIG, useProductKind } from "@/components/sections/product/kind-config";
 
 /**
@@ -132,6 +134,8 @@ export const StoreRulesContext = createContext<StoreRules | null>(null);
 
 /** Set on the public site when the store prices shipping automatically. */
 export const ShippingContext = createContext<{ siteId: number } | null>(null);
+/** Set on the public site when the store has vouchers buyers can use. */
+export const VoucherContext = createContext<{ siteId: number } | null>(null);
 
 export function useSitePayments(): SitePaymentsValue {
   return useContext(SitePaymentsContext);
@@ -889,6 +893,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
     shipping_destination_id?: number;
     shipping_courier?: string;
     shipping_service?: string;
+    voucher_code?: string;
   }) => Promise<string | void>;
 }) {
   const { items, open, setOpen, increment, decrement, remove, setItemNote, clear, totalQty, primaryColor, primaryFg } = useCart();
@@ -911,6 +916,8 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
   const storeRules = useContext(StoreRulesContext);
   const shipping = useContext(ShippingContext);
   const [shippingChoice, setShippingChoice] = useState<ShippingChoice | null>(null);
+  const vouchers = useContext(VoucherContext);
+  const [voucher, setVoucher] = useState<AppliedVoucher | null>(null);
 
   useEffect(() => {
     if (!open) {
@@ -921,6 +928,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
       setCustomerAddress("");
       setCustomerNotes("");
       setShippingChoice(null);
+      setVoucher(null);
       setIsSuccess(false);
       setOrderNo("");
       setWaUrl("");
@@ -986,6 +994,8 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
     const shippingLine = choice
       ? `*${isEN ? "Shipping" : "Ongkir"} (${choice.rate.courier.toUpperCase()} ${choice.rate.service}):* ${formatIdNumber(choice.rate.cost)} — ${choice.destination.label}`
       : "";
+    const applied = vouchers ? voucher : null;
+    const voucherLine = applied ? `*Voucher ${applied.code}:* -${formatIdNumber(applied.discount)}` : "";
 
     setLeadLoading(true);
     setOrderError(null);
@@ -1010,6 +1020,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
             shipping_courier: choice.rate.courier,
             shipping_service: choice.rate.service,
           }),
+          ...(applied && { voucher_code: applied.code }),
         });
       } else {
         // Simulate submission for preview modes (e.g. site wizard preview)
@@ -1023,6 +1034,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
         const phone = normalizePhone(waPhone);
         const waLines = [cartMessage, "", `*Nama:* ${buyerName}`, `*No. WhatsApp:* ${buyerPhone}`];
         if (shippingAddress) waLines.push(`*Alamat Pengiriman:*\n${shippingAddress}`);
+        if (voucherLine) waLines.push(voucherLine);
         if (shippingLine) waLines.push(shippingLine);
         if (notes) waLines.push(`*Catatan:*\n${notes}`);
         if (resolvedOrderNo) {
@@ -1041,7 +1053,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
       clear();
     } catch (err) {
       const code = (err as { code?: string })?.code;
-      if (code === "ERR_VARIANT_INVALID" || code === "ERR_OUT_OF_STOCK" || code === "ERR_STORE_CLOSED" || code === "ERR_MIN_ORDER") {
+      if (code === "ERR_VARIANT_INVALID" || code === "ERR_OUT_OF_STOCK" || code === "ERR_STORE_CLOSED" || code === "ERR_MIN_ORDER" || code === "ERR_VOUCHER_INVALID") {
         setOrderError(err instanceof Error ? err.message : "Pesanan tidak valid. Periksa kembali pilihan Anda.");
         return;
       }
@@ -1255,6 +1267,15 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
                 onChange={setShippingChoice}
               />
             )}
+            {vouchers && computeSubtotal(items).total > 0 && !computeSubtotal(items).hasCustomPricing && (
+              <CheckoutVoucher
+                siteId={vouchers.siteId}
+                subtotal={computeSubtotal(items).total}
+                isEN={isEN}
+                value={voucher}
+                onChange={setVoucher}
+              />
+            )}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wide mb-1 opacity-75">{isEN ? "Notes" : "Catatan"}</label>
               <textarea
@@ -1276,10 +1297,18 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
           <div className="px-4 py-3 shrink-0 space-y-2"
             style={{ borderTop: "1px solid color-mix(in srgb, var(--dt-text, #1e293b) 8%, transparent)" }}
           >
-            {shipping && shippingChoice && computeSubtotal(items).total > 0 && (
+            {(voucher || (shipping && shippingChoice)) && computeSubtotal(items).total > 0 && (
               <div className="flex justify-between text-xs font-bold">
-                <span>{isEN ? "Total incl. shipping" : "Total termasuk ongkir"}</span>
-                <span>{formatIdNumber(computeSubtotal(items).total + shippingChoice.rate.cost)}</span>
+                <span>
+                  {shipping && shippingChoice
+                    ? isEN ? "Total incl. shipping" : "Total termasuk ongkir"
+                    : isEN ? "Total after voucher" : "Total setelah voucher"}
+                </span>
+                <span>
+                  {formatIdNumber(
+                    computeSubtotal(items).total - (voucher?.discount ?? 0) + (shipping && shippingChoice ? shippingChoice.rate.cost : 0)
+                  )}
+                </span>
               </div>
             )}
             {(orderError ?? storeBlock) && (

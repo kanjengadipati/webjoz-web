@@ -95,12 +95,12 @@ export function OnlineStorePage({ lang }: { lang?: "id" | "en" } = {}) {
     },
     {
       icon: BarChart3,
-      tier: isEN ? "Free" : "Gratis",
-      isPaid: false,
+      tier: isEN ? "Vouchers: Paid plan" : "Voucher: Berbayar",
+      isPaid: true,
       title: isEN ? "Store vouchers & reports" : "Voucher toko & laporan",
       desc: isEN
-        ? "Create store discount vouchers (IDR & USD), view order/revenue summaries, export CSV, and toggle close-store."
-        : "Buat kode voucher diskon toko (IDR & USD), lihat ringkasan omzet, ekspor CSV, serta atur sakelar tutup toko.",
+        ? "Create discount codes buyers enter at checkout (paid plan), view order/revenue summaries, export CSV, and toggle close-store."
+        : "Buat kode diskon yang dipakai pembeli saat checkout (paket berbayar), lihat ringkasan omzet, ekspor CSV, serta atur sakelar tutup toko.",
     },
   ];
 
