@@ -17,7 +17,7 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
-import { Badge, Dialog, Input } from "webjoz-ui";
+import { Badge } from "webjoz-ui";
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
 import { AudioProcessingCard } from "../audio-processing-card";
 import { MOOD_OPTIONS } from "../constants";
@@ -136,8 +136,6 @@ export function WizardMessageList({
   setShowPortfolioDetailsSheet,
   pushToast,
 }: WizardMessageListProps) {
-  const [categoryModalOpen, setCategoryModalOpen] = React.useState(false);
-  const [categoryQuery, setCategoryQuery] = React.useState("");
   // Satu pintu untuk semua chip industri: id, archetype, dan jenis usaha selalu berubah bersama.
   const selectIndustry = (id: string) => {
     const owner = isEntityLocked(chat.entitySource) ? chat.entity : null;
@@ -731,19 +729,6 @@ export function WizardMessageList({
                               );
                             })}
 
-                          {!isLocked && showTopSubtypesDirect && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setCategoryQuery("");
-                                setCategoryModalOpen(true);
-                              }}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-dashed border-white/20 bg-white/[0.03] text-slate-300 hover:border-white/40 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
-                            >
-                              <span>{isIndonesian ? "Kategori lainnya..." : "Other categories..."}</span>
-                            </button>
-                          )}
-
                           {/* Smart Chip: Rekomendasi AI jika ada industryCustom yang belum terpilih */}
                           {!isLocked && chat.industryCustom && !customSubTypeOpen && (
                             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-primary/40 bg-primary/10 text-white shadow-sm transition-all duration-200">
@@ -787,14 +772,15 @@ export function WizardMessageList({
                               <span>+ {t("dashboard.wizard.otherSubType", "Lainnya")}</span>
                             </button>
                           ) : (
-                            <div className="flex items-center gap-1.5">
+                            <div className="relative flex items-center gap-1.5">
                               <input
                                 type="text"
+                                autoFocus
                                 maxLength={60}
                                 value={customSubTextInput}
                                 onChange={(e) => setCustomSubTextInput(e.target.value)}
                                 placeholder={t("dashboard.wizard.otherSubTypePlaceholder", "Tulis sub-kategori spesifik...")}
-                                className="px-2.5 py-1 text-xs bg-black/40 border border-white/20 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-primary"
+                                className="px-2.5 py-1 text-xs bg-black/40 border border-white/20 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-white/40"
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter") {
                                     e.preventDefault();
@@ -807,6 +793,54 @@ export function WizardMessageList({
                                   }
                                 }}
                               />
+                              {taxonomyV2 && customSubTextInput.trim().length > 0 && (() => {
+                                const q = customSubTextInput.trim().toLowerCase();
+                                const currentArch = chat.archetypeRef?.current || chat.archetype;
+                                const all = taxonomyV2.groups.flatMap((g) => g.industries);
+                                const matches = all
+                                  .filter((ind) => {
+                                    const hay = [
+                                      ind.label_id,
+                                      ind.label_en,
+                                      ...(ind.aliases_id || []),
+                                      ...(ind.aliases_en || []),
+                                    ]
+                                      .filter(Boolean)
+                                      .join(" ")
+                                      .toLowerCase();
+                                    return hay.includes(q);
+                                  })
+                                  .sort((a, b) => {
+                                    const aMatch = currentArch && industryHasArchetype(a, currentArch) ? 0 : 1;
+                                    const bMatch = currentArch && industryHasArchetype(b, currentArch) ? 0 : 1;
+                                    if (aMatch !== bMatch) return aMatch - bMatch;
+                                    return (a.rank ?? 999) - (b.rank ?? 999);
+                                  })
+                                  .slice(0, 6);
+                                if (matches.length === 0) return null;
+                                return (
+                                  <div className="absolute left-0 top-full mt-1.5 w-64 max-h-48 overflow-y-auto rounded-xl bg-[#14171d] border border-white/[0.12] shadow-xl p-1 z-30 space-y-0.5">
+                                    {matches.map((ind) => {
+                                      const label = uiLang === "en" ? (ind.label_en || ind.label_id) : (ind.label_id || ind.label_en);
+                                      return (
+                                        <button
+                                          key={ind.id}
+                                          type="button"
+                                          onClick={() => {
+                                            setCustomSubTypeOpen(false);
+                                            setCustomSubTextInput("");
+                                            selectIndustry(ind.id);
+                                          }}
+                                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-slate-200 hover:bg-white/[0.08] hover:text-white transition-colors text-left cursor-pointer"
+                                        >
+                                          {ind.emoji && <span className="shrink-0">{ind.emoji}</span>}
+                                          <span className="truncate">{label}</span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                );
+                              })()}
                               <button
                                 type="button"
                                 aria-label={isIndonesian ? "Kirim" : "Submit"}
@@ -1491,83 +1525,6 @@ export function WizardMessageList({
 
                 <div ref={chat.chatEndRef} />
 
-                <Dialog
-                  open={categoryModalOpen}
-                  onOpenChange={setCategoryModalOpen}
-                  title={isIndonesian ? "Cari Kategori Usaha" : "Search Business Category"}
-                  className="bg-slate-950 border-white/10 text-white max-w-md"
-                >
-                    <div className="space-y-3 pt-1">
-                      <Input
-                        autoFocus
-                        value={categoryQuery}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCategoryQuery(e.target.value)}
-                        placeholder={isIndonesian ? "Ketik usaha Anda, mis. buku, skincare, kopi..." : "Type your business, e.g. books, skincare, coffee..."}
-                        className="bg-white/[0.06] border-white/15 text-white placeholder:text-slate-400"
-                      />
-                      <div className="max-h-64 overflow-y-auto space-y-1 pr-1">
-                        {(() => {
-                          const q = categoryQuery.trim().toLowerCase();
-                          const currentArch = chat.archetypeRef?.current || chat.archetype;
-                          const all = taxonomyV2 ? taxonomyV2.groups.flatMap((g) => g.industries) : [];
-                          const matched = all
-                            .filter((ind) => {
-                              if (!q) return !currentArch || industryHasArchetype(ind, currentArch);
-                              const hay = [
-                                ind.label_id,
-                                ind.label_en,
-                                ...(ind.aliases_id || []),
-                                ...(ind.aliases_en || []),
-                              ]
-                                .filter(Boolean)
-                                .join(" ")
-                                .toLowerCase();
-                              return hay.includes(q);
-                            })
-                            .sort((a, b) => {
-                              const aMatch = currentArch && industryHasArchetype(a, currentArch) ? 0 : 1;
-                              const bMatch = currentArch && industryHasArchetype(b, currentArch) ? 0 : 1;
-                              if (aMatch !== bMatch) return aMatch - bMatch;
-                              return (a.rank ?? 999) - (b.rank ?? 999);
-                            })
-                            .slice(0, 30);
-
-                          if (matched.length === 0 && q) {
-                            return (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setCategoryModalOpen(false);
-                                  handleSelectCustomIndustry(categoryQuery.trim());
-                                }}
-                                className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium bg-primary/15 border border-primary/40 text-white hover:bg-primary/25 transition-colors cursor-pointer"
-                              >
-                                {isIndonesian ? `Gunakan "${categoryQuery.trim()}"` : `Use "${categoryQuery.trim()}"`}
-                              </button>
-                            );
-                          }
-
-                          return matched.map((ind) => {
-                            const label = uiLang === "en" ? (ind.label_en || ind.label_id) : (ind.label_id || ind.label_en);
-                            return (
-                              <button
-                                key={ind.id}
-                                type="button"
-                                onClick={() => {
-                                  setCategoryModalOpen(false);
-                                  selectIndustry(ind.id);
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer text-left"
-                              >
-                                {ind.emoji && <span className="shrink-0">{ind.emoji}</span>}
-                                <span>{label}</span>
-                              </button>
-                            );
-                          });
-                        })()}
-                      </div>
-                    </div>
-                </Dialog>
               </div>
   );
 }
