@@ -336,7 +336,13 @@ export default function AdminPlansPage() {
         </CardContent>
       </Card>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen} title={editingId ? t("dashboard.adminPlans.editPlan") : t("dashboard.adminPlans.createPlan")}>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title={editingId ? t("dashboard.adminPlans.editPlan") : t("dashboard.adminPlans.createPlan")}
+        size="xl"
+        className="max-w-2xl"
+      >
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <FormField label={t("dashboard.adminPlans.name")} required>

@@ -483,7 +483,7 @@ export default function UpgradePage() {
         currentPlanLabel={t("dashboard.upgrade.currentPlan")}
         customDomainLabel={t("dashboard.upgrade.customDomainFeature")}
         customDomainSubtext={t("dashboard.upgrade.customDomainSubtext")}
-        onlinePaymentLabel={locale === "en" ? "Accept online payments (your own Midtrans account; gateway fees paid by the seller)" : undefined}
+        onlinePaymentLabel={locale === "en" ? "Online payment (Midtrans)" : undefined}
         noCustomDomainLabel={t("dashboard.upgrade.noCustomDomain")}
       />
 

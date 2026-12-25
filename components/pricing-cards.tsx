@@ -133,7 +133,7 @@ export function PricingCards({
   seoLabel = "SEO Booster",
   subdomainLabel = "Subdomain .webjoz.com",
   hostingLabel = "Hosting & SSL gratis",
-  onlinePaymentLabel = "Terima pembayaran online (akun Midtrans sendiri, biaya gateway ditanggung penjual)",
+  onlinePaymentLabel = "Bayar online (Midtrans)",
   currentPlanLabel = "Paket Saat Ini",
   choosePlanLabel = "Pilih {plan} ({cycle})",
   downgradePlanLabel = "Downgrade",
@@ -162,9 +162,9 @@ export function PricingCards({
 
       {/* Pricing Cards Grid */}
       <div
-        className={`grid gap-6 mx-auto ${
+        className={`grid gap-4 mx-auto ${
           plans.length >= 4
-            ? "sm:grid-cols-2 lg:grid-cols-4 max-w-6xl"
+            ? "sm:grid-cols-2 lg:grid-cols-4 max-w-7xl"
             : "md:grid-cols-3 max-w-5xl"
         }`}
       >
@@ -223,22 +223,22 @@ export function PricingCards({
           return (
             <Card
               key={plan.id}
-              className={`px-6 py-8 text-center shadow-lg relative flex flex-col justify-between transition-all ${
+              className={`px-5 py-6 text-center shadow-lg relative flex flex-col justify-between transition-all ${
                 isCurrent
                   ? "border-emerald-600/40 ring-2 ring-emerald-600/20 bg-emerald-500/5 dark:bg-emerald-950/30 shadow-emerald-500/10"
                   : isPro
-                  ? "border-primary ring-1 ring-primary/30 bg-card shadow-primary/5 overflow-hidden md:scale-[1.03] md:z-10"
+                  ? "border-primary ring-1 ring-primary/30 bg-card shadow-primary/5 md:scale-[1.02] md:z-10"
                   : "border-border/60 bg-card/60 shadow-primary/5"
               }`}
             >
               {/* Popular / Active badge */}
               {isPro && !isCurrent && (
-                <div className="absolute top-3 right-3 bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shadow-sm">
+                <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm whitespace-nowrap">
                   {popularBadgeLabel}
                 </div>
               )}
               {isCurrent && (
-                <div className="absolute top-3 right-3 bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs">
+                <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs whitespace-nowrap">
                   {activeBadgeLabel}
                 </div>
               )}
@@ -254,17 +254,17 @@ export function PricingCards({
 
                 {/* ── Price display ──────────────────────────────────────── */}
                 {isFree ? (
-                  <>
-                    <div className="text-4xl font-bold text-foreground mb-1">{priceFreeLabel}</div>
-                    <p className="text-sm text-muted-foreground mb-6">{priceFreePeriodLabel}</p>
-                  </>
+                  <div className="mb-5">
+                    <div className="text-3xl font-bold text-foreground mb-1 whitespace-nowrap">{priceFreeLabel}</div>
+                    <p className="text-xs text-muted-foreground">{priceFreePeriodLabel}</p>
+                  </div>
                 ) : isYearly ? (
-                  <div className="mb-6">
-                    <div className="text-4xl font-bold text-foreground mb-1">
+                  <div className="mb-5">
+                    <div className="text-3xl font-bold text-foreground mb-1 whitespace-nowrap">
                       {isUSD ? "$" : "Rp "}{isUSD
                         ? effectiveYearly.toLocaleString("en-US", { maximumFractionDigits: 0 })
                         : (effectiveYearly / 1000).toLocaleString("id-ID", { maximumFractionDigits: 0 })
-                      }{isUSD ? "" : <span className="text-lg font-semibold">.000</span>}
+                      }{isUSD ? "" : <span className="text-base font-semibold">.000</span>}
                     </div>
                     {(isUSD ? plan.promo_price_yearly_usd : plan.promo_price_yearly) > 0 && (
                       <div className="flex items-center justify-center gap-2 mb-1">
@@ -279,7 +279,7 @@ export function PricingCards({
                         </span>
                       </div>
                     )}
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {perYearLabel} ·{" "}
                       <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                         {isUSD
@@ -289,7 +289,7 @@ export function PricingCards({
                       </span>
                     </p>
                     {yearlySavings > 0 && (
-                      <p className="text-xs text-emerald-700 dark:text-emerald-400/80 font-semibold mt-1">
+                      <p className="text-[11px] text-emerald-700 dark:text-emerald-400/80 font-semibold mt-0.5">
                         {isUSD
                           ? `Save $${yearlySavings}/year`
                           : fill(yearlySavingsLabel, yearlySavings.toLocaleString("id-ID"))
@@ -298,12 +298,12 @@ export function PricingCards({
                     )}
                   </div>
                 ) : (
-                  <div className="mb-6">
-                    <div className="text-4xl font-bold text-foreground mb-1">
+                  <div className="mb-5">
+                    <div className="text-3xl font-bold text-foreground mb-1 whitespace-nowrap">
                       {isUSD ? "$" : "Rp "}{isUSD
                         ? effectiveMonthly.toLocaleString("en-US", { maximumFractionDigits: 0 })
                         : (effectiveMonthly / 1000).toLocaleString("id-ID", { maximumFractionDigits: 0 })
-                      }{isUSD ? "" : <span className="text-lg font-semibold">.000</span>}
+                      }{isUSD ? "" : <span className="text-base font-semibold">.000</span>}
                     </div>
                     {(isUSD ? plan.promo_price_monthly_usd : plan.promo_price_monthly) > 0 && plan.promo_duration_months > 0 && (
                       <div className="flex items-center justify-center gap-2 mb-1">
@@ -318,7 +318,7 @@ export function PricingCards({
                         </span>
                       </div>
                     )}
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {isUSD
                         ? `${perMonthLabel} · $${normalYearly}/yr`
                         : `${perMonthLabel} · Rp ${normalYearly.toLocaleString("id-ID")}${perYearShortLabel}`
@@ -328,7 +328,7 @@ export function PricingCards({
                 )}
 
                 {/* ── Feature list ───────────────────────────────────────── */}
-                <ul className="space-y-2.5 text-sm text-left mb-8">
+                <ul className="space-y-2 text-[13px] leading-snug text-left mb-6">
                   {featureList.map((item) => {
                     const isCustomDomain = item === domainLine && !isFree;
                     const isNegative = item === noCustomDomainLabel && isFree;

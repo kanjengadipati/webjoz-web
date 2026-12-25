@@ -390,7 +390,13 @@ export default function AdminPromosPage() {
       </Card>
 
       {/* Create / Edit Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen} title={editingId ? "Edit Kode Promo" : "Buat Kode Promo"}>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title={editingId ? "Edit Kode Promo" : "Buat Kode Promo"}
+        size="xl"
+        className="max-w-2xl"
+      >
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Kode Promo" required>
