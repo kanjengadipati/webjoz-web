@@ -259,20 +259,20 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
               )}
               {description ? (
                 <div
-                  className="inline-flex max-w-full min-h-7 py-1 px-3 items-center rounded-lg text-xs animate-in fade-in duration-500"
+                  className="inline-flex max-w-full min-h-7 py-1.5 px-3 items-center rounded-xl text-xs leading-relaxed animate-in fade-in duration-500"
                   style={{
                     background: designToken ? "var(--dt-surface)" : "rgba(255,255,255,0.04)",
                     color: designToken ? "var(--dt-text-muted)" : "#cbd5e1"
                   }}
                 >
-                  <span className="truncate">{description.slice(0, 70)}{description.length > 70 ? "..." : ""}</span>
+                  <span>{description}</span>
                 </div>
               ) : (
                 <div className="h-6 w-1/2 rounded-lg" style={skeletonSoft} />
               )}
             </div>
 
-            <div className="h-4 w-2/3 rounded-md" style={skeletonSoft} />
+            {!description && <div className="h-4 w-2/3 rounded-md" style={skeletonSoft} />}
 
             <div
               className="h-11 w-40 rounded-xl flex items-center justify-center text-xs font-bold transition-all duration-500 shadow-sm"
