@@ -326,5 +326,15 @@
     "language": "id",
     "description": "Hampers dan kado custom online untuk lebaran, wisuda, dan acara kantor. Pengiriman ke Jabodetabek.",
     "online_only": true
+  },
+  {
+    "batch": 99,
+    "id": "oleh-oleh-haji",
+    "business_name": "Berkah Oleh-Oleh Haji",
+    "industry_id": "shop.souvenir",
+    "purpose": "business",
+    "entity": "organization",
+    "language": "id",
+    "description": "Toko oleh-oleh haji dan umroh: kurma, air zamzam, sajadah, tasbih, dan paket bingkisan untuk jamaah. Kirim ke seluruh Indonesia."
   }
 ]
