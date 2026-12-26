@@ -248,6 +248,9 @@ export function InferenceConfirmCard({
   })();
 
   const commitDrafts = useCallback(() => {
+    // Baca deskripsi sebelum substitusi nama/area: kalau dibaca sesudahnya,
+    // draftDesc yang masih berisi nama lama akan salah terdeteksi sebagai edit user.
+    const oldDesc = chat.descriptionRef?.current || chat.description || "";
     const oldName = chat.businessName || "";
     const newName = draftName.trim();
     if (newName && newName !== oldName) {
@@ -270,7 +273,6 @@ export function InferenceConfirmCard({
         chat.setDescription(updated);
       }
     }
-    const oldDesc = chat.descriptionRef?.current || chat.description || "";
     const newDesc = draftDesc.trim();
     const descEditedByUser = Boolean(newDesc && newDesc !== oldDesc);
     if (descEditedByUser) {
@@ -279,8 +281,9 @@ export function InferenceConfirmCard({
       if (chat.setDescriptionSource) chat.setDescriptionSource("user");
     }
 
-    // Perbarui deskripsi buatan AI untuk kategori baru (termasuk cadangan template,
-    // pencegah balasan basi, dan cek reset chat). Edit user di commit ini diutamakan.
+    // Perbarui deskripsi untuk kategori baru (termasuk cadangan template,
+    // pencegah balasan basi, dan cek reset chat). Edit user di commit ini diutamakan,
+    // tetapi deskripsi hasil poles AI sebelumnya (descriptionSource="user") boleh di-refresh.
     let refresh: Promise<boolean> = Promise.resolve(true);
     const refreshDescription = (label: string, type?: string) => {
       if (descEditedByUser || !label) return;
@@ -288,6 +291,7 @@ export function InferenceConfirmCard({
         type,
         archetypeHint: chat.archetypeRef?.current || undefined,
         lang: wizardLang === "en" ? "en" : "id",
+        force: true,
       });
     };
 

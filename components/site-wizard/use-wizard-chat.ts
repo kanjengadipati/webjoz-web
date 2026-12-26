@@ -915,9 +915,11 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
    */
   const describeFromCategory = async (
     label: string,
-    opts: { type?: string; archetypeHint?: string; lang: string }
+    opts: { type?: string; archetypeHint?: string; lang: string; force?: boolean }
   ): Promise<boolean> => {
-    if (descriptionSource === "user" && descriptionRef.current) return true;
+    // `confirmCategory` menjaga teks tulisan user; perubahan kategori eksplisit di
+    // kartu konfirmasi memakai force=true agar deskripsi ikut disesuaikan.
+    if (!opts.force && descriptionSource === "user" && descriptionRef.current) return true;
     const requestId = ++descriptionRequestRef.current;
     const startDescription = descriptionRef.current;
     const currentName = businessNameRef.current || businessName;
