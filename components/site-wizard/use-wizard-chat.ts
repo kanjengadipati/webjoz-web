@@ -877,7 +877,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
     setTimeout(() => {
       typeMessage(
-        t("dashboard.wizard.descriptionHintSubtype", "Bagus! Supaya lebih tepat, pilih jenis usaha Anda di bawah:"),
+        t("dashboard.wizard.descriptionHintSubtype", "Baik! Supaya lebih tepat, pilih jenis usaha Anda di bawah:"),
         () => {
           setMessages((prev) => [
             ...prev,

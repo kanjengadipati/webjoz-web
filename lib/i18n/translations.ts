@@ -8694,7 +8694,7 @@ export const translations: Record<Locale, Translations> = {
           booking_service: "Jasa & Layanan",
           lodging: "Penginapan",
         },
-        descriptionHintSubtype: "Bagus! Supaya lebih tepat, pilih jenis usaha Anda di bawah:",
+        descriptionHintSubtype: "Baik! Supaya lebih tepat, pilih jenis usaha Anda di bawah:",
         descriptionPromptFoodVenue:
           "Ceritakan usaha makanan atau minuman Anda — menu andalan, suasana, dan cara pelanggan memesan. Tak perlu lengkap — nanti AI bantu rapikan.",
         descriptionPromptRetail:
