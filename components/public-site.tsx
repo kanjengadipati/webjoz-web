@@ -1,6 +1,5 @@
 "use client";
 
-import { PreviewExamplesContext } from "@/components/sections/testimonials/preview-examples";
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "@/lib/config";
 import { ProductLinks } from "@/components/product-links";
@@ -621,7 +620,6 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     <StoreRulesContext.Provider value={storeRules}>
     <ShippingContext.Provider value={autoShipping && stockSiteId ? { siteId: stockSiteId } : null}>
     <VoucherContext.Provider value={vouchersOn && stockSiteId ? { siteId: stockSiteId } : null}>
-      <PreviewExamplesContext.Provider value={Boolean(previewToken)}>
       <TemplateComponent
         viewMode="public"
         content={content}
@@ -633,7 +631,6 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
         isPremium={is_premium === true}
         language={isEN ? "en" : "id"}
       />
-      </PreviewExamplesContext.Provider>
     </VoucherContext.Provider>
     </ShippingContext.Provider>
     </StoreRulesContext.Provider>

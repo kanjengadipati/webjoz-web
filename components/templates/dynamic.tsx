@@ -76,7 +76,7 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
   content, design_token,
   onSubmitLead, leadSubmitting = false, leadSuccess = false, leadError = null,
   activeSection, onSelectSection, onRegenSection, onUpdateField, onUpdateSectionVariant, collapseSheetForInlineEdit, onEditingStateChange,
-  isEditorMode = false, editorChrome, arrivedSections, isPremium = false, language, tenantDomain
+  isEditorMode = false, editorChrome, arrivedSections, isPremium = false, language, tenantDomain, viewMode
 }) => {
   const dt = design_token ?? null;
   const { header, footer, seo } = content;
@@ -480,9 +480,9 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
   };
 
   const preloaderVisual = React.useMemo(() => {
-    if (isEditorMode) return null;
+    if (isEditorMode || viewMode === "wizard") return null;
     return resolvePreloaderConfig(dt, header, content?.preloader);
-  }, [dt, header, content?.preloader, isEditorMode]);
+  }, [dt, header, content?.preloader, isEditorMode, viewMode]);
 
   return (
     <FeatureMarkerProvider marker={getFeatureMarker(dt)}>

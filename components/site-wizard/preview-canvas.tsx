@@ -1,5 +1,6 @@
 "use client";
 
+import { showExampleTestimonials } from "@/lib/preview-examples";
 import React from "react";
 import { PreviewData } from "./types";
 import { getTemplateComponent, getTemplatePool, resolveBusinessName } from "./helpers";
@@ -12,7 +13,6 @@ import { useWizardChat } from "./use-wizard-chat";
 import { useWizardPreview } from "./use-wizard-preview";
 import { useWizardDevice } from "./use-wizard-device";
 import { useI18n } from "@/lib/i18n/context";
-import { useToast } from "@/components/toast-provider";
 import type { useThemeDraft } from "./use-theme-draft";
 import { EditorChromeProvider } from "@/components/sections/editor-chrome-context";
 
@@ -58,34 +58,12 @@ const MOOD_PREVIEW_TOKENS: Record<string, Record<string, any>> = {
   },
 };
 
-export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onRegenRequest, onEditingStateChange }: PreviewCanvasProps) {
-  const { t, locale } = useI18n();
-  const { pushToast } = useToast();
+export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onRegenRequest }: PreviewCanvasProps) {
+  const { locale } = useI18n();
 
   const handleInlineRegen = React.useCallback(() => {
     onRegenRequest?.();
   }, [onRegenRequest]);
-
-  // Edit inline: catat riwayat, dan tawarkan Undo saat item dihapus.
-  const { updateField, undoEdit, previewData: currentPreviewData } = preview;
-  const handleInlineUpdate = React.useCallback(
-    (section: string, key: string, value: unknown) => {
-      const prevVal = (
-        currentPreviewData?.content as Record<string, Record<string, unknown> | undefined> | undefined
-      )?.[section]?.[key.split(".")[0]];
-      const removedItem =
-        Array.isArray(prevVal) && Array.isArray(value) && value.length < prevVal.length;
-      updateField(section, key, value);
-      if (removedItem) {
-        pushToast(t("dashboard.wizard.inlineItemRemoved", "Item dihapus"), "info", {
-          durationMs: 5000,
-          actionLabel: t("dashboard.wizard.undo", "Urungkan"),
-          onAction: () => undoEdit(),
-        });
-      }
-    },
-    [currentPreviewData, updateField, undoEdit, pushToast, t],
-  );
 
   const {
     previewState,
@@ -156,19 +134,18 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
   const templatePreview = TemplateComponent ? (
     <React.Suspense fallback={null}>
     <PreviewErrorBoundary resetKey={`${liveTemplateId}-${regenCount}-${historyIndex}`}>
-    <EditorChromeProvider value={previewState === "result"}>
+    {/* Hasil generate tampil seperti website jadi; edit dilakukan di Editor. */}
+    <EditorChromeProvider value={false}>
     {/* eslint-disable-next-line react-hooks/static-components */}
     <TemplateComponent
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      content={buildFullContent(displayData, previewBusinessName, chat.businessSubType || chat.businessType, chat.description, chat.whatsapp) as any}
+      content={showExampleTestimonials(buildFullContent(displayData, previewBusinessName, chat.businessSubType || chat.businessType, chat.description, chat.whatsapp)) as any}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       design_token={liveToken as any}
       language={(chat.siteLanguage || "id") as any}
       viewMode="wizard"
-      isEditorMode={previewState === "result"}
-      editorChrome={previewState === "result"}
-      onUpdateField={previewState === "result" ? handleInlineUpdate : undefined}
-      onEditingStateChange={onEditingStateChange}
+      isEditorMode={false}
+      editorChrome={false}
       arrivedSections={isStreamingLive ? arrivedSections : undefined}
       onSubmitLead={async () => { }}
     />
