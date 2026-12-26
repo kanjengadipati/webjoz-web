@@ -33,7 +33,7 @@ export default function HeroNaturalOrganic({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "5rem 1.5rem",
+        padding: "3rem 1.5rem",
         background: h.background_color || "var(--dt-bg)",
         overflow: "hidden",
       }}
@@ -311,8 +311,10 @@ export default function HeroNaturalOrganic({
             transition={{ duration: 0.6, delay: 0.5 }}
             style={{
               position: "relative",
-              width: "240px",
-              height: "240px",
+              width: "100%",
+              maxWidth: "360px",
+              aspectRatio: "1 / 1",
+              flexShrink: 0,
               borderRadius: "50%",
               overflow: "hidden",
               border: "3px solid color-mix(in srgb, var(--dt-primary) 30%, transparent)",
