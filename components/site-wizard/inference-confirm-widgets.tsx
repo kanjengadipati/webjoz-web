@@ -23,6 +23,7 @@ import { isIndividualWizard } from "./portfolio-goal";
 import { WIZARD_MAX_DESCRIPTION, WIZARD_MAX_NAME, WIZARD_MAX_SHORT_TEXT } from "./types";
 import { industrySelection, isEntityLocked, nextEntityFromArchetype } from "./entity";
 import { archetypeToLegacyType } from "./archetype-meta";
+import { processBusinessDescription } from "@/lib/api/ai";
 
 const INFERENCE_CHIP_LIMIT = 5;
 
@@ -272,61 +273,81 @@ export function InferenceConfirmCard({
     }
     const oldDesc = chat.descriptionRef?.current || chat.description || "";
     const newDesc = draftDesc.trim();
-    if (newDesc && newDesc !== oldDesc) {
+    const descEditedByUser = Boolean(newDesc && newDesc !== oldDesc);
+    if (descEditedByUser) {
       chat.setDescription(newDesc);
       if (chat.descriptionRef) chat.descriptionRef.current = newDesc;
       if (chat.setDescriptionSource) chat.setDescriptionSource("user");
     }
-    if (draftIndustry === "__other__") {
+
+    const triggerRefineForCategory = (labelForRefine: string) => {
+      if (chat.descriptionSource === "user" || descEditedByUser || !labelForRefine) return;
+      const curName = newName || oldName;
+      const lang: "id" | "en" = wizardLang === "en" ? "en" : "id";
+      void processBusinessDescription(
+        `${curName} (${labelForRefine})`,
+        curName,
+        lang,
+        {
+          purpose: chat.sitePurposeRef?.current || chat.sitePurpose || undefined,
+          entity: chat.entityRef?.current || chat.entity || undefined,
+          archetypeHint: chat.archetypeRef?.current || chat.archetype || undefined,
+        }
+      ).then((aiRes) => {
+        const refined = aiRes?.data?.refined_text?.trim();
+        if (refined && chat.descriptionSource !== "user") {
+          chat.descriptionRef.current = refined;
+          chat.setDescription(refined);
+          setDraftDesc(refined);
+        }
+      }).catch(() => {
+        const refreshed = generateDescriptionFromBusinessName(curName, { subType: labelForRefine }, lang);
+        if (refreshed && chat.descriptionSource !== "user") {
+          chat.descriptionRef.current = refreshed;
+          chat.setDescription(refreshed);
+          setDraftDesc(refreshed);
+        }
+      });
+    };
+
+    const allIndustries = taxonomyV2 ? taxonomyV2.groups.flatMap((g: any) => g.industries) : [];
+    const matchedCatalogInd = draftIndustry && draftIndustry !== "__other__"
+      ? allIndustries.find((i: any) => i.id === draftIndustry)
+      : undefined;
+
+    if (draftIndustry === "__other__" || (draftIndustry && !matchedCatalogInd)) {
+      const customVal = sanitizeWizardText(
+        draftIndustry === "__other__" ? (chat.industryCustom || "") : draftIndustry
+      ).trim().slice(0, 80);
+      const prevSub = chat.businessSubTypeRef?.current || chat.businessSubType || "";
       chat.setIndustryId("");
       chat.industryIdRef.current = "";
-    } else if (draftIndustry && draftIndustry !== chat.industryId) {
-      if (draftIndustry.includes(".")) {
-        chat.setIndustryId(draftIndustry);
-        chat.industryIdRef.current = draftIndustry;
-        if (taxonomyV2) {
-          const ind = taxonomyV2.groups.flatMap((g: any) => g.industries).find((i: any) => i.id === draftIndustry);
-          if (ind) {
-            const owner = isEntityLocked(chat.entitySource) ? chat.entity : null;
-            const archetype = industrySelection(taxonomyV2.groups, ind.id, owner, wizardLang === "en" ? "en" : "id")?.archetype ?? ind.archetype;
-            chat.setArchetype(archetype);
-            chat.archetypeRef.current = archetype;
-            chat.setEntityState((prev: any) => nextEntityFromArchetype(prev, archetype));
-            const legacyType = archetypeToLegacyType(archetype);
-            if (legacyType) {
-              chat.setBusinessType(legacyType);
-              chat.businessTypeRef.current = legacyType;
-            }
-            const newLabel = wizardLang === "en" ? ind.label_en || ind.label : ind.label_id || ind.label;
-            chat.setBusinessSubType(newLabel);
-            chat.businessSubTypeRef.current = newLabel;
-            if (chat.descriptionSource !== "user" && !newDesc) {
-              const refreshed = generateDescriptionFromBusinessName(
-                chat.businessName || "",
-                { subType: newLabel },
-                wizardLang === "en" ? "en" : "id"
-              );
-              if (refreshed) {
-                chat.descriptionRef.current = refreshed;
-                chat.setDescription(refreshed);
-              }
-            }
-          }
-        }
-      } else {
-        chat.setBusinessSubType(draftIndustry);
-        if (chat.descriptionSource !== "user" && !newDesc) {
-          const refreshed = generateDescriptionFromBusinessName(
-            chat.businessName || "",
-            { subType: draftIndustry },
-            wizardLang === "en" ? "en" : "id"
-          );
-          if (refreshed) {
-            chat.descriptionRef.current = refreshed;
-            chat.setDescription(refreshed);
-          }
+      if (customVal) {
+        chat.setIndustryCustom(customVal);
+        chat.setBusinessSubType(customVal);
+        if (chat.businessSubTypeRef) chat.businessSubTypeRef.current = customVal;
+        if (customVal !== prevSub) {
+          triggerRefineForCategory(customVal);
         }
       }
+    } else if (matchedCatalogInd && matchedCatalogInd.id !== chat.industryId) {
+      chat.setIndustryCustom("");
+      chat.setIndustryId(matchedCatalogInd.id);
+      chat.industryIdRef.current = matchedCatalogInd.id;
+      const owner = isEntityLocked(chat.entitySource) ? chat.entity : null;
+      const archetype = industrySelection(taxonomyV2.groups, matchedCatalogInd.id, owner, wizardLang === "en" ? "en" : "id")?.archetype ?? matchedCatalogInd.archetype;
+      chat.setArchetype(archetype);
+      chat.archetypeRef.current = archetype;
+      chat.setEntityState((prev: any) => nextEntityFromArchetype(prev, archetype));
+      const legacyType = archetypeToLegacyType(archetype);
+      if (legacyType) {
+        chat.setBusinessType(legacyType);
+        chat.businessTypeRef.current = legacyType;
+      }
+      const newLabel = wizardLang === "en" ? matchedCatalogInd.label_en || matchedCatalogInd.label : matchedCatalogInd.label_id || matchedCatalogInd.label;
+      chat.setBusinessSubType(newLabel);
+      if (chat.businessSubTypeRef) chat.businessSubTypeRef.current = newLabel;
+      triggerRefineForCategory(newLabel);
     }
   }, [chat, draftName, draftArea, draftDesc, draftIndustry, taxonomyV2, wizardLang]);
 
@@ -575,7 +596,9 @@ export function InferenceConfirmCard({
                       searchable
                       searchPlaceholder={isEN ? "Search business type..." : "Cari jenis usaha..."}
                       onCreateOption={(q) => {
-                        chat.setIndustryCustom(q);
+                        const clean = sanitizeWizardText(q).trim().slice(0, 80);
+                        if (!clean) return;
+                        chat.setIndustryCustom(clean);
                         setDraftIndustry("__other__");
                       }}
                       createOptionLabel={(q) => (isEN ? `+ Use "${q}"` : `+ Gunakan "${q}"`)}
@@ -588,7 +611,7 @@ export function InferenceConfirmCard({
                 {!isKnownDraftIndustry && (
                   <div className="relative flex items-center">
                     <input
-                      value={chat.industryCustom || customIndustryLabel || ""}
+                      value={chat.industryCustom || ""}
                       onChange={(e) => {
                         chat.setIndustryCustom(e.target.value);
                         setDraftIndustry("__other__");
