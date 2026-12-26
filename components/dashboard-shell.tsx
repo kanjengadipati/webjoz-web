@@ -20,6 +20,9 @@ import { useI18n } from "@/lib/i18n/context";
 import { getWhatsAppUrl } from "@/lib/site-config";
 import { isPaidPlan } from "@/lib/plan";
 import { NotificationsBell } from "@/components/notifications-bell";
+import { SiteSidebarNav } from "@/components/site-sidebar-nav";
+import { siteNavItems } from "@/lib/site-navigation";
+import { decodeSiteId } from "@/lib/sqids";
 import { BottomNavBar } from "webjoz-ui";
 
 const NAV_LABEL_KEYS: Record<string, string> = {
@@ -292,7 +295,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     return hasPermission(item.permission);
   });
   const activeNavItem = DASHBOARD_NAVIGATION.find((item) => item.href === pathname);
-  const activeLabel = pathname === "/dashboard/sites/new"
+  const baseLabel = pathname === "/dashboard/sites/new"
     ? t("dashboard.createWebsite")
     : activeNavItem
       ? t(NAV_LABEL_KEYS[activeNavItem.id] ?? "", activeNavItem.label)
@@ -303,6 +306,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const isNewSitePage = pathname === "/dashboard/sites/new";
   const isFullscreenWorkspace = isEditPage || isNewSitePage;
   const isWidePage = pathname.startsWith("/dashboard/admin");
+
+  // Inside one site (any page but the fullscreen editor) the menu is that site's.
+  const siteRoute = isFullscreenWorkspace ? null : pathname.match(/^\/dashboard\/sites\/([^/]+)(\/[^/]+)/);
+  const siteContextId = siteRoute ? decodeSiteId(siteRoute[1]) : 0;
+  const siteSection = siteRoute?.[2] ?? "";
+  const siteSectionKey = siteContextId ? siteNavItems(null, siteSection).find((i) => i.href === siteSection)?.labelKey : undefined;
+
+  const activeLabel = siteSectionKey ? t(siteSectionKey) : baseLabel;
 
   const NAV_ICON_MAP: Record<string, React.ElementType> = {
     layout: LayoutDashboard,
@@ -419,6 +430,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           {/* Navigation Groups */}
+          {siteContextId ? (
+            <SiteSidebarNav siteId={siteContextId} current={siteSection} onNavigate={() => setMobileMenuOpen(false)} />
+          ) : (
           <div className="space-y-4">
             {Array.from(new Set(filteredNavItems.map(item => item.section))).map((sectionName) => {
               const sectionItems = filteredNavItems.filter(item => item.section === sectionName);
@@ -465,6 +479,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               );
             })}
           </div>
+
+          )}
 
           {/* Settings & Appearance Dock — single layer, clean, tanpa double card */}
           <div className="flex items-center justify-between pt-3 pb-1 border-t border-border/40">
@@ -601,6 +617,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
               {/* Scrollable Middle: Navigation Menu only */}
               <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-5">
+                {siteContextId ? (
+                  <SiteSidebarNav siteId={siteContextId} current={siteSection} />
+                ) : (
                 <nav className="space-y-5">
                   {Array.from(new Set(filteredNavItems.map(item => item.section))).map((sectionName) => {
                     const sectionItems = filteredNavItems.filter(item => item.section === sectionName);
@@ -652,6 +671,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                     );
                   })}
                 </nav>
+                )}
               </div>
 
               {/* Fixed Bottom: Dock & Logout */}

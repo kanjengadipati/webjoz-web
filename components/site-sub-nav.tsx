@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Code, Star, ShoppingBag, Utensils, LayoutDashboard, SearchIcon, Globe, Store } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { encodeSiteId } from "@/lib/sqids";
 import { useSiteCommerce } from "@/lib/use-site-commerce";
+import { siteNavItems } from "@/lib/site-navigation";
 
 interface SiteSubNavProps {
   siteId: number | string;
@@ -28,32 +28,12 @@ export function SiteSubNav({ siteId, compact, hasCatalog, hasMenu, className = "
   const detected = useSiteCommerce(siteId, !overridden);
   const isMenu = overridden ? !!hasMenu : detected === "menu";
   const sells = overridden ? !!(hasCatalog || hasMenu) : detected === "catalog" || detected === "menu";
-  // Never hide the tab of the page the seller is standing on.
-  const onCommercePage = current === "/katalog" || current === "/orders" || current === "/store";
-  const showCommerceTabs = sells || onCommercePage;
-
-  const catalogLabel = isMenu ? t("dashboard.sites.linkMenu") : t("dashboard.sites.linkCatalog");
-  const CatalogIcon  = isMenu ? Utensils : ShoppingBag;
-
-  const allTabs = [
-    { href: "" as const, label: t("dashboard.sites.linkEditor"), icon: LayoutDashboard },
-    ...(showCommerceTabs
-      ? [
-          { href: "/katalog" as const, label: catalogLabel, icon: CatalogIcon },
-          { href: "/orders" as const, label: t("dashboard.sites.linkOrders"), icon: ShoppingBag },
-          { href: "/store" as const, label: t("dashboard.sites.linkStore"), icon: Store },
-        ]
-      : []),
-    { href: "/blog" as const, label: t("dashboard.sites.linkBlog"), icon: FileText },
-    { href: "/integrations" as const, label: t("dashboard.sites.linkIntegrations"), icon: Code },
-    { href: "/testimonials" as const, label: t("dashboard.sites.linkTestimonials"), icon: Star },
-    { href: "/seo" as const, label: t("dashboard.sites.linkSeo"), icon: SearchIcon },
-    { href: "/domain" as const, label: t("dashboard.sites.linkDomain"), icon: Globe },
-  ];
+  const commerce = sells ? (isMenu ? "menu" : "catalog") : "none";
+  const allTabs = siteNavItems(commerce, current);
 
   return (
-    <nav className={`flex gap-1.5 overflow-x-auto no-scrollbar ${compact ? "" : "border-b border-border pb-3 mb-6"} ${className}`}>
-      {allTabs.map(({ href, label, icon: Icon }) => {
+    <nav className={`flex gap-1.5 overflow-x-auto no-scrollbar ${compact ? "" : "border-b border-border pb-3 mb-6 lg:hidden"} ${className}`}>
+      {allTabs.map(({ href, labelKey, icon: Icon }) => {
         const isActive = href === ""
           ? current === ""
           : current === href;
@@ -73,7 +53,7 @@ export function SiteSubNav({ siteId, compact, hasCatalog, hasMenu, className = "
             {Icon && (
               <Icon className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isActive ? "opacity-95" : "text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200"}`} />
             )}
-            {label}
+            {t(labelKey)}
             {isActive && (
               <span className="absolute inset-0 rounded-full ring-1 ring-primary/40 pointer-events-none" />
             )}

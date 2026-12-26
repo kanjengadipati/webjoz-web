@@ -57,7 +57,7 @@ import FontPicker from "./components/FontPicker";
 import PublishModal from "./modals/PublishModal";
 import CongratsModal from "./modals/CongratsModal";
 import { type ModerationViolation } from "@/components/moderation-block";
-import { SiteSubNav } from "@/components/site-sub-nav";
+import { SiteEditorNav } from "@/components/site-editor-nav";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId } from "@/lib/sqids";
 
@@ -2968,9 +2968,9 @@ export default function SiteEditorPage() {
 
           {/* Mobile site sub-nav bar */}
           {siteId && (
-            <div className="md:hidden flex-shrink-0 border-b border-border/70 bg-background/95 py-1.5 backdrop-blur z-10">
-              <div className="px-3 overflow-x-auto no-scrollbar">
-                <SiteSubNav siteId={siteId} compact className="w-max min-w-full" />
+            <div className="md:hidden relative flex-shrink-0 border-b border-border/70 bg-background/95 py-1.5 backdrop-blur z-30 has-[[aria-expanded=true]]:z-[500]">
+              <div className="px-3">
+                <SiteEditorNav siteId={siteId} placement="down" />
               </div>
             </div>
           )}
@@ -3918,8 +3918,8 @@ export default function SiteEditorPage() {
           </div>
 
           {/* Desktop sticky publish footer — inside canvas */}
-          <div className="hidden md:flex h-[52px] flex-shrink-0 items-center justify-between gap-3 border-t border-border bg-background/95 backdrop-blur px-6 py-1">
-            <SiteSubNav siteId={siteId!} compact />
+          <div className="hidden md:flex relative z-30 has-[[aria-expanded=true]]:z-[500] h-[52px] flex-shrink-0 items-center justify-between gap-3 border-t border-border bg-background/95 backdrop-blur px-6 py-1">
+            <SiteEditorNav siteId={siteId!} placement="up" />
             <div className="flex items-center gap-3 flex-shrink-0">
               {siteDetails?.status === "published" ? (
                 <button

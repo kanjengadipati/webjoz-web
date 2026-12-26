@@ -321,7 +321,7 @@ export default function EditBlogPostPage() {
 
   return (
     <div className="space-y-4">
-      <SiteSubNav siteId={siteId} compact />
+      <SiteSubNav siteId={siteId} compact className="lg:hidden" />
 
       {/* Sticky top bar */}
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b -mx-6 px-6 py-3 flex items-center justify-between gap-3">
