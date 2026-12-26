@@ -75,7 +75,7 @@ export default function TestimonialsSection({
 
   return (
     <div style={{ position: "relative" }}>
-      {(isExample || isPreviewExample) && (
+      {isPreviewExample && (
         <p
           className="pointer-events-none absolute right-4 top-4 z-10 rounded-full border px-3 py-1 text-[11px] font-semibold"
           style={{ background: "var(--dt-surface)", color: "var(--dt-text-muted)", borderColor: "color-mix(in srgb, var(--dt-text) 15%, transparent)" }}
