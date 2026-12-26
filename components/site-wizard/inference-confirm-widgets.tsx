@@ -78,11 +78,10 @@ export function InferenceConfirmWidget({
           if (!locked) setPending(st.value);
         }}
         disabled={locked}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all duration-200 active:scale-95 cursor-pointer max-w-full ${
-          isSelected
-            ? `border-primary/60 bg-primary/20 text-white ring-1 ring-primary/30 ${locked ? "opacity-80" : ""}`
-            : `text-slate-300 border-white/[0.08] bg-white/[0.04] ${locked ? "opacity-35 cursor-default" : "hover:border-white/20 hover:text-white hover:bg-white/[0.08]"}`
-        }`}
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all duration-200 active:scale-95 cursor-pointer max-w-full ${isSelected
+          ? `border-primary/60 bg-primary/20 text-white ring-1 ring-primary/30 ${locked ? "opacity-80" : ""}`
+          : `text-slate-300 border-white/[0.08] bg-white/[0.04] ${locked ? "opacity-35 cursor-default" : "hover:border-white/20 hover:text-white hover:bg-white/[0.08]"}`
+          }`}
       >
         <SubIcon className={`w-3 h-3 shrink-0 ${isSelected ? "text-primary" : "text-slate-400"}`} />
         <span className="text-left">{labelText}</span>
@@ -152,11 +151,10 @@ export function InferenceConfirmWidget({
           type="button"
           onClick={() => onConfirmWithSubType(pending)}
           disabled={isLocked}
-          className={`mt-2 w-full py-2 h-auto rounded-xl text-xs font-bold transition-all ${
-            isLocked
-              ? "bg-white/10 text-slate-500 cursor-not-allowed"
-              : "bg-white text-slate-900 hover:bg-slate-100 cursor-pointer shadow-md"
-          }`}
+          className={`mt-2 w-full py-2 h-auto rounded-xl text-xs font-bold transition-all ${isLocked
+            ? "bg-white/10 text-slate-500 cursor-not-allowed"
+            : "bg-white text-slate-900 hover:bg-slate-100 cursor-pointer shadow-md"
+            }`}
         >
           {t("dashboard.wizard.btnContinue", "Ya, lanjut")}
         </Button>
@@ -204,8 +202,8 @@ export function InferenceConfirmCard({
 
   const isV2Resolved = Boolean(
     taxonomyV2 &&
-      chat.industryId &&
-      taxonomyV2.groups?.some((g: any) => g.industries?.some((i: any) => i.id === chat.industryId)),
+    chat.industryId &&
+    taxonomyV2.groups?.some((g: any) => g.industries?.some((i: any) => i.id === chat.industryId)),
   );
   const isV1Resolved = Boolean(chat.businessType?.trim() && chat.businessSubType?.trim());
   const isCategoryResolved = isV2Resolved || isV1Resolved;
@@ -383,8 +381,8 @@ export function InferenceConfirmCard({
   const allGroups: any[] = taxonomyV2?.groups ?? [];
   const isKnownDraftIndustry = Boolean(
     draftIndustry &&
-      draftIndustry !== "__other__" &&
-      allGroups.some((g) => g.industries?.some((i: any) => i.id === draftIndustry))
+    draftIndustry !== "__other__" &&
+    allGroups.some((g) => g.industries?.some((i: any) => i.id === draftIndustry))
   );
   const customIndustryLabel =
     chat.industryCustom ||
@@ -448,10 +446,10 @@ export function InferenceConfirmCard({
     (chat.siteLanguageRef?.current ?? chat.siteLanguage) === "en"
       ? "en"
       : (chat.siteLanguageRef?.current ?? chat.siteLanguage) === "id"
-      ? "id"
-      : uiLang === "en"
-      ? "en"
-      : "id";
+        ? "id"
+        : uiLang === "en"
+          ? "en"
+          : "id";
 
   const subText = isEditingAll
     ? (isEN ? "You can review and edit the details below." : "Anda dapat meninjau dan mengubah detail di bawah.")
@@ -532,31 +530,31 @@ export function InferenceConfirmCard({
 
       {/* Main Summary / Edit Container */}
       {typingDone && (
-      <div
-        ref={cardRef}
-        className={`${noAnim ? "" : "animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300 "}rounded-2xl border border-white/[0.08] bg-[#121316] p-4 sm:p-5 shadow-2xl relative overflow-hidden space-y-3.5`}
-      >
-        {isEditingAll ? (
-          <div className="space-y-3">
-            {/* Business / Portfolio Name */}
-            <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-zinc-400 block">
-                    {cardNameLabel}
-                  </label>
-                  <div className="relative flex items-center">
-                    <input
-                      value={draftName}
-                      maxLength={WIZARD_MAX_NAME}
-                      onChange={(e) => setDraftName(sanitizeWizardText(e.target.value, "name"))}
-                      onBlur={() => {
-                        if (draftName.trim()) chat.setBusinessName(draftName.trim());
-                      }}
-                      placeholder={t(isPortfolioContext ? "dashboard.wizard.portfolioNamePlaceholder" : "dashboard.wizard.namePlaceholder")}
-                      className="w-full px-3 py-2 pr-8 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
-                    />
-                    <Pencil className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 pointer-events-none" />
-                  </div>
+        <div
+          ref={cardRef}
+          className={`${noAnim ? "" : "animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300 "}rounded-2xl border border-white/[0.08] bg-[#121316] p-4 sm:p-5 shadow-2xl relative overflow-hidden space-y-3.5`}
+        >
+          {isEditingAll ? (
+            <div className="space-y-3">
+              {/* Business / Portfolio Name */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-zinc-400 block">
+                  {cardNameLabel}
+                </label>
+                <div className="relative flex items-center">
+                  <input
+                    value={draftName}
+                    maxLength={WIZARD_MAX_NAME}
+                    onChange={(e) => setDraftName(sanitizeWizardText(e.target.value, "name"))}
+                    onBlur={() => {
+                      if (draftName.trim()) chat.setBusinessName(draftName.trim());
+                    }}
+                    placeholder={t(isPortfolioContext ? "dashboard.wizard.portfolioNamePlaceholder" : "dashboard.wizard.namePlaceholder")}
+                    className="w-full px-3 py-2 pr-8 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
+                  />
+                  <Pencil className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 pointer-events-none" />
                 </div>
+              </div>
 
                 {/* Satu pilihan yang bisa dicari; bidang hanya jadi keterangan tiap opsi */}
                 {taxonomyV2 && (
@@ -603,251 +601,248 @@ export function InferenceConfirmCard({
 
                 {/* Location */}
                 <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-zinc-400 block">
-                    {t(isPortfolioContext ? "dashboard.wizard.cardPortfolioLocation" : "dashboard.wizard.cardLocation")}
-                  </label>
-                  <div className="relative flex items-center">
-                    <MapPin className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
-                    <input
-                      value={draftArea}
-                      maxLength={WIZARD_MAX_SHORT_TEXT}
-                      onChange={(e) => setDraftArea(sanitizeWizardText(e.target.value, "area"))}
-                      onBlur={() => {
-                        if (draftArea.trim()) chat.setServiceArea(draftArea.trim());
-                      }}
-                      placeholder={t(isPortfolioContext ? "dashboard.wizard.portfolioLocationPlaceholder" : "dashboard.wizard.locationPlaceholder")}
-                      className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
-                    />
-                  </div>
+                <label className="text-[11px] font-medium text-zinc-400 block">
+                  {t(isPortfolioContext ? "dashboard.wizard.cardPortfolioLocation" : "dashboard.wizard.cardLocation")}
+                </label>
+                <div className="relative flex items-center">
+                  <MapPin className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
+                  <input
+                    value={draftArea}
+                    maxLength={WIZARD_MAX_SHORT_TEXT}
+                    onChange={(e) => setDraftArea(sanitizeWizardText(e.target.value, "area"))}
+                    onBlur={() => {
+                      if (draftArea.trim()) chat.setServiceArea(draftArea.trim());
+                    }}
+                    placeholder={t(isPortfolioContext ? "dashboard.wizard.portfolioLocationPlaceholder" : "dashboard.wizard.locationPlaceholder")}
+                    className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
+                  />
                 </div>
+              </div>
 
-            {/* AI Summary */}
-            <div className="pt-3 border-t border-white/[0.08] space-y-1.5">
-              <div className="flex items-center gap-2">
-                <FileText className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
-                <span className="text-xs font-semibold text-white">
-                  {t("dashboard.wizard.cardDesc")}
-                </span>
+              {/* AI Summary */}
+              <div className="pt-3 border-t border-white/[0.08] space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
+                  <span className="text-xs font-semibold text-white">
+                    {t("dashboard.wizard.cardDesc")}
+                  </span>
+                </div>
+                <textarea
+                  rows={2}
+                  value={draftDesc}
+                  maxLength={WIZARD_MAX_DESCRIPTION}
+                  onChange={(e) => setDraftDesc(sanitizeWizardText(e.target.value, "desc"))}
+                  placeholder={
+                    isEN
+                      ? t("dashboard.wizard.descPlaceholder", "Brief description of your business...")
+                      : t("dashboard.wizard.descPlaceholder", "Deskripsi singkat tentang bisnismu...")
+                  }
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors resize-none leading-relaxed"
+                />
               </div>
-              <textarea
-                rows={2}
-                value={draftDesc}
-                maxLength={WIZARD_MAX_DESCRIPTION}
-                onChange={(e) => setDraftDesc(sanitizeWizardText(e.target.value, "desc"))}
-                placeholder={
-                  isEN
-                    ? t("dashboard.wizard.descPlaceholder", "Brief description of your business...")
-                    : t("dashboard.wizard.descPlaceholder", "Deskripsi singkat tentang bisnismu...")
-                }
-                className="w-full px-3 py-2 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors resize-none leading-relaxed"
-              />
             </div>
-          </div>
-        ) : (
-          <div className="space-y-3.5">
-            {/* Top: Category Icon + Name + 3 Pills */}
-            <div className="flex items-center gap-3.5">
-              <div className="shrink-0 w-16 h-16 rounded-2xl border border-white/10 bg-white/[0.04] flex items-center justify-center">
-                <ProfileBoxIcon className="w-7 h-7 text-zinc-200 stroke-[1.75]" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="text-base font-bold text-white leading-snug truncate">
-                    {draftName || chat.businessName || "—"}
-                  </div>
-                  {!isLocked && (
-                    <div
-                      role="group"
-                      aria-label={isEN ? "Website language" : "Bahasa website"}
-                      className="shrink-0 inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] p-0.5"
-                    >
-                      {(["id", "en"] as const).map((lang) => {
-                        const selected = activeLang === lang;
-                        return (
-                          <button
-                            key={lang}
-                            type="button"
-                            onClick={() => chat.handleSelectSiteLanguageInline?.(lang)}
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase transition-colors cursor-pointer ${
-                              selected
+          ) : (
+            <div className="space-y-3.5">
+              {/* Top: Category Icon + Name + 3 Pills */}
+              <div className="flex items-center gap-3.5">
+                <div className="shrink-0 w-16 h-16 rounded-2xl border border-white/10 bg-white/[0.04] flex items-center justify-center">
+                  <ProfileBoxIcon className="w-7 h-7 text-zinc-200 stroke-[1.75]" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="text-base font-bold text-white leading-snug truncate">
+                      {draftName || chat.businessName || "—"}
+                    </div>
+                    {!isLocked && (
+                      <div
+                        role="group"
+                        aria-label={isEN ? "Website language" : "Bahasa website"}
+                        className="shrink-0 inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] p-0.5"
+                      >
+                        {(["id", "en"] as const).map((lang) => {
+                          const selected = activeLang === lang;
+                          return (
+                            <button
+                              key={lang}
+                              type="button"
+                              onClick={() => chat.handleSelectSiteLanguageInline?.(lang)}
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase transition-colors cursor-pointer ${selected
                                 ? "bg-white text-zinc-950"
                                 : "text-zinc-400 hover:text-white"
-                            }`}
-                          >
-                            {lang}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-1 mt-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
-                    <SpecIcon className="w-2.5 h-2.5 text-zinc-300 shrink-0" />
-                    <span className="truncate max-w-[135px]">{specLabel || "—"}</span>
-                  </span>
-                  {(draftArea || chat.serviceArea) && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
-                      <MapPin className="w-2.5 h-2.5 text-zinc-300 shrink-0" />
-                      <span className="truncate max-w-[100px]">{draftArea || chat.serviceArea}</span>
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* AI Summary Row */}
-            {(hasDescription || editing === "desc") && (
-              <div className="pt-3.5 border-t border-white/[0.08] flex items-start gap-3">
-                <FileText className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-white">
-                      {t("dashboard.wizard.cardDesc")}
-                    </span>
-                    {!isLocked && (
-                      <button
-                        type="button"
-                        onClick={() => setEditing(editing === "desc" ? null : "desc")}
-                        aria-label={editing === "desc" ? t("dashboard.wizard.btnDone") : t("dashboard.wizard.btnEdit")}
-                        title={editing === "desc" ? t("dashboard.wizard.btnDone") : t("dashboard.wizard.btnEdit")}
-                        className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1 shrink-0 p-1 -m-1 rounded-md"
-                      >
-                        {editing === "desc" ? <Check className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
-                      </button>
+                                }`}
+                            >
+                              {lang}
+                            </button>
+                          );
+                        })}
+                      </div>
                     )}
                   </div>
-                  {editing === "desc" ? (
-                    <textarea
-                      autoFocus
-                      rows={2}
-                      value={draftDesc}
-                      maxLength={WIZARD_MAX_DESCRIPTION}
-                      onChange={(e) => setDraftDesc(sanitizeWizardText(e.target.value, "desc"))}
-                      placeholder={
-                        isEN
-                          ? t("dashboard.wizard.descPlaceholder", "Brief description of your business...")
-                          : t("dashboard.wizard.descPlaceholder", "Deskripsi singkat tentang bisnismu...")
-                      }
-                      className="mt-1.5 w-full px-3 py-2 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors resize-none leading-relaxed"
-                    />
-                  ) : (
-                    <p className="mt-1 text-xs text-zinc-400 leading-relaxed break-words">
-                      {draftDesc || chat.description}
-                    </p>
-                  )}
+                  <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
+                      <SpecIcon className="w-2.5 h-2.5 text-zinc-300 shrink-0" />
+                      <span className="truncate max-w-[135px]">{specLabel || "—"}</span>
+                    </span>
+                    {(draftArea || chat.serviceArea) && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
+                        <MapPin className="w-2.5 h-2.5 text-zinc-300 shrink-0" />
+                        <span className="truncate max-w-[100px]">{draftArea || chat.serviceArea}</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
-            )}
 
-            {/* Add more business/profile details Row */}
-            {!isLocked && (() => {
-              const isPortfolio = isIndividualWizard({
-                entity: chat.entity,
-                archetype: chat.archetype,
-                businessType: chat.businessType,
-              });
-              const hasPortfolioData = Boolean(
-                chat.portfolioDetailsConfirmed && (
-                  chat.whatsapp ||
-                  chat.email ||
-                  chat.portfolioDetails?.cvUrl ||
-                  chat.portfolioDetails?.ownerRole ||
-                  chat.portfolioDetails?.ownerExperience ||
-                  chat.portfolioDetails?.ownerSkills?.some(Boolean) ||
-                  chat.portfolioDetails?.ownerGithub ||
-                  chat.portfolioDetails?.ownerLinkedIn
-                )
-              );
-              const hasBusinessData = Boolean(chat.whatsapp && chat.serviceArea && chat.sellingPoints?.some(Boolean));
-              const hasData = isPortfolio ? hasPortfolioData : hasBusinessData;
-              const DataIcon = isPortfolio ? FileText : Phone;
-              const shortSub = isPortfolio
-                ? (isEN ? "CV, role, skills, WhatsApp and more" : "CV, peran, keahlian, WhatsApp & lainnya")
-                : (isEN ? "WhatsApp, products, strengths and more" : "WhatsApp, produk, keunggulan & lainnya");
-              return (
-                <button
-                  type="button"
-                  onClick={() => onOpenDataDetails?.()}
-                  className="w-full pt-3.5 border-t border-white/[0.08] flex items-center gap-3 text-left group cursor-pointer"
-                >
-                  <DataIcon className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
+              {/* AI Summary Row */}
+              {(hasDescription || editing === "desc") && (
+                <div className="pt-3.5 border-t border-white/[0.08] flex items-start gap-3">
+                  <FileText className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-semibold text-white group-hover:text-zinc-200 transition-colors">
-                        {isPortfolio
-                          ? t("dashboard.wizard.fillDataPortfolioTitle", "Lengkapi Profil & CV")
-                          : t("dashboard.wizard.fillDataBizTitle", "Lengkapi Data Bisnis")}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-white">
+                        {t("dashboard.wizard.cardDesc")}
                       </span>
-                      {hasData && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
-                          <Check className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-                          {t("dashboard.wizard.fillDataDone", "Sudah dilengkapi")}
-                        </span>
+                      {!isLocked && (
+                        <button
+                          type="button"
+                          onClick={() => setEditing(editing === "desc" ? null : "desc")}
+                          aria-label={editing === "desc" ? t("dashboard.wizard.btnDone") : t("dashboard.wizard.btnEdit")}
+                          title={editing === "desc" ? t("dashboard.wizard.btnDone") : t("dashboard.wizard.btnEdit")}
+                          className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1 shrink-0 p-1 -m-1 rounded-md"
+                        >
+                          {editing === "desc" ? <Check className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+                        </button>
                       )}
                     </div>
-                    <p className="mt-0.5 text-[11px] text-zinc-400 truncate">{shortSub}</p>
+                    {editing === "desc" ? (
+                      <textarea
+                        autoFocus
+                        rows={2}
+                        value={draftDesc}
+                        maxLength={WIZARD_MAX_DESCRIPTION}
+                        onChange={(e) => setDraftDesc(sanitizeWizardText(e.target.value, "desc"))}
+                        placeholder={
+                          isEN
+                            ? t("dashboard.wizard.descPlaceholder", "Brief description of your business...")
+                            : t("dashboard.wizard.descPlaceholder", "Deskripsi singkat tentang bisnismu...")
+                        }
+                        className="mt-1.5 w-full px-3 py-2 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors resize-none leading-relaxed"
+                      />
+                    ) : (
+                      <p className="mt-1 text-xs text-zinc-400 leading-relaxed break-words">
+                        {draftDesc || chat.description}
+                      </p>
+                    )}
                   </div>
-                  <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 transition-colors shrink-0" />
-                </button>
-              );
-            })()}
-          </div>
-        )}
+                </div>
+              )}
 
-        {/* Action Buttons */}
-        <div className="flex items-center gap-3 pt-3.5 border-t border-white/[0.08]">
-          {isEditingAll ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleResetEdits}
-              disabled={isLocked}
-              className="flex-1 py-2.5 px-5 h-auto rounded-xl text-xs font-semibold border border-white/15 bg-white/[0.02] text-white hover:border-white/35 hover:bg-white/[0.07] active:scale-95 cursor-pointer flex items-center justify-center gap-2"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{t("dashboard.wizard.btnReset", isEN ? "Reset" : "Reset")}</span>
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setEditing("all")}
-              disabled={isLocked}
-              className={`flex-1 py-2.5 px-5 h-auto rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-2 ${
-                isLocked
+              {/* Add more business/profile details Row */}
+              {!isLocked && (() => {
+                const isPortfolio = isIndividualWizard({
+                  entity: chat.entity,
+                  archetype: chat.archetype,
+                  businessType: chat.businessType,
+                });
+                const hasPortfolioData = Boolean(
+                  chat.portfolioDetailsConfirmed && (
+                    chat.whatsapp ||
+                    chat.email ||
+                    chat.portfolioDetails?.cvUrl ||
+                    chat.portfolioDetails?.ownerRole ||
+                    chat.portfolioDetails?.ownerExperience ||
+                    chat.portfolioDetails?.ownerSkills?.some(Boolean) ||
+                    chat.portfolioDetails?.ownerGithub ||
+                    chat.portfolioDetails?.ownerLinkedIn
+                  )
+                );
+                const hasBusinessData = Boolean(chat.whatsapp && chat.serviceArea && chat.sellingPoints?.some(Boolean));
+                const hasData = isPortfolio ? hasPortfolioData : hasBusinessData;
+                const DataIcon = isPortfolio ? FileText : Phone;
+                const shortSub = isPortfolio
+                  ? (isEN ? "CV, role, skills, WhatsApp and more" : "CV, peran, keahlian, WhatsApp & lainnya")
+                  : (isEN ? "WhatsApp, products, strengths and more" : "WhatsApp, produk, keunggulan & lainnya");
+                return (
+                  <button
+                    type="button"
+                    onClick={() => onOpenDataDetails?.()}
+                    className="w-full pt-3.5 border-t border-white/[0.08] flex items-center gap-3 text-left group cursor-pointer"
+                  >
+                    <DataIcon className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-semibold text-white group-hover:text-zinc-200 transition-colors">
+                          {isPortfolio
+                            ? t("dashboard.wizard.fillDataPortfolioTitle", "Lengkapi Profil & CV")
+                            : t("dashboard.wizard.fillDataBizTitle", "Lengkapi Data Bisnis")}
+                        </span>
+                        {hasData && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
+                            <Check className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                            {t("dashboard.wizard.fillDataDone", "Sudah dilengkapi")}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-zinc-400 truncate">{shortSub}</p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 transition-colors shrink-0" />
+                  </button>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-3 pt-3.5 border-t border-white/[0.08]">
+            {isEditingAll ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleResetEdits}
+                disabled={isLocked}
+                className="flex-1 py-2.5 px-5 h-auto rounded-xl text-xs font-semibold border border-white/15 bg-white/[0.02] text-white hover:border-white/35 hover:bg-white/[0.07] active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{t("dashboard.wizard.btnReset", isEN ? "Reset" : "Reset")}</span>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditing("all")}
+                disabled={isLocked}
+                className={`flex-1 py-2.5 px-5 h-auto rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-2 ${isLocked
                   ? "border-white/10 text-zinc-500 cursor-not-allowed opacity-50"
                   : "border-white/15 bg-white/[0.02] text-white hover:border-white/35 hover:bg-white/[0.07] active:scale-95 cursor-pointer"
-              }`}
-            >
-              <Pencil className="w-3.5 h-3.5" />
-              <span>{t("dashboard.wizard.btnEditProfile", isEN ? "Edit profile" : "Ubah profil")}</span>
-            </Button>
-          )}
-          <Button
-            type="button"
-            onClick={isEditingAll ? handleSaveEdits : handleContinue}
-            disabled={isLocked}
-            className={`flex-1 py-2.5 px-5 h-auto rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-lg ${
-              isLocked
+                  }`}
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                <span>{t("dashboard.wizard.btnEditProfile", isEN ? "Edit profile" : "Ubah profil")}</span>
+              </Button>
+            )}
+            <Button
+              type="button"
+              onClick={isEditingAll ? handleSaveEdits : handleContinue}
+              disabled={isLocked}
+              className={`flex-1 py-2.5 px-5 h-auto rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-lg ${isLocked
                 ? "bg-white/10 text-zinc-500 cursor-not-allowed shadow-none"
                 : "bg-white text-zinc-950 hover:bg-zinc-100 active:scale-95 cursor-pointer"
-            }`}
-          >
-            {isEditingAll ? (
-              <>
-                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>{t("dashboard.wizard.btnSave", isEN ? "Save" : "Simpan")}</span>
-              </>
-            ) : (
-              <>
-                <span>{t("dashboard.wizard.btnContinue")}</span>
-                <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-              </>
-            )}
-          </Button>
+                }`}
+            >
+              {isEditingAll ? (
+                <>
+                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span>{t("dashboard.wizard.btnSave", isEN ? "Save" : "Simpan")}</span>
+                </>
+              ) : (
+                <>
+                  <span>{t("dashboard.wizard.btnContinue")}</span>
+                  <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                </>
+              )}
+            </Button>
+          </div>
         </div>
-      </div>
       )}
     </div>
   );
