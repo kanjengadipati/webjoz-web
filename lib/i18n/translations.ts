@@ -3644,6 +3644,12 @@ export interface Translations {
       variantHeaderSplitUtilityDesc: string;
       variantHeaderBrandBlockNav: string;
       variantHeaderBrandBlockNavDesc: string;
+      variantHeaderAnnouncementBar: string;
+      variantHeaderAnnouncementBarDesc: string;
+      variantHeaderSplitNavigation: string;
+      variantHeaderSplitNavigationDesc: string;
+      variantHeaderEditorialMasthead: string;
+      variantHeaderEditorialMastheadDesc: string;
       // footer
       variantFooterMinimalBand: string;
       variantFooterMinimalBandDesc: string;
@@ -8418,6 +8424,15 @@ export const translations: Record<Locale, Translations> = {
         variantHeaderBrandBlockNav: "Blok Brand + Rail Navigasi",
         variantHeaderBrandBlockNavDesc:
           "Blok warna solid di kiri untuk brand, rail navigasi bersih di kanan; identitas brand sangat kuat.",
+        variantHeaderAnnouncementBar: "Bar Pengumuman + Navigasi",
+        variantHeaderAnnouncementBarDesc:
+          "Bar promo/pengumuman di paling atas yang bisa ditutup, diikuti header utama dengan logo, navigasi, dan CTA.",
+        variantHeaderSplitNavigation: "Navigasi Terbagi (Logo Tengah)",
+        variantHeaderSplitNavigationDesc:
+          "Logo di tengah dengan navigasi terbagi seimbang di sisi kiri dan kanan; elegan untuk brand premium.",
+        variantHeaderEditorialMasthead: "Masthead Editorial",
+        variantHeaderEditorialMastheadDesc:
+          "Nama brand berukuran besar seperti masthead majalah dengan garis pemisah vertikal dan navigasi ringkas.",
         // footer
         variantFooterMinimalBand: "Band Minimal",
         variantFooterMinimalBandDesc:
@@ -12227,21 +12242,21 @@ export const translations: Record<Locale, Translations> = {
         closeCustomEditor: "Close",
         typographyPairings: "Typography Pairings",
         restoreAi: "Restore AI",
-        brandLogoColorTitle: "Logo Color Extraction",
+        brandLogoColorTitle: "Extract Logo Colors",
         extractFromSiteLogo: "Extract from active site logo",
-        extractedPaletteReady: "Detected Color Palette",
+        extractedPaletteReady: "Color Palette Detected",
         changeLogoBtn: "Change",
-        lightMode: "Light Theme",
-        darkMode: "Dark Theme",
+        lightMode: "Light Mode",
+        darkMode: "Dark Mode",
         useAsSiteLogoCheckbox: "Also use this logo in website header",
-        paletteAppliedSuccess: "Palette Successfully Applied!",
+        paletteAppliedSuccess: "Palette Applied!",
         applyBrandPaletteBtn: "Apply Brand Logo Palette",
         testimonialsExampleBanner:
-          "AI-generated example testimonials. They stay off the public site until you replace them with real ones or confirm them.",
+          "AI-generated sample testimonials. Hidden on the public site until you replace them with real ones or confirm.",
         testimonialsCollect: "Collect real testimonials",
-        testimonialsConfirmReal: "These are real, publish them",
+        testimonialsConfirmReal: "These are real testimonials, publish",
         testimonialsConfirmPrompt:
-          "By continuing you confirm these testimonials are real and come from your customers. Continue?",
+          "By continuing, you confirm these testimonials are real and from your customers. Continue?",
         headingFontLabel: "Heading font",
         bodyFontLabel: "Body font",
         brandAccentLabel: "Brand accent color",
@@ -13437,6 +13452,15 @@ export const translations: Record<Locale, Translations> = {
         variantHeaderBrandBlockNav: "Brand Block + Nav Rail",
         variantHeaderBrandBlockNavDesc:
           "Solid color block on the left for brand, clean navigation rail on the right; strong brand identity.",
+        variantHeaderAnnouncementBar: "Announcement Bar + Navigation",
+        variantHeaderAnnouncementBarDesc:
+          "Dismissible promo/announcement bar at the top, followed by the main sticky header with logo, navigation, and CTA.",
+        variantHeaderSplitNavigation: "Split Navigation (Centered Logo)",
+        variantHeaderSplitNavigationDesc:
+          "Centered logo with balanced navigation split to the left and right; refined for premium brands.",
+        variantHeaderEditorialMasthead: "Editorial Masthead",
+        variantHeaderEditorialMastheadDesc:
+          "Bold magazine-style brand masthead with a vertical divider and compact navigation.",
         variantFooterMinimalBand: "Minimal Band",
         variantFooterMinimalBandDesc:
           "Brand + tagline + copyright in a single clean dark row.",

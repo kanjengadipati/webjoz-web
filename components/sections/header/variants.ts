@@ -45,6 +45,18 @@ export const HEADER_VARIANTS = {
     component: dynamic(() => import("./brand-block-nav")),
     labelKey: "variantHeaderBrandBlockNav",     label: "Blok Brand + Rail Navigasi",      wireframeLayout: "navbar-brand-block", descriptionKey: "variantHeaderBrandBlockNavDesc",    description: "Blok warna solid di kiri untuk logo/brand, rail navigasi bersih di kanan; identitas brand sangat kuat. Cocok untuk agensi, firma, dan korporat.", group: "Profesional",
   },
+  "announcement-bar": {
+    component: dynamic(() => import("./announcement-bar")),
+    labelKey: "variantHeaderAnnouncementBar",   label: "Bar Pengumuman + Navigasi",       descriptionKey: "variantHeaderAnnouncementBarDesc",    description: "Bar promo/pengumuman di paling atas yang bisa ditutup, diikuti header utama dengan logo, navigasi, dan CTA.", group: "Promo",
+  },
+  "split-navigation": {
+    component: dynamic(() => import("./split-navigation")),
+    labelKey: "variantHeaderSplitNavigation",   label: "Navigasi Terbagi (Logo Tengah)",  descriptionKey: "variantHeaderSplitNavigationDesc",    description: "Logo di tengah dengan navigasi terbagi seimbang di sisi kiri dan kanan; elegan untuk brand premium.", group: "Premium",
+  },
+  "editorial-masthead": {
+    component: dynamic(() => import("./editorial-masthead")),
+    labelKey: "variantHeaderEditorialMasthead", label: "Masthead Editorial",              descriptionKey: "variantHeaderEditorialMastheadDesc",  description: "Nama brand berukuran besar seperti masthead majalah dengan garis pemisah vertikal dan navigasi ringkas.", group: "Kreatif",
+  },
 } satisfies Record<string, VariantDef<HeaderVariantProps>>;
 
 export type HeaderVariant = keyof typeof HEADER_VARIANTS;

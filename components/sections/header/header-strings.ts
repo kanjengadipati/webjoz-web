@@ -16,6 +16,11 @@ export const HEADER_ACTION_STRINGS = {
     formatGeneric: "berkas",
     brandFallback: "brand ini",
     clientBrandFallback: "pemilik portofolio",
+    ourBrand: "Brand Kami",
+    addTagline: "+ Tambah tagline",
+    announcementPlaceholder: "Promo spesial! Hubungi kami hari ini untuk penawaran terbaik.",
+    announcementCta: "Lihat Detail",
+    closeAnnouncement: "Tutup pengumuman",
   },
   en: {
     contactLabel: "Get in Touch",
@@ -34,6 +39,11 @@ export const HEADER_ACTION_STRINGS = {
     formatGeneric: "file",
     brandFallback: "this brand",
     clientBrandFallback: "this professional",
+    ourBrand: "Our Brand",
+    addTagline: "+ Add tagline",
+    announcementPlaceholder: "Special offer! Reach out today for the best deal.",
+    announcementCta: "View Details",
+    closeAnnouncement: "Dismiss announcement",
   },
 } as const;
 
