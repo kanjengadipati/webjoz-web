@@ -638,7 +638,9 @@ export function InferenceConfirmCard({
                 <div className="flex items-center gap-2">
                   <FileText className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                   <span className="text-xs font-semibold text-white">
-                    {t("dashboard.wizard.cardDesc")}
+                    {(chat.descriptionSource === "ai" || Boolean(chat.refinedText && chat.refinedText.trim()))
+                      ? t("dashboard.wizard.cardDesc")
+                      : (isEN ? "Your Description" : "Deskripsi Anda")}
                   </span>
                 </div>
                 <textarea
@@ -715,7 +717,9 @@ export function InferenceConfirmCard({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-white">
-                        {t("dashboard.wizard.cardDesc")}
+                        {(chat.descriptionSource === "ai" || Boolean(chat.refinedText && chat.refinedText.trim()))
+                          ? t("dashboard.wizard.cardDesc")
+                          : (isEN ? "Your Description" : "Deskripsi Anda")}
                       </span>
                       {!isLocked && (
                         <button
