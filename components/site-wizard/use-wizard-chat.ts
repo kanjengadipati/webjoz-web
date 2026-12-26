@@ -584,6 +584,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const submittingRef = useRef(false);
   // Mengunci pilihan kategori sejak chip diklik sampai card konfirmasi muncul.
   const selectionLockRef = useRef(false);
+  // Hanya balasan request deskripsi terbaru yang boleh dipakai.
+  const descriptionRequestRef = useRef(0);
   // Chip jenis usaha sudah pernah dipilih → klik ulang pilihan yang sama diabaikan.
   const kindChosenRef = useRef(false);
   // Landing entry point (?for=store|portfolio|...): purpose (and kind) are already decided,
@@ -909,12 +911,15 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   /**
    * Buat deskripsi dari kategori final lewat AI, dengan template lokal sebagai cadangan.
    * Deskripsi tulisan user tidak disentuh.
+   * Mengembalikan false bila chat di-reset saat menunggu AI.
    */
   const describeFromCategory = async (
     label: string,
     opts: { type?: string; archetypeHint?: string; lang: string }
-  ) => {
-    if (descriptionSource === "user" && descriptionRef.current) return;
+  ): Promise<boolean> => {
+    if (descriptionSource === "user" && descriptionRef.current) return true;
+    const requestId = ++descriptionRequestRef.current;
+    const startDescription = descriptionRef.current;
     const currentName = businessNameRef.current || businessName;
     const runId = runIdRef.current;
     let next = "";
@@ -931,7 +936,14 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     } catch {
       // AI gagal: pakai template lokal di bawah
     }
-    if (runId !== runIdRef.current) return;
+    if (runId !== runIdRef.current) return false;
+    if (requestId !== descriptionRequestRef.current) return true; // ada request lebih baru
+
+    // Deskripsi diubah (mis. diedit user) selama menunggu: jangan ditimpa.
+    if (descriptionRef.current !== startDescription) {
+      setIsAnalyzingDescription(false);
+      return true;
+    }
 
     next ||= generateDescriptionFromBusinessName(currentName, { subType: label, type: opts.type }, opts.lang);
     if (next) {
@@ -940,6 +952,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       setDescriptionSource("ai");
     }
     setIsAnalyzingDescription(false);
+    return true;
   };
 
   /** Kunci pilihan, tampilkan bubble user, siapkan deskripsi, lalu card konfirmasi. */
@@ -2492,6 +2505,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     handleSelectType,
     handleSelectSubType,
     confirmCategory,
+    describeFromCategory,
     selectionLockRef,
     showManualPicker,
     showInferenceConfirmCard,

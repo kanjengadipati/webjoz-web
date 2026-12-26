@@ -18,12 +18,11 @@ import {
 } from "lucide-react";
 import { CustomSelect, SparkleGenAI, Button } from "webjoz-ui";
 import { SUB_TYPE_ICONS, BIDANG_ICONS } from "./icons-map";
-import { generateDescriptionFromBusinessName, prefersReducedMotion, sanitizeWizardText } from "./helpers";
+import { prefersReducedMotion, sanitizeWizardText } from "./helpers";
 import { isIndividualWizard } from "./portfolio-goal";
 import { WIZARD_MAX_DESCRIPTION, WIZARD_MAX_NAME, WIZARD_MAX_SHORT_TEXT } from "./types";
 import { industrySelection, isEntityLocked, nextEntityFromArchetype } from "./entity";
 import { archetypeToLegacyType } from "./archetype-meta";
-import { processBusinessDescription } from "@/lib/api/ai";
 
 const INFERENCE_CHIP_LIMIT = 5;
 
@@ -280,33 +279,15 @@ export function InferenceConfirmCard({
       if (chat.setDescriptionSource) chat.setDescriptionSource("user");
     }
 
-    const triggerRefineForCategory = (labelForRefine: string) => {
-      if (chat.descriptionSource === "user" || descEditedByUser || !labelForRefine) return;
-      const curName = newName || oldName;
-      const lang: "id" | "en" = wizardLang === "en" ? "en" : "id";
-      void processBusinessDescription(
-        `${curName} (${labelForRefine})`,
-        curName,
-        lang,
-        {
-          purpose: chat.sitePurposeRef?.current || chat.sitePurpose || undefined,
-          entity: chat.entityRef?.current || chat.entity || undefined,
-          archetypeHint: chat.archetypeRef?.current || chat.archetype || undefined,
-        }
-      ).then((aiRes) => {
-        const refined = aiRes?.data?.refined_text?.trim();
-        if (refined && chat.descriptionSource !== "user") {
-          chat.descriptionRef.current = refined;
-          chat.setDescription(refined);
-          setDraftDesc(refined);
-        }
-      }).catch(() => {
-        const refreshed = generateDescriptionFromBusinessName(curName, { subType: labelForRefine }, lang);
-        if (refreshed && chat.descriptionSource !== "user") {
-          chat.descriptionRef.current = refreshed;
-          chat.setDescription(refreshed);
-          setDraftDesc(refreshed);
-        }
+    // Perbarui deskripsi buatan AI untuk kategori baru (termasuk cadangan template,
+    // pencegah balasan basi, dan cek reset chat). Edit user di commit ini diutamakan.
+    let refresh: Promise<boolean> = Promise.resolve(true);
+    const refreshDescription = (label: string, type?: string) => {
+      if (descEditedByUser || !label) return;
+      refresh = chat.describeFromCategory(label, {
+        type,
+        archetypeHint: chat.archetypeRef?.current || undefined,
+        lang: wizardLang === "en" ? "en" : "id",
       });
     };
 
@@ -327,7 +308,7 @@ export function InferenceConfirmCard({
         chat.setBusinessSubType(customVal);
         if (chat.businessSubTypeRef) chat.businessSubTypeRef.current = customVal;
         if (customVal !== prevSub) {
-          triggerRefineForCategory(customVal);
+          refreshDescription(customVal, chat.businessTypeRef?.current || chat.businessType);
         }
       }
     } else if (matchedCatalogInd && matchedCatalogInd.id !== chat.industryId) {
@@ -347,8 +328,9 @@ export function InferenceConfirmCard({
       const newLabel = wizardLang === "en" ? matchedCatalogInd.label_en || matchedCatalogInd.label : matchedCatalogInd.label_id || matchedCatalogInd.label;
       chat.setBusinessSubType(newLabel);
       if (chat.businessSubTypeRef) chat.businessSubTypeRef.current = newLabel;
-      triggerRefineForCategory(newLabel);
+      refreshDescription(newLabel, legacyType || chat.businessTypeRef?.current);
     }
+    return refresh;
   }, [chat, draftName, draftArea, draftDesc, draftIndustry, taxonomyV2, wizardLang]);
 
   const handleSaveEdits = useCallback(() => {
@@ -356,11 +338,16 @@ export function InferenceConfirmCard({
     setEditing(null);
   }, [commitDrafts]);
 
-  const handleContinue = useCallback(() => {
-    commitDrafts();
-    const selectedValue = draftIndustry && draftIndustry !== "__other__" ? draftIndustry : "";
-    onConfirm(selectedValue);
-  }, [chat, draftName, draftArea, draftDesc, draftIndustry, taxonomyV2, wizardLang, onConfirm]);
+  const handleContinue = useCallback(async () => {
+    if (chat.isAnalyzingDescription) return;
+    // Tunggu deskripsi selesai; batal bila chat di-reset.
+    if (!(await commitDrafts())) return;
+    // Hanya ID katalog yang diteruskan; teks custom (boleh mengandung titik) sudah disimpan commitDrafts.
+    const isCatalogId = Boolean(
+      taxonomyV2?.groups.some((g: any) => g.industries.some((i: any) => i.id === draftIndustry))
+    );
+    onConfirm(isCatalogId ? draftIndustry : "");
+  }, [chat, commitDrafts, draftIndustry, taxonomyV2, onConfirm]);
 
   // Press Enter (when not editing a field) to confirm
   useEffect(() => {
@@ -653,6 +640,7 @@ export function InferenceConfirmCard({
                 <textarea
                   rows={2}
                   value={draftDesc}
+                  disabled={chat.isAnalyzingDescription}
                   maxLength={WIZARD_MAX_DESCRIPTION}
                   onChange={(e) => setDraftDesc(sanitizeWizardText(e.target.value, "desc"))}
                   placeholder={
@@ -742,6 +730,7 @@ export function InferenceConfirmCard({
                         autoFocus
                         rows={2}
                         value={draftDesc}
+                        disabled={chat.isAnalyzingDescription}
                         maxLength={WIZARD_MAX_DESCRIPTION}
                         onChange={(e) => setDraftDesc(sanitizeWizardText(e.target.value, "desc"))}
                         placeholder={
@@ -846,7 +835,7 @@ export function InferenceConfirmCard({
             <Button
               type="button"
               onClick={isEditingAll ? handleSaveEdits : handleContinue}
-              disabled={isLocked}
+              disabled={isLocked || chat.isAnalyzingDescription}
               className={`flex-1 py-2.5 px-5 h-auto rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-lg ${isLocked
                 ? "bg-white/10 text-zinc-500 cursor-not-allowed shadow-none"
                 : "bg-white text-zinc-950 hover:bg-zinc-100 active:scale-95 cursor-pointer"
