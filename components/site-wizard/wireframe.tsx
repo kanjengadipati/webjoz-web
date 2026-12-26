@@ -258,7 +258,7 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
                 <div className="h-10 w-3/4 rounded-xl" style={skeletonStrong} />
               )}
               {description ? (
-                <p className="text-xs leading-[2.15] animate-in fade-in duration-500 max-w-full">
+                <p className="text-xs leading-[31px] animate-in fade-in duration-500 max-w-full">
                   <span
                     className="inline box-decoration-clone rounded-lg px-2.5 py-1"
                     style={{
