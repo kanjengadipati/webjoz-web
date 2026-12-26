@@ -73,6 +73,7 @@ interface PricingCardsProps {
   subdomainLabel?: string;           // e.g. "Subdomain .webjoz.com"
   hostingLabel?: string;             // e.g. "Hosting & SSL gratis"
   onlinePaymentLabel?: string;       // paid plans only
+  autoShippingLabel?: string;        // paid plans only
   // ── CTA label ─────────────────────────────────────────────────────────────
   currentPlanLabel?: string;
   choosePlanLabel?: string;
@@ -133,7 +134,8 @@ export function PricingCards({
   seoLabel = "SEO Booster",
   subdomainLabel = "Subdomain .webjoz.com",
   hostingLabel = "Hosting & SSL gratis",
-  onlinePaymentLabel = "Bayar online (Midtrans)",
+  onlinePaymentLabel = "Terima pembayaran online (akun Midtrans sendiri, biaya gateway ditanggung penjual)",
+  autoShippingLabel = "Ongkir otomatis",
   currentPlanLabel = "Paket Saat Ini",
   choosePlanLabel = "Pilih {plan} ({cycle})",
   downgradePlanLabel = "Downgrade",
@@ -215,6 +217,7 @@ export function PricingCards({
             plan.max_design_regens > 0 && fill(aiDesignLabel, plan.max_design_regens),
             domainLine,
             !isFree && onlinePaymentLabel,
+            !isFree && autoShippingLabel,
             planHasSEO && seoLabel,
             subdomainLabel,
             hostingLabel,
