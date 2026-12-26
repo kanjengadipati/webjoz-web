@@ -242,7 +242,7 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
               <div className="h-5 w-24 rounded-full" style={skeletonStrong} />
             )}
 
-            <div className="flex flex-col items-start gap-2.5">
+            <div className="flex flex-col items-start gap-2.5 w-full sm:max-w-[62%]">
               {businessName ? (
                 <div
                   className="inline-flex max-w-full min-h-10 py-1 px-3 items-center rounded-xl font-black text-lg sm:text-2xl truncate leading-tight animate-in fade-in slide-in-from-bottom-2 duration-500 shadow-sm"
@@ -258,15 +258,18 @@ export function Wireframe({ businessName, businessType, businessSubType, descrip
                 <div className="h-10 w-3/4 rounded-xl" style={skeletonStrong} />
               )}
               {description ? (
-                <div
-                  className="inline-flex max-w-full min-h-7 py-1.5 px-3 items-center rounded-xl text-xs leading-relaxed animate-in fade-in duration-500"
-                  style={{
-                    background: designToken ? "var(--dt-surface)" : "rgba(255,255,255,0.04)",
-                    color: designToken ? "var(--dt-text-muted)" : "#cbd5e1"
-                  }}
-                >
-                  <span>{description}</span>
-                </div>
+                <p className="text-xs leading-[2.15] animate-in fade-in duration-500 max-w-full">
+                  <span
+                    className="inline box-decoration-clone rounded-lg px-2.5 py-1"
+                    style={{
+                      background: designToken ? "var(--dt-surface)" : "rgba(255,255,255,0.06)",
+                      color: designToken ? "var(--dt-text-muted)" : "#cbd5e1",
+                      WebkitBoxDecorationBreak: "clone",
+                    }}
+                  >
+                    {description}
+                  </span>
+                </p>
               ) : (
                 <div className="h-6 w-1/2 rounded-lg" style={skeletonSoft} />
               )}
