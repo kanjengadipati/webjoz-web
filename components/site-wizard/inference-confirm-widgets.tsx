@@ -564,41 +564,40 @@ export function InferenceConfirmCard({
                     <label className="text-[11px] font-medium text-zinc-400 block">
                       {t("dashboard.wizard.cardSpec")}
                     </label>
-                    <div className="flex items-center gap-2">
-                      <div className={!isKnownDraftIndustry ? "w-32 shrink-0" : "w-full"}>
-                        <CustomSelect
-                          value={isKnownDraftIndustry ? draftIndustry : "__other__"}
-                          onChange={(val) => {
-                            setDraftIndustry(val);
-                            if (val === "__other__" && !chat.industryCustom && customIndustryLabel) {
-                              chat.setIndustryCustom(customIndustryLabel);
-                            }
-                          }}
-                          options={specOptions}
-                          size="sm"
-                          searchable
-                          searchPlaceholder={isEN ? "Search specialization..." : "Cari spesialisasi..."}
-                          onCreateOption={(q) => {
-                            chat.setIndustryCustom(q);
-                            setDraftIndustry("__other__");
-                          }}
-                          createOptionLabel={(q) => (isEN ? `+ Use "${q}"` : `+ Gunakan "${q}"`)}
-                          triggerClassName="border-white/10 bg-white/[0.05] text-white rounded-xl"
-                          menuClassName="dark border-white/10 bg-[#16191E]/98 text-slate-200"
-                        />
-                      </div>
-                      {!isKnownDraftIndustry && (
-                        <input
-                          value={chat.industryCustom || customIndustryLabel || ""}
-                          onChange={(e) => {
-                            chat.setIndustryCustom(e.target.value);
-                            setDraftIndustry("__other__");
-                          }}
-                          placeholder={isEN ? "Type category..." : "Ketik jenis usaha..."}
-                          className="flex-1 min-w-0 h-9 px-3 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
-                        />
-                      )}
-                    </div>
+                    <CustomSelect
+                      value={isKnownDraftIndustry ? draftIndustry : "__other__"}
+                      onChange={(val) => {
+                        setDraftIndustry(val);
+                        if (val === "__other__" && !chat.industryCustom && customIndustryLabel) {
+                          chat.setIndustryCustom(customIndustryLabel);
+                        }
+                      }}
+                      options={specOptions}
+                      size="sm"
+                      searchable
+                      searchPlaceholder={isEN ? "Search business type..." : "Cari jenis usaha..."}
+                      onCreateOption={(q) => {
+                        chat.setIndustryCustom(q);
+                        setDraftIndustry("__other__");
+                      }}
+                      createOptionLabel={(q) => (isEN ? `+ Use "${q}"` : `+ Gunakan "${q}"`)}
+                      triggerClassName="border-white/10 bg-white/[0.05] text-white rounded-xl"
+                      menuClassName="dark border-white/10 bg-[#16191E]/98 text-slate-200"
+                    />
+                  </div>
+                )}
+
+                {!isKnownDraftIndustry && (
+                  <div className="relative flex items-center">
+                    <input
+                      value={chat.industryCustom || customIndustryLabel || ""}
+                      onChange={(e) => {
+                        chat.setIndustryCustom(e.target.value);
+                        setDraftIndustry("__other__");
+                      }}
+                      placeholder={isEN ? "Type category..." : "Ketik jenis usaha..."}
+                      className="w-full px-3 py-1.5 rounded-xl text-xs bg-white/[0.05] text-white border border-white/10 focus:border-white/30 focus:outline-none transition-colors"
+                    />
                   </div>
                 )}
 
