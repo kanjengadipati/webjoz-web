@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Globe, X } from "lucide-react";
+import { Globe, Megaphone, X } from "lucide-react";
 import { NavMenu, LogoImage, InlineText } from "../../templates/shared";
 import type { HeaderVariantProps } from "./types";
 import HeaderAction from "./header-action";
@@ -30,7 +30,8 @@ export default function AnnouncementBarHeader({
             color: "var(--dt-primary-foreground)",
           }}
         >
-          <div className="flex-1 text-center min-w-0 font-medium leading-snug">
+          <div className="flex-1 flex items-center justify-center gap-2 min-w-0 font-medium leading-snug">
+            <Megaphone className="w-3.5 h-3.5 shrink-0 opacity-90" aria-hidden="true" />
             <InlineText
               section="header"
               fieldKey="tagline"
