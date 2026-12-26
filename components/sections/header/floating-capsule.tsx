@@ -4,6 +4,7 @@ import { NavMenu, LogoImage, InlineText } from "../../templates/shared";
 import { Globe } from "lucide-react";
 import type { HeaderVariantProps } from "./types";
 import HeaderAction from "./header-action";
+import { useScrolled } from "./use-scrolled";
 
 /**
  * Floating Capsule Header
@@ -18,14 +19,16 @@ export default function FloatingCapsule({
   onUpdateField, isEditorMode, editorChrome, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
 }: HeaderVariantProps) {
   const isDark = design_token?.theme_mode === "dark";
+  const { ref, scrolled } = useScrolled<HTMLDivElement>();
 
   return (
     <div
-      className="sticky top-0 z-50 w-full px-4 sm:px-6 py-3 flex items-center justify-center"
+      ref={ref}
+      className={`sticky top-0 z-50 w-full px-4 sm:px-6 ${scrolled ? "py-2" : "py-3"} flex items-center justify-center transition-[padding] duration-300 motion-reduce:transition-none`}
       style={{ background: "transparent", pointerEvents: "none" }}
     >
       <header
-        className="pointer-events-auto w-full max-w-5xl flex items-center justify-between gap-4 px-4 sm:px-6 py-3"
+        className={`pointer-events-auto w-full ${scrolled ? "max-w-3xl py-2" : "max-w-5xl py-3"} flex items-center justify-between gap-4 px-4 sm:px-6 transition-[max-width,padding,box-shadow] duration-300 motion-reduce:transition-none`}
         style={{
           background: isDark
             ? "color-mix(in srgb, var(--dt-surface) 90%, transparent)"
@@ -34,7 +37,9 @@ export default function FloatingCapsule({
           WebkitBackdropFilter: "blur(16px) saturate(1.5)",
           border: "1px solid var(--dt-border)",
           borderRadius: "9999px",
-          boxShadow: isDark
+          boxShadow: scrolled
+            ? isDark ? "0 12px 36px rgba(0,0,0,0.65)" : "0 12px 32px rgba(0,0,0,0.16)"
+            : isDark
             ? "0 8px 32px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.05) inset"
             : "0 8px 24px rgba(0,0,0,0.08), 0 1px 0 rgba(255,255,255,0.8) inset",
         }}

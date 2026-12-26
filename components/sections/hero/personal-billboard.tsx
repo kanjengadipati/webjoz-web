@@ -134,7 +134,7 @@ export default function HeroPersonalBillboard({
         }}
       />
 
-      <div
+      <div className="wj-hero-pad"
         style={{
           position: "relative",
           zIndex: 1,

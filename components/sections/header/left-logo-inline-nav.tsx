@@ -4,18 +4,23 @@ import { NavMenu, LogoImage, InlineText } from "../../templates/shared";
 import { Globe } from "lucide-react";
 import type { HeaderVariantProps } from "./types";
 import HeaderAction from "./header-action";
+import { useScrolled } from "./use-scrolled";
 
 export default function LeftLogoInlineNav({
   header, sectionOrder, hiddenSections,
   navLinkClass = "", drawerStyle, extraLinks, language, design_token,
   onUpdateField, isEditorMode, editorChrome, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
 }: HeaderVariantProps) {
+  const { ref, scrolled } = useScrolled<HTMLElement>();
+
   return (
     <header
-      className="sticky top-0 z-50 backdrop-blur-md px-4 sm:px-6 py-4 flex items-center justify-between gap-4 relative"
+      ref={ref}
+      className={`sticky top-0 z-50 backdrop-blur-md px-4 sm:px-6 ${scrolled ? "py-2" : "py-4"} flex items-center justify-between gap-4 relative transition-[padding,box-shadow] duration-300 motion-reduce:transition-none`}
       style={{
         background: "color-mix(in srgb, var(--dt-bg) 85%, transparent)",
         borderBottom: "1px solid var(--dt-border)",
+        boxShadow: scrolled ? "0 8px 24px -12px rgba(0,0,0,0.18)" : "none",
       }}
     >
       <div className="min-w-0 text-base sm:text-lg font-bold text-[var(--dt-text)] tracking-wide flex items-center gap-2.5">

@@ -36,7 +36,7 @@ export default function HeroFullBleed({
         overflow: "hidden",
         background: "var(--dt-bg, #0B0E17)",
       }}
-      className="px-6 sm:px-12 md:px-16 lg:px-24 py-24 md:py-32"
+      className="wj-hero-pad px-6 sm:px-12 md:px-16 lg:px-24 py-24 md:py-32"
     >
       {/* ── 1. Full-bleed background image ───────────────────────────── */}
       <div

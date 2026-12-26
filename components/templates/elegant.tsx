@@ -236,7 +236,7 @@ export const TemplateElegant: React.FC<TemplateProps> = ({
       color: "#f5e6c0",
       fontFamily: "var(--dt-body-font)",
       minHeight: "100vh",
-      overflowX: "hidden",
+      overflowX: "clip",
       containerType: "inline-size",
     } as React.CSSProperties}>
       <div

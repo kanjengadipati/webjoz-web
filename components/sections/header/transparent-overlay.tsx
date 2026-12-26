@@ -4,8 +4,8 @@ import { NavMenu, LogoImage, InlineText } from "../../templates/shared";
 import { Globe } from "lucide-react";
 import type { HeaderVariantProps } from "./types";
 import HeaderAction from "./header-action";
+import { DARK_HEROES } from "./hero-tone";
 
-const DARK_HEROES = new Set(["full-bleed", "image-carousel", "carousel-split", "carousel-filmstrip", "video-bg", "product-showcase", "cinematic", "bento-grid"]);
 const SPLIT_HEROES = new Set(["split", "split-editorial"]);
 
 export default function TransparentOverlay({
@@ -118,7 +118,7 @@ export default function TransparentOverlay({
         style={{ height: H, marginBottom: -H }}
       >
     <header
-      className="pointer-events-auto relative px-4 sm:px-8 flex items-center justify-between gap-4"
+      className="wj-header-overlay pointer-events-auto relative px-4 sm:px-8 flex items-center justify-between gap-4"
       style={{
         height: top ? H : Hs,
         transition: `height ${ease}, background-color ${ease}, box-shadow ${ease}, backdrop-filter ${ease}`,

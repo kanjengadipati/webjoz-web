@@ -57,7 +57,7 @@ export default function HeroLocationMap({
   return (
     <section
       id="hero"
-      className="relative overflow-hidden px-5 sm:px-8 md:px-12 py-16 md:py-20"
+      className="wj-hero-pad relative overflow-hidden px-5 sm:px-8 md:px-12 py-16 md:py-20"
       style={{ background: "var(--dt-bg)" }}
     >
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
@@ -188,7 +188,7 @@ export default function HeroLocationMap({
           initial={reduce ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduce ? 0 : 0.5, delay: reduce ? 0 : 0.1 }}
-          className="relative h-[320px] w-full overflow-hidden sm:h-[400px] lg:h-[480px]"
+          className="wj-hero-media relative h-[320px] w-full overflow-hidden sm:h-[400px] lg:h-[480px]"
           style={{
             borderRadius: "calc(var(--dt-radius, 12px) * 1.4)",
             border: "1px solid color-mix(in srgb, var(--dt-primary) 16%, transparent)",

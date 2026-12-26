@@ -18,7 +18,8 @@ export default function CenteredLogo({
         borderBottom: "1px solid var(--dt-border)",
       }}
     >
-      <div className="flex items-center justify-between w-full">
+      <div className="flex items-center justify-between sm:justify-center w-full">
+        <div className="flex flex-col items-start sm:items-center min-w-0">
         <span className="flex items-center gap-2 text-lg font-bold text-[var(--dt-text)] tracking-wide">
           <LogoImage
             url={header?.logo_url}
@@ -46,6 +47,23 @@ export default function CenteredLogo({
             className="truncate text-[var(--dt-text)]"
           />
         </span>
+        {(header?.tagline || isEditorMode) && (
+          <p className="text-[11px] text-[var(--dt-text-muted)] text-center mt-0.5">
+            <InlineText
+              section="header"
+              fieldKey="tagline"
+              value={header.tagline}
+              placeholder={language === "en" ? "+ Add tagline" : "+ Tambah tagline"}
+              onUpdateField={onUpdateField}
+              isEditorMode={isEditorMode}
+              isSelected={isSelected}
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              onEditingStateChange={onEditingStateChange}
+              as="span"
+            />
+          </p>
+        )}
+        </div>
         {!header?.nav_cta_hidden && (
           <HeaderAction
             header={header}
@@ -62,7 +80,7 @@ export default function CenteredLogo({
           />
         )}
       </div>
-      <div className="flex items-center justify-between w-full gap-4">
+      <div className="flex items-center justify-between sm:justify-center w-full gap-6">
         <NavMenu
           sectionOrder={sectionOrder}
           hiddenSections={hiddenSections}
@@ -111,22 +129,6 @@ export default function CenteredLogo({
           />
         )}
       </div>
-      {(header?.tagline || isEditorMode) && (
-        <p className="text-[11px] text-[var(--dt-text-muted)] text-center w-full -mt-1">
-          <InlineText
-            section="header"
-            fieldKey="tagline"
-            value={header.tagline}
-            placeholder={language === "en" ? "+ Add tagline" : "+ Tambah tagline"}
-            onUpdateField={onUpdateField}
-            isEditorMode={isEditorMode}
-            isSelected={isSelected}
-            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            onEditingStateChange={onEditingStateChange}
-            as="span"
-          />
-        </p>
-      )}
     </header>
   );
 }

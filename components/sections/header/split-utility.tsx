@@ -25,7 +25,8 @@ export default function SplitUtility({
   const contactAddress = (header as any)?.address || (header as any)?.location;
 
   return (
-    <div className="sticky top-0 z-50 w-full">
+    // md:-top-10 = tinggi top bar: ikut tergulung, nav utama yang tetap menempel
+    <div className="sticky top-0 md:-top-10 z-50 w-full">
       {/* Top Bar — info utilitas */}
       <div
         className="hidden md:flex items-center justify-between px-4 sm:px-6 h-10 text-[11px] font-medium border-b"

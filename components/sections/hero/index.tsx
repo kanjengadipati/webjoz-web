@@ -107,7 +107,7 @@ export default function HeroSection({
   const Renderer = (variants as Record<string, ComponentType<HeroVariantProps>>)[heroStyle] ?? HeroCentered;
   return (
     <MotionConfig reducedMotion="user">
-      <div style={{ containerType: "inline-size", width: "100%" }}>
+      <div className="wj-hero" style={{ containerType: "inline-size", width: "100%" }}>
         <Renderer
           hero={hero}
           contact={contact}

@@ -42,7 +42,7 @@ export default function HeroCollageMosaic({
   return (
     <section id="hero" style={{ background: h.background_color || "var(--dt-bg)", overflow: "hidden" }}>
       <div
-        className="mx-auto flex flex-col gap-10 px-6 py-14 lg:grid lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14 lg:py-24"
+        className="wj-hero-pad mx-auto flex flex-col gap-10 px-6 py-14 lg:grid lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14 lg:py-24"
         style={{ maxWidth: "1240px" }}
       >
         <div>

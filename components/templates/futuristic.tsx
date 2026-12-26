@@ -232,7 +232,7 @@ export const TemplateFuturistic: React.FC<TemplateProps> = ({
       color: "#e0f0ff",
       fontFamily: "var(--dt-body-font)",
       minHeight: "100vh",
-      overflowX: "hidden",
+      overflowX: "clip",
       containerType: "inline-size",
     } as React.CSSProperties}>
       {(() => {

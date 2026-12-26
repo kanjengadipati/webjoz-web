@@ -24,7 +24,7 @@ export default function HeroNeoBrutalist({
   const hasSecondary = Boolean(h.cta_secondary_text?.trim() && h.cta_secondary_url?.trim());
 
   return (
-    <section
+    <section className="wj-hero-pad"
       id="hero"
       style={{
         position: "relative",

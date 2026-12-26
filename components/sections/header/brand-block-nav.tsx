@@ -36,7 +36,8 @@ export default function BrandBlockNav({
       <div
         className="hidden md:flex items-center gap-3 px-5 shrink-0"
         style={{
-          width: "240px",
+          minWidth: "240px",
+          maxWidth: "320px",
           background: "var(--dt-primary)",
           // Sudut kanan bawah membulat sedikit untuk sentuhan modern
           borderRadius: "0 0 12px 0",
@@ -80,7 +81,7 @@ export default function BrandBlockNav({
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
               onEditingStateChange={onEditingStateChange}
               as="span"
-              className="text-[10px] font-normal text-white/75 truncate leading-tight mt-0.5 block"
+              className="text-[10px] font-normal text-white/75 line-clamp-2 leading-tight mt-0.5"
             />
           )}
         </div>

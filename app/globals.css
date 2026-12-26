@@ -700,3 +700,12 @@ a {
     }
   }
 }
+
+/* Hero: judul dan CTA diusahakan terlihat di layar pertama. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .wj-hero h1 { font-size: clamp(2.25rem, 7.5svh, 3.5rem) !important; }
+  .wj-hero .wj-hero-pad { padding-top: clamp(1.5rem, 5svh, 3rem) !important; padding-bottom: clamp(1.5rem, 5svh, 3rem) !important; }
+  .wj-hero .wj-hero-media { height: 60svh !important; }
+  /* Header overlay menimpa hero: sisakan ruang setinggi header. */
+  body:has(.wj-header-overlay) .wj-hero .wj-hero-pad { padding-top: 6rem !important; }
+}

@@ -68,6 +68,7 @@ export default function HeroChronologyBadge({
     >
       {/* Left: giant chronology badge */}
       <motion.div
+        className="order-2 lg:order-none"
         initial={{ opacity: 0, x: -30 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.7 }}
@@ -304,7 +305,7 @@ export default function HeroChronologyBadge({
       </motion.div>
 
       {/* Right: text content */}
-      <div
+      <div className="wj-hero-pad"
         style={{
           display: "flex",
           flexDirection: "column",

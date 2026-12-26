@@ -66,7 +66,7 @@ export default function HeroPortraitShowcase({
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.7 }}
         style={{ position: "relative" }}
-        className="min-h-[55vh] lg:min-h-0"
+        className="order-2 lg:order-none min-h-[55vh] lg:min-h-0"
       >
         {(h.image_url || isEditorMode) ? (
           <>
@@ -147,7 +147,7 @@ export default function HeroPortraitShowcase({
       </motion.div>
 
       {/* Right: text content */}
-      <div
+      <div className="wj-hero-pad"
         style={{
           display: "flex",
           flexDirection: "column",

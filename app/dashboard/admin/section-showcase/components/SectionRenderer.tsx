@@ -22,6 +22,7 @@ import StatsSectionInner from "@/components/sections/stats";
 import PartnersSectionInner from "@/components/sections/partners";
 import PricingSectionInner from "@/components/sections/pricing";
 import HeaderSection from "@/components/sections/header";
+import { DARK_HEROES } from "@/components/sections/header/hero-tone";
 import FooterSection from "@/components/sections/footer";
 import { BlogPostsSection } from "@/components/templates/blog-section";
 import { ProductKindProvider } from "@/components/sections/product/kind-config";
@@ -71,17 +72,7 @@ export function SectionRenderer({
           designToken?.layout?.hero_style ||
           "centered";
         const needsDarkBackdrop =
-          designToken?.theme_mode === "dark" ||
-          [
-            "full-bleed",
-            "image-carousel",
-            "carousel-split",
-            "carousel-filmstrip",
-            "video-bg",
-            "product-showcase",
-            "cinematic",
-            "bento-grid",
-          ].includes(heroVar);
+          designToken?.theme_mode === "dark" || DARK_HEROES.has(heroVar);
         return (
           <div
             className="relative min-h-[108px] overflow-hidden"
