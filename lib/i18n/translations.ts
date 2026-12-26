@@ -6780,7 +6780,7 @@ export const translations: Record<Locale, Translations> = {
           "Kami sedang memverifikasi pembayaran Anda. Halaman ini akan refresh otomatis saat pembayaran dikonfirmasi.",
         successTitle: "Paket Berhasil Diupgrade!",
         successDesc:
-          "Selamat! Akun Anda kini menggunakan paket Pro. Nikmati AI generate tanpa batas, custom domain, dan SEO otomatis.",
+          "Selamat! Paket baru Anda kini telah aktif. Nikmati seluruh fitur yang termasuk dalam paket pilihan Anda.",
         errorTitle: "Pembayaran Gagal",
         errorDesc:
           "Pembayaran Anda tidak dapat diproses. Silakan coba lagi atau periksa metode pembayaran Anda.",
@@ -11817,7 +11817,7 @@ export const translations: Record<Locale, Translations> = {
           "We're verifying your payment. This page will refresh automatically once payment is confirmed.",
         successTitle: "Plan Upgraded Successfully!",
         successDesc:
-          "Congrats! Your account is now on the Pro plan. Enjoy unlimited AI generates, custom domains, and automatic SEO.",
+          "Congrats! Your new plan is now active. Enjoy all the features included in your selected plan.",
         errorTitle: "Payment Failed",
         errorDesc:
           "Your payment could not be processed. Please try again or check your payment method.",
