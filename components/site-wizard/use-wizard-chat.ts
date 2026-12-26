@@ -87,6 +87,8 @@ import {
 } from "./entity";
 
 /** Teks balasan model yang membicarakan prompt-nya sendiri, bukan deskripsi usaha. */
+type DescriptionVariants = Partial<Record<"id" | "en", string>>;
+
 type Classification = Awaited<ReturnType<typeof processBusinessDescription>>;
 
 const isMetaText = (text: string) =>
@@ -586,6 +588,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const selectionLockRef = useRef(false);
   // Hanya balasan request deskripsi terbaru yang boleh dipakai.
   const descriptionRequestRef = useRef(0);
+  // Versi deskripsi per bahasa, supaya ganti ID/EN tidak perlu memanggil AI lagi.
+  const descriptionVariantsRef = useRef<DescriptionVariants>({});
   // Chip jenis usaha sudah pernah dipilih → klik ulang pilihan yang sama diabaikan.
   const kindChosenRef = useRef(false);
   // Landing entry point (?for=store|portfolio|...): purpose (and kind) are already decided,
@@ -932,9 +936,16 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         purpose: sitePurposeRef.current || undefined,
         entity: entityRef.current || undefined,
         archetypeHint: opts.archetypeHint || undefined,
+        mode: "category",
+        category: label,
       });
-      const refined = aiRes?.data?.refined_text?.trim();
-      if (refined && !isMetaText(refined)) next = refined;
+      const variants = aiRes?.data?.refined_texts;
+      const lang = siteLanguageRef.current || (opts.lang === "en" ? "en" : "id");
+      const refined = (variants?.[lang] || aiRes?.data?.refined_text)?.trim();
+      if (refined && !isMetaText(refined) && runId === runIdRef.current && requestId === descriptionRequestRef.current) {
+        next = refined;
+        descriptionVariantsRef.current = variants ?? {};
+      }
     } catch {
       // AI gagal: pakai template lokal di bawah
     }
@@ -1020,89 +1031,68 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     }, 450);
   };
 
-  /** Ubah bahasa website secara inline dari InferenceConfirmCard tanpa menambah bubble chat. */
-  const handleSelectSiteLanguageInline = (lang: "id" | "en") => {
-    setSiteLanguage(lang);
-    siteLanguageRef.current = lang;
-    const currentDesc = descriptionRef.current || description;
-    const isAutoDesc = descriptionSource !== "user" || !currentDesc;
-    if (isAutoDesc) {
+  /** Sesuaikan deskripsi ke bahasa situs: pakai versi tersimpan, baru terjemahkan bila perlu. */
+  const applyDescriptionLanguage = (lang: "id" | "en", previousLang: "id" | "en") => {
+    const current = descriptionRef.current || description;
+    const apply = (text: string, refined: string) => {
+      descriptionRef.current = text;
+      setDescription(text);
+      setRefinedText(refined);
+    };
+    let variants = descriptionVariantsRef.current;
+    const isKnown = Boolean(current) && Object.values(variants).includes(current);
+    if (isKnown && variants[lang]) {
+      apply(variants[lang]!, descriptionSource === "user" ? variants[lang]! : "");
+      return;
+    }
+
+    if (descriptionSource !== "user" || !current) {
+      // Deskripsi AI sedang dibuat: hasilnya nanti mengikuti bahasa terbaru.
+      if (isAnalyzingDescription) return;
       const refreshed = generateDescriptionFromBusinessName(
         businessNameRef.current || businessName,
         { subType: businessSubTypeRef.current || businessSubType, type: businessTypeRef.current || businessType },
         lang
       );
-      if (refreshed) {
-        descriptionRef.current = refreshed;
-        setDescription(refreshed);
-        setRefinedText("");
-      }
-    } else if (currentDesc.trim()) {
-      const targetName = businessNameRef.current || businessName;
-      processBusinessDescription(currentDesc, targetName, lang, {
-        purpose: sitePurposeRef.current || undefined,
-        entity: entityRef.current || undefined,
-      })
-        .then((aiRes) => {
-          const translated = aiRes?.data?.refined_text?.trim();
-          if (!translated || siteLanguageRef.current !== lang) return;
-          const isMeta = isMetaText(translated);
-          if (isMeta) return;
-          descriptionRef.current = translated;
-          setDescription(translated);
-          setRefinedText(translated);
-        })
-        .catch(() => {});
+      if (refreshed) apply(refreshed, "");
+      return;
     }
+
+    if (lang === previousLang || !current.trim()) return;
+    // Simpan teks asli user, supaya kembali ke bahasa awal tidak jadi terjemahan dari terjemahan.
+    if (!isKnown) variants = descriptionVariantsRef.current = { [previousLang]: current };
+    const runId = runIdRef.current;
+    processBusinessDescription(current, businessNameRef.current || businessName, lang, { mode: "translate" })
+      .then((aiRes) => {
+        const translated = aiRes?.data?.refined_text?.trim();
+        if (!translated || isMetaText(translated)) return;
+        if (runId !== runIdRef.current || siteLanguageRef.current !== lang) return;
+        if (descriptionRef.current !== current) return; // diedit selama menunggu
+        // Teks ternyata sudah dalam bahasa tujuan: jangan anggap itu juga versi bahasa sebelumnya.
+        descriptionVariantsRef.current = translated === current ? { [lang]: current } : { ...variants, [lang]: translated };
+        apply(translated, translated);
+      })
+      .catch(() => {
+        // Non-blocking: biarkan deskripsi yang ada bila request gagal
+      });
+  };
+
+  /** Ubah bahasa website secara inline dari InferenceConfirmCard tanpa menambah bubble chat. */
+  const handleSelectSiteLanguageInline = (lang: "id" | "en") => {
+    const previousLang = siteLanguageRef.current || (locale === "en" ? "en" : "id");
+    setSiteLanguage(lang);
+    siteLanguageRef.current = lang;
+    applyDescriptionLanguage(lang, previousLang);
   };
 
   const handleSelectLanguage = (
     lang: "id" | "en"
   ) => {
+    const previousLang = siteLanguageRef.current || (locale === "en" ? "en" : "id");
     setSiteLanguage(lang);
     setInputValue("");
     siteLanguageRef.current = lang;
-
-    // Bila deskripsi bukan input manual murni user (mis. hasil inferensi AI, template lokal, atau bypass nama),
-    // sesuaikan bahasa deskripsi secara instan via template lokal (0 token AI)
-    // agar pratinjau wireframe dan prompt sinkron dengan bahasa yang dipilih.
-    const currentDesc = descriptionRef.current || description;
-    // Hanya `descriptionSource` yang menentukan: "ai"/"none" = hasil template/AI (boleh diganti),
-    // "user" = tulisan user (jangan ditimpa). Jangan menebak dari kata pembuka — deskripsi user
-    // seperti "Jasa sewa ..." atau "Layanan ..." sering diawali kata yang sama dengan template.
-    const isAutoDesc = descriptionSource !== "user" || !currentDesc;
-
-    if (isAutoDesc) {
-      const refreshed = generateDescriptionFromBusinessName(
-        businessNameRef.current || businessName,
-        { subType: businessSubTypeRef.current || businessSubType, type: businessTypeRef.current || businessType },
-        lang
-      );
-      if (refreshed) {
-        descriptionRef.current = refreshed;
-        setDescription(refreshed);
-        setRefinedText("");
-      }
-    } else if (currentDesc.trim()) {
-      // Sesuaikan bahasa tagline/deskripsi (termasuk refinedText di wireframe) ke bahasa situs yang dipilih
-      const targetName = businessNameRef.current || businessName;
-      processBusinessDescription(currentDesc, targetName, lang, {
-        purpose: sitePurposeRef.current || undefined,
-        entity: entityRef.current || undefined,
-      })
-        .then((aiRes) => {
-          const translated = aiRes?.data?.refined_text?.trim();
-          if (!translated || siteLanguageRef.current !== lang) return;
-          const isMeta = isMetaText(translated);
-          if (isMeta) return;
-          descriptionRef.current = translated;
-          setDescription(translated);
-          setRefinedText(translated);
-        })
-        .catch(() => {
-          // Non-blocking: biarkan deskripsi yang ada bila request gagal
-        });
-    }
+    applyDescriptionLanguage(lang, previousLang);
 
     setChatStage("mood");
     setTimeout(() => {
@@ -2141,6 +2131,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     runIdRef.current += 1;
     submittingRef.current = false;
     selectionLockRef.current = false;
+    descriptionVariantsRef.current = {};
     moodPromptLockRef.current = false;
     moodSelectLockRef.current = false;
     generationStartedRef.current = false;
@@ -2213,6 +2204,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     entitySourceRef.current = restoredSource;
     setDescription(snap.description ?? "");
     setDescriptionSource(snap.descriptionSource ?? (snap.description ? "user" : "none")); // snapshot lama: anggap tulisan user
+    descriptionVariantsRef.current = snap.descriptionVariants ?? {};
     setWhatsapp(snap.whatsapp ?? "");
     setEmail(snap.email ?? "");
     setServiceArea(snap.serviceArea ?? "");
@@ -2273,6 +2265,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     runIdRef.current += 1; // buang respons AI yang masih berjalan
     submittingRef.current = false;
     selectionLockRef.current = false;
+    descriptionVariantsRef.current = {};
     kindChosenRef.current = false;
     moodPromptLockRef.current = false;
     moodSelectLockRef.current = false;
@@ -2508,6 +2501,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     handleSelectSubType,
     confirmCategory,
     describeFromCategory,
+    descriptionVariantsRef,
     selectionLockRef,
     showManualPicker,
     showInferenceConfirmCard,

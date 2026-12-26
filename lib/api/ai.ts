@@ -8,6 +8,7 @@ export async function suggestSubdomains(businessName: string) {
 }
 
 export type ProcessBusinessDescriptionResult = {
+  refined_texts?: Partial<Record<"id" | "en", string>>;
   refined_text: string;
   type?: string;
   sub_type?: string;
@@ -36,7 +37,7 @@ export async function processBusinessDescription(
   rawText: string,
   businessName?: string,
   language?: string,
-  opts?: { purpose?: string; entity?: string; archetypeHint?: string }
+  opts?: { purpose?: string; entity?: string; archetypeHint?: string; mode?: "category" | "translate"; category?: string }
 ) {
   // Normalize locale to 2-char ISO code: "id-ID" → "id", "en-US" → "en"
   const lang = (language || "id").split(/[-_]/)[0].toLowerCase();
@@ -49,6 +50,8 @@ export async function processBusinessDescription(
       ...(opts?.purpose ? { purpose: opts.purpose } : {}),
       ...(opts?.entity ? { entity: opts.entity } : {}),
       ...(opts?.archetypeHint ? { archetype_hint: opts.archetypeHint } : {}),
+      ...(opts?.mode ? { mode: opts.mode } : {}),
+      ...(opts?.category ? { category: opts.category } : {}),
     }),
   });
 }
