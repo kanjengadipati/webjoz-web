@@ -4,7 +4,7 @@ import { Flag, Award, Users, Rocket, Sparkles, Plus, Trash2 } from "lucide-react
 import { InlineText, DynamicIcon } from "../../templates/shared";
 import { InlineIcon } from "@/components/inline-edit";
 import { InlineAddTile } from "../inline-add";
-import type { AboutVariantProps } from "./classic";
+import AboutClassic, { type AboutVariantProps } from "./classic";
 import { aboutStrings } from "./about-strings";
 
 const defaultMilestones = [
@@ -18,6 +18,7 @@ const milestoneIcons = [Flag, Rocket, Award, Users, Sparkles];
 
 export default function AboutMilestoneShowcase({
   about: a,
+  design_token,
   onUpdateField,
   isEditorMode,
   isSelected,
@@ -30,7 +31,12 @@ export default function AboutMilestoneShowcase({
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
   // Never show invented milestones on the public site; defaults are an editor-only placeholder.
   const milestones = a.milestones && a.milestones.length > 0 ? a.milestones : isEditorMode ? defaultMilestones : [];
-  if (milestones.length === 0) return null;
+  // Timeline kosong di situs publik: judul & paragraf asli tetap tampil (layout classic).
+  // Hanya bila keduanya juga kosong, section disembunyikan.
+  if (milestones.length === 0) {
+    if (!a.title?.trim() && !a.body?.trim()) return null;
+    return <AboutClassic about={a} design_token={design_token} language={language} />;
+  }
 
   return (
     <section
