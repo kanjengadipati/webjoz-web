@@ -31,6 +31,7 @@ export function buildWizardSnapshot(args: {
       description: chat.description,
       descriptionSource: chat.descriptionSource,
       descriptionVariants: chat.descriptionVariantsRef.current,
+      categoryCache: Object.fromEntries(chat.categoryCacheRef.current),
       whatsapp: chat.whatsapp,
       email: chat.email,
       serviceArea: chat.serviceArea,

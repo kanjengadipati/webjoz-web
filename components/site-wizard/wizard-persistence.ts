@@ -16,6 +16,8 @@ export interface WizardResumeChat {
   description: string;
   descriptionSource?: "user" | "ai" | "none";
   descriptionVariants?: Partial<Record<"id" | "en", string>>;
+  /** Cache deskripsi AI per kunci (nama, kategori, entity) agar resume tak mengulang AI. */
+  categoryCache?: Record<string, Partial<Record<"id" | "en", string>>>;
   whatsapp: string;
   /** Opsional: snapshot lama belum punya field ini. */
   email?: string;
@@ -121,6 +123,26 @@ function sanitizeMessages(messages: Message[]): Message[] {
     : [];
 }
 
+function sanitizeDescriptionVariants(value: unknown): Partial<Record<"id" | "en", string>> | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const out: Partial<Record<"id" | "en", string>> = {};
+  for (const lang of ["id", "en"] as const) {
+    const text = (value as Record<string, unknown>)[lang];
+    if (typeof text === "string" && text.trim()) out[lang] = text;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+function sanitizeCategoryCache(value: unknown): Record<string, Partial<Record<"id" | "en", string>>> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const out: Record<string, Partial<Record<"id" | "en", string>>> = {};
+  for (const [key, variants] of Object.entries(value as Record<string, unknown>).slice(0, 50)) {
+    const clean = sanitizeDescriptionVariants(variants);
+    if (clean?.id && clean?.en) out[key] = clean;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 export function loadWizardSnapshot(): WizardResumeSnapshot | null {
   try {
     const raw = window.localStorage.getItem(WIZARD_RESUME_KEY);
@@ -149,6 +171,8 @@ export function loadWizardSnapshot(): WizardResumeSnapshot | null {
       chat: {
         ...parsed.chat,
         messages: sanitizeMessages(parsed.chat.messages),
+        descriptionVariants: sanitizeDescriptionVariants(parsed.chat.descriptionVariants),
+        categoryCache: sanitizeCategoryCache(parsed.chat.categoryCache),
         chatStage,
         sitePurpose: VALID_PURPOSES.includes(parsed.chat.sitePurpose as SitePurpose)
           ? (parsed.chat.sitePurpose as SitePurpose)
