@@ -590,6 +590,8 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   const descriptionRequestRef = useRef(0);
   // Versi deskripsi per bahasa, supaya ganti ID/EN tidak perlu memanggil AI lagi.
   const descriptionVariantsRef = useRef<DescriptionVariants>({});
+  // Hasil AI per (nama, jenis usaha, pemilik): bolak-balik kategori tidak memanggil AI lagi.
+  const categoryCacheRef = useRef(new Map<string, DescriptionVariants>());
   // Chip jenis usaha sudah pernah dipilih → klik ulang pilihan yang sama diabaikan.
   const kindChosenRef = useRef(false);
   // Landing entry point (?for=store|portfolio|...): purpose (and kind) are already decided,
@@ -930,6 +932,18 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     const runId = runIdRef.current;
     let next = "";
 
+    const cacheKey = JSON.stringify([currentName, label, entityRef.current || ""]);
+    const cached = categoryCacheRef.current.get(cacheKey);
+    const cachedText = cached?.[siteLanguageRef.current || (opts.lang === "en" ? "en" : "id")];
+    if (cached && cachedText) {
+      descriptionVariantsRef.current = cached;
+      descriptionRef.current = cachedText;
+      setDescription(cachedText);
+      setDescriptionSource("ai");
+      setIsAnalyzingDescription(false); // request lama (bila ada) sudah dibatalkan oleh requestId
+      return true;
+    }
+
     setIsAnalyzingDescription(true);
     try {
       const aiRes = await processBusinessDescription(`${currentName} (${label})`, currentName, opts.lang, {
@@ -940,6 +954,10 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
         category: label,
       });
       const variants = aiRes?.data?.refined_texts;
+      // Simpan meski balasan ini sudah basi; template cadangan tidak pernah disimpan.
+      if (variants?.id && variants?.en && !isMetaText(variants.id) && !isMetaText(variants.en)) {
+        categoryCacheRef.current.set(cacheKey, variants);
+      }
       const lang = siteLanguageRef.current || (opts.lang === "en" ? "en" : "id");
       const refined = (variants?.[lang] || aiRes?.data?.refined_text)?.trim();
       if (refined && !isMetaText(refined) && runId === runIdRef.current && requestId === descriptionRequestRef.current) {
