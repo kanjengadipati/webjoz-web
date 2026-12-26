@@ -2518,6 +2518,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     confirmCategory,
     describeFromCategory,
     descriptionVariantsRef,
+    categoryCacheRef,
     selectionLockRef,
     showManualPicker,
     showInferenceConfirmCard,
