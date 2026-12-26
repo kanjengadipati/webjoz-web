@@ -19,8 +19,7 @@ export default function CenteredLogo({
       }}
     >
       <div className="flex items-center justify-between sm:justify-center w-full">
-        <div className="flex flex-col items-start sm:items-center min-w-0">
-        <span className="flex items-center gap-2 text-lg font-bold text-[var(--dt-text)] tracking-wide">
+        <div className="flex items-center gap-2.5 min-w-0">
           <LogoImage
             url={header?.logo_url}
             icon={header?.icon}
@@ -34,35 +33,38 @@ export default function CenteredLogo({
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
             lightOnHero={design_token?.theme_mode === "dark"}
           />
-          <InlineText
-            section="header"
-            fieldKey="brand_name"
-            value={header?.brand_name || (language === "en" ? "Our Brand" : "Brand Kami")}
-            onUpdateField={onUpdateField}
-            isEditorMode={isEditorMode && editorChrome !== false}
-            isSelected={isSelected}
-            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            onEditingStateChange={onEditingStateChange}
-            as="span"
-            className="truncate text-[var(--dt-text)]"
-          />
-        </span>
-        {(header?.tagline || isEditorMode) && (
-          <p className="text-[11px] text-[var(--dt-text-muted)] text-center mt-0.5">
-            <InlineText
-              section="header"
-              fieldKey="tagline"
-              value={header.tagline}
-              placeholder={language === "en" ? "+ Add tagline" : "+ Tambah tagline"}
-              onUpdateField={onUpdateField}
-              isEditorMode={isEditorMode}
-              isSelected={isSelected}
-              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-              onEditingStateChange={onEditingStateChange}
-              as="span"
-            />
-          </p>
-        )}
+          <div className="flex flex-col items-start min-w-0">
+            <span className="text-lg font-bold text-[var(--dt-text)] tracking-wide leading-tight truncate max-w-full">
+              <InlineText
+                section="header"
+                fieldKey="brand_name"
+                value={header?.brand_name || (language === "en" ? "Our Brand" : "Brand Kami")}
+                onUpdateField={onUpdateField}
+                isEditorMode={isEditorMode && editorChrome !== false}
+                isSelected={isSelected}
+                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                onEditingStateChange={onEditingStateChange}
+                as="span"
+                className="truncate text-[var(--dt-text)]"
+              />
+            </span>
+            {(header?.tagline || isEditorMode) && (
+              <p className="text-[11px] text-[var(--dt-text-muted)] leading-tight mt-0.5">
+                <InlineText
+                  section="header"
+                  fieldKey="tagline"
+                  value={header.tagline}
+                  placeholder={language === "en" ? "+ Add tagline" : "+ Tambah tagline"}
+                  onUpdateField={onUpdateField}
+                  isEditorMode={isEditorMode}
+                  isSelected={isSelected}
+                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                  onEditingStateChange={onEditingStateChange}
+                  as="span"
+                />
+              </p>
+            )}
+          </div>
         </div>
         {!header?.nav_cta_hidden && (
           <HeaderAction
