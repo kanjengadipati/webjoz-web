@@ -17,7 +17,7 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
-import { Badge } from "webjoz-ui";
+import { Badge, Button } from "webjoz-ui";
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
 import { AudioProcessingCard } from "../audio-processing-card";
 import { MOOD_OPTIONS } from "../constants";
@@ -956,14 +956,14 @@ export function WizardMessageList({
                           <div className="flex items-center justify-between gap-3 pt-1">
                             <p className="text-[10px] text-slate-500 px-0.5">{t("dashboard.wizard.chooseMoodHint", "Pilih karakter visual yang cocok untuk brand Anda")}</p>
                             {chat.mood && (
-                              <button
+                              <Button
                                 type="button"
                                 onClick={() => chat.continueToBrandLogo()}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white text-zinc-950 hover:bg-zinc-200 transition-colors cursor-pointer shrink-0 shadow-sm"
+                                className="py-2.5 px-5 h-auto rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-lg bg-white text-zinc-950 hover:bg-zinc-100 active:scale-95 cursor-pointer shrink-0"
                               >
                                 <span>{t("dashboard.wizard.btnContinue", uiLang === "en" ? "Continue" : "Lanjutkan")}</span>
-                                <span>→</span>
-                              </button>
+                                <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                              </Button>
                             )}
                           </div>
                         )}
