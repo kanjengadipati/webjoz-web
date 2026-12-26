@@ -1,10 +1,11 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React from "react";
 import { NavMenu, LogoImage, InlineText } from "../../templates/shared";
 import { Globe } from "lucide-react";
 import type { HeaderVariantProps } from "./types";
 import HeaderAction from "./header-action";
 import { DARK_HEROES } from "./hero-tone";
+import { useScrolled } from "./use-scrolled";
 
 const SPLIT_HEROES = new Set(["split", "split-editorial"]);
 
@@ -19,50 +20,9 @@ export default function TransparentOverlay({
   design_token,
   onUpdateField, isEditorMode, editorChrome, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
 }: HeaderVariantProps) {
-  const [scrolled, setScrolled] = useState(false);
-  const sentinelRef = useRef<HTMLDivElement>(null);
+  const { ref, scrolled } = useScrolled<HTMLDivElement>(40, 40);
 
-  useEffect(() => {
-    const checkScroll = () => {
-      if (typeof window !== "undefined") {
-        setScrolled(window.scrollY > 40);
-      }
-    };
-    checkScroll();
-    window.addEventListener("scroll", checkScroll, { passive: true });
-
-    let io: IntersectionObserver | null = null;
-    const el = sentinelRef.current;
-    if (el && typeof IntersectionObserver !== "undefined") {
-      io = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting && entry.boundingClientRect.top < 0) {
-            setScrolled(true);
-          } else if (entry.isIntersecting) {
-            setScrolled(window.scrollY > 40);
-          }
-        },
-        { threshold: 0 }
-      );
-      io.observe(el);
-    }
-
-    const editorScroll = document.getElementById("preview-scroll-container");
-    const onEditorScroll = () => {
-      if (editorScroll) setScrolled(editorScroll.scrollTop > 40);
-    };
-    if (editorScroll) {
-      editorScroll.addEventListener("scroll", onEditorScroll, { passive: true });
-    }
-
-    return () => {
-      window.removeEventListener("scroll", checkScroll);
-      editorScroll?.removeEventListener("scroll", onEditorScroll);
-      io?.disconnect();
-    };
-  }, []);
-
-  const top = !scrolled;
+  const top = scrolled;
   // Hero gelap (foto full-bleed / carousel / tema dark) => teks putih di atas hero.
   // Hero terang => teks tetap gelap agar terbaca, tanpa scrim & tanpa invert logo.
   const heroVariant = (design_token?.layout?.section_variants?.hero as string | undefined) || design_token?.layout?.hero_style || "centered";
@@ -108,12 +68,9 @@ export default function TransparentOverlay({
 
   return (
     <>
-      {/* sentinel: 1px, 80px di bawah posisi awal header */}
-      <div aria-hidden className="relative h-0 w-full pointer-events-none">
-        <div ref={sentinelRef} className="absolute left-0 top-20 h-px w-px" />
-      </div>
       {/* Outer: sticky header with negative margin to overlay hero */}
       <div
+        ref={ref}
         className="sticky top-0 z-50 pointer-events-none w-full"
         style={{ height: H, marginBottom: -H }}
       >

@@ -675,7 +675,10 @@ export const PreviewSectionWrapper: React.FC<{
           if (target.closest('nav, [data-nav-menu="true"]')) return;
           onSelectSection?.(section);
         }}
-        className={`group/section relative transition-all duration-150 scroll-mt-20 ${isSource ? "opacity-60" : ""} ${
+        className={`group/section ${
+          // Wrapper setinggi header, sticky harus dipasang di sini, bukan hanya di header.
+          section !== "header" ? "relative" : currentVariant === "split-utility" ? "sticky top-0 md:-top-10" : "sticky top-0"
+        } transition-all duration-150 scroll-mt-20 ${isSource ? "opacity-60" : ""} ${
           isHidden ? "[&>*:not([data-section-ui])]:opacity-40 [&>*:not([data-section-ui])]:grayscale [&>*:not([data-section-ui])]:pointer-events-none" : ""
         } ${
           isGalleryOpen ? "z-[80]" : section === "header" ? (isSelected ? "z-40" : "z-30") : (isSelected ? "z-20" : "z-10")
@@ -695,9 +698,12 @@ export const PreviewSectionWrapper: React.FC<{
             section === "hero" && hasHeaderOverlay
               ? "top-24 left-2.5"
               : section === "header"
-              ? currentVariant === "centered-logo"
-                ? "top-2 left-2.5"
-                : "top-2 left-1/2 -translate-x-1/2"
+              ? currentVariant === "split-utility"
+                // di bawah top bar, supaya tidak ikut tergulung saat menempel
+                ? "top-12 left-1/2 -translate-x-1/2"
+                : currentVariant === "centered-logo"
+                  ? "top-2 left-2.5"
+                  : "top-2 left-1/2 -translate-x-1/2"
               : "top-2 left-2.5"
           } ${isGalleryOpen ? "z-[90]" : "z-[70]"} transition-all duration-150 ${
             isGalleryOpen ? "opacity-100 pointer-events-auto" : `opacity-0 pointer-events-none group-hover/section:opacity-100 group-hover/section:pointer-events-auto has-[:focus-visible]:opacity-100 has-[:focus-visible]:pointer-events-auto${isSelected ? " pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto" : ""}`

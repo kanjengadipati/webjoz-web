@@ -6,22 +6,31 @@ import { useEffect, useRef, useState } from "react";
  *
  * Ambang nyala dan mati sengaja berbeda: header yang mengecil ikut mengubah
  * tinggi halaman, sehingga satu ambang saja bisa membuatnya berkedip bolak-balik.
+ * Preview wizard me-render header lewat portal ke dalam iframe, jadi
+ * dokumennya bukan `document` milik halaman induk.
  */
 export function useScrolled<T extends HTMLElement>(on = 64, off = 16) {
   const ref = useRef<T>(null);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // Preview wizard me-render header lewat portal ke dalam iframe, jadi
+    // dokumennya bukan `document` milik halaman induk.
+    const doc = el.ownerDocument;
+    const pageTop = () => doc.defaultView?.scrollY ?? 0;
     const update = (top: number) => setScrolled((prev) => (prev ? top > off : top > on));
     const onScroll = (e: Event) => {
-      const target = e.target;
-      if (target === document) update(window.scrollY);
-      else if (target instanceof HTMLElement && ref.current && target.contains(ref.current)) update(target.scrollTop);
+      // nodeType, bukan instanceof: node dari iframe berasal dari realm lain
+      const target = e.target as Node;
+      if (target === doc) update(pageTop());
+      else if (target.nodeType === 1 && target.contains(el)) update((target as Element).scrollTop);
     };
-    update(window.scrollY);
+    update(pageTop());
     // capture: event scroll dari container tidak bubble
-    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
-    return () => document.removeEventListener("scroll", onScroll, { capture: true });
+    doc.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => doc.removeEventListener("scroll", onScroll, { capture: true });
   }, [on, off]);
 
   return { ref, scrolled };
