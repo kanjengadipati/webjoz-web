@@ -216,6 +216,19 @@ export default function PaymentSuccessPage() {
           </p>
         </div>
 
+        {error && (
+          <div className="flex justify-center">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => window.location.reload()}
+              className="gap-2 rounded-xl"
+            >
+              {locale === "en" ? "Refresh Status" : "Cek Status Lagi"}
+            </Button>
+          </div>
+        )}
+
         {tx && settled && (
           <div className="bg-muted/40 border border-border rounded-2xl p-5 space-y-3 text-left">
             <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
