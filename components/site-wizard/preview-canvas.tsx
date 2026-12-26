@@ -27,6 +27,37 @@ interface PreviewCanvasProps {
   onEditingStateChange?: (isEditing: boolean) => void;
 }
 
+const MOOD_PREVIEW_TOKENS: Record<string, Record<string, any>> = {
+  "clean-modern": {
+    theme_mode: "light",
+    palette: { primary: "#2563EB", accent: "#0EA5E9", background: "#F8FAFC", surface: "#FFFFFF", text: "#0F172A", muted: "#64748B" },
+  },
+  "warm-earthy": {
+    theme_mode: "dark",
+    palette: { primary: "#4F8A6B", accent: "#A3B18A", background: "#141D18", surface: "#1E2A23", text: "#ECF2EE", muted: "#9DB2A4" },
+  },
+  "bold-vibrant": {
+    theme_mode: "dark",
+    palette: { primary: "#F97316", accent: "#FB923C", background: "#1A1210", surface: "#261A16", text: "#FFF7ED", muted: "#FDBA74" },
+  },
+  "dark-premium": {
+    theme_mode: "dark",
+    palette: { primary: "#D4AF37", accent: "#F3E5AB", background: "#0B0B0D", surface: "#151518", text: "#FAFAFA", muted: "#A1A1AA" },
+  },
+  "bold-dark": {
+    theme_mode: "dark",
+    palette: { primary: "#EF4444", accent: "#F87171", background: "#0E0E10", surface: "#1A1A1E", text: "#F8FAFC", muted: "#A1A1AA" },
+  },
+  retro: {
+    theme_mode: "light",
+    palette: { primary: "#9A3412", accent: "#C2410C", background: "#F5EFE6", surface: "#EAE0D0", text: "#2C221A", muted: "#6E5A47" },
+  },
+  futuristic: {
+    theme_mode: "dark",
+    palette: { primary: "#06B6D4", accent: "#38BDF8", background: "#060D1A", surface: "#0E1A2E", text: "#E0F2FE", muted: "#7DD3FC" },
+  },
+};
+
 export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onRegenRequest, onEditingStateChange }: PreviewCanvasProps) {
   const { t, locale } = useI18n();
   const { pushToast } = useToast();
@@ -87,6 +118,8 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
   // Prioritaskan refined_text AI sebagai tagline wireframe; fallback ke deskripsi user
   const wireframeDescription = chat.refinedText || chat.description;
 
+  const effectiveWireframeToken = streamedDesignToken ?? (chat.mood ? MOOD_PREVIEW_TOKENS[chat.mood] ?? null : null);
+
   if (!hasLiveData && !hasPreviewData) {
     return (
       <Wireframe
@@ -95,9 +128,10 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
         businessSubType={chat.businessSubType}
         description={wireframeDescription}
         chatStage={chat.chatStage}
-        designToken={streamedDesignToken ?? null}
+        designToken={effectiveWireframeToken}
         language={siteLang}
         logoUrl={chat.brandLogoUrl}
+        archetype={chat.archetype}
       />
     );
   }

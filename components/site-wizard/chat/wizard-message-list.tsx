@@ -953,7 +953,19 @@ export function WizardMessageList({
                           })}
                         </div>
                         {!isLocked && (
-                          <p className="text-[10px] text-slate-500 px-0.5">{t("dashboard.wizard.chooseMoodHint", "Pilih karakter visual yang cocok untuk brand Anda")}</p>
+                          <div className="flex items-center justify-between gap-3 pt-1">
+                            <p className="text-[10px] text-slate-500 px-0.5">{t("dashboard.wizard.chooseMoodHint", "Pilih karakter visual yang cocok untuk brand Anda")}</p>
+                            {chat.mood && (
+                              <button
+                                type="button"
+                                onClick={() => chat.continueToBrandLogo()}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white text-zinc-950 hover:bg-zinc-200 transition-colors cursor-pointer shrink-0 shadow-sm"
+                              >
+                                <span>{t("dashboard.wizard.btnContinue", uiLang === "en" ? "Continue" : "Lanjutkan")}</span>
+                                <span>→</span>
+                              </button>
+                            )}
+                          </div>
                         )}
                       </div>
                     );

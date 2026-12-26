@@ -1125,14 +1125,11 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
 
   const handleSelectMood = (
     selectedMood: string,
-    onGenerate: (name: string, type: string, overrides: any) => void
+    _onGenerate: (name: string, type: string, overrides: any) => void
   ) => {
-    if (moodSelectLockRef.current) return;
-    moodSelectLockRef.current = true;
     setMood(selectedMood);
+    if (moodRef) moodRef.current = selectedMood;
     setInputValue("");
-
-    continueToBrandLogo();
   };
 
   /** Lanjut ke upload logo (atau generate bila dipanggil dari resume). */
@@ -2223,6 +2220,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     setDescription(snap.description ?? "");
     setDescriptionSource(snap.descriptionSource ?? (snap.description ? "user" : "none")); // snapshot lama: anggap tulisan user
     descriptionVariantsRef.current = snap.descriptionVariants ?? {};
+    categoryCacheRef.current = new Map(Object.entries(snap.categoryCache ?? {}));
     setWhatsapp(snap.whatsapp ?? "");
     setEmail(snap.email ?? "");
     setServiceArea(snap.serviceArea ?? "");
@@ -2527,6 +2525,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     handleSelectLanguage,
     handleSelectSiteLanguageInline,
     handleSelectMood,
+    continueToBrandLogo,
     handleConfirmInference,
     handleConfirmName,
     editMessage,
