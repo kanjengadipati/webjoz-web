@@ -231,18 +231,6 @@ export function WizardPreviewPane({
             onEditingStateChange={setIsInlineEditing}
           />
 
-          {/* Mobile-only floating close button for full page preview */}
-          {fullPagePreviewOpen && device.isMobile && (
-            <button
-              type="button"
-              onClick={() => setFullPagePreviewOpen(false)}
-              className="md:hidden absolute top-3 right-3 z-50 flex items-center justify-center w-10 h-10 rounded-full bg-black/60 text-white backdrop-blur-sm border border-white/20 shadow-lg active:scale-95 transition-all cursor-pointer"
-              aria-label={t("dashboard.wizard.btnExitFullPagePreview", "Tutup Preview Penuh")}
-            >
-              <Minimize2 size={16} />
-            </button>
-          )}
-
           {preview.previewState === "loading" && !device.isMobile && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/10">
               <LoadingModal loadingStep={preview.loadingStep} progressPercent={preview.smoothProgress} businessType={chat.businessType} businessName={chat.businessName} charCount={writtenCharCount} sectionSnippet={sectionSnippet} stepElapsed={preview.stepElapsed} streamDone={preview.streamDone} steps={loadingPlan.steps} />

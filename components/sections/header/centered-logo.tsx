@@ -12,13 +12,13 @@ export default function CenteredLogo({
 }: HeaderVariantProps) {
   return (
     <header
-      className="sticky top-0 z-50 backdrop-blur-md px-4 sm:px-6 py-3 flex flex-col items-center gap-2 relative"
+      className="sticky top-0 z-50 backdrop-blur-md px-4 sm:px-6 py-3 flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-3 sm:gap-2 relative"
       style={{
         background: "color-mix(in srgb, var(--dt-bg) 85%, transparent)",
         borderBottom: "1px solid var(--dt-border)",
       }}
     >
-      <div className="flex items-center justify-between sm:justify-center w-full">
+      <div className="flex items-center justify-start sm:justify-center flex-1 sm:flex-none sm:w-full min-w-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <LogoImage
             url={header?.logo_url}
@@ -49,7 +49,7 @@ export default function CenteredLogo({
               />
             </span>
             {(header?.tagline || isEditorMode) && (
-              <p className="text-[11px] text-[var(--dt-text-muted)] leading-tight mt-0.5">
+              <p className="text-[11px] text-[var(--dt-text-muted)] leading-tight mt-0.5 line-clamp-1">
                 <InlineText
                   section="header"
                   fieldKey="tagline"
@@ -66,23 +66,8 @@ export default function CenteredLogo({
             )}
           </div>
         </div>
-        {!header?.nav_cta_hidden && (
-          <HeaderAction
-            header={header}
-            design_token={design_token}
-            language={language}
-            onUpdateField={onUpdateField}
-            isEditorMode={isEditorMode}
-            editorChrome={editorChrome}
-            isSelected={isSelected}
-            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            onEditingStateChange={onEditingStateChange}
-            className="shrink-0 px-2.5 py-1.5 bg-[var(--dt-primary)] rounded-[var(--dt-radius)] text-xs font-semibold hover:opacity-85 transition-all shadow-sm inline-flex items-center justify-center sm:hidden max-w-[125px] truncate"
-            style={{ color: "var(--dt-primary-foreground)" }}
-          />
-        )}
       </div>
-      <div className="flex items-center justify-between sm:justify-center w-full gap-6">
+      <div className="flex items-center justify-end sm:justify-center shrink-0 sm:w-full gap-3 sm:gap-6">
         <NavMenu
           sectionOrder={sectionOrder}
           hiddenSections={hiddenSections}
