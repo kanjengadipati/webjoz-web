@@ -21,7 +21,7 @@ export interface IndustryCustomList {
   page: number;
 }
 
-export const ADMIN_INDUSTRY_CUSTOM_PATH = "/admin/industry-custom";
+export const ADMIN_INDUSTRY_CUSTOM_PATH = "/ai/admin/industry-custom";
 
 export function fetchIndustryCustom(
   token: string,
