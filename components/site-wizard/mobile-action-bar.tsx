@@ -40,7 +40,8 @@ export function MobileActionBar({
   showEditPublishHint = false,
   isInlineEditing = false,
 }: MobileActionBarProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const isEN = locale === "en";
 
   // Show "Tema" edu tooltip only on first visit
   const [showTemaHint, setShowTemaHint] = useState(false);
@@ -68,8 +69,20 @@ export function MobileActionBar({
     return null;
   }
 
-  const temaLabel = t("dashboard.wizard.theme.openPanel", "Branding");
+  const temaLabel = t("dashboard.wizard.theme.openPanelShort", isEN ? "Colors & Font" : "Warna & Font");
   const editLabel = t("dashboard.wizard.btnEditPublish", "Edit & Publish");
+
+  const activePalette = preview.previewData?.design_token?.palette ?? preview.streamedDesignToken?.palette;
+  const dotPrimary = activePalette?.primary ?? "#1e4d3b";
+  const dotAccent = activePalette?.accent ?? "#ea8a3c";
+  const dotBg = activePalette?.background ?? "#e7dfcf";
+  const PaletteDotsIcon: React.FC<{ className?: string }> = () => (
+    <span className="flex items-center -space-x-1.5" aria-hidden="true">
+      <span className="h-3.5 w-3.5 rounded-full border border-[#1c1c1e]" style={{ background: dotPrimary }} />
+      <span className="h-3.5 w-3.5 rounded-full border border-[#1c1c1e]" style={{ background: dotAccent }} />
+      <span className="h-3.5 w-3.5 rounded-full border border-[#1c1c1e]" style={{ background: dotBg }} />
+    </span>
+  );
 
   // Hint tooltips above center and right items
   const editPublishHintNode = showEditPublishHint ? (
@@ -112,7 +125,7 @@ export function MobileActionBar({
     ? [
         {
           id: "tema",
-          icon: Palette,
+          icon: PaletteDotsIcon,
           label: temaLabel,
           onClick: () => {
             setShowTemaHint(false);
