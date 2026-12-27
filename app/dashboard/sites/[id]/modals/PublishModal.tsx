@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Rocket, Globe, Loader2, ExternalLink } from "lucide-react";
+import { Rocket, Globe, Loader2, ExternalLink, ChevronRight } from "lucide-react";
 import { Button, Dialog } from "webjoz-ui";
 import { useI18n } from "@/lib/i18n/context";
 import { request } from "@/lib/api/client";
@@ -298,10 +298,11 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
                 {t("dashboard.sites.customDomainDescPre")}{" "}
                 <Link
                   href="/dashboard/domains"
-                  className="text-foreground font-semibold hover:underline underline-offset-2 transition-colors"
+                  className="inline-flex items-center gap-0.5 text-foreground font-semibold hover:underline underline-offset-2 transition-colors"
                   onClick={onCancel}
                 >
-                  {t("dashboard.sites.customDomainLink")} →
+                  {t("dashboard.sites.customDomainLink")}
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
               </p>
             </div>
