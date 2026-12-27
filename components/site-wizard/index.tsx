@@ -793,24 +793,29 @@ export function SiteWizard({
 
   // One-time edu tooltips untuk action buttons + rekomendasi hint
   // — muncul sekali saat result pertama kali tampil
+  // Menunggu kartu "Website Anda Telah Siap!" tampil lalu tertutup, supaya tidak bertumpuk.
+  const successShownRef = React.useRef(false);
   React.useEffect(() => {
     if (preview.previewState !== "result") return;
-    if (actionHintsShownRef.current) return;
+    if (successModalOpen) {
+      successShownRef.current = true;
+      return;
+    }
+    if (!successShownRef.current || actionHintsShownRef.current) return;
     actionHintsShownRef.current = true;
     try {
       if (!localStorage.getItem("wiz_action_hints_seen")) {
-        // Tunggu sampai success toast selesai (~6 detik) baru tampilkan hint
         setTimeout(() => {
           setShowEditPublishHint(true);
           setTimeout(() => {
             setShowEditPublishHint(false);
             try { localStorage.setItem("wiz_action_hints_seen", "1"); } catch { /* noop */ }
           }, 10000);
-        }, 6500);
+        }, 500);
       }
     } catch { /* localStorage unavailable */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preview.previewState]);
+  }, [preview.previewState, successModalOpen]);
 
   // Rekomendasi hint — effect terpisah supaya tidak bergantung timing templatePool.
   // Di mobile, tunggu sampai user benar-benar di layar preview (mobileScreen === "preview")
@@ -1072,7 +1077,7 @@ export function SiteWizard({
         setThemeSheetOpen={setThemeSheetOpen}
         desktopBrandPanelOpen={desktopBrandPanelOpen}
         setDesktopBrandPanelOpen={setDesktopBrandPanelOpen}
-        showEditPublishHint={showEditPublishHint}
+        showEditPublishHint={showEditPublishHint && !successModalOpen}
         setShowEditPublishHint={setShowEditPublishHint}
         isIndonesian={isIndonesian}
         setShowRekomendasiHint={setShowRekomendasiHint}
@@ -1100,7 +1105,7 @@ export function SiteWizard({
         recommendedMoods={recommendedMoods}
         themeSheetOpen={themeSheetOpen}
         setThemeSheetOpen={setThemeSheetOpen}
-        showEditPublishHint={showEditPublishHint}
+        showEditPublishHint={showEditPublishHint && !successModalOpen}
         setShowEditPublishHint={setShowEditPublishHint}
         isInlineEditing={isInlineEditing}
         sheetOpen={sheetOpen}

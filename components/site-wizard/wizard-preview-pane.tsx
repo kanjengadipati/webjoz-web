@@ -295,8 +295,8 @@ export function WizardPreviewPane({
             onDismiss={() => setSuccessModalOpen(false)}
             onGoToEditor={() => { setSuccessModalOpen(false); handleGoToEditor(); }}
             containerRef={previewContainerRef}
-            // MobileActionBar is ~88px tall on mobile; on desktop the bar is absent
-            bottomOffset={device.isMobile ? 88 : 0}
+            // Di atas MobileActionBar (mobile) atau deretan tombol kanan bawah (desktop)
+            bottomOffset={device.isMobile ? 88 : 64}
           />
         </div>
       </div>
