@@ -12,7 +12,6 @@ import {
   WIZARD_CUSTOM_FONT_KEY,
   LEGACY_TYPOGRAPHY_KEY,
 } from "../lib/wizard-font-storage.ts";
-import { FEATURE_FLAGS } from "../lib/feature-flags.ts";
 
 test("getFontMime returns correct MIME type for font extensions", () => {
   assert.equal(getFontMime("custom-font.woff2"), "font/woff2");

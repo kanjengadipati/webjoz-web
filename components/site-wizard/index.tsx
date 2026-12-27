@@ -44,7 +44,6 @@ import {
   restoreCustomFontUrls,
   dataUrlToBlob,
 } from "@/lib/wizard-font-storage";
-import { FEATURE_FLAGS } from "@/lib/feature-flags";
 import { BrandPanel, BrandSheet } from "./brand-panel";
 import { getRecommendedMoods, sortMoodsByRecommendation } from "./mood-recommendations";
 import { getPresets } from "@/lib/theme-presets";
@@ -846,13 +845,13 @@ export function SiteWizard({
       {/* ══ LEFT SIDEBAR: Chat Panel ══════════════════════════════════════════ */}
       <div
         className={`absolute inset-0 z-20 flex h-full w-full shrink-0 flex-col overflow-hidden border-r border-border bg-sidebar shadow-xl transition-transform duration-300 ease-out md:relative md:inset-auto md:z-10 md:w-[410px] lg:w-[430px] md:translate-x-0 ${
-          FEATURE_FLAGS.THEME_PANEL && preview.previewState === "result" && !desktopBrandPanelOpen ? "md:hidden" : ""
+          preview.previewState === "result" && !desktopBrandPanelOpen ? "md:hidden" : ""
         } ${device.isMobile
           ? device.mobileScreen === "chat" ? "translate-x-0" : "-translate-x-full"
           : device.mobilePreviewOpen ? "-translate-x-full" : "translate-x-0"
           }`}
       >
-        {FEATURE_FLAGS.THEME_PANEL && preview.previewState === "result" ? (
+        {preview.previewState === "result" ? (
           <BrandPanel
             mood={chat.moodRef.current || chat.mood || "clean-modern"}
             theme={themeDraft}
@@ -904,18 +903,8 @@ export function SiteWizard({
                   </div>
                 </div>
 
-                {/* Right: Mobile preview link + Help */}
+                {/* Right: Help */}
                 <div className="flex items-center gap-2 shrink-0">
-                  {device.isMobile && preview.previewState === "result" && (
-                    <button
-                      type="button"
-                      onClick={() => device.setMobileScreen("preview")}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-200 text-[10px] font-bold transition-all active:scale-95 cursor-pointer"
-                    >
-                      Preview &rarr;
-                    </button>
-                  )}
-
                   {/* Help Button */}
                   <Link
                     href="/help"

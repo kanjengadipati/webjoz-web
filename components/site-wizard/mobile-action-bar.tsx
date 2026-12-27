@@ -11,7 +11,7 @@ interface MobileActionBarProps {
   preview: ReturnType<typeof useWizardPreview>;
   device: ReturnType<typeof useWizardDevice>;
   onGoToEditor: () => void;
-  onOpenTheme?: () => void;
+  onOpenTheme: () => void;
   showEditPublishHint?: boolean;
   isInlineEditing?: boolean;
 }
@@ -45,10 +45,7 @@ export function MobileActionBar({
 
   // Show "Tema" edu tooltip only on first visit
   const [showTemaHint, setShowTemaHint] = useState(false);
-  const hasThemePanel = Boolean(onOpenTheme);
   useEffect(() => {
-    // Tooltip "Branding" hanya relevan bila tombolnya ada (feature flag THEME_PANEL aktif).
-    if (!hasThemePanel) return;
     if (!device.isMobile || device.mobileScreen !== "preview" || preview.previewState !== "result") return;
     try {
       if (!localStorage.getItem("wiz_tema_hint_seen")) {
@@ -63,7 +60,7 @@ export function MobileActionBar({
         return () => clearTimeout(timer);
       }
     } catch { /* localStorage unavailable */ }
-  }, [hasThemePanel, device.isMobile, device.mobileScreen, preview.previewState]);
+  }, [device.isMobile, device.mobileScreen, preview.previewState]);
 
   if (!device.isMobile || device.mobileScreen !== "preview" || preview.previewState !== "result") {
     return null;
@@ -119,24 +116,22 @@ export function MobileActionBar({
     </button>
   );
 
-  // Item samping: hanya "Branding" (bila panel tema aktif). BottomNavBar menjaga pill
-  // "Edit & Publish" tetap di tengah untuk 0 atau 1 item (spacer otomatis).
-  const sideItems: BottomNavItem[] = onOpenTheme
-    ? [
-        {
-          id: "tema",
-          icon: PaletteDotsIcon,
-          label: temaLabel,
-          active: true,
-          onClick: () => {
-            setShowTemaHint(false);
-            try { localStorage.setItem("wiz_tema_hint_seen", "1"); } catch { /* noop */ }
-            onOpenTheme();
-          },
-          tooltip: temaTooltipNode,
-        },
-      ]
-    : [];
+  // Item samping: hanya "Branding". BottomNavBar menjaga pill "Edit & Publish" tetap
+  // di tengah (spacer otomatis).
+  const sideItems: BottomNavItem[] = [
+    {
+      id: "tema",
+      icon: PaletteDotsIcon,
+      label: temaLabel,
+      active: true,
+      onClick: () => {
+        setShowTemaHint(false);
+        try { localStorage.setItem("wiz_tema_hint_seen", "1"); } catch { /* noop */ }
+        onOpenTheme();
+      },
+      tooltip: temaTooltipNode,
+    },
+  ];
 
   return (
     <div

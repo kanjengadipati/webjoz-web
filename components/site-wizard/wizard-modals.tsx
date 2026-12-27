@@ -3,7 +3,6 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
-import { FEATURE_FLAGS } from "@/lib/feature-flags";
 import { BrandSheet } from "./brand-panel";
 import { MobileActionBar } from "./mobile-action-bar";
 import { BusinessDetailsSheet } from "./business-details-sheet";
@@ -126,28 +125,26 @@ export function WizardModals({
           preview={preview}
           device={device}
           onGoToEditor={() => { setShowEditPublishHint(false); handleGoToEditor(); }}
-          onOpenTheme={FEATURE_FLAGS.THEME_PANEL ? () => setThemeSheetOpen(true) : undefined}
+          onOpenTheme={() => setThemeSheetOpen(true)}
           showEditPublishHint={showEditPublishHint}
           isInlineEditing={isInlineEditing}
         />
       )}
 
-      {FEATURE_FLAGS.THEME_PANEL && (
-        <BrandSheet
-          open={themeSheetOpen}
-          mood={chat.moodRef.current || chat.mood || "clean-modern"}
-          theme={themeDraft}
-          baseToken={baseThemeToken}
-          brandPalette={chat.brandLogoPalette}
-          brandThemeMode={chat.brandLogoThemeMode}
-          businessSubType={chat.inferenceResult?.industryLabel || chat.businessSubType || undefined}
-          onClose={() => setThemeSheetOpen(false)}
-          onLogoApplied={handleLogoApplied}
-          onBrandColorApplied={handleBrandColorApplied}
-          onSelectMood={handleThemeMoodSelect}
-          recommendedMoods={recommendedMoods}
-        />
-      )}
+      <BrandSheet
+        open={themeSheetOpen}
+        mood={chat.moodRef.current || chat.mood || "clean-modern"}
+        theme={themeDraft}
+        baseToken={baseThemeToken}
+        brandPalette={chat.brandLogoPalette}
+        brandThemeMode={chat.brandLogoThemeMode}
+        businessSubType={chat.inferenceResult?.industryLabel || chat.businessSubType || undefined}
+        onClose={() => setThemeSheetOpen(false)}
+        onLogoApplied={handleLogoApplied}
+        onBrandColorApplied={handleBrandColorApplied}
+        onSelectMood={handleThemeMoodSelect}
+        recommendedMoods={recommendedMoods}
+      />
 
       {/* Business details dialog — ditampilkan di semua ukuran layar via Dialog */}
       <BusinessDetailsSheet
