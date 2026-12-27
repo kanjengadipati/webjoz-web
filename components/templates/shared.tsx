@@ -3325,7 +3325,7 @@ function CatalogMenuFilterBar({
 
       {/* Category Pills */}
       {safeCategories.length > 1 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 justify-start sm:justify-center">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 justify-start sm:flex-wrap sm:justify-center">
           <button
             type="button"
             onClick={() => onSelectCategory("all")}
