@@ -78,9 +78,9 @@ export function MobileActionBar({
   const dotBg = activePalette?.background ?? "#e7dfcf";
   const PaletteDotsIcon: React.FC<{ className?: string }> = () => (
     <span className="flex items-center -space-x-1.5" aria-hidden="true">
-      <span className="h-3.5 w-3.5 rounded-full border border-[#1c1c1e]" style={{ background: dotPrimary }} />
-      <span className="h-3.5 w-3.5 rounded-full border border-[#1c1c1e]" style={{ background: dotAccent }} />
-      <span className="h-3.5 w-3.5 rounded-full border border-[#1c1c1e]" style={{ background: dotBg }} />
+      <span className="h-3.5 w-3.5 rounded-full ring-[1.5px] ring-[#1c1c1e]" style={{ background: dotPrimary }} />
+      <span className="h-3.5 w-3.5 rounded-full ring-[1.5px] ring-[#1c1c1e]" style={{ background: dotAccent }} />
+      <span className="h-3.5 w-3.5 rounded-full ring-[1.5px] ring-[#1c1c1e]" style={{ background: dotBg }} />
     </span>
   );
 
@@ -127,6 +127,7 @@ export function MobileActionBar({
           id: "tema",
           icon: PaletteDotsIcon,
           label: temaLabel,
+          active: true,
           onClick: () => {
             setShowTemaHint(false);
             try { localStorage.setItem("wiz_tema_hint_seen", "1"); } catch { /* noop */ }
