@@ -36,6 +36,8 @@ export interface WizardPreviewPaneProps {
   setFullPagePreviewOpen: React.Dispatch<React.SetStateAction<boolean>>;
   themeSheetOpen: boolean;
   setThemeSheetOpen: (open: boolean) => void;
+  desktopBrandPanelOpen?: boolean;
+  setDesktopBrandPanelOpen?: (open: boolean) => void;
   showEditPublishHint: boolean;
   setShowEditPublishHint: (val: boolean) => void;
   isIndonesian: boolean;
@@ -65,6 +67,8 @@ export function WizardPreviewPane({
   setFullPagePreviewOpen,
   themeSheetOpen,
   setThemeSheetOpen,
+  desktopBrandPanelOpen = false,
+  setDesktopBrandPanelOpen,
   showEditPublishHint,
   setShowEditPublishHint,
   isIndonesian,
@@ -97,7 +101,7 @@ export function WizardPreviewPane({
           }`}
       >
         <div className="h-12 flex items-center px-4 gap-3 shrink-0" style={{ background: "#111318", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-          {preview.previewState === "result" && !themeSheetOpen && onBack && (
+          {preview.previewState === "result" && !desktopBrandPanelOpen && onBack && (
             <button
               type="button"
               onClick={onBack}
@@ -260,7 +264,7 @@ export function WizardPreviewPane({
               {/* Toggle Brand Panel */}
               <button
                 type="button"
-                onClick={() => setThemeSheetOpen(!themeSheetOpen)}
+                onClick={() => setDesktopBrandPanelOpen?.(!desktopBrandPanelOpen)}
                 className="flex items-center gap-2.5 rounded-full bg-[#1a1d24]/95 backdrop-blur-md border border-white/15 px-4 py-3 text-sm font-bold text-white shadow-[0_14px_35px_rgba(0,0,0,0.35)] transition-all hover:bg-[#232730] hover:border-white/25 active:scale-95 cursor-pointer"
               >
                 <span className="flex items-center -space-x-1.5" aria-hidden="true">
@@ -269,7 +273,7 @@ export function WizardPreviewPane({
                   <span className="h-3.5 w-3.5 rounded-full border border-[#1a1d24]" style={{ background: themeDraft.previewToken?.palette?.background ?? preview.previewData?.design_token?.palette?.background ?? "#e7dfcf" }} />
                 </span>
                 <span>
-                  {themeSheetOpen
+                  {desktopBrandPanelOpen
                     ? t("dashboard.wizard.btnCloseBrandPanel", isIndonesian ? "Tutup panel" : "Close panel")
                     : t("dashboard.wizard.btnEditColorsFont", isIndonesian ? "Ubah warna & font" : "Edit colors & font")}
                 </span>

@@ -261,6 +261,7 @@ export function SiteWizard({
 
   // Theme panel state (opened on demand via MobileActionBar button)
   const [themeSheetOpen, setThemeSheetOpen] = useState(false);
+  const [desktopBrandPanelOpen, setDesktopBrandPanelOpen] = useState(false);
 
   // Inline editing state inside preview canvas (hides mobile action bar to avoid keyboard collision)
   const [isInlineEditing, setIsInlineEditing] = useState(false);
@@ -865,7 +866,7 @@ export function SiteWizard({
       {/* ══ LEFT SIDEBAR: Chat Panel ══════════════════════════════════════════ */}
       <div
         className={`absolute inset-0 z-20 flex h-full w-full shrink-0 flex-col overflow-hidden border-r border-border bg-sidebar shadow-xl transition-transform duration-300 ease-out md:relative md:inset-auto md:z-10 md:w-[410px] lg:w-[430px] md:translate-x-0 ${
-          FEATURE_FLAGS.THEME_PANEL && preview.previewState === "result" && !themeSheetOpen ? "md:hidden" : ""
+          FEATURE_FLAGS.THEME_PANEL && preview.previewState === "result" && !desktopBrandPanelOpen ? "md:hidden" : ""
         } ${device.isMobile
           ? device.mobileScreen === "chat" ? "translate-x-0" : "-translate-x-full"
           : device.mobilePreviewOpen ? "-translate-x-full" : "translate-x-0"
@@ -1096,6 +1097,8 @@ export function SiteWizard({
         setFullPagePreviewOpen={setFullPagePreviewOpen}
         themeSheetOpen={themeSheetOpen}
         setThemeSheetOpen={setThemeSheetOpen}
+        desktopBrandPanelOpen={desktopBrandPanelOpen}
+        setDesktopBrandPanelOpen={setDesktopBrandPanelOpen}
         showEditPublishHint={showEditPublishHint}
         setShowEditPublishHint={setShowEditPublishHint}
         isIndonesian={isIndonesian}
