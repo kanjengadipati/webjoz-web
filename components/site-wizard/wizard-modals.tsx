@@ -33,7 +33,6 @@ export interface WizardModalsProps {
   recommendedMoods: string[];
   themeSheetOpen: boolean;
   setThemeSheetOpen: (open: boolean) => void;
-  fullPagePreviewOpen: boolean;
   showEditPublishHint: boolean;
   setShowEditPublishHint: (val: boolean) => void;
   isInlineEditing: boolean;
@@ -76,7 +75,6 @@ export function WizardModals({
   recommendedMoods,
   themeSheetOpen,
   setThemeSheetOpen,
-  fullPagePreviewOpen,
   showEditPublishHint,
   setShowEditPublishHint,
   isInlineEditing,
@@ -123,7 +121,7 @@ export function WizardModals({
         onRetry={handleRetryGeneration}
       />
 
-      {!themeSheetOpen && !fullPagePreviewOpen && (
+      {!themeSheetOpen && (
         <MobileActionBar
           preview={preview}
           device={device}

@@ -4123,8 +4123,6 @@ export interface Translations {
       btnConfirmYes: string;
       btnChangeCategory: string;
       btnTryOtherRecommendation: string;
-      btnFullPagePreview: string;
-      btnExitFullPagePreview: string;
       recommendationHintTitle: string;
       recommendationHintDesc: string;
       recommendationDropdownTitle: string;
@@ -8992,8 +8990,6 @@ export const translations: Record<Locale, Translations> = {
         btnConfirmYes: "Ya, lanjut",
         btnChangeCategory: "Ganti kategori",
         btnTryOtherRecommendation: "Coba rekomendasi lain ({current}/{total})",
-        btnFullPagePreview: "Preview Penuh",
-        btnExitFullPagePreview: "Tutup Preview Penuh",
         recommendationHintTitle: "Ada {count} rekomendasi desain!",
         recommendationHintDesc: "Klik untuk lihat pilihan tampilan lain.",
         recommendationDropdownTitle: "Rekomendasi Desain",
@@ -14022,8 +14018,6 @@ export const translations: Record<Locale, Translations> = {
         btnChangeCategory: "Change category",
         btnTryOtherRecommendation:
           "Try other recommendation ({current}/{total})",
-        btnFullPagePreview: "Full Page Preview",
-        btnExitFullPagePreview: "Exit Full Page Preview",
         recommendationHintTitle: "{count} design recommendations available!",
         recommendationHintDesc: "Click to explore alternative layouts.",
         recommendationDropdownTitle: "Design Recommendation",

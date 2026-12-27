@@ -27,8 +27,6 @@ import {
   User,
   UtensilsCrossed,
   X,
-  Maximize2,
-  Minimize2,
 } from 'lucide-react';
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
 
@@ -268,29 +266,6 @@ export function SiteWizard({
 
   // One-time onboarding hint for "Coba rekomendasi lain" button
   const [showRekomendasiHint, setShowRekomendasiHint] = useState(false);
-
-  // Full page preview modal
-  const [fullPagePreviewOpen, setFullPagePreviewOpen] = useState(false);
-
-  useEffect(() => {
-    if (!fullPagePreviewOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setFullPagePreviewOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [fullPagePreviewOpen]);
-
-  useEffect(() => {
-    if (!fullPagePreviewOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setFullPagePreviewOpen(false);
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [fullPagePreviewOpen]);
 
   // Ctrl/Cmd+Z: undo edit inline terakhir. Diabaikan saat user sedang mengetik
   // di input/textarea/contentEditable agar undo bawaan browser tetap bekerja.
@@ -1093,8 +1068,6 @@ export function SiteWizard({
         preview={preview}
         device={device}
         themeDraft={themeDraft}
-        fullPagePreviewOpen={fullPagePreviewOpen}
-        setFullPagePreviewOpen={setFullPagePreviewOpen}
         themeSheetOpen={themeSheetOpen}
         setThemeSheetOpen={setThemeSheetOpen}
         desktopBrandPanelOpen={desktopBrandPanelOpen}
@@ -1127,7 +1100,6 @@ export function SiteWizard({
         recommendedMoods={recommendedMoods}
         themeSheetOpen={themeSheetOpen}
         setThemeSheetOpen={setThemeSheetOpen}
-        fullPagePreviewOpen={fullPagePreviewOpen}
         showEditPublishHint={showEditPublishHint}
         setShowEditPublishHint={setShowEditPublishHint}
         isInlineEditing={isInlineEditing}

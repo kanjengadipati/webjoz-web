@@ -21,7 +21,6 @@ interface PreviewCanvasProps {
   preview: ReturnType<typeof useWizardPreview>;
   device: ReturnType<typeof useWizardDevice>;
   themeDraft?: ReturnType<typeof useThemeDraft>;
-  fullPage?: boolean;
   onGoToEditor?: () => void;
   onRegenRequest?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
@@ -58,7 +57,7 @@ const MOOD_PREVIEW_TOKENS: Record<string, Record<string, any>> = {
   },
 };
 
-export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onRegenRequest }: PreviewCanvasProps) {
+export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenRequest }: PreviewCanvasProps) {
   const { locale } = useI18n();
 
   const handleInlineRegen = React.useCallback(() => {
@@ -171,14 +170,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, fullPage, onR
         filter: `blur(${previewBlurPx}px)`,
         transition: "filter 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s, transform 0.3s",
       }}>
-        {fullPage ? (
-          /* Full-page mode: render content directly, no device frame */
-          <div ref={previewScrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-background" key={`fullpage-${regenCount}-${historyIndex}`}>
-            <DevicePreviewFrame device="desktop" iframeRef={previewIframeRef} typography={liveToken?.typography} siteTheme={siteTheme}>
-              {templatePreview}
-            </DevicePreviewFrame>
-          </div>
-        ) : device.previewDevice === "mobile" ? (
+        {device.previewDevice === "mobile" ? (
           device.isMobile ? (
             /* Di perangkat mobile fisik: tampilkan preview full-frame tanpa border tiruan agar responsif terhadap keyboard */
             <div className="flex-1 min-h-0 w-full h-full overflow-hidden bg-background" key={`mobile-${regenCount}-${historyIndex}`}>

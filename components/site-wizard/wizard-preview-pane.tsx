@@ -10,8 +10,6 @@ import {
   Pencil,
   Smartphone,
   Tablet,
-  Maximize2,
-  Minimize2,
   X,
 } from "lucide-react";
 import { MoonIcon, SunIcon } from "webjoz-ui";
@@ -32,8 +30,6 @@ export interface WizardPreviewPaneProps {
   preview: ReturnType<typeof useWizardPreview>;
   device: ReturnType<typeof useWizardDevice>;
   themeDraft: ReturnType<typeof useThemeDraft>;
-  fullPagePreviewOpen: boolean;
-  setFullPagePreviewOpen: React.Dispatch<React.SetStateAction<boolean>>;
   themeSheetOpen: boolean;
   setThemeSheetOpen: (open: boolean) => void;
   desktopBrandPanelOpen?: boolean;
@@ -63,8 +59,6 @@ export function WizardPreviewPane({
   preview,
   device,
   themeDraft,
-  fullPagePreviewOpen,
-  setFullPagePreviewOpen,
   themeSheetOpen,
   setThemeSheetOpen,
   desktopBrandPanelOpen = false,
@@ -88,17 +82,14 @@ export function WizardPreviewPane({
 }: WizardPreviewPaneProps) {
   return (
       <div
-        className={`flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-background transition-all duration-300 ease-out ${fullPagePreviewOpen
-            ? "fixed inset-0 z-50 translate-x-0 md:fixed md:inset-0 md:z-50 md:translate-x-0"
-            : `absolute inset-0 z-30 md:relative md:inset-auto md:z-0 md:translate-x-0 ${device.isMobile
+        className={`flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-background transition-all duration-300 ease-out absolute inset-0 z-30 md:relative md:inset-auto md:z-0 md:translate-x-0 ${device.isMobile
               ? device.mobileScreen === "preview" || device.mobileScreen === "loading"
                 ? "translate-x-0"
                 : "translate-x-full"
               : device.mobilePreviewOpen
                 ? "translate-x-0"
                 : "translate-x-full"
-            }`
-          }`}
+            }`}
       >
         <div className="h-12 flex items-center px-4 gap-3 shrink-0" style={{ background: "#111318", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
           {preview.previewState === "result" && !desktopBrandPanelOpen && onBack && (
@@ -219,7 +210,6 @@ export function WizardPreviewPane({
             preview={preview}
             device={device}
             themeDraft={themeDraft}
-            fullPage={fullPagePreviewOpen}
             onGoToEditor={handleGoToEditor}
             onRegenRequest={() => setRegenModalOpen(true)}
             onEditingStateChange={setIsInlineEditing}
