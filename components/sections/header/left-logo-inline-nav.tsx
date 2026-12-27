@@ -16,9 +16,9 @@ export default function LeftLogoInlineNav({
   return (
     <header
       ref={ref}
-      className={`sticky top-0 z-50 backdrop-blur-md px-4 sm:px-6 ${scrolled ? "py-2" : "py-4"} flex items-center justify-between gap-4 relative transition-[padding,box-shadow] duration-300 motion-reduce:transition-none`}
+      className="sticky top-0 z-50 backdrop-blur-md px-4 sm:px-6 py-3 flex items-center justify-between gap-4 relative transition-[background-color,box-shadow] duration-300 motion-reduce:transition-none"
       style={{
-        background: "color-mix(in srgb, var(--dt-bg) 85%, transparent)",
+        background: scrolled ? "var(--dt-bg)" : "color-mix(in srgb, var(--dt-bg) 85%, transparent)",
         borderBottom: "1px solid var(--dt-border)",
         boxShadow: scrolled ? "0 8px 24px -12px rgba(0,0,0,0.18)" : "none",
       }}
