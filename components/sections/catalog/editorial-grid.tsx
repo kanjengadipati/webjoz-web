@@ -186,7 +186,7 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                   >
                     {/* Image Area with Hover Pill */}
                     <div
-                      className={`relative w-full ${aspectClass} overflow-hidden bg-neutral-100 sdark:bg-neutral-900 mb-4 transition-all duration-500`}
+                      className={`relative w-full ${aspectClass} overflow-hidden bg-neutral-100 sdark:bg-neutral-900 mb-4`}
                       style={{ borderRadius: "var(--dt-radius)" }}
                     >
                       <InlineImage
@@ -204,7 +204,7 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                       {/* Floating Badge */}
                       {item.badge && (
                         <div
-                          className="absolute top-4 left-4 text-[10px] uppercase tracking-widest font-semibold px-2.5 py-1 z-10 backdrop-blur-md"
+                          className="absolute top-4 left-4 text-[10px] uppercase tracking-widest font-semibold px-2.5 py-1 z-10"
                           style={{
                             backgroundColor: "var(--dt-accent)",
                             color: "var(--dt-primary-foreground)",
