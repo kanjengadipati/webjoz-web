@@ -4806,7 +4806,7 @@ export const translations: Record<Locale, Translations> = {
       unsubBadge: "Preferensi Email",
       unsubTitle: "Berhenti berlangganan email.",
       unsubDesc:
-        "Halaman ini menghentikan email non-esensial Webjoz (pengingat dan pemberitahuan paket) untuk akun Anda.",
+        "Halaman ini menghentikan email non-esensial Webjoz (pengingat paket, pengumuman, dan promo) untuk akun Anda.",
       unsubCardEyebrow: "Preferensi",
       unsubCardTitle: "Berhenti Berlangganan",
       unsubCardIdle: "Buka halaman ini dari link di email agar token disertakan di URL.",
@@ -4814,7 +4814,7 @@ export const translations: Record<Locale, Translations> = {
       unsubLoadingSpinner: "Memproses permintaan Anda...",
       unsubSuccessTitle: "Berhasil Berhenti Berlangganan",
       unsubDone:
-        "Anda tidak akan lagi menerima email pengingat dan pemberitahuan paket. Notifikasi di dalam aplikasi tetap berjalan.",
+        "Anda tidak akan lagi menerima email pengingat paket, pengumuman, dan promo. Notifikasi di dalam aplikasi tetap berjalan.",
       unsubFailedTitle: "Permintaan Gagal",
       unsubNoToken:
         "Buka halaman ini dari link berhenti berlangganan di email Anda agar token disertakan di URL.",
@@ -4825,13 +4825,13 @@ export const translations: Record<Locale, Translations> = {
       unsubUndo: "Batalkan (Berlangganan Lagi)",
       unsubUndoing: "Memulihkan langganan...",
       unsubUndoDone:
-        "Langganan email Anda telah dipulihkan. Anda akan kembali menerima pengingat dan pemberitahuan paket.",
+        "Langganan email Anda telah dipulihkan. Anda akan kembali menerima pengingat paket, pengumuman, dan promo.",
       unsubUndoFailed:
         "Gagal memulihkan langganan. Coba lagi atau hubungi dukungan bila masalah berlanjut.",
       unsubStat1Label: "Cakupan",
       unsubStat1Value: "Email Non-Esensial",
       unsubStat1Helper:
-        "Hanya pengingat dan pemberitahuan paket yang dihentikan.",
+        "Pengingat paket, pengumuman, dan promo dihentikan.",
       unsubStat2Label: "Keamanan",
       unsubStat2Value: "Tetap Terkirim",
       unsubStat2Helper:
@@ -9851,7 +9851,7 @@ export const translations: Record<Locale, Translations> = {
       unsubBadge: "Email Preferences",
       unsubTitle: "Unsubscribe from emails.",
       unsubDesc:
-        "This page stops non-essential Webjoz emails (plan reminders and notices) for your account.",
+        "This page stops non-essential Webjoz emails (plan reminders, announcements, and promotions) for your account.",
       unsubCardEyebrow: "Preferences",
       unsubCardTitle: "Unsubscribe",
       unsubCardIdle: "Open this page from the link in the email so the token is included in the URL.",
@@ -9859,7 +9859,7 @@ export const translations: Record<Locale, Translations> = {
       unsubLoadingSpinner: "Processing your request...",
       unsubSuccessTitle: "Unsubscribed Successfully",
       unsubDone:
-        "You will no longer receive plan reminder and notice emails. In-app notifications keep working.",
+        "You will no longer receive plan reminders, announcements, or promotional emails. In-app notifications still work.",
       unsubFailedTitle: "Request Failed",
       unsubNoToken:
         "Open this page from the unsubscribe link in your email so the token is included in the URL.",
@@ -9870,13 +9870,13 @@ export const translations: Record<Locale, Translations> = {
       unsubUndo: "Undo (Resubscribe)",
       unsubUndoing: "Restoring your subscription...",
       unsubUndoDone:
-        "Your email subscription has been restored. You will receive plan reminders and notices again.",
+        "Your email subscription has been restored. You will receive plan reminders, announcements, and promotions again.",
       unsubUndoFailed:
         "Failed to restore the subscription. Try again or contact support if the problem persists.",
       unsubStat1Label: "Scope",
       unsubStat1Value: "Non-Essential Emails",
       unsubStat1Helper:
-        "Only plan reminders and notices are stopped.",
+        "Plan reminders, announcements, and promotions are stopped.",
       unsubStat2Label: "Security",
       unsubStat2Value: "Always Delivered",
       unsubStat2Helper:

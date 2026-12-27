@@ -24,8 +24,9 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { useToast } from "@/components/toast-provider";
 
 interface Template { id: number; key: string; name: string; subject: string; body_text: string; language: string }
+interface Quota { enabled: boolean; daily_limit: number; sent_last_24h: number }
 interface Recipient { id: number; name: string; email: string }
-interface Broadcast { id: number; subject: string; total: number; sent: number; failed: number; pending: number; created_at: string }
+interface Broadcast { id: number; subject: string; total: number; sent: number; failed: number; pending: number; sending: number; skipped: number; paused: boolean; note: string; created_at: string }
 
 export default function AdminBroadcastPage() {
   const token = useAuthToken();
@@ -45,11 +46,13 @@ export default function AdminBroadcastPage() {
   const [history, setHistory] = useState<Broadcast[]>([]);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [quota, setQuota] = useState<Quota | null>(null);
 
-  const fail = useCallback((err: any) => pushToast(err?.message || "Terjadi kesalahan", "error"), [pushToast]);
+  const fail = useCallback((err: unknown) => pushToast((err as Error)?.message || "Terjadi kesalahan", "error"), [pushToast]);
 
   const loadHistory = useCallback(() => {
     request<Broadcast[]>("/admin/broadcasts", {}, token).then((r) => setHistory(r.data || [])).catch(fail);
+    request<Quota>("/admin/broadcasts/quota", {}, token).then((r) => setQuota(r.data || null)).catch(fail);
   }, [token, fail]);
 
   useEffect(() => {
@@ -59,6 +62,14 @@ export default function AdminBroadcastPage() {
       .catch(fail);
     loadHistory();
   }, [token, isAdmin, fail, loadHistory]);
+
+  // Pengiriman jalan di server, jadi segarkan status selama masih ada antrean.
+  const active = history.some((b) => !b.paused && b.pending + b.sending > 0);
+  useEffect(() => {
+    if (!active) return;
+    const timer = setInterval(loadHistory, 10000);
+    return () => clearInterval(timer);
+  }, [active, loadHistory]);
 
   useEffect(() => {
     if (!token || !isAdmin) return;
@@ -89,6 +100,8 @@ export default function AdminBroadcastPage() {
   const post = (path: string, body: object, method = "POST") =>
     request(path, { method, body: JSON.stringify(body) }, token);
   const ready = Boolean(subject.trim() && message.trim()) && !busy;
+  const disabled = quota?.enabled === false;
+  const remaining = quota && quota.daily_limit > 0 ? Math.max(0, quota.daily_limit - quota.sent_last_24h) : null;
   // Sisa placeholder seperti [diskon] tidak boleh ikut terkirim.
   const unfilled = `${subject}\n${message}`.match(/\[[^\]\n]+\]/g);
 
@@ -106,6 +119,9 @@ export default function AdminBroadcastPage() {
     });
   }
 
+  const act = (id: number, action: string, success: string) =>
+    run(() => post(`/admin/broadcasts/${id}/${action}`, {}), success);
+
   if (!isAdmin) return <p className="p-6 text-sm text-muted-foreground">Halaman khusus admin.</p>;
 
   return (
@@ -116,6 +132,12 @@ export default function AdminBroadcastPage() {
           Kirim pengumuman, promo, atau pembaruan ke pengguna terverifikasi.
         </p>
       </div>
+
+      {disabled && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-500">
+          Provider email belum aktif. Atur EMAIL_PROVIDER di server sebelum mengirim.
+        </div>
+      )}
 
       <Card>
         <CardHeader className="pb-4">
@@ -146,6 +168,12 @@ export default function AdminBroadcastPage() {
                 ))}
               </div>
             </div>
+          )}
+
+          {selected?.language === "en" && language !== "en" && (
+            <p className="text-xs text-muted-foreground">
+              Template ini berbahasa Inggris. Pilih penerima &quot;Bahasa Inggris&quot; di bawah.
+            </p>
           )}
 
           <FormField label="Subjek">
@@ -217,9 +245,9 @@ export default function AdminBroadcastPage() {
               />
               <Button
                 variant="outline"
-                disabled={!ready || !testEmail}
+                disabled={!ready || !testEmail || disabled}
                 onClick={() =>
-                  run(() => post("/admin/broadcasts/test", { subject, message, test_email: testEmail }), "Email tes dikirim")
+                  run(() => post("/admin/broadcasts/test", { subject, message, test_email: testEmail, language: language || selected?.language || "" }), "Email tes dikirim")
                 }
               >
                 Kirim Tes
@@ -305,13 +333,20 @@ export default function AdminBroadcastPage() {
             </div>
           </div>
 
+          {remaining !== null && (
+            <p className="text-xs text-muted-foreground text-right">
+              Sisa kuota 24 jam: {remaining} dari {quota?.daily_limit} email.
+              {total > remaining && " Sisanya tetap antre dan terkirim otomatis setelah kuota pulih."}
+            </p>
+          )}
+
           <div className="pt-2 flex justify-end">
             <Button
-              disabled={!ready || !total || Boolean(unfilled)}
+              disabled={!ready || !total || Boolean(unfilled) || disabled}
               variant={confirming ? "destructive" : "default"}
               onClick={() => {
                 if (!confirming) return setConfirming(true);
-                run(() => post("/admin/broadcasts", { subject, message, language, user_ids: userIds }), "Broadcast dimulai");
+                run(() => post("/admin/broadcasts", { subject, message, language, user_ids: userIds }), "Broadcast masuk antrean");
               }}
               className="gap-2"
             >
@@ -349,18 +384,28 @@ export default function AdminBroadcastPage() {
                   <Badge variant="secondary">{b.sent}/{b.total} terkirim</Badge>
                   {b.failed > 0 && <Badge variant="destructive">{b.failed} gagal</Badge>}
                   {b.pending > 0 && <Badge variant="outline">{b.pending} antre</Badge>}
+                  {b.sending > 0 && <Badge variant="outline">{b.sending} dikirim</Badge>}
+                  {b.skipped > 0 && <Badge variant="outline">{b.skipped} dilewati</Badge>}
                 </div>
+                {b.paused && <p className="text-xs text-amber-500">{b.note}</p>}
               </div>
-              {b.pending > 0 && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => run(() => post(`/admin/broadcasts/${b.id}/resume`, {}), "Antrean dilanjutkan")}
-                >
-                  Lanjutkan
-                </Button>
-              )}
+              <div className="flex flex-wrap gap-2">
+                {b.paused && b.pending > 0 && (
+                  <Button size="sm" variant="outline" disabled={busy || disabled} onClick={() => act(b.id, "resume", "Antrean dilanjutkan")}>
+                    Lanjutkan
+                  </Button>
+                )}
+                {b.failed > 0 && (
+                  <Button size="sm" variant="outline" disabled={busy || disabled} onClick={() => act(b.id, "retry", "Yang gagal masuk antrean lagi")}>
+                    Kirim ulang gagal
+                  </Button>
+                )}
+                {b.pending > 0 && (
+                  <Button size="sm" variant="outline" disabled={busy} onClick={() => act(b.id, "cancel", "Antrean dibatalkan")}>
+                    Batalkan
+                  </Button>
+                )}
+              </div>
             </div>
           ))}
         </CardContent>
