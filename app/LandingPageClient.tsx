@@ -760,7 +760,8 @@ export default function LandingPageClient() {
               noCustomDomainLabel={t("landing.noCustomDomain")}
               customDomainLabel={t("landing.customDomainFeature")}
               customDomainSubtext={t("landing.customDomainSubtext")}
-              onlinePaymentLabel={locale === "en" ? "Accept online payments (your own Midtrans account, gateway fees paid by the seller)" : undefined}
+              onlinePaymentLabel={locale === "en" ? "Online payments (your own Midtrans account)" : undefined}
+              gatewayFeeNote={locale === "en" ? "Online payments use your own Midtrans account. Gateway fees are paid by the seller." : undefined}
               autoShippingLabel={locale === "en" ? "Automatic shipping rates" : undefined}
               seoLabel={t("landing.seoBooster")}
               subdomainLabel={t("landing.subdomainFeature")}

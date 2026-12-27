@@ -1,8 +1,23 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
-import { Button, Card, CardContent, CardHeader, CardTitle, Input, Textarea } from "webjoz-ui";
+import { CheckSquare, Mail, RefreshCw, Send, Square, Users } from "lucide-react";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CustomSelect,
+  EmptyState,
+  FormField,
+  Input,
+  Label,
+  Separator,
+  Spinner,
+  Textarea,
+} from "webjoz-ui";
 import { useAuthToken } from "@/lib/auth-store";
 import { request } from "@/lib/api/client";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -91,90 +106,260 @@ export default function AdminBroadcastPage() {
     });
   }
 
-  if (!isAdmin) return <p className="p-6 text-sm">Halaman khusus admin.</p>;
+  if (!isAdmin) return <p className="p-6 text-sm text-muted-foreground">Halaman khusus admin.</p>;
 
   return (
-    <div className="p-6 max-w-3xl mx-auto space-y-6">
-      <h1 className="text-xl font-bold">Broadcast Email</h1>
+    <div className="p-6 max-w-4xl mx-auto space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight">Broadcast Email</h1>
+        <p className="text-sm text-muted-foreground">
+          Kirim pengumuman, promo, atau pembaruan ke pengguna terverifikasi.
+        </p>
+      </div>
 
       <Card>
-        <CardHeader><CardTitle>Tulis pesan</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            {templates.map((t) => (
-              <Button key={t.id} variant={selected?.id === t.id ? "default" : "outline"} onClick={() => {
-                setSelected(t); setSubject(t.subject); setMessage(t.body_text); setConfirming(false);
-              }}>{t.name}</Button>
-            ))}
-          </div>
-          <Input aria-label="Subjek" placeholder="Subjek" value={subject} onChange={(e) => { setSubject(e.target.value); setConfirming(false); }} />
-          <Textarea aria-label="Pesan" placeholder="Pesan. {{name}} diganti nama penerima." rows={12} value={message} onChange={(e) => { setMessage(e.target.value); setConfirming(false); }} />
-          {unfilled && <p className="text-sm text-amber-500">Lengkapi dulu: {unfilled.join(", ")}</p>}
-          {selected && (
-            <Button variant="outline" disabled={!ready} onClick={() => run(async () => {
-              await post(`/admin/email-templates/${selected.id}`, { subject, body_text: message }, "PUT");
-              setTemplates((list) => list.map((t) => (t.id === selected.id ? { ...t, subject, body_text: message } : t)));
-            }, "Template disimpan")}>Simpan ke template</Button>
+        <CardHeader className="pb-4">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Mail className="w-4 h-4 text-muted-foreground" />
+            <span>Tulis Pesan</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          {templates.length > 0 && (
+            <div className="space-y-2">
+              <Label className="text-xs text-muted-foreground">Template cepat</Label>
+              <div className="flex flex-wrap gap-2">
+                {templates.map((t) => (
+                  <Button
+                    key={t.id}
+                    size="sm"
+                    variant={selected?.id === t.id ? "default" : "outline"}
+                    onClick={() => {
+                      setSelected(t);
+                      setSubject(t.subject);
+                      setMessage(t.body_text);
+                      setConfirming(false);
+                    }}
+                  >
+                    {t.name}
+                  </Button>
+                ))}
+              </div>
+            </div>
           )}
 
-          <div className="flex gap-2">
-            <Input type="email" aria-label="Email tes" placeholder="Email untuk tes" value={testEmail} onChange={(e) => setTestEmail(e.target.value)} />
-            <Button variant="outline" disabled={!ready || !testEmail} onClick={() => run(() => post("/admin/broadcasts/test", { subject, message, test_email: testEmail }), "Email tes dikirim")}>Kirim tes</Button>
+          <FormField label="Subjek">
+            <Input
+              aria-label="Subjek"
+              placeholder="Contoh: Fitur baru di Webjoz"
+              value={subject}
+              onChange={(e) => {
+                setSubject(e.target.value);
+                setConfirming(false);
+              }}
+            />
+          </FormField>
+
+          <FormField
+            label="Isi Pesan"
+            helperText="Gunakan {{name}} untuk menyapa nama penerima secara otomatis."
+          >
+            <Textarea
+              aria-label="Pesan"
+              placeholder="Tulis pesan Anda di sini..."
+              rows={10}
+              value={message}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                setConfirming(false);
+              }}
+            />
+          </FormField>
+
+          {unfilled && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-400">
+              Lengkapi placeholder berikut sebelum mengirim: <span className="font-semibold">{unfilled.join(", ")}</span>
+            </div>
+          )}
+
+          {selected && (
+            <div className="flex justify-end">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!ready}
+                onClick={() =>
+                  run(async () => {
+                    await post(`/admin/email-templates/${selected.id}`, { subject, body_text: message }, "PUT");
+                    setTemplates((list) =>
+                      list.map((t) => (t.id === selected.id ? { ...t, subject, body_text: message } : t))
+                    );
+                  }, "Template disimpan")
+                }
+              >
+                Simpan perubahan ke template
+              </Button>
+            </div>
+          )}
+
+          <Separator />
+
+          <div className="space-y-2">
+            <Label className="text-xs text-muted-foreground">Uji Coba Pengiriman</Label>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Input
+                type="email"
+                aria-label="Email tes"
+                placeholder="Masukkan email untuk tes..."
+                value={testEmail}
+                onChange={(e) => setTestEmail(e.target.value)}
+                className="flex-1"
+              />
+              <Button
+                variant="outline"
+                disabled={!ready || !testEmail}
+                onClick={() =>
+                  run(() => post("/admin/broadcasts/test", { subject, message, test_email: testEmail }), "Email tes dikirim")
+                }
+              >
+                Kirim Tes
+              </Button>
+            </div>
           </div>
 
-          <label className="block text-sm">
-            Penerima{" "}
-            <select className="ml-2 rounded-md border bg-background p-2" value={language} onChange={(e) => setLanguage(e.target.value)}>
-              <option value="">Semua user terverifikasi</option>
-              <option value="id">Bahasa Indonesia</option>
-              <option value="en">Bahasa Inggris</option>
-            </select>
-            <span className="ml-2 text-muted-foreground">{recipients === null ? "memuat..." : `${total} dari ${recipients.length} dipilih`}</span>
-          </label>
+          <Separator />
 
-          <div className="rounded-md border p-3 space-y-2">
-            <div className="flex flex-wrap gap-2">
-              <Input className="flex-1" aria-label="Cari penerima" placeholder="Cari nama atau email" value={search} onChange={(e) => setSearch(e.target.value)} />
-              <Button variant="outline" disabled={busy} onClick={() => setChecked(shown.map((u) => u.id), true)}>Centang {q ? "hasil" : "semua"}</Button>
-              <Button variant="outline" disabled={busy} onClick={() => setChecked(shown.map((u) => u.id), false)}>Kosongkan {q ? "hasil" : "semua"}</Button>
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Users className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-medium">Penerima</span>
+                <Badge variant="secondary">
+                  {recipients === null ? "Memuat..." : `${total} / ${recipients.length} dipilih`}
+                </Badge>
+              </div>
+              <div className="w-full sm:w-56">
+                <CustomSelect
+                  value={language}
+                  onChange={(val) => setLanguage(val)}
+                  size="sm"
+                  options={[
+                    { value: "", label: "Semua user terverifikasi" },
+                    { value: "id", label: "Bahasa Indonesia" },
+                    { value: "en", label: "Bahasa Inggris" },
+                  ]}
+                />
+              </div>
             </div>
-            <div className="max-h-64 overflow-y-auto text-sm">
-              {shown.map((u) => (
-                <label key={u.id} className="flex items-center gap-2 py-1 cursor-pointer">
-                  <input type="checkbox" disabled={busy} checked={!skipped.has(u.id)} onChange={(e) => setChecked([u.id], e.target.checked)} />
-                  <span>{u.name || "(tanpa nama)"}</span>
-                  <span className="text-muted-foreground">{u.email}</span>
-                </label>
-              ))}
-              {recipients !== null && shown.length === 0 && <p className="text-muted-foreground">Tidak ada yang cocok.</p>}
+
+            <div className="rounded-xl border border-border/70 bg-muted/20 p-3 space-y-2.5">
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  className="flex-1 min-w-[180px]"
+                  aria-label="Cari penerima"
+                  placeholder="Cari nama atau email..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => setChecked(shown.map((u) => u.id), true)}
+                >
+                  <CheckSquare className="w-3.5 h-3.5 mr-1.5" />
+                  Centang {q ? "hasil" : "semua"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => setChecked(shown.map((u) => u.id), false)}
+                >
+                  <Square className="w-3.5 h-3.5 mr-1.5" />
+                  Kosongkan {q ? "hasil" : "semua"}
+                </Button>
+              </div>
+
+              <div className="max-h-60 overflow-y-auto divide-y divide-border/40 text-sm">
+                {shown.map((u) => (
+                  <label
+                    key={u.id}
+                    className="flex items-center gap-2.5 py-2 px-1.5 rounded-lg hover:bg-muted/40 cursor-pointer transition-colors"
+                  >
+                    <input
+                      type="checkbox"
+                      className="rounded border-border"
+                      disabled={busy}
+                      checked={!skipped.has(u.id)}
+                      onChange={(e) => setChecked([u.id], e.target.checked)}
+                    />
+                    <span className="font-medium truncate">{u.name || "(tanpa nama)"}</span>
+                    <span className="text-muted-foreground text-xs truncate">{u.email}</span>
+                  </label>
+                ))}
+                {recipients !== null && shown.length === 0 && (
+                  <p className="py-4 text-center text-xs text-muted-foreground">Tidak ada penerima yang cocok.</p>
+                )}
+              </div>
             </div>
           </div>
 
-          <Button disabled={!ready || !total || Boolean(unfilled)} onClick={() => {
-            if (!confirming) return setConfirming(true);
-            run(() => post("/admin/broadcasts", { subject, message, language, user_ids: userIds }), "Broadcast dimulai");
-          }}>
-            {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            {confirming ? `Klik lagi untuk mengirim ke ${total} orang` : "Kirim broadcast"}
-          </Button>
+          <div className="pt-2 flex justify-end">
+            <Button
+              disabled={!ready || !total || Boolean(unfilled)}
+              variant={confirming ? "destructive" : "default"}
+              onClick={() => {
+                if (!confirming) return setConfirming(true);
+                run(() => post("/admin/broadcasts", { subject, message, language, user_ids: userIds }), "Broadcast dimulai");
+              }}
+              className="gap-2"
+            >
+              {busy ? <Spinner size="sm" /> : <Send className="w-4 h-4" />}
+              {confirming ? `Klik lagi untuk kirim ke ${total} orang` : `Kirim Broadcast (${total})`}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Riwayat</CardTitle>
-          <Button variant="outline" onClick={loadHistory}>Muat ulang</Button>
+        <CardHeader className="flex flex-row items-center justify-between pb-4">
+          <CardTitle className="text-base">Riwayat Broadcast</CardTitle>
+          <Button size="sm" variant="outline" onClick={loadHistory} className="gap-1.5">
+            <RefreshCw className="w-3.5 h-3.5" />
+            Muat ulang
+          </Button>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm">
-          {history.length === 0 && <p className="text-muted-foreground">Belum ada broadcast.</p>}
+        <CardContent className="space-y-2.5 text-sm">
+          {history.length === 0 && (
+            <EmptyState
+              title="Belum ada broadcast"
+              text="Riwayat pengiriman broadcast email akan muncul di sini."
+            />
+          )}
           {history.map((b) => (
-            <div key={b.id} className="flex items-center justify-between gap-3 border-b pb-2">
-              <div>
-                <p className="font-medium">{b.subject}</p>
-                <p className="text-muted-foreground">{new Date(b.created_at).toLocaleString("id-ID")} · {b.sent}/{b.total} terkirim · {b.failed} gagal · {b.pending} antre</p>
+            <div
+              key={b.id}
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border/60 p-3.5"
+            >
+              <div className="space-y-1 min-w-0">
+                <p className="font-medium truncate">{b.subject}</p>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span>{new Date(b.created_at).toLocaleString("id-ID")}</span>
+                  <Badge variant="secondary">{b.sent}/{b.total} terkirim</Badge>
+                  {b.failed > 0 && <Badge variant="destructive">{b.failed} gagal</Badge>}
+                  {b.pending > 0 && <Badge variant="outline">{b.pending} antre</Badge>}
+                </div>
               </div>
               {b.pending > 0 && (
-                <Button variant="outline" disabled={busy} onClick={() => run(() => post(`/admin/broadcasts/${b.id}/resume`, {}), "Antrean dilanjutkan")}>Lanjutkan</Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => run(() => post(`/admin/broadcasts/${b.id}/resume`, {}), "Antrean dilanjutkan")}
+                >
+                  Lanjutkan
+                </Button>
               )}
             </div>
           ))}

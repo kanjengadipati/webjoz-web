@@ -74,6 +74,7 @@ interface PricingCardsProps {
   hostingLabel?: string;             // e.g. "Hosting & SSL gratis"
   onlinePaymentLabel?: string;       // paid plans only
   autoShippingLabel?: string;        // paid plans only
+  gatewayFeeNote?: string;           // footnote under the cards
   // ── CTA label ─────────────────────────────────────────────────────────────
   currentPlanLabel?: string;
   choosePlanLabel?: string;
@@ -134,8 +135,9 @@ export function PricingCards({
   seoLabel = "SEO Booster",
   subdomainLabel = "Subdomain .webjoz.com",
   hostingLabel = "Hosting & SSL gratis",
-  onlinePaymentLabel = "Terima pembayaran online (akun Midtrans sendiri, biaya gateway ditanggung penjual)",
+  onlinePaymentLabel = "Pembayaran online (akun Midtrans sendiri)",
   autoShippingLabel = "Ongkir otomatis",
+  gatewayFeeNote = "Pembayaran online memakai akun Midtrans Anda sendiri. Biaya gateway ditanggung penjual.",
   currentPlanLabel = "Paket Saat Ini",
   choosePlanLabel = "Pilih {plan} ({cycle})",
   downgradePlanLabel = "Downgrade",
@@ -390,6 +392,10 @@ export function PricingCards({
           );
         })}
       </div>
+
+      {onlinePaymentLabel && (
+        <p className="text-center text-xs text-muted-foreground">{gatewayFeeNote}</p>
+      )}
     </div>
   );
 }
