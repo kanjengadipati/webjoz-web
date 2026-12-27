@@ -77,10 +77,10 @@ export function MobileActionBar({
   const dotAccent = activePalette?.accent ?? "#ea8a3c";
   const dotBg = activePalette?.background ?? "#e7dfcf";
   const PaletteDotsIcon: React.FC<{ className?: string }> = () => (
-    <span className="flex items-center -space-x-1.5" aria-hidden="true">
-      <span className="h-3.5 w-3.5 rounded-full ring-[1.5px] ring-[#1c1c1e]" style={{ background: dotPrimary }} />
-      <span className="h-3.5 w-3.5 rounded-full ring-[1.5px] ring-[#1c1c1e]" style={{ background: dotAccent }} />
-      <span className="h-3.5 w-3.5 rounded-full ring-[1.5px] ring-[#1c1c1e]" style={{ background: dotBg }} />
+    <span className="flex items-center -space-x-1" aria-hidden="true">
+      <span className="h-4 w-4 rounded-full ring-2 ring-[#1c1c1e]" style={{ background: dotPrimary }} />
+      <span className="h-4 w-4 rounded-full ring-2 ring-[#1c1c1e]" style={{ background: dotAccent }} />
+      <span className="h-4 w-4 rounded-full ring-2 ring-[#1c1c1e]" style={{ background: dotBg }} />
     </span>
   );
 
