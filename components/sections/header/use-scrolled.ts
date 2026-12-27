@@ -12,6 +12,8 @@ import { useEffect, useRef, useState } from "react";
 export function useScrolled<T extends HTMLElement>(on = 64, off = 16) {
   const ref = useRef<T>(null);
   const [scrolled, setScrolled] = useState(false);
+  // true selama elemen menempel di tepi atas
+  const [stuck, setStuck] = useState(true);
 
   useEffect(() => {
     const el = ref.current;
@@ -20,7 +22,10 @@ export function useScrolled<T extends HTMLElement>(on = 64, off = 16) {
     // dokumennya bukan `document` milik halaman induk.
     const doc = el.ownerDocument;
     const pageTop = () => doc.defaultView?.scrollY ?? 0;
-    const update = (top: number) => setScrolled((prev) => (prev ? top > off : top > on));
+    const update = (top: number) => {
+      setScrolled((prev) => (prev ? top > off : top > on));
+      setStuck(el.getBoundingClientRect().top <= 2);
+    };
     const onScroll = (e: Event) => {
       // nodeType, bukan instanceof: node dari iframe berasal dari realm lain
       const target = e.target as Node;
@@ -33,5 +38,5 @@ export function useScrolled<T extends HTMLElement>(on = 64, off = 16) {
     return () => doc.removeEventListener("scroll", onScroll, { capture: true });
   }, [on, off]);
 
-  return { ref, scrolled };
+  return { ref, scrolled, stuck };
 }

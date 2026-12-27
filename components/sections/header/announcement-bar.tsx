@@ -14,13 +14,12 @@ export default function AnnouncementBarHeader({
   onUpdateField, isEditorMode, editorChrome, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
 }: HeaderVariantProps) {
   const [dismissed, setDismissed] = useState(false);
-  const { ref, scrolled } = useScrolled<HTMLElement>();
+  const { ref, scrolled, stuck } = useScrolled<HTMLElement>();
   const L = headerActionStrings(language);
   const editable = isEditorMode && editorChrome !== false;
-  const isStickyTop = ref.current ? ref.current.getBoundingClientRect().top <= 2 : true;
   // Di luar editor, bar hanya muncul kalau pemilik situs mengisi teksnya sendiri.
   const hasText = Boolean(header?.tagline?.trim());
-  const showBar = (editable || hasText) && !dismissed && (!scrolled || !isStickyTop || editable);
+  const showBar = (editable || hasText) && !dismissed && (!scrolled || !stuck || editable);
 
   return (
     <header ref={ref} className="sticky top-0 z-50 w-full transition-shadow duration-300" style={{ boxShadow: scrolled ? "0 6px 24px rgba(0,0,0,0.08)" : undefined }}>
