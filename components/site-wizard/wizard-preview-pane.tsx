@@ -51,6 +51,7 @@ export interface WizardPreviewPaneProps {
   successModalOpen: boolean;
   setSuccessModalOpen: (open: boolean) => void;
   handleGoToEditor: () => Promise<void>;
+  onBack?: () => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: (key: string, fallback?: any) => any;
 }
@@ -78,6 +79,7 @@ export function WizardPreviewPane({
   successModalOpen,
   setSuccessModalOpen,
   handleGoToEditor,
+  onBack,
   t,
 }: WizardPreviewPaneProps) {
   return (
@@ -95,6 +97,16 @@ export function WizardPreviewPane({
           }`}
       >
         <div className="h-12 flex items-center px-4 gap-3 shrink-0" style={{ background: "#111318", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+          {preview.previewState === "result" && !themeSheetOpen && onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label={isIndonesian ? "Kembali" : "Back"}
+              className="hidden md:flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] text-slate-300 hover:bg-white/15 hover:text-white transition-all cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
           <div className="hidden md:flex shrink-0 items-center gap-0.5 rounded-lg border border-white/10 bg-white/[0.06] p-0.5">
             <button
               type="button"
@@ -244,7 +256,24 @@ export function WizardPreviewPane({
           )}
 
           {preview.previewState === "result" && (
-            <div className="hidden md:flex absolute bottom-6 right-6 z-40 gap-2 items-end">
+            <div className="hidden md:flex absolute bottom-6 right-6 z-40 gap-2.5 items-end">
+              {/* Toggle Brand Panel */}
+              <button
+                type="button"
+                onClick={() => setThemeSheetOpen(!themeSheetOpen)}
+                className="flex items-center gap-2.5 rounded-full bg-[#1a1d24]/95 backdrop-blur-md border border-white/15 px-4 py-3 text-sm font-bold text-white shadow-[0_14px_35px_rgba(0,0,0,0.35)] transition-all hover:bg-[#232730] hover:border-white/25 active:scale-95 cursor-pointer"
+              >
+                <span className="flex items-center -space-x-1.5" aria-hidden="true">
+                  <span className="h-3.5 w-3.5 rounded-full border border-[#1a1d24]" style={{ background: themeDraft.previewToken?.palette?.primary ?? preview.previewData?.design_token?.palette?.primary ?? "#1e4d3b" }} />
+                  <span className="h-3.5 w-3.5 rounded-full border border-[#1a1d24]" style={{ background: themeDraft.previewToken?.palette?.accent ?? preview.previewData?.design_token?.palette?.accent ?? "#ea8a3c" }} />
+                  <span className="h-3.5 w-3.5 rounded-full border border-[#1a1d24]" style={{ background: themeDraft.previewToken?.palette?.background ?? preview.previewData?.design_token?.palette?.background ?? "#e7dfcf" }} />
+                </span>
+                <span>
+                  {themeSheetOpen
+                    ? t("dashboard.wizard.btnCloseBrandPanel", isIndonesian ? "Tutup panel" : "Close panel")
+                    : t("dashboard.wizard.btnEditColorsFont", isIndonesian ? "Ubah warna & font" : "Edit colors & font")}
+                </span>
+              </button>
 
               {/* Edit & Publikasikan */}
               <div className="relative">
