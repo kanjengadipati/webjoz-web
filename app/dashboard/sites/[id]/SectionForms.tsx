@@ -1219,6 +1219,7 @@ export default function SectionForms({
           renderFieldActions={renderFieldActions}
           businessType={bType}
           handleAiImage={handleAiImage}
+          designToken={designToken}
         />
       )}
 
@@ -1268,6 +1269,7 @@ export default function SectionForms({
           fieldUndoStacks={fieldUndoStacks}
           undoField={undoField}
           token={token}
+          designToken={designToken}
         />
       )}
 

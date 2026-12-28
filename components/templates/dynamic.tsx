@@ -28,6 +28,7 @@ import StatsSectionInner from "../sections/stats";
 import SkillsSectionInner from "../sections/skills";
 import PartnersSectionInner from "../sections/partners";
 import PricingSectionInner from "../sections/pricing";
+import { cvEditTarget, withSharedCv } from "@/lib/portfolio-cv";
 import HeaderSection from "../sections/header";
 import FooterSection from "../sections/footer";
 
@@ -73,12 +74,20 @@ function footerPresentSections(content: object): string[] {
 }
 
 export const TemplateDynamic: React.FC<TemplateProps> = ({
-  content, design_token,
+  content: savedContent, design_token,
   onSubmitLead, leadSubmitting = false, leadSuccess = false, leadError = null,
-  activeSection, onSelectSection, onRegenSection, onUpdateField, onUpdateSectionVariant, collapseSheetForInlineEdit, onEditingStateChange,
+  activeSection, onSelectSection, onRegenSection, onUpdateField: saveField, onUpdateSectionVariant, collapseSheetForInlineEdit, onEditingStateChange,
   isEditorMode = false, editorChrome, arrivedSections, isPremium = false, language, tenantDomain, viewMode
 }) => {
   const dt = design_token ?? null;
+  // CV portofolio: header, about, dan kontak merender nilai yang sama.
+  const content = React.useMemo(() => withSharedCv(savedContent, dt, language), [savedContent, dt, language]);
+  const onUpdateField = React.useMemo(
+    () =>
+      saveField &&
+      ((section: string, key: string, val: any) => saveField(cvEditTarget(section, key, savedContent, dt), key, val)),
+    [saveField, savedContent, dt],
+  );
   const { header, footer, seo } = content;
   // Memoize CSS vars — buildCssVars is pure but iterates ~30 keys on every call.
   // The editor re-renders frequently (inline edits, hover, scroll) so this

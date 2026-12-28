@@ -4,6 +4,8 @@ import React from "react";
 import { CustomSelect } from "webjoz-ui";
 import { useI18n } from "@/lib/i18n/context";
 import FileUpload from "@/components/file-upload";
+import { isPortfolioCvSite } from "@/lib/portfolio-cv";
+import { PortfolioCvCard } from "./PortfolioCvCard";
 import { CvUrlField, SIDEBAR_FIELD_CLASS } from "./shared";
 import type { BaseSectionFormProps } from "./types";
 
@@ -102,7 +104,10 @@ export function HeaderSectionForm({
         </>
       )}
 
-      {!designToken?.layout?.portfolio_goal || designToken.layout.portfolio_goal !== "clients" ? (
+      {isPortfolioCvSite(designToken) ? (
+        <PortfolioCvCard content={content} updateField={updateField} designToken={designToken} />
+      ) : (designToken?.layout?.entity !== "organization" || (content.header as any)?.cv_url) &&
+        designToken?.layout?.portfolio_goal !== "clients" ? (
         <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-2.5">
           <p className="text-[10px] text-sidebar-subtle-foreground leading-snug">
             {t("dashboard.sitesEditor.headerCvHint")}

@@ -8,6 +8,8 @@ import FileUpload from "@/components/file-upload";
 import { CollapsibleGroup, AiImageButton, CvUrlField, SIDEBAR_FIELD_CLASS } from "./shared";
 import type { BaseSectionFormProps } from "./types";
 import { stampSample } from "@/lib/sample-content";
+import { isPortfolioCvSite } from "@/lib/portfolio-cv";
+import { PortfolioCvCard } from "./PortfolioCvCard";
 
 export function AboutSectionForm({
   content,
@@ -19,6 +21,7 @@ export function AboutSectionForm({
   renderFieldActions,
   businessType,
   handleAiImage,
+  designToken,
 }: BaseSectionFormProps) {
   const { t, locale } = useI18n();
 
@@ -168,25 +171,29 @@ export function AboutSectionForm({
       </div>
 
       {/* Link CV / Resume */}
-      <div className="space-y-2 p-2.5 rounded-lg border border-border bg-muted/20">
-        <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground block">
-          📄 Link CV / Resume (Portofolio)
-        </label>
-        <CvUrlField
-          value={content.about?.cv_url || ""}
-          onChange={(val) => updateField("about", "cv_url", val)}
-        />
-        <div className="space-y-1">
-          <label className="text-[10px] text-sidebar-muted-foreground block">{locale === "en" ? "Button Text (Default: Download CV / Resume)" : "Teks Tombol (Default: Unduh CV / Resume)"}</label>
-          <input
-            type="text"
-            value={content.about?.cv_label || ""}
-            onChange={(e) => updateField("about", "cv_label", e.target.value)}
-            placeholder={locale === "en" ? "Download CV / Resume" : "Unduh CV / Resume"}
-            className={`${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground placeholder-sidebar-subtle-foreground`}
+      {isPortfolioCvSite(designToken) ? (
+        <PortfolioCvCard content={content} updateField={updateField} designToken={designToken} />
+      ) : designToken?.layout?.entity !== "organization" || content.about.cv_url ? (
+        <div className="space-y-2 p-2.5 rounded-lg border border-border bg-muted/20">
+          <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground block">
+            📄 Link CV / Resume (Portofolio)
+          </label>
+          <CvUrlField
+            value={content.about?.cv_url || ""}
+            onChange={(val) => updateField("about", "cv_url", val)}
           />
+          <div className="space-y-1">
+            <label className="text-[10px] text-sidebar-muted-foreground block">{locale === "en" ? "Button Text (Default: Download CV / Resume)" : "Teks Tombol (Default: Unduh CV / Resume)"}</label>
+            <input
+              type="text"
+              value={content.about?.cv_label || ""}
+              onChange={(e) => updateField("about", "cv_label", e.target.value)}
+              placeholder={locale === "en" ? "Download CV / Resume" : "Unduh CV / Resume"}
+              className={`${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground placeholder-sidebar-subtle-foreground`}
+            />
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {/* Milestones */}
       <CollapsibleGroup label={t("dashboard.sitesEditor.aboutMilestones")} defaultOpen={false}>

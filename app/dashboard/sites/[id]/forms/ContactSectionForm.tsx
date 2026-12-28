@@ -10,6 +10,8 @@ import { request } from "@/lib/api/client";
 import { SIDEBAR_FIELD_CLASS } from "./shared";
 import { buildWaUrl, isWhatsAppUrl } from "@/lib/wa-phone";
 import type { BaseSectionFormProps } from "./types";
+import { isPortfolioCvSite } from "@/lib/portfolio-cv";
+import { PortfolioCvCard } from "./PortfolioCvCard";
 
 const ALL_MAP_TILES = [
   { key: "default", label: "OSM" },
@@ -34,6 +36,7 @@ export function ContactSectionForm({
   fieldUndoStacks,
   undoField,
   token,
+  designToken,
 }: BaseSectionFormProps) {
   const { t, locale } = useI18n();
   const [showLocationPicker, setShowLocationPicker] = useState(false);
@@ -44,6 +47,9 @@ export function ContactSectionForm({
 
   return (
     <div className="space-y-3">
+      {isPortfolioCvSite(designToken) && (
+        <PortfolioCvCard content={content} updateField={updateField} designToken={designToken} />
+      )}
       <div className="space-y-1">
         <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
           {t("dashboard.sitesEditor.contactContentAlign")}
