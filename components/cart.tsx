@@ -1316,6 +1316,19 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
                 {orderError ?? storeBlock}
               </p>
             )}
+            <p className="text-[10.5px] leading-relaxed opacity-70">
+              {isEN
+                ? `Your name, phone and address are sent to ${brandName || "the store"} to process this order. The store is run by its seller; Webjoz only provides the platform. `
+                : `Nama, telepon, dan alamat Anda dikirim ke ${brandName || "toko ini"} untuk memproses pesanan. Toko ini dijalankan oleh penjual; Webjoz hanya menyediakan platform. `}
+              <a
+                href={`${SITE_URL}${isEN ? "/en/privacy-policy" : "/privacy-policy"}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2"
+              >
+                {isEN ? "Privacy Policy" : "Kebijakan Privasi"}
+              </a>
+            </p>
             <button
               type="submit"
               disabled={leadLoading || !!storeBlock}
