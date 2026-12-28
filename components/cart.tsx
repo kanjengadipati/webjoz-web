@@ -907,6 +907,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [customerNotes, setCustomerNotes] = useState("");
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderNo, setOrderNo] = useState<string>("");
   // Prepared WhatsApp message for the seller; opened by a button on the success screen.
@@ -978,6 +979,14 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
     }
 
     if (!customerName.trim() || !customerPhone.trim()) {
+      return;
+    }
+    if (!privacyConsent) {
+      setOrderError(
+        isEN
+          ? "Please tick the box to agree to how your data is used."
+          : "Centang persetujuan penggunaan data Anda terlebih dahulu.",
+      );
       return;
     }
 
@@ -1316,19 +1325,31 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
                 {orderError ?? storeBlock}
               </p>
             )}
-            <p className="text-[10.5px] leading-relaxed opacity-70">
-              {isEN
-                ? `Your name, phone and address are sent to ${brandName || "the store"} to process this order. The store is run by its seller; Webjoz only provides the platform. `
-                : `Nama, telepon, dan alamat Anda dikirim ke ${brandName || "toko ini"} untuk memproses pesanan. Toko ini dijalankan oleh penjual; Webjoz hanya menyediakan platform. `}
-              <a
-                href={`${SITE_URL}${isEN ? "/en/privacy-policy" : "/privacy-policy"}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-2"
-              >
-                {isEN ? "Privacy Policy" : "Kebijakan Privasi"}
-              </a>
-            </p>
+            <label className="flex items-start gap-2 text-[10.5px] leading-relaxed opacity-80 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={privacyConsent}
+                onChange={(e) => {
+                  setPrivacyConsent(e.target.checked);
+                  if (e.target.checked) setOrderError(null);
+                }}
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 cursor-pointer"
+                required
+              />
+              <span>
+                {isEN
+                  ? `I agree that my name, phone and address are sent to ${brandName || "the store"} to process this order. The store is run by its seller; Webjoz only provides the platform. `
+                  : `Saya setuju nama, telepon, dan alamat saya dikirim ke ${brandName || "toko ini"} untuk memproses pesanan. Toko ini dijalankan oleh penjual; Webjoz hanya menyediakan platform. `}
+                <a
+                  href={`${SITE_URL}${isEN ? "/en/privacy-policy" : "/privacy-policy"}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2"
+                >
+                  {isEN ? "Privacy Policy" : "Kebijakan Privasi"}
+                </a>
+              </span>
+            </label>
             <button
               type="submit"
               disabled={leadLoading || !!storeBlock}
