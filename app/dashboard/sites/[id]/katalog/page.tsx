@@ -10,6 +10,7 @@ import { SiteSubNav } from "@/components/site-sub-nav";
 import { SparkleGenAI } from "@/components/sparkle-icon";
 import { PageLoading, Switch } from "webjoz-ui";
 import Link from "next/link";
+import { NotificationsBell } from "@/components/notifications-bell";
 import {
   ChevronLeft, ShoppingBag, ClipboardList,
   Utensils, CreditCard, Truck, RotateCcw, Plus, X, Upload,
@@ -343,7 +344,7 @@ export default function KatalogManagerPage() {
         <div className="flex items-center gap-3.5 min-w-0">
           <Link
             href={`/dashboard/sites/${siteId}`}
-            className="flex items-center justify-center w-9 h-9 rounded-xl border border-border bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0"
+            className="flex lg:hidden items-center justify-center w-9 h-9 rounded-xl border border-border bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0"
             title={t("dashboard.sitesKatalog.webLink", "Kembali ke Website")}
           >
             <ChevronLeft className="w-5 h-5" />
@@ -372,6 +373,9 @@ export default function KatalogManagerPage() {
           >
             <ClipboardList className="w-3.5 h-3.5" /> {t("dashboard.sitesKatalog.viewOrders", "Lihat Pesanan")}
           </Link>
+          <span className="hidden md:inline-flex">
+            <NotificationsBell />
+          </span>
           <SaveStatusControls status={status} onSave={() => void queue.flush()} onReload={() => void reload()} />
         </div>
       </div>
