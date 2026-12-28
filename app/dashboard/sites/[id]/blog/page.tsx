@@ -10,7 +10,7 @@ import { useToast } from "@/components/toast-provider";
 import { LayoutGrid, List, Star, AlignLeft, Loader2, FileText, Plus, ChevronLeft, Check } from "lucide-react";
 import { SparkleGenAI } from "@/components/sparkle-icon";
 import Link from "next/link";
-import { SiteSubNav } from "@/components/site-sub-nav";
+import { SitePageShell } from "@/components/site-page-shell";
 import type { BlogLayout } from "@/components/templates/types";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId } from "@/lib/sqids";
@@ -178,8 +178,7 @@ export default function BlogManagerPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <SiteSubNav siteId={siteId} />
+    <SitePageShell siteId={siteId} width="wide">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link href={`/dashboard/sites/${siteId}`} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
@@ -337,6 +336,6 @@ export default function BlogManagerPage() {
           </div>
         )}
       </div>
-    </div>
+    </SitePageShell>
   );
 }

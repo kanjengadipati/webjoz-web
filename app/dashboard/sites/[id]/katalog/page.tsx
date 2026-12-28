@@ -6,7 +6,7 @@ import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { request } from "@/lib/api/client";
 import { useToast } from "@/components/toast-provider";
-import { SiteSubNav } from "@/components/site-sub-nav";
+import { SitePageShell } from "@/components/site-page-shell";
 import { SparkleGenAI } from "@/components/sparkle-icon";
 import { PageLoading, Switch } from "webjoz-ui";
 import Link from "next/link";
@@ -336,8 +336,7 @@ export default function KatalogManagerPage() {
   const totalVariantGroups = categoriesList.reduce((acc, cat) => acc + (cat.items?.filter((it: any) => it.variant_groups?.length > 0).length ?? 0), 0);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      <SiteSubNav siteId={siteId} />
+    <SitePageShell siteId={siteId} width="wide">
 
       {/* Top Header Card */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl border border-border/80 bg-card shadow-xs">
@@ -639,6 +638,6 @@ export default function KatalogManagerPage() {
         }
         onApply={handleImportApply}
       />
-    </div>
+    </SitePageShell>
   );
 }

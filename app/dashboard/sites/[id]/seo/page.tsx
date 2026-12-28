@@ -8,7 +8,7 @@ import { request } from "@/lib/api/client";
 import { useContentSave } from "@/lib/use-content-save";
 import { ContentLoadError, SaveStatusControls } from "@/components/save-status";
 import { useToast } from "@/components/toast-provider";
-import { SiteSubNav } from "@/components/site-sub-nav";
+import { SitePageShell } from "@/components/site-page-shell";
 import { SeoForm, generateFieldText, type SeoFormProps } from "@/components/seo-form";
 import { setSidebarAiRewrite } from "@/components/sidebar-field";
 import { AiPromptModal } from "@/components/menu-catalog-form";
@@ -241,8 +241,7 @@ export default function SeoManagerPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      <SiteSubNav siteId={siteId} />
+    <SitePageShell siteId={siteId}>
 
       {/* Page header */}
       <div className="flex items-center justify-between gap-3">
@@ -313,6 +312,6 @@ export default function SeoManagerPage() {
           </div>
         </div>
       )}
-    </div>
+    </SitePageShell>
   );
 }

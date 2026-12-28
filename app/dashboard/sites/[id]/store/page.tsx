@@ -11,7 +11,7 @@ import { request } from "@/lib/api/client";
 import { useToast } from "@/components/toast-provider";
 import { ShippingSettingsCard } from "@/components/shipping-settings-card";
 import { StoreVouchersCard } from "@/components/store-vouchers-card";
-import { SiteSubNav } from "@/components/site-sub-nav";
+import { SitePageShell } from "@/components/site-page-shell";
 import { StoreChecklist } from "@/components/store-checklist";
 import { ContentLoadError } from "@/components/save-status";
 import { PaymentGatewayCard } from "@/components/payment-gateway-card";
@@ -125,12 +125,11 @@ export default function StoreSettingsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6 pb-12">
-        <SiteSubNav siteId={siteId} />
+      <SitePageShell siteId={siteId}>
         <div className="flex items-center justify-center h-80">
           <Loader2 className="w-6 h-6 text-primary animate-spin" />
         </div>
-      </div>
+      </SitePageShell>
     );
   }
 
@@ -162,8 +161,7 @@ export default function StoreSettingsPage() {
   const isExample = payments?._is_example === true;
 
   return (
-    <div className="space-y-6 pb-12">
-      <SiteSubNav siteId={siteId} />
+    <SitePageShell siteId={siteId}>
 
       <StoreChecklist siteId={siteId} />
 
@@ -361,6 +359,6 @@ export default function StoreSettingsPage() {
       <div id="payment-gateway" className="scroll-mt-24">
         <PaymentGatewayCard siteId={siteId} />
       </div>
-    </div>
+    </SitePageShell>
   );
 }
