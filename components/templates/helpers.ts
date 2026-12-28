@@ -579,7 +579,11 @@ export function filterEmptySections(sectionOrder: string[], content: any, isEdit
       if ((content.pricing?.plans?.length ?? 0) === 0) return false;
       return !(content.pricing?._is_example === true && !isEditorMode);
     }
-    if (key === "skills") return (content.skills?.categories?.length ?? 0) > 0 || (content.skills?.groups?.length ?? 0) > 0;
+    if (key === "skills") {
+      if ((content.skills?.categories?.length ?? 0) === 0 && (content.skills?.groups?.length ?? 0) === 0) return false;
+      // Sama seperti works: contoh tidak tampil di publik, jadi menunya juga tidak.
+      return !(content.skills?._is_example === true && !isEditorMode);
+    }
     if (key === "blog") return (content.blog?.posts?.length ?? 0) > 0;
     return true;
   });

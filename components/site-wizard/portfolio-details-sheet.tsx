@@ -245,6 +245,14 @@ export function PortfolioDetailsSheet({
     }
   };
 
+  const setProject = (index: number, key: "title" | "description", value: string) =>
+    setDraft((prev) => {
+      const next = [...(prev.ownerProjects ?? [])];
+      while (next.length <= index) next.push({ title: "", description: "" });
+      next[index] = { ...next[index], [key]: value };
+      return { ...prev, ownerProjects: next };
+    });
+
   const handleSaveClick = async () => {
     if (waInvalid || emailInvalid) {
       setWaTouched(true);
@@ -558,6 +566,35 @@ export function PortfolioDetailsSheet({
               ))}
             </div>
           )}
+        </div>
+
+        <div className="space-y-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+            {isEN ? "Projects (up to 3)" : "Proyek (maks. 3)"}
+          </span>
+          {[0, 1, 2].slice(0, Math.min(3, (draft.ownerProjects ?? []).filter((p) => p.title.trim()).length + 1)).map((index) => (
+            <div key={index} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <Input
+                value={draft.ownerProjects?.[index]?.title ?? ""}
+                onChange={(e) => setProject(index, "title", e.target.value)}
+                maxLength={80}
+                placeholder={isEN ? "Project name" : "Nama proyek"}
+                aria-label={isEN ? `Project ${index + 1} name` : `Nama proyek ${index + 1}`}
+              />
+              <Input
+                value={draft.ownerProjects?.[index]?.description ?? ""}
+                onChange={(e) => setProject(index, "description", e.target.value)}
+                maxLength={240}
+                placeholder={isEN ? "What you did, in one sentence" : "Apa yang Anda kerjakan, satu kalimat"}
+                aria-label={isEN ? `Project ${index + 1} description` : `Deskripsi proyek ${index + 1}`}
+              />
+            </div>
+          ))}
+          <p className="text-[10px] text-muted-foreground">
+            {isEN
+              ? "Left empty, projects and skills appear as samples in the preview and are not published."
+              : "Jika kosong, proyek dan keahlian tampil sebagai contoh di pratinjau dan tidak ikut terbit."}
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

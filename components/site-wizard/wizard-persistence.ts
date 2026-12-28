@@ -107,6 +107,10 @@ function sanitizePortfolioDetails(value: unknown): PortfolioOwnerDetails | undef
     ownerLinkedIn: text(raw.ownerLinkedIn),
     ownerInstagram: text(raw.ownerInstagram),
     ownerPortfolioUrl: text(raw.ownerPortfolioUrl),
+    ownerProjects: (Array.isArray(raw.ownerProjects) ? raw.ownerProjects : []).slice(0, 3).map((p) => ({
+      title: text((p as { title?: unknown } | null)?.title),
+      description: text((p as { description?: unknown } | null)?.description),
+    })),
   };
 }
 

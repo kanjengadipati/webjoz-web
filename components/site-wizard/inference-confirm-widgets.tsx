@@ -772,6 +772,7 @@ export function InferenceConfirmCard({
                     chat.portfolioDetails?.ownerRole ||
                     chat.portfolioDetails?.ownerExperience ||
                     chat.portfolioDetails?.ownerSkills?.some(Boolean) ||
+                    chat.portfolioDetails?.ownerProjects?.some((p: { title: string }) => p.title) ||
                     chat.portfolioDetails?.ownerGithub ||
                     chat.portfolioDetails?.ownerLinkedIn
                   )

@@ -3,10 +3,13 @@ import React from "react";
 import { MapPin } from "lucide-react";
 import type { ContactVariantProps } from "./types";
 
+import { useEditorChromeEnabled } from "../editor-chrome-context";
 import { resolveVariant } from "../variant-meta";
 import { CONTACT_VARIANTS } from "./variants";
 
 export default function ContactSection(props: ContactVariantProps) {
+  // Chrome hanya dimatikan di pratinjau wizard.
+  const inWizardPreview = !useEditorChromeEnabled();
   const showMap = props.contact?.show_map !== false;
   let variant = props.design_token?.layout?.section_variants?.contact ?? "classic-split";
   // overlay-map dibangun di sekitar peta; tanpa peta pakai layout form biasa.
@@ -15,6 +18,20 @@ export default function ContactSection(props: ContactVariantProps) {
   const section = <Renderer {...props} language={props.language} />;
 
   const { isEditorMode, onUpdateField, language } = props;
+  const c = props.contact;
+  const noChannel = !c?.phone && !c?.email && !c?.address && !props.footer?.social_links?.length;
+  if (inWizardPreview && noChannel) {
+    return (
+      <>
+        {section}
+        <p className="border-y border-dashed px-4 py-3 text-center text-sm" style={{ background: "var(--dt-surface)", color: "var(--dt-text)" }}>
+          {language === "en"
+            ? "No contact yet. Add a WhatsApp number or email so visitors can reach you."
+            : "Belum ada kontak. Tambahkan nomor WhatsApp atau email supaya pengunjung bisa menghubungi Anda."}
+        </p>
+      </>
+    );
+  }
   if (!isEditorMode || !onUpdateField) return section;
 
   const isEN = language === "en";

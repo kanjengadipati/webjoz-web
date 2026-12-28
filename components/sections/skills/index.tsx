@@ -7,6 +7,7 @@ import type { SkillsVariantProps } from "./shared";
 import { resolveVariant } from "../variant-meta";
 import { SKILLS_VARIANTS } from "./variants";
 import { ExampleBadgeWrap } from "../example-badge";
+import { PreviewExampleNote } from "../preview-example-note";
 import { useShowEditorOnly } from "../editor-chrome-context";
 
 export default function SkillsSection(props: {
@@ -27,7 +28,9 @@ export default function SkillsSection(props: {
   if (isExample && !showEditorOnly) return null; // placeholder sistem tidak tayang publik
   return (
     <ExampleBadgeWrap show={isExample} language={props.language}>
-      <Renderer {...props} skills={props.skills ?? { groups: [] }} />
+      <PreviewExampleNote show={(props.skills as { _preview_example?: boolean } | undefined)?._preview_example === true} language={props.language}>
+        <Renderer {...props} skills={props.skills ?? { groups: [] }} />
+      </PreviewExampleNote>
     </ExampleBadgeWrap>
   );
 }

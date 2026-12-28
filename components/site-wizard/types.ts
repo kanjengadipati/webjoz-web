@@ -57,6 +57,7 @@ export type PortfolioOwnerDetails = {
   ownerLinkedIn: string;
   ownerInstagram: string;
   ownerPortfolioUrl: string;
+  ownerProjects: { title: string; description: string }[];
 };
 
 export const DEFAULT_PORTFOLIO_OWNER_DETAILS: PortfolioOwnerDetails = {
@@ -69,6 +70,7 @@ export const DEFAULT_PORTFOLIO_OWNER_DETAILS: PortfolioOwnerDetails = {
   ownerLinkedIn: "",
   ownerInstagram: "",
   ownerPortfolioUrl: "",
+  ownerProjects: [],
 };
 
 export type InferenceConfidence = "high" | "medium" | "low";

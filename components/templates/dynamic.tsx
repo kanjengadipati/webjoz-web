@@ -284,6 +284,7 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
               return (
                 <ContactSectionInner
                   contact={cc}
+                  footer={footer}
                   design_token={dt}
                   onSubmitLead={osl}
                   leadSubmitting={ls}

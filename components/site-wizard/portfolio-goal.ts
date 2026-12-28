@@ -78,6 +78,10 @@ export function portfolioPayload(details: PortfolioOwnerDetails, goal: Portfolio
     owner_role: details.ownerRole.trim(),
     owner_experience: details.ownerExperience.trim(),
     owner_skills: skills,
+    owner_projects: (details.ownerProjects ?? [])
+      .map((p) => ({ title: p.title.trim(), description: p.description.trim() }))
+      .filter((p) => p.title)
+      .slice(0, 3),
     owner_github: details.ownerGithub.trim(),
     owner_linkedin: details.ownerLinkedIn.trim(),
     owner_instagram: (details.ownerInstagram || "").trim(),
