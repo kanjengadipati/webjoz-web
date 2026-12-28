@@ -1039,7 +1039,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
         if (notes) waLines.push(`*Catatan:*\n${notes}`);
         if (resolvedOrderNo) {
           waLines.push(`*No. Pesanan: ${resolvedOrderNo}*`);
-          waLines.push(`*${isEN ? "Track / pay" : "Lacak / bayar"}:* ${SITE_URL}/track/${encodeURIComponent(resolvedOrderNo)}`);
+          waLines.push(`*${isEN ? "Track / pay" : "Lacak / bayar"}:* ${SITE_URL}/track/${encodeURIComponent(resolvedOrderNo)}${isEN ? "?lang=en" : ""}`);
         }
 
         // Do not jump to WhatsApp and close the cart: the buyer would never see
@@ -1115,7 +1115,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
             )}
             {orderNo && (
               <a
-                href={`${SITE_URL}/track/${encodeURIComponent(orderNo)}`}
+                href={`${SITE_URL}/track/${encodeURIComponent(orderNo)}${isEN ? "?lang=en" : ""}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block text-xs font-semibold underline underline-offset-2"
