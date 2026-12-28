@@ -233,6 +233,21 @@ export default function AboutMilestoneShowcase({
                               onEditingStateChange={onEditingStateChange}
                             />
                           </h3>
+                          {"company" in m && m.company && (
+                            <p style={{ fontSize: "0.9rem", fontWeight: 600, color: "var(--dt-text)", margin: 0 }}>
+                              <InlineText
+                                section="about"
+                                fieldKey={`milestones.${idx}.company`}
+                                value={m.company}
+                                onUpdateField={onUpdateField}
+                                isEditorMode={isEditorMode}
+                                isSelected={isSelected}
+                                as="span"
+                                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                                onEditingStateChange={onEditingStateChange}
+                              />
+                            </p>
+                          )}
                           {(m.description || isEditorMode) && (
                             <p
                               style={{

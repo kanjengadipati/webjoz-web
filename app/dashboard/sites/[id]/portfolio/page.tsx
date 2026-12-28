@@ -20,12 +20,15 @@ import { stripRegeneratedMarkers } from "../editor-utils";
 import { WorksSectionForm } from "../forms/WorksSectionForm";
 import { SkillsSectionForm } from "../forms/SkillsSectionForm";
 import { PortfolioCvCard } from "../forms/PortfolioCvCard";
+import { CredentialList } from "./CredentialList";
+import { ImportFromCv } from "./ImportFromCv";
 import { SIDEBAR_FIELD_CLASS } from "../forms/shared";
 
 const TABS = [
   { key: "works", id: "Proyek", en: "Projects" },
   { key: "experience", id: "Pengalaman", en: "Experience" },
   { key: "skills", id: "Keahlian", en: "Skills" },
+  { key: "education", id: "Pendidikan", en: "Education" },
   { key: "cv", id: "CV", en: "CV" },
 ] as const;
 
@@ -162,7 +165,7 @@ export default function PortfolioPage() {
   }
 
   const milestones: any[] = content.about?.milestones || [];
-  const setMilestone = (idx: number, patch: Record<string, string>) =>
+  const setMilestone = (idx: number, patch: Record<string, string | undefined>) =>
     updateField("about", "milestones", milestones.map((m, i) => (i === idx ? { ...m, ...patch } : m)));
   const moveMilestone = (idx: number, dir: -1 | 1) => {
     const next = [...milestones];
@@ -170,7 +173,7 @@ export default function PortfolioPage() {
     updateField("about", "milestones", next);
   };
 
-  const sectionKey = tab === "experience" ? "about" : tab === "cv" ? null : tab;
+  const sectionKey = tab === "experience" || tab === "education" ? "about" : tab === "cv" ? null : tab;
   const status = sectionKey ? getSectionStatus(sectionKey, designToken, content) : "visible";
   const aboutVariant = designToken?.layout?.section_variants?.about;
   const formProps = {
@@ -257,13 +260,51 @@ export default function PortfolioPage() {
       <div className="rounded-2xl border border-border bg-sidebar p-4 text-sidebar-foreground">
         {tab === "works" && <WorksSectionForm {...formProps} />}
         {tab === "skills" && <SkillsSectionForm {...formProps} />}
-        {tab === "cv" && <PortfolioCvCard {...formProps} />}
+        {tab === "cv" && (
+          <div className="space-y-4">
+            <PortfolioCvCard {...formProps} />
+            <ImportFromCv
+              content={content}
+              onApply={(updates) => updates.forEach((u) => updateField(u.section, u.key, u.value))}
+            />
+          </div>
+        )}
+        {tab === "education" && (
+          <div className="space-y-6">
+            <CredentialList
+              title={tr("Pendidikan", "Education")}
+              addLabel={tr("+ Tambah pendidikan", "+ Add education")}
+              deleteLabel={tr("Hapus", "Delete")}
+              items={content.about?.education || []}
+              fields={[
+                ["school", tr("Sekolah / kampus", "School")],
+                ["degree", tr("Jurusan / gelar", "Degree / major")],
+                ["period", tr("Periode", "Period")],
+              ]}
+              onChange={(items) => updateField("about", "education", items)}
+            />
+            <CredentialList
+              title={tr("Sertifikasi", "Certifications")}
+              addLabel={tr("+ Tambah sertifikat", "+ Add certificate")}
+              deleteLabel={tr("Hapus", "Delete")}
+              items={content.about?.certifications || []}
+              fields={[
+                ["name", tr("Nama sertifikat", "Certificate name")],
+                ["issuer", tr("Penerbit", "Issuer")],
+                ["year", tr("Tahun", "Year")],
+                ["url", tr("Link verifikasi (opsional)", "Verification link (optional)")],
+              ]}
+              onChange={(items) => updateField("about", "certifications", items)}
+            />
+          </div>
+        )}
         {tab === "experience" && (
           <div className="space-y-3">
             {milestones.map((m, idx) => (
               <div key={idx} className="space-y-2 rounded-xl border border-border/50 bg-muted/30 p-3">
                 <input aria-label={tr("Periode", "Period")} value={m.year || ""} onChange={(e) => setMilestone(idx, { year: e.target.value })} placeholder={tr("Periode, cth. 2021 – sekarang", "Period, e.g. 2021 – present")} className={SIDEBAR_FIELD_CLASS} />
-                <input aria-label={tr("Jabatan dan perusahaan", "Role and company")} value={m.title || ""} onChange={(e) => setMilestone(idx, { title: e.target.value })} placeholder={tr("Jabatan — Perusahaan", "Role — Company")} className={SIDEBAR_FIELD_CLASS} />
+                <input aria-label={tr("Jabatan", "Role")} value={m.title || ""} onChange={(e) => setMilestone(idx, { title: e.target.value })} placeholder={tr("Jabatan", "Role")} className={SIDEBAR_FIELD_CLASS} />
+                <input aria-label={tr("Perusahaan", "Company")} value={m.company || ""} onChange={(e) => setMilestone(idx, { company: e.target.value, _sample: undefined })} placeholder={tr("Perusahaan", "Company")} className={SIDEBAR_FIELD_CLASS} />
                 <textarea aria-label={tr("Deskripsi", "Description")} rows={3} value={m.description || ""} onChange={(e) => setMilestone(idx, { description: e.target.value })} placeholder={tr("Apa yang Anda kerjakan", "What you did")} className={`${SIDEBAR_FIELD_CLASS} resize-none`} />
                 <div className="flex justify-end gap-3 text-[11px] font-semibold">
                   <button type="button" disabled={idx === 0} onClick={() => moveMilestone(idx, -1)} className="cursor-pointer disabled:opacity-30">{tr("Naikkan", "Move up")}</button>
@@ -277,7 +318,7 @@ export default function PortfolioPage() {
               onClick={() =>
                 updateField("about", "milestones", [
                   ...milestones,
-                  stampSample("about.milestones", { year: String(new Date().getFullYear()), title: tr("Jabatan — Perusahaan", "Role — Company"), description: "" }),
+                  stampSample("about.milestones", { year: String(new Date().getFullYear()), title: tr("Jabatan", "Role"), description: "" }),
                 ])
               }
               className="w-full cursor-pointer rounded-xl border border-dashed border-border py-2 text-[12px]"

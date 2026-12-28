@@ -195,6 +195,14 @@ export function AboutSectionForm({
         </div>
       ) : null}
 
+      {isPortfolioCvSite(designToken) && (
+        <p className="text-[11px] text-sidebar-muted-foreground">
+          {locale === "en"
+            ? "Manage education and certifications from the Portfolio page."
+            : "Pendidikan dan sertifikasi dikelola di halaman Portofolio."}
+        </p>
+      )}
+
       {/* Milestones */}
       <CollapsibleGroup label={t("dashboard.sitesEditor.aboutMilestones")} defaultOpen={false}>
         {((content.about?.milestones as any[]) || []).map((m: any, idx: number) => (
@@ -237,6 +245,20 @@ export function AboutSectionForm({
               placeholder={t("dashboard.sitesEditor.aboutMilestoneTitle")}
               className="w-full px-2 py-1 border border-border rounded text-[12px] outline-none focus:border-primary/60 bg-transparent text-sidebar-foreground"
             />
+            {isPortfolioCvSite(designToken) && (
+              <input
+                type="text"
+                value={m.company || ""}
+                onChange={(e) => {
+                  const arr = [...(content.about?.milestones || [])];
+                  // Perusahaan diisi pemilik, jadi item ini bukan contoh lagi.
+                  arr[idx] = { ...arr[idx], company: e.target.value, _sample: undefined } as any;
+                  updateField("about", "milestones", arr);
+                }}
+                placeholder={locale === "en" ? "Company" : "Perusahaan"}
+                className="w-full px-2 py-1 border border-border rounded text-[12px] outline-none focus:border-primary/60 bg-transparent text-sidebar-foreground"
+              />
+            )}
             <textarea
               rows={1}
               value={m.description || ""}
