@@ -49,6 +49,7 @@ interface Order {
   buyer_request_type?: string;
   buyer_request_reason?: string;
   buyer_request_at?: string | null;
+  privacy_consent_at?: string | null;
   buyer_request_handled_at?: string | null;
   items: OrderItem[];
   subtotal?: number | null;
@@ -968,6 +969,12 @@ export function OrdersManager({
               <div className="text-xs opacity-50 mb-1"><MapPin className="inline w-3.5 h-3.5 mr-1" />{locale === "en" ? "Shipping Address" : "Alamat Pengiriman"}</div>
               <p className="whitespace-pre-wrap">{o.shipping_address}</p>
             </div>
+          )}
+          {o.privacy_consent_at && (
+            <p className="px-1 text-[11px] text-muted-foreground">
+              {locale === "en" ? "Buyer agreed to the privacy notice on " : "Pembeli menyetujui kebijakan privasi pada "}
+              {formatDate(o.privacy_consent_at)}
+            </p>
           )}
           {o.notes && (
             <div className="rounded-xl border border-border/70 p-3 text-sm">

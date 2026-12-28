@@ -7,13 +7,11 @@ import { useParams } from "next/navigation";
 import {
   Bookmark,
   Briefcase,
-  CheckCircle2,
   Eye,
   FolderOpen,
   GraduationCap,
   Loader2,
   Plus,
-  Save,
   Trash2,
   User,
   Wrench,
@@ -25,7 +23,8 @@ import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId, getSiteDashboardUrl } from "@/lib/sqids";
-import { SiteSubNav } from "@/components/site-sub-nav";
+import { SitePageShell } from "@/components/site-page-shell";
+import { SaveStatusControls } from "@/components/save-status";
 import { useToast } from "@/components/toast-provider";
 import { previewSetByPath } from "@/lib/preview-set-by-path";
 import { carryAutoSample, stampSample } from "@/lib/sample-content";
@@ -49,33 +48,6 @@ const TABS = [
 
 type Tab       = (typeof TABS)[number]["key"];
 type SaveState = "idle" | "dirty" | "saving" | "saved" | "error" | "conflict";
-
-/* ── Save status indicator ───────────────────────────────────────────────── */
-function SaveStatus({ state, label }: { state: SaveState; label: string }) {
-  if (state === "saving") {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground" role="status">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        {label}
-      </span>
-    );
-  }
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 text-sm ${
-        state === "error" || state === "conflict"
-          ? "text-red-500"
-          : state === "dirty"
-            ? "text-amber-500"
-            : "text-muted-foreground"
-      }`}
-      role="status"
-    >
-      <CheckCircle2 className={`h-4 w-4 ${state === "dirty" || state === "error" || state === "conflict" ? "opacity-0" : "text-muted-foreground"}`} />
-      {label}
-    </span>
-  );
-}
 
 /* ── Experience card ─────────────────────────────────────────────────────── */
 function ExperienceCard({
@@ -303,24 +275,22 @@ export default function PortfolioPage() {
   /* ── Loading / error ─────────────────────────────────────────────────── */
   if (loadFailed) {
     return (
-      <div className="mx-auto max-w-4xl space-y-6 pb-12">
-        <SiteSubNav siteId={siteId} />
+      <SitePageShell siteId={siteId} width="medium">
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-border/60 bg-card p-12 text-center">
           <p className="text-sm text-muted-foreground">{tr("Gagal memuat data.", "Failed to load.")}</p>
           <Button size="sm" onClick={() => void load()}>{tr("Coba lagi", "Try again")}</Button>
         </div>
-      </div>
+      </SitePageShell>
     );
   }
 
   if (!content) {
     return (
-      <div className="mx-auto max-w-4xl space-y-6 pb-12">
-        <SiteSubNav siteId={siteId} />
+      <SitePageShell siteId={siteId} width="medium">
         <div className="flex h-80 items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
-      </div>
+      </SitePageShell>
     );
   }
 
@@ -346,91 +316,35 @@ export default function PortfolioPage() {
     designToken,
   };
 
-  const saveLabel: Record<SaveState, string> = {
-    idle:     tr("Semua tersimpan", "All changes saved"),
-    dirty:    tr("Belum tersimpan", "Unsaved changes"),
-    saving:   tr("Menyimpan…",      "Saving…"),
-    saved:    tr("Tersimpan",       "All changes saved"),
-    error:    tr("Gagal menyimpan", "Save failed"),
-    conflict: tr("Konflik versi",   "Version conflict"),
-  };
-
   /* ── Render ──────────────────────────────────────────────────────────── */
   return (
-    <div className="mx-auto max-w-4xl pb-16">
-      <SiteSubNav siteId={siteId} />
+    <SitePageShell siteId={siteId} width="medium">
 
-      {/* ══ Page header ══════════════════════════════════════════════════ */}
-      <div className="mb-6 mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        {/* icon + title */}
-        <div className="flex items-center gap-4">
-          <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl border border-border bg-foreground/90 shadow-sm">
-            <User className="h-7 w-7 text-background" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold leading-tight tracking-tight text-foreground">
-              {tr("Portofolio", "Portfolio")}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {tr(
-                "Kelola CV, proyek, pengalaman, dan keahlian Anda",
-                "Manage your CV, projects, experience, and skills",
-              )}
-            </p>
-          </div>
-        </div>
-
-        {/* save status + button */}
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <SaveStatus state={saveState} label={saveLabel[saveState]} />
-          <Button
-            size="default"
-            onClick={save}
-            disabled={saveState !== "dirty" && saveState !== "error"}
-            className="gap-2 shadow-sm"
-          >
-            {saveState === "saving"
-              ? <Loader2 className="h-4 w-4 animate-spin" />
-              : <Save className="h-4 w-4" />}
-            {tr("Simpan", "Save")}
-          </Button>
-          <Button variant="outline" onClick={() => void openPreview()} disabled={saveState === "conflict"} className="gap-2">
-            <Eye className="h-4 w-4" />
-            Preview
-          </Button>
-          <PortfolioPublishButton
-            siteId={siteId ?? 0}
-            content={content}
-            saveNow={saveNow}
-            disabled={saveState === "conflict"}
-          />
-        </div>
+      {/* ══ Save status & actions (the page title lives in the dashboard top bar) ═══ */}
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <SaveStatusControls
+          status={saveState === "dirty" ? "pending" : saveState}
+          onSave={save}
+          onReload={() => void load()}
+        />
+        <Button variant="outline" onClick={() => void openPreview()} disabled={saveState === "conflict"} className="gap-2">
+          <Eye className="h-4 w-4" />
+          Preview
+        </Button>
+        <PortfolioPublishButton
+          siteId={siteId ?? 0}
+          content={content}
+          saveNow={saveNow}
+          disabled={saveState === "conflict"}
+        />
       </div>
 
-      <p className="mb-5 rounded-xl border border-border/60 bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+      <p className="rounded-xl border border-border/60 bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
         {tr(
           "Perubahan tersimpan sebagai draf. Tekan Publish atau Terapkan agar tampil di situs.",
           "Changes are saved as a draft. Publish or apply them to show on your site.",
         )}
       </p>
-
-      {/* ══ Conflict banner ══════════════════════════════════════════════ */}
-      {saveState === "conflict" && (
-        <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
-          <Zap className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-          <div className="space-y-2">
-            <p className="text-amber-700 dark:text-amber-400">
-              {tr(
-                "Situs ini sudah diubah dari tempat lain. Perubahan di halaman ini belum disimpan.",
-                "This site was changed elsewhere, so your changes here were not saved.",
-              )}
-            </p>
-            <Button size="sm" variant="outline" onClick={() => void load()}>
-              {tr("Muat versi terbaru", "Load latest version")}
-            </Button>
-          </div>
-        </div>
-      )}
 
       {/* ══ Tab nav — underline style, full-width separator ══════════════ */}
       <div className="mb-6 border-b border-border/60">
@@ -642,6 +556,6 @@ export default function PortfolioPage() {
           />
         </div>
       )}
-    </div>
+    </SitePageShell>
   );
 }

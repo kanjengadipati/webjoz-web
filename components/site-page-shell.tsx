@@ -8,7 +8,7 @@ import { decodeSiteId } from "@/lib/sqids";
 
 interface SitePageShellProps {
   siteId: number | string;
-  width?: "wide" | "default";
+  width?: "wide" | "medium" | "default";
   className?: string;
   children: React.ReactNode;
 }
@@ -23,7 +23,15 @@ export function SitePageShell({
   const { t } = useI18n();
 
   return (
-    <div className={`space-y-6 ${width === "wide" ? "max-w-7xl mx-auto pb-12" : ""} ${className || ""}`}>
+    <div
+      className={`space-y-6 ${
+        width === "wide"
+          ? "max-w-7xl mx-auto pb-12"
+          : width === "medium"
+            ? "max-w-4xl mx-auto pb-16"
+            : ""
+      } ${className || ""}`}
+    >
       <SiteSubNav siteId={siteId} />
       {children}
     </div>

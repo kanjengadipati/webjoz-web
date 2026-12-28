@@ -314,6 +314,18 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const siteSectionKey = siteContextId ? siteNavItems(null, siteSection).find((i) => i.href === siteSection)?.labelKey : undefined;
 
   const activeLabel = siteSectionKey ? t(siteSectionKey) : baseLabel;
+  const SITE_SUB_KEYS: Record<string, string> = {
+    "/orders": "dashboard.subSiteOrders",
+    "/leads": "dashboard.subSiteLeads",
+    "/seo": "dashboard.subSiteSeo",
+    "/domain": "dashboard.subSiteDomain",
+    "/blog": "dashboard.subSiteBlog",
+    "/testimonials": "dashboard.subSiteTestimonials",
+    "/integrations": "dashboard.subSiteIntegrations",
+    "/store": "dashboard.subStore",
+    "/portfolio": "dashboard.subPortfolio",
+  };
+  const siteSubKey = siteContextId ? SITE_SUB_KEYS[siteSection] : undefined;
 
   const NAV_ICON_MAP: Record<string, React.ElementType> = {
     layout: LayoutDashboard,
@@ -760,7 +772,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                     )}
                     <span>{activeLabel}</span>
                   </div>
-                  {(pathname === "/dashboard" || pathname === "/dashboard/sites" || pathname === "/dashboard/domains" || pathname === "/dashboard/leads" || pathname === "/dashboard/analytics" || pathname === "/dashboard/settings" || pathname === "/dashboard/admin/templates" || pathname === "/dashboard/sales" || pathname === "/dashboard/sales/commissions" || siteSection === "/store" || siteSection === "/portfolio") && (
+                  {(pathname === "/dashboard" || pathname === "/dashboard/sites" || pathname === "/dashboard/domains" || pathname === "/dashboard/leads" || pathname === "/dashboard/analytics" || pathname === "/dashboard/settings" || pathname === "/dashboard/admin/templates" || pathname === "/dashboard/sales" || pathname === "/dashboard/sales/commissions" || siteSubKey) && (
                     <p className="text-xs text-muted-foreground">
                       {pathname === "/dashboard" && t("dashboard.subDashboard")}
                       {pathname === "/dashboard/sites" && t("dashboard.subSites")}
@@ -771,8 +783,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                       {pathname === "/dashboard/admin/templates" && t("dashboard.adminTemplates.subtitle")}
                       {pathname === "/dashboard/sales" && t("dashboard.sales.pageDesc")}
                       {pathname === "/dashboard/sales/commissions" && t("dashboard.salesCommissions.pageDescShort")}
-                      {siteSection === "/store" && t("dashboard.subStore")}
-                      {siteSection === "/portfolio" && t("dashboard.subPortfolio")}
+                      {siteSubKey && t(siteSubKey)}
                     </p>
                   )}
                 </div>

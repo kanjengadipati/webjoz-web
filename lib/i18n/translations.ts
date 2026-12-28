@@ -468,6 +468,13 @@ export interface Translations {
     subSettings: string;
     subStore: string;
     subPortfolio: string;
+    subSiteOrders: string;
+    subSiteLeads: string;
+    subSiteSeo: string;
+    subSiteDomain: string;
+    subSiteBlog: string;
+    subSiteTestimonials: string;
+    subSiteIntegrations: string;
     newWebsiteAi: string;
     loadingConsole: string;
     preparingWorkspace: string;
@@ -4934,6 +4941,13 @@ export const translations: Record<Locale, Translations> = {
         "Kelola profil, keamanan akun, hak akses pengguna, dan log audit sistem.",
       subStore: "Atur aturan toko Anda di satu tempat. Aturan ini diterapkan di server, bukan hanya di tampilan.",
       subPortfolio: "Kelola CV, proyek, pengalaman, keahlian, dan pendidikan Anda.",
+      subSiteOrders: "Pantau, proses, dan kirim pesanan dari toko Anda.",
+      subSiteLeads: "Pesan dan pesanan yang masuk dari website ini.",
+      subSiteSeo: "Atur judul, deskripsi, dan tampilan website Anda di hasil pencarian.",
+      subSiteDomain: "Hubungkan dan kelola alamat domain website ini.",
+      subSiteBlog: "Tulis dan kelola artikel untuk website Anda.",
+      subSiteTestimonials: "Kumpulkan dan tampilkan ulasan dari pelanggan Anda.",
+      subSiteIntegrations: "Pasang kode pelacakan dan layanan pihak ketiga.",
       newWebsiteAi: "Website AI Baru",
       loadingConsole: "Memuat Console...",
       preparingWorkspace: "Menyiapkan akun & website Anda...",
@@ -10002,6 +10016,13 @@ export const translations: Record<Locale, Translations> = {
         "Manage profile, account security, user access, and system audit logs.",
       subStore: "Manage your store rules in one place. These rules are enforced on the server, not just in the UI.",
       subPortfolio: "Manage your CV, projects, experience, skills, and education.",
+      subSiteOrders: "Track, process and ship orders from your store.",
+      subSiteLeads: "Messages and orders received from this website.",
+      subSiteSeo: "Set how your website appears in search results.",
+      subSiteDomain: "Connect and manage this website's domain.",
+      subSiteBlog: "Write and manage articles for your website.",
+      subSiteTestimonials: "Collect and show reviews from your customers.",
+      subSiteIntegrations: "Add tracking codes and third-party services.",
       newWebsiteAi: "New AI Website",
       loadingConsole: "Loading Console...",
       preparingWorkspace: "Preparing your account & websites...",

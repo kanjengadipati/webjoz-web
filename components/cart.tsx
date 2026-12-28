@@ -894,6 +894,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
     shipping_courier?: string;
     shipping_service?: string;
     voucher_code?: string;
+    privacy_consent?: boolean;
   }) => Promise<string | void>;
 }) {
   const { items, open, setOpen, increment, decrement, remove, setItemNote, clear, totalQty, primaryColor, primaryFg } = useCart();
@@ -1030,6 +1031,7 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
             shipping_service: choice.rate.service,
           }),
           ...(applied && { voucher_code: applied.code }),
+          privacy_consent: privacyConsent,
         });
       } else {
         // Simulate submission for preview modes (e.g. site wizard preview)

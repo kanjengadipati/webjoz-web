@@ -499,6 +499,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     shipping_courier?: string;
     shipping_service?: string;
     voucher_code?: string;
+    privacy_consent?: boolean;
   }): Promise<string | void> => {
     if (!siteData) return;
     try {
@@ -523,6 +524,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
           shipping_courier: data.shipping_courier ?? "",
           shipping_service: data.shipping_service ?? "",
           voucher_code: data.voucher_code ?? "",
+          privacy_consent: data.privacy_consent === true,
           source_url: window.location.href,
         }),
       });
