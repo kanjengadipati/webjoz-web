@@ -7,11 +7,15 @@ export interface BuyerRequestFields {
   buyer_request_reason?: string;
   buyer_request_at?: string | null;
   buyer_request_handled_at?: string | null;
+  status?: string;
+  payment_status?: string;
 }
 
 /** True while the buyer's request still waits for the seller. */
 export function hasOpenBuyerRequest(o: BuyerRequestFields): boolean {
-  return !!o.buyer_request_at && !o.buyer_request_handled_at;
+  // Sama dengan order.RequestOpen di server.
+  const answered = o.payment_status === "refunded" || (o.buyer_request_type === "cancel" && o.status === "cancelled");
+  return !!o.buyer_request_at && !o.buyer_request_handled_at && !answered;
 }
 
 /**

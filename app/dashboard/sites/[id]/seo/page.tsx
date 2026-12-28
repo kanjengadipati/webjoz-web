@@ -183,11 +183,9 @@ export default function SeoManagerPage() {
   const handleGscSave = useCallback(async (code: string) => {
     if (!token || !activeTenantId) return;
     // Fetch current tracking_codes first to avoid wiping GA4 / Meta Pixel
-    let existingCodes: Record<string, string> = {};
-    try {
-      const res = await request<any>(`/sites/${siteId}/content`, { headers: tenantHeaders }, token);
-      existingCodes = (res.data as any)?.tracking_codes ?? {};
-    } catch { /* fall back to empty */ }
+    // Kalau gagal dibaca, batalkan: menyimpan tanpa data lama menghapus GA4 / Meta Pixel.
+    const res = await request<any>(`/sites/${siteId}/content`, { headers: tenantHeaders }, token);
+    const existingCodes: Record<string, string> = (res.data as any)?.tracking_codes ?? {};
     await request(`/sites/${siteId}/tracking-codes`, {
       method: "PATCH",
       headers: tenantHeaders,

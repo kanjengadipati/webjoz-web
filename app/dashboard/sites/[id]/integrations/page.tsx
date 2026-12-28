@@ -10,6 +10,7 @@ import { useToast } from "@/components/toast-provider";
 import { Loader2, Save, Code } from "lucide-react";
 import { SiteSubNav } from "@/components/site-sub-nav";
 import { useI18n } from "@/lib/i18n/context";
+import { ContentLoadError } from "@/components/save-status";
 import { decodeSiteId } from "@/lib/sqids";
 import Link from "next/link";
 import { encodeSiteId } from "@/lib/sqids";
@@ -26,32 +27,40 @@ export default function IntegrationsPage() {
   const [ga4Id, setGa4Id] = useState("");
   const [metaPixelId, setMetaPixelId] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!token || !activeTenantId) return;
     (async () => {
+      setLoading(true);
+      setLoadFailed(false);
       try {
         const res = await request<{ content?: { tracking_codes?: Record<string, string> } }>(`/sites/${siteId}/content`, { headers: tenantHeaders }, token);
         const codes = (res.data as any)?.tracking_codes || res.data?.content?.tracking_codes || {};
         setGa4Id((codes as any).ga4_id || "");
         setMetaPixelId((codes as any).meta_pixel_id || "");
       } catch (err: any) {
+        setLoadFailed(true);
         pushToast(err.message || t("dashboard.sitesIntegrations.loadFailed"), "error");
       } finally {
         setLoading(false);
       }
     })();
-  }, [siteId]);
+  }, [siteId, token, activeTenantId, attempt]);
 
   const handleSave = async () => {
     setSaving(true);
     try {
+      // API mengganti seluruh tracking_codes, jadi bawa kode lain (mis. Search Console).
+      const current = await request<{ tracking_codes?: Record<string, string> }>(`/sites/${siteId}/content`, { headers: tenantHeaders }, token);
       await request(`/sites/${siteId}/tracking-codes`, {
         method: "PATCH",
         headers: tenantHeaders,
         body: JSON.stringify({
           tracking_codes: {
+            ...current.data?.tracking_codes,
             ga4_id: ga4Id,
             meta_pixel_id: metaPixelId,
           },
@@ -71,6 +80,10 @@ export default function IntegrationsPage() {
         <Loader2 className="w-6 h-6 text-primary animate-spin" />
       </div>
     );
+  }
+
+  if (loadFailed) {
+    return <ContentLoadError onRetry={() => setAttempt((n) => n + 1)} />;
   }
 
   return (

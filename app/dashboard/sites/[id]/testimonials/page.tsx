@@ -232,13 +232,13 @@ export default function TestimonialModerationPage() {
       <div className="rounded-2xl border border-border bg-muted/30 overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <div>
-            <p className="text-[13px] font-bold text-slate-100">{t("dashboard.sitesTestimonials.manualTitle")}</p>
-            <p className="text-[11px] text-slate-500">{t("dashboard.sitesTestimonials.manualDesc")}</p>
+            <p className="text-[13px] font-bold text-foreground">{t("dashboard.sitesTestimonials.manualTitle")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("dashboard.sitesTestimonials.manualDesc")}</p>
           </div>
           <button
             type="button"
             onClick={() => setManualOpen(o => !o)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] text-slate-300 text-[12px] font-medium transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted hover:bg-muted/80 text-foreground text-[12px] font-medium transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" /> {t("dashboard.sitesTestimonials.add")}
           </button>
@@ -248,21 +248,21 @@ export default function TestimonialModerationPage() {
           <div className="p-4 space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("dashboard.sitesTestimonials.labelName")} <span className="text-red-400">*</span></label>
-                <input type="text" value={manualName} onChange={(e) => setManualName(e.target.value)} placeholder={locale === "en" ? "e.g. John Doe" : "cth. Budi Santoso"} className="w-full px-2.5 py-1.5 border border-border rounded-md text-[13px] outline-none focus:border-primary/60 bg-transparent text-slate-200 placeholder-slate-600" />
+                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t("dashboard.sitesTestimonials.labelName")} <span className="text-red-400">*</span></label>
+                <input type="text" value={manualName} onChange={(e) => setManualName(e.target.value)} placeholder={locale === "en" ? "e.g. John Doe" : "cth. Budi Santoso"} className="w-full px-2.5 py-1.5 border border-border rounded-md text-[13px] outline-none focus:border-primary/60 bg-transparent text-foreground placeholder:text-muted-foreground/60" />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("dashboard.sitesTestimonials.labelRole")}</label>
-                <input type="text" value={manualRole} onChange={(e) => setManualRole(e.target.value)} placeholder={locale === "en" ? "e.g. Loyal Customer" : "cth. Pelanggan Setia"} className="w-full px-2.5 py-1.5 border border-border rounded-md text-[13px] outline-none focus:border-primary/60 bg-transparent text-slate-200 placeholder-slate-600" />
+                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t("dashboard.sitesTestimonials.labelRole")}</label>
+                <input type="text" value={manualRole} onChange={(e) => setManualRole(e.target.value)} placeholder={locale === "en" ? "e.g. Loyal Customer" : "cth. Pelanggan Setia"} className="w-full px-2.5 py-1.5 border border-border rounded-md text-[13px] outline-none focus:border-primary/60 bg-transparent text-foreground placeholder:text-muted-foreground/60" />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t("dashboard.sitesTestimonials.labelRating")}</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t("dashboard.sitesTestimonials.labelRating")}</label>
               <div className="flex gap-1">
                 {[1,2,3,4,5].map((n) => (
                   <button key={n} type="button" onClick={() => setManualRating(n)} className="cursor-pointer p-0.5">
-                    <Star className={`w-6 h-6 transition-colors ${n <= manualRating ? "fill-amber-400 text-amber-400" : "text-slate-600 hover:text-amber-300"}`} />
+                    <Star className={`w-6 h-6 transition-colors ${n <= manualRating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40 hover:text-amber-300"}`} />
                   </button>
                 ))}
               </div>

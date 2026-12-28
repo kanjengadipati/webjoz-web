@@ -13,6 +13,7 @@ import { ShippingSettingsCard } from "@/components/shipping-settings-card";
 import { StoreVouchersCard } from "@/components/store-vouchers-card";
 import { SiteSubNav } from "@/components/site-sub-nav";
 import { StoreChecklist } from "@/components/store-checklist";
+import { ContentLoadError } from "@/components/save-status";
 import { PaymentGatewayCard } from "@/components/payment-gateway-card";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId, encodeSiteId } from "@/lib/sqids";
@@ -62,15 +63,20 @@ export default function StoreSettingsPage() {
   const [payments, setPayments] = useState<PaymentsInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!token || !activeTenantId) return;
     let cancelled = false;
     (async () => {
+      setLoading(true);
+      setLoadFailed(false);
       try {
         const res = await request<StoreSettings>(`/sites/${siteId}/store-settings`, { headers }, token);
         if (!cancelled && res.data) setForm({ ...DEFAULTS, ...res.data });
       } catch (err: any) {
+        if (!cancelled) setLoadFailed(true);
         pushToast(err?.message || tr("Gagal memuat pengaturan toko.", "Failed to load store settings."), "error");
       }
       try {
@@ -87,7 +93,7 @@ export default function StoreSettingsPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, activeTenantId, siteId]);
+  }, [token, activeTenantId, siteId, attempt]);
 
   const set = <K extends keyof StoreSettings>(k: K, v: StoreSettings[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -126,6 +132,10 @@ export default function StoreSettingsPage() {
         </div>
       </div>
     );
+  }
+
+  if (loadFailed) {
+    return <ContentLoadError onRetry={() => setAttempt((n) => n + 1)} />;
   }
 
   const methodCount = (payments?.methods ?? []).filter((m) => (m.label || "").trim()).length;

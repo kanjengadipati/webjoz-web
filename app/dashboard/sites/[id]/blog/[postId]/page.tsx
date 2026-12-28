@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuthToken } from "@/lib/auth-store";
@@ -14,7 +14,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId, encodeSiteId } from "@/lib/sqids";
 import { isPaidPlan } from "@/lib/plan";
 import { SidebarField, setSidebarAiRewrite } from "@/components/sidebar-field";
-import { marked } from "marked";
+import { renderBlogHtml, toEditableMarkdown } from "@/lib/blog-content";
 import {
   Loader2, Bold, Italic, Heading2, Heading3,
   Link as LinkIcon, Image, List, ListOrdered, Quote,
@@ -89,8 +89,6 @@ export default function EditBlogPostPage() {
   const [seoDescription, setSeoDescription] = useState("");
   const [noindex, setNoindex] = useState(false);
 
-  const [html, setHtml] = useState("");
-
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -103,7 +101,7 @@ export default function EditBlogPostPage() {
         if (p) {
           setPost(p);
           setTitle(p.title);
-          setContent(p.content_html || "");
+          setContent(toEditableMarkdown(p.content_html || ""));
           setExcerpt(p.excerpt || "");
           setCoverImageUrl(p.cover_image_url || "");
           setSeoTitle(p.seo_title || "");
@@ -162,51 +160,71 @@ export default function EditBlogPostPage() {
     };
   }, [token, activeTenantId, siteId, tenantHeaders]);
 
+  const html = useMemo(() => renderBlogHtml(content), [content]);
+
+  // Autosave: nomor revisi membedakan "sudah tersimpan" dari "diketik selagi menyimpan".
+  const revision = useRef(0);
+  const savedRevision = useRef(0);
+  const saveChain = useRef<Promise<void>>(Promise.resolve());
+  const latest = useRef({ title, content, excerpt, cover_image_url: coverImageUrl, seo_title: seoTitle, seo_description: seoDescription, noindex });
   useEffect(() => {
-    marked.setOptions({ breaks: true, gfm: true });
-    const render = async () => {
+    latest.current = { title, content, excerpt, cover_image_url: coverImageUrl, seo_title: seoTitle, seo_description: seoDescription, noindex };
+  });
+
+  const doSave = useCallback(() => {
+    saveChain.current = saveChain.current.then(async () => {
+      const rev = revision.current;
+      const body = latest.current;
+      if (rev === savedRevision.current || !body.title.trim()) return;
+      setSaving(true);
       try {
-        const result = await marked.parse(content || "");
-        setHtml(result);
-      } catch {
-        setHtml(content);
+        await request(`/sites/${siteId}/blog-posts/${postId}`, {
+          method: "PUT",
+          headers: { "X-Tenant-ID": activeTenantId?.toString() ?? "" },
+          body: JSON.stringify(body),
+        }, token ?? undefined);
+        savedRevision.current = rev;
+        setLastSaved(new Date());
+        if (revision.current === rev) setDirty(false);
+      } catch (err: any) {
+        pushToast(err.message || t("dashboard.sitesBlogPost.saveFailed"), "error");
+      } finally {
+        setSaving(false);
       }
-    };
-    render();
-  }, [content]);
+    });
+    return saveChain.current;
+  }, [siteId, postId, token, activeTenantId, pushToast, t]);
 
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const doSave = useCallback(async () => {
-    if (!title.trim()) return;
-    setSaving(true);
-    try {
-      await request(`/sites/${siteId}/blog-posts/${postId}`, {
-        method: "PUT",
-        headers: tenantHeaders,
-        body: JSON.stringify({ title, content, excerpt, cover_image_url: coverImageUrl, seo_title: seoTitle, seo_description: seoDescription, noindex }),
-      }, token);
-      setLastSaved(new Date());
-      setDirty(false);
-    } catch (err: any) {
-      pushToast(err.message || t("dashboard.sitesBlogPost.saveFailed"), "error");
-    } finally {
-      setSaving(false);
-    }
-  }, [siteId, postId, token, activeTenantId, title, content, excerpt, coverImageUrl, seoTitle, seoDescription, noindex]);
-
-  const handleSave = () => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    doSave();
-  };
+  const handleSave = () => void doSave();
 
   useEffect(() => {
     if (!dirty) return;
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(doSave, 3000);
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [dirty, doSave]);
+    const timer = setTimeout(() => void doSave(), 3000);
+    return () => clearTimeout(timer);
+  }, [dirty, doSave, title, content, excerpt, coverImageUrl, seoTitle, seoDescription, noindex]);
 
-  const markDirty = () => { if (!dirty) setDirty(true); };
+  // Pindah halaman langsung menyimpan; menutup tab memunculkan peringatan.
+  const saveRef = useRef(doSave);
+  useEffect(() => {
+    saveRef.current = doSave;
+  }, [doSave]);
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (revision.current === savedRevision.current) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      void saveRef.current();
+    };
+  }, []);
+
+  const markDirty = () => {
+    revision.current += 1;
+    setDirty(true);
+  };
 
   const uploadFile = async (file: File): Promise<string> => {
     const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;

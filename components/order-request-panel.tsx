@@ -76,7 +76,11 @@ export function OrderRequestPanel({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (order.request_at) {
+  const kind = requestKindFor(order);
+  // Setelah permintaan dijawab, jenis yang lain masih boleh diajukan.
+  const canAskAgain = !!order.request_handled && !!kind && kind !== order.request_type;
+
+  if (order.request_at && !canAskAgain) {
     const label = order.request_type === "return" ? T.ret : T.cancel;
     return (
       <div className="rounded-xl border p-4 text-sm">
@@ -88,7 +92,6 @@ export function OrderRequestPanel({
     );
   }
 
-  const kind = requestKindFor(order);
   if (!kind) return null;
   const noun = kind === "return" ? T.ret : T.cancel;
 

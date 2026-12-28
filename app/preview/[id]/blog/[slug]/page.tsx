@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { API_BASE_URL } from "@/lib/config";
+import { renderBlogHtml } from "@/lib/blog-content";
 import { Loader2, ChevronLeft, Calendar } from "lucide-react";
 import { buildCssVars, loadGoogleFont } from "@/components/templates/helpers";
 import type { DesignToken } from "@/components/templates/types";
@@ -164,7 +165,7 @@ export default function PreviewBlogDetailPage() {
             color: "var(--dt-text)",
             fontFamily: "var(--dt-body-font)",
           }}
-          dangerouslySetInnerHTML={{ __html: post.content_html }}
+          dangerouslySetInnerHTML={{ __html: renderBlogHtml(post.content_html) }}
         />
       </article>
 
