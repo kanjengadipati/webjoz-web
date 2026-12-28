@@ -51,7 +51,8 @@
     "test:inline-edit-libs": "node --test --experimental-strip-types scripts/inline-edit-libs.test.mjs",
     "test:save-lock": "node --test --experimental-strip-types scripts/save-lock.test.mjs",
     "test:catalog-save": "node --test --experimental-strip-types scripts/catalog-save.test.mjs",
-    "test:blog-content": "node --test --experimental-strip-types scripts/blog-content.test.mjs"
+    "test:blog-content": "node --test --experimental-strip-types scripts/blog-content.test.mjs",
+    "test:catalog-search": "node --test --experimental-strip-types scripts/catalog-search.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

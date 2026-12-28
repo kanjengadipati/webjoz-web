@@ -4,7 +4,7 @@ import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   Plus, Trash2, ChevronDown, ChevronUp, GripVertical, Loader2,
   RotateCcw, X, Link as LinkIcon, Image as ImageIcon, Layers,
-  SlidersHorizontal, FolderOpen, CheckCircle2, Eye
+  SlidersHorizontal, FolderOpen, CheckCircle2, Eye, Search,
 } from "lucide-react";
 import { SparkleGenAI } from "@/components/sparkle-icon";
 import FileUpload, { uploadImageFile } from "@/components/file-upload";
@@ -14,6 +14,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { formatIdNumber } from "@/lib/utils";
 import { useStock } from "@/components/stock-context";
 import { useToast } from "@/components/toast-provider";
+import { itemKey, searchCatalog } from "@/lib/catalog-search";
 import { amountFromDisplay, displayFromAmount, priceMismatch } from "@/lib/price-sync";
 import { variantStockKey } from "@/lib/stock";
 import {
@@ -221,6 +222,9 @@ export function MenuCatalogForm({
   const { pushToast } = useToast();
   const [newItemId, setNewItemId] = useState<string | null>(null);
   const [expandedCat, setExpandedCat] = useState<number | null>(0);
+  const [query, setQuery] = useState("");
+  // Dihitung saat mengetik kata kunci saja, supaya produk tidak menghilang selagi diedit.
+  const [matches, setMatches] = useState<ReturnType<typeof searchCatalog>>(null);
   const [activeEmojiPicker, setActiveEmojiPicker] = useState<{ catIdx: number; itemIdx: number } | null>(null);
 
   const isPageMode = mode === "page";
@@ -228,6 +232,9 @@ export function MenuCatalogForm({
   const updateCategories = (next: any[]) => updateField(sectionKey, "categories", next);
 
   const addCategory = () => {
+    // Kategori baru tidak cocok dengan kata kunci; kosongkan pencarian supaya terlihat.
+    setQuery("");
+    setMatches(null);
     const defaultName = t("dashboard.sitesKatalog.defaultCategory", `Kategori ${categories.length + 1}`, { number: String(categories.length + 1) });
     const next = [...categories, { id: nanoid(), name: defaultName, items: [], sort_order: categories.length }];
     updateCategories(next);
@@ -488,6 +495,32 @@ export function MenuCatalogForm({
       )}
 
       {/* Categories — DnD sortable */}
+      {isPageMode && categories.length > 0 && (
+        <div className="space-y-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setMatches(searchCatalog(categories, e.target.value));
+              }}
+              placeholder={locale === "en" ? "Search products, SKU, or category" : "Cari produk, SKU, atau kategori"}
+              aria-label={locale === "en" ? "Search products" : "Cari produk"}
+              className="w-full rounded-2xl border border-border/80 bg-card py-3 pl-11 pr-4 text-sm outline-none focus:border-primary/60"
+            />
+          </div>
+          {matches && (
+            <p role="status" className="px-1 text-xs text-muted-foreground">
+              {matches.cats.size === 0
+                ? locale === "en" ? "No products found." : "Produk tidak ditemukan."
+                : locale === "en" ? `${matches.items.size} found` : `${matches.items.size} produk ditemukan`}
+            </p>
+          )}
+        </div>
+      )}
+
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleCatDragEnd}>
         <SortableContext items={categories.map((c: any, i: number) => ensureCatId(c, i).id)} strategy={verticalListSortingStrategy}>
           <div className="space-y-4">
@@ -526,6 +559,7 @@ export function MenuCatalogForm({
                   handleItemDragEnd={handleItemDragEnd}
                   mode={mode}
                   newItemId={newItemId}
+                  matches={matches}
                 />
               );
             })}
@@ -557,21 +591,21 @@ function SortableCategoryRow({
   updateItem, updateItemMulti, removeItem, addItem, updateField,
   onAiDescription, aiLoadingDesc, isPremium, onUpgradeRequired,
   activeEmojiPicker, setActiveEmojiPicker,
-  sensors, handleItemDragEnd, mode, newItemId,
+  sensors, handleItemDragEnd, mode, newItemId, matches,
 }: any) {
   const { t, locale } = useI18n();
   const isEN = locale === "en";
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: catId });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: catId, disabled: Boolean(matches) });
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
   };
   const isPageMode = mode === "page";
-  const isOpen = expandedCat === catIdx;
+  const isOpen = matches ? matches.cats.has(catIdx) : expandedCat === catIdx;
 
   return (
-    <div ref={setNodeRef} style={style} className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-2xs">
+    <div ref={setNodeRef} style={style} className={`overflow-hidden rounded-3xl border border-border/80 bg-card shadow-2xs ${matches && !matches.cats.has(catIdx) ? "hidden" : ""}`}>
       {/* Category header */}
       <div className={`flex items-center gap-2.5 px-4 py-3 bg-muted/20 border-b border-border/60 ${isOpen ? "bg-muted/30" : ""}`}>
         <button
@@ -596,6 +630,7 @@ function SortableCategoryRow({
         <button
           type="button"
           onClick={() => setExpandedCat(isOpen ? null : catIdx)}
+          disabled={Boolean(matches)}
           className="text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted cursor-pointer transition-colors"
           aria-label={isOpen ? "Tutup kategori" : "Buka kategori"}
         >
@@ -626,6 +661,8 @@ function SortableCategoryRow({
                 {items.map((item: any, itemIdx: number) => (
                   <SortableItemRow
                     key={item.id ?? itemIdx}
+                    searching={Boolean(matches)}
+                    hidden={matches ? !matches.items.has(itemKey(item, catIdx, itemIdx)) : false}
                     item={item}
                     itemIdx={itemIdx}
                     catIdx={catIdx}
@@ -652,13 +689,13 @@ function SortableCategoryRow({
             </SortableContext>
           </DndContext>
 
-          <button
+          {!matches && <button
             type="button"
             onClick={() => addItem(catIdx)}
             className="w-full text-xs font-bold py-3 border border-dashed border-primary/30 rounded-2xl text-primary bg-primary/5 hover:bg-primary/10 hover:border-primary/50 flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-2xs"
           >
             <Plus className="w-4 h-4" /> {t("dashboard.sitesKatalog.addItem", undefined, { itemLabel })}
-          </button>
+          </button>}
         </div>
       )}
     </div>
@@ -670,12 +707,12 @@ function SortableCategoryRow({
 function SortableItemRow({
   item, itemIdx, catIdx, itemLabel, sectionKey, hasPrice, hasBadge,
   updateItem, updateItemMulti, removeItem, onAiDescription, aiLoadingDesc, isPremium,
-  onUpgradeRequired, catName, activeEmojiPicker, setActiveEmojiPicker, mode, updateField, defaultOpen,
+  onUpgradeRequired, catName, activeEmojiPicker, setActiveEmojiPicker, mode, updateField, defaultOpen, searching, hidden,
 }: any) {
   const { t, locale } = useI18n();
   const isEN = locale === "en";
   const itemSortId = item.id ?? item.name ?? String(itemIdx);
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: itemSortId });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: itemSortId, disabled: Boolean(searching) });
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -714,7 +751,7 @@ function SortableItemRow({
   const [previewOpen, setPreviewOpen] = useState(false);
 
   return (
-    <div ref={setNodeRef} style={style} className="rounded-3xl border border-border/80 bg-muted/15 shadow-2xs overflow-hidden">
+    <div ref={setNodeRef} style={style} className={`rounded-3xl border border-border/80 bg-muted/15 shadow-2xs overflow-hidden ${hidden ? "hidden" : ""}`}>
       {/* Item header */}
       <div className={`flex items-center justify-between gap-2 px-4 sm:px-5 py-3 ${isOpen ? "border-b border-border/50" : ""}`}>
         <div className="flex items-center gap-2 min-w-0 flex-1">

@@ -4,8 +4,8 @@ import React, { ReactNode, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, LayoutGrid, Home, Bell, Globe, Link2, Inbox, BarChart2, Settings, CreditCard, Activity, Megaphone, Building2, ChevronLeft, ChevronDown, Plus, Palette, Users, DollarSign, Share2, Percent, Menu, X, Receipt, Cpu, Shield, Sparkles, Tag } from "lucide-react";
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Separator, MoonIcon, SunIcon, MOTION, Drawer } from "webjoz-ui";
+import { LayoutDashboard, LayoutGrid, Home, Bell, Globe, Link2, Inbox, BarChart2, Settings, CreditCard, Activity, Megaphone, Building2, ChevronLeft, ChevronDown, Plus, Palette, Users, DollarSign, Share2, Percent, Menu, X, Receipt, Cpu, Shield, Sparkles, Tag, LogOut, } from "lucide-react";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Separator, MoonIcon, SunIcon, MOTION, Drawer } from "webjoz-ui";
 import { clearAuthSession, useAuthReady, useAuthToken, useStoredEmail } from "@/lib/auth-store";
 import { ENV_NAME } from "@/lib/config";
 import { DASHBOARD_NAVIGATION } from "@/lib/navigation";
@@ -549,7 +549,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <Card className="flex flex-col h-full min-h-0 overflow-hidden border-border/40 shadow-xl shadow-primary/5 bg-card dark:bg-card/90 backdrop-blur-md">
               {/* Fixed Top: Logo, Title & User Badge */}
               <div className="shrink-0 border-b border-border/40 bg-gradient-to-br from-primary/10 via-transparent to-transparent">
-                <CardHeader className="space-y-4 p-5 pb-3">
+                <CardHeader className="p-4 pb-2">
                   <div className="space-y-1">
                     <Link href="/" className="flex items-center gap-3 hover:opacity-85 transition-opacity">
                       <Image
@@ -562,14 +562,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                       />
                       <CardTitle className="text-2xl font-bold tracking-tighter">{t("dashboard.consoleTitle")}</CardTitle>
                     </Link>
-                    <CardDescription className="text-xs font-medium opacity-80">
-                      {t("dashboard.adminWorkspace")}
-                    </CardDescription>
                   </div>
                 </CardHeader>
 
-                <div className="px-4 pb-3">
-                  <div className="relative overflow-hidden rounded-2xl border border-border/50 bg-gradient-to-br from-card/90 via-card/50 to-muted/20 dark:from-white/[0.04] dark:to-white/[0.01] p-3 shadow-sm hover:border-border/80 transition-all">
+                <div className="px-3 pb-2">
+                  <div className="relative overflow-hidden rounded-2xl border border-border/50 bg-gradient-to-br from-card/90 via-card/50 to-muted/20 dark:from-white/[0.04] dark:to-white/[0.01] px-3 py-2 shadow-sm hover:border-border/80 transition-all">
                     <div className="flex items-center gap-3">
                       {/* Avatar with status indicator */}
                       <div className="relative shrink-0">
@@ -597,7 +594,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                         </div>
 
                         {/* Plan & Upgrade */}
-                        <div className="mt-1.5 flex items-center justify-between text-[11px]">
+                        <div className="mt-1 flex items-center justify-between text-[11px]">
                           <span className="text-[10.5px] font-medium text-muted-foreground capitalize">
                             {(activeTenant?.tenant?.plan || "free")} Plan
                           </span>
@@ -616,7 +613,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               </div>
 
               {/* Scrollable Middle: Navigation Menu only */}
-              <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-5">
+              <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-4">
                 {siteContextId ? (
                   <SiteSidebarNav siteId={siteContextId} current={siteSection} />
                 ) : (
@@ -675,14 +672,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               </div>
 
               {/* Fixed Bottom: Dock & Logout */}
-              <div className="shrink-0 p-4 border-t border-border/40 bg-card/60 dark:bg-card/90 space-y-3">
-                <div className="flex items-center justify-between rounded-2xl border border-border/50 bg-background/50 p-2 shadow-inner">
+              <div className="shrink-0 p-3 border-t border-border/40 bg-card/60 dark:bg-card/90">
+                <div className="flex items-center justify-between gap-1">
                   {/* Left: Accent & Theme toggles */}
                   <div className="flex items-center gap-1.5">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="size-9 rounded-xl border border-border/40 bg-card/60 hover:bg-primary/10 transition-all cursor-pointer"
+                      className="size-8 rounded-xl border border-border/40 bg-card/60 hover:bg-primary/10 transition-all cursor-pointer"
                       aria-label={isMonochrome ? t("dashboard.switchAccentBlue") : t("dashboard.switchAccentMonochrome")}
                       aria-pressed={!isMonochrome}
                       onClick={toggleAccent}
@@ -697,7 +694,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="size-9 rounded-xl border border-border/40 bg-card/60 hover:bg-primary/10 transition-all cursor-pointer"
+                      className="size-8 rounded-xl border border-border/40 bg-card/60 hover:bg-primary/10 transition-all cursor-pointer"
                       aria-label={theme === "dark" ? t("dashboard.switchLight") : t("dashboard.switchDark")}
                       aria-pressed={theme === "dark"}
                       onClick={toggleTheme}
@@ -705,9 +702,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                       <ThemeIcon mode={theme} />
                     </Button>
                   </div>
-
-                  {/* Divider */}
-                  <div className="h-6 w-px bg-border/50 mx-1 shrink-0" aria-hidden="true" />
 
                   {/* Right: Language Pill */}
                   <div className="inline-flex items-center rounded-full border border-border/60 bg-card/60 p-0.5 text-[11px] font-semibold shadow-inner">
@@ -719,7 +713,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                         aria-pressed={locale === code}
                         onClick={() => setLocale(code)}
                         className={cn(
-                          "rounded-full px-3 py-1 transition-all cursor-pointer font-bold",
+                          "rounded-full px-2.5 py-1 transition-all cursor-pointer font-bold",
                           locale === code
                             ? "bg-primary text-primary-foreground shadow-sm"
                             : "text-muted-foreground hover:text-foreground"
@@ -729,20 +723,28 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                       </button>
                     ))}
                   </div>
-                </div>
 
-                {isAuthenticated && (
-                  <Button variant="secondary" className="w-full rounded-xl" onClick={() => void handleLogout()}>
-                    {t("dashboard.logout")}
-                  </Button>
-                )}
+                  {isAuthenticated && (
+                    <Button
+                      variant="secondary"
+                      size="icon"
+                      className="size-8 rounded-xl cursor-pointer"
+                      aria-label={t("dashboard.logout")}
+                      title={t("dashboard.logout")}
+                      onClick={() => void handleLogout()}
+                    >
+                      <LogOut className="size-4" aria-hidden="true" />
+                    </Button>
+                  )}
+                </div>
               </div>
             </Card>
           </aside>
         )}
 
         <div ref={contentScrollRef} className={cn("flex min-w-0 flex-col gap-6", !isFullscreenWorkspace && "lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden")}>
-          {!isFullscreenWorkspace && (
+          {/* Katalog punya header sendiri; dua judul bertumpuk hanya memakan tempat. */}
+          {!isFullscreenWorkspace && siteSection !== "/katalog" && (
             <header className="sticky top-0 z-20 rounded-3xl border border-border/80 bg-card/90 px-4 py-4 lg:px-6 backdrop-blur-xl shadow-lg shadow-slate-900/10 dark:border-border/40 dark:bg-background/60 dark:shadow-black/5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-0.5">
