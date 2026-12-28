@@ -50,6 +50,7 @@ import { getEnabledMapTiles } from "@/lib/design-assets-config";
 import { SocialPlatformSelect, SOCIAL_PLATFORMS, SocialIcon } from "@/components/sections/social-platforms";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
+import { PaymentMethodsNote } from "@/components/payment-methods-note";
 import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, paymentMethodDetailPlaceholder, paymentMethodImageField, paymentMethodTypeLabel } from "@/lib/payment-methods";
 import { Switch, CustomSelect, SiteLoadingScreen, resolvePreloaderConfig } from "webjoz-ui";
 import { rememberAutoValue, stampSample } from "@/lib/sample-content";
@@ -632,6 +633,7 @@ export default function SectionForms({
               {t("dashboard.sitesKatalog.methodsTitle", "Metode Pembayaran")}
             </label>
           </div>
+          <PaymentMethodsNote paid={isPremium} siteId={siteId} compact />
           {methods.map((method, idx) => (
             <div key={idx} className="rounded-md border border-border bg-muted/20 p-2 space-y-1.5">
               <div className="flex items-center gap-1.5">

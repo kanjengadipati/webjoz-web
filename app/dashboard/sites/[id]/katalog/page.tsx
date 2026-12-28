@@ -19,6 +19,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, paymentMethodDetailPlaceholder, paymentMethodImageField, paymentMethodTypeLabel } from "@/lib/payment-methods";
 import { decodeSiteId } from "@/lib/sqids";
 import { isPaidPlan } from "@/lib/plan";
+import { PaymentMethodsNote } from "@/components/payment-methods-note";
 import { MenuCatalogForm } from "@/components/menu-catalog-form";
 import { CatalogImportDialog } from "@/components/catalog-import-dialog";
 import type { StockSyncEntry } from "@/lib/catalog-import";
@@ -566,6 +567,7 @@ export default function KatalogManagerPage() {
           <label className="block text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
             {t("dashboard.sitesKatalog.methodsTitle", "Metode Pembayaran")}
           </label>
+          <PaymentMethodsNote paid={isPremium} siteId={siteId} />
           {(payments.methods ?? []).map((method: PaymentMethod, idx: number) => (
             <div key={idx} className="flex flex-col sm:flex-row gap-2 p-2.5 rounded-xl border border-border bg-muted/30">
               <select

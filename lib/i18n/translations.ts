@@ -2429,6 +2429,9 @@ export interface Translations {
       allChangesSaved: string;
       paymentTitle: string;
       paymentSubtitle: string;
+      methodsNotePaid: string;
+      methodsNoteFree: string;
+      methodsNoteLink: string;
       paymentHint: string;
       paymentsVisibleLabel: string;
       paymentsVisibleHint: string;
@@ -7035,6 +7038,11 @@ export const translations: Record<Locale, Translations> = {
         paymentTitle: "Metode Pembayaran & Pengiriman",
         paymentSubtitle:
           "Tampilkan info pembayaran dan pengiriman di keranjang pesanan pengunjung. Belum perlu integrasi payment gateway — cukup info rekening/QRIS statis.",
+        methodsNotePaid:
+          "Daftar ini hanya informasi untuk pembeli dan tidak mengatur Midtrans. Pembayaran online otomatis diatur di Payment Gateway.",
+        methodsNoteFree:
+          "Pembeli membayar manual sesuai daftar ini, lalu Anda memverifikasi bukti bayar. Pembayaran online otomatis (Midtrans) tersedia di paket berbayar.",
+        methodsNoteLink: "Buka Payment Gateway",
         paymentHint:
           "Perubahan tersimpan otomatis. Informasi ini hanya ditampilkan sebagai catatan — pembayaran dikonfirmasi manual lewat WhatsApp.",
         paymentsVisibleLabel: "Tampilkan blok pembayaran & pengiriman",
@@ -12068,6 +12076,11 @@ export const translations: Record<Locale, Translations> = {
         paymentTitle: "Payment Methods & Shipping",
         paymentSubtitle:
           "Show payment and shipping info in your visitors' shopping cart. No payment gateway needed yet — just static account/QRIS details.",
+        methodsNotePaid:
+          "This list is information for buyers only and does not configure Midtrans. Automatic online payment is set up in Payment Gateway.",
+        methodsNoteFree:
+          "Buyers pay manually using this list, then you verify the proof of payment. Automatic online payment (Midtrans) is available on paid plans.",
+        methodsNoteLink: "Open Payment Gateway",
         paymentHint:
           "Changes save automatically. This info is shown as a note only — payments are confirmed manually via WhatsApp.",
         paymentsVisibleLabel: "Show payment & shipping block",

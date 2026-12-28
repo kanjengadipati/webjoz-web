@@ -125,9 +125,24 @@ export default function StoreSettingsPage() {
 
   const methodCount = (payments?.methods ?? []).filter((m) => (m.label || "").trim()).length;
   const checklist = [
-    { ok: methodCount > 0, label: tr("Metode pembayaran terisi", "Payment methods filled in") },
-    { ok: !!payments?.shipping_note?.trim(), label: tr("Info pengiriman terisi", "Shipping info filled in") },
-    { ok: !!payments?.return_policy?.trim(), label: tr("Kebijakan retur terisi", "Return policy filled in") },
+    {
+      ok: methodCount > 0,
+      label: methodCount > 0
+        ? tr("Metode pembayaran terisi", "Payment methods filled in")
+        : tr("Metode pembayaran belum terisi", "Payment methods not filled in"),
+    },
+    {
+      ok: !!payments?.shipping_note?.trim(),
+      label: payments?.shipping_note?.trim()
+        ? tr("Info pengiriman terisi", "Shipping info filled in")
+        : tr("Info pengiriman belum terisi", "Shipping info not filled in"),
+    },
+    {
+      ok: !!payments?.return_policy?.trim(),
+      label: payments?.return_policy?.trim()
+        ? tr("Kebijakan retur terisi", "Return policy filled in")
+        : tr("Kebijakan retur belum terisi", "Return policy not filled in"),
+    },
   ];
   const isExample = payments?._is_example === true;
 
