@@ -758,7 +758,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                     )}
                     <span>{activeLabel}</span>
                   </div>
-                  {(pathname === "/dashboard" || pathname === "/dashboard/sites" || pathname === "/dashboard/domains" || pathname === "/dashboard/leads" || pathname === "/dashboard/analytics" || pathname === "/dashboard/settings" || pathname === "/dashboard/admin/templates" || pathname === "/dashboard/sales" || pathname === "/dashboard/sales/commissions") && (
+                  {(pathname === "/dashboard" || pathname === "/dashboard/sites" || pathname === "/dashboard/domains" || pathname === "/dashboard/leads" || pathname === "/dashboard/analytics" || pathname === "/dashboard/settings" || pathname === "/dashboard/admin/templates" || pathname === "/dashboard/sales" || pathname === "/dashboard/sales/commissions" || siteSection === "/store" || siteSection === "/portfolio") && (
                     <p className="text-xs text-muted-foreground">
                       {pathname === "/dashboard" && t("dashboard.subDashboard")}
                       {pathname === "/dashboard/sites" && t("dashboard.subSites")}
@@ -769,6 +769,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                       {pathname === "/dashboard/admin/templates" && t("dashboard.adminTemplates.subtitle")}
                       {pathname === "/dashboard/sales" && t("dashboard.sales.pageDesc")}
                       {pathname === "/dashboard/sales/commissions" && t("dashboard.salesCommissions.pageDescShort")}
+                      {siteSection === "/store" && t("dashboard.subStore")}
+                      {siteSection === "/portfolio" && t("dashboard.subPortfolio")}
                     </p>
                   )}
                 </div>

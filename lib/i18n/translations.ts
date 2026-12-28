@@ -466,6 +466,8 @@ export interface Translations {
     subLeads: string;
     subAnalytics: string;
     subSettings: string;
+    subStore: string;
+    subPortfolio: string;
     newWebsiteAi: string;
     loadingConsole: string;
     preparingWorkspace: string;
@@ -4924,6 +4926,8 @@ export const translations: Record<Locale, Translations> = {
         "Pantau volume kunjungan, asal lalu lintas, dan halaman paling populer.",
       subSettings:
         "Kelola profil, keamanan akun, hak akses pengguna, dan log audit sistem.",
+      subStore: "Atur aturan toko Anda di satu tempat. Aturan ini diterapkan di server, bukan hanya di tampilan.",
+      subPortfolio: "Kelola CV, proyek, pengalaman, keahlian, dan pendidikan Anda.",
       newWebsiteAi: "Website AI Baru",
       loadingConsole: "Memuat Console...",
       preparingWorkspace: "Menyiapkan akun & website Anda...",
@@ -9984,6 +9988,8 @@ export const translations: Record<Locale, Translations> = {
         "Monitor visit volume, traffic sources, and most popular pages.",
       subSettings:
         "Manage profile, account security, user access, and system audit logs.",
+      subStore: "Manage your store rules in one place. These rules are enforced on the server, not just in the UI.",
+      subPortfolio: "Manage your CV, projects, experience, skills, and education.",
       newWebsiteAi: "New AI Website",
       loadingConsole: "Loading Console...",
       preparingWorkspace: "Preparing your account & websites...",

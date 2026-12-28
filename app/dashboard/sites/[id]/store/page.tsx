@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Loader2, Save } from "lucide-react";
-import { Button, Card, CardContent, CardHeader, CardTitle } from "webjoz-ui";
+import { Button, Card, CardContent, Input, Label, Switch } from "webjoz-ui";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { request } from "@/lib/api/client";
@@ -34,7 +34,6 @@ const DEFAULTS: StoreSettings = {
 
 const MIN_HOURS = 12;
 const MAX_HOURS = 720;
-const INPUT = "w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm";
 
 interface PaymentsInfo {
   title?: string;
@@ -117,8 +116,11 @@ export default function StoreSettingsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-80">
-        <Loader2 className="w-6 h-6 text-primary animate-spin" />
+      <div className="space-y-6 pb-12">
+        <SiteSubNav siteId={siteId} />
+        <div className="flex items-center justify-center h-80">
+          <Loader2 className="w-6 h-6 text-primary animate-spin" />
+        </div>
       </div>
     );
   }
@@ -147,86 +149,90 @@ export default function StoreSettingsPage() {
   const isExample = payments?._is_example === true;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-16">
+    <div className="space-y-6 pb-12">
       <SiteSubNav siteId={siteId} />
 
-      <div>
-        <h1 className="text-xl font-bold">{tr("Pengaturan Toko", "Store settings")}</h1>
-        <p className="text-sm text-muted-foreground">
-          {tr(
-            "Atur aturan toko Anda di satu tempat. Aturan ini diterapkan di server, bukan hanya di tampilan.",
-            "Manage your store rules in one place. These rules are enforced on the server, not just in the UI."
-          )}
-        </p>
-      </div>
+      {/* Order intake */}
+      <Card className="border-border/40 shadow-sm">
+        <CardContent className="p-6 space-y-5">
+          <h2 className="text-base font-semibold">
+            {tr("Penerimaan pesanan", "Order intake")}
+          </h2>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{tr("Penerimaan pesanan", "Order intake")}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              className="mt-1"
-              checked={form.accepting_orders}
-              onChange={(e) => set("accepting_orders", e.target.checked)}
-            />
-            <span>
-              <span className="text-sm font-semibold">{tr("Toko menerima pesanan", "Store accepts orders")}</span>
-              <span className="block text-xs text-muted-foreground">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-0.5">
+              <Label className="text-sm font-semibold">
+                {tr("Toko menerima pesanan", "Store accepts orders")}
+              </Label>
+              <p className="text-xs text-muted-foreground max-w-md">
                 {tr(
                   "Matikan saat libur atau stok kosong. Pembeli melihat pesan di bawah dan tidak bisa checkout. Pesanan yang sudah ada tetap bisa dibayar.",
                   "Turn off during holidays or stock-outs. Buyers see the message below and cannot check out. Existing orders can still be paid."
                 )}
-              </span>
-            </span>
-          </label>
+              </p>
+            </div>
+            <Switch
+              checked={form.accepting_orders}
+              onCheckedChange={(v) => set("accepting_orders", v)}
+            />
+          </div>
 
           {!form.accepting_orders && (
-            <div>
-              <label className="text-xs font-semibold">{tr("Pesan saat toko tutup", "Message while closed")}</label>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">
+                {tr("Pesan saat toko tutup", "Message while closed")}
+              </Label>
               <textarea
-                className={INPUT}
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
                 rows={2}
                 maxLength={300}
                 value={form.closed_message}
-                placeholder={tr("Contoh: Toko libur sampai 5 Januari. Terima kasih!", "e.g. We are closed until 5 January. Thank you!")}
+                placeholder={tr(
+                  "Contoh: Toko libur sampai 5 Januari. Terima kasih!",
+                  "e.g. We are closed until 5 January. Thank you!"
+                )}
                 onChange={(e) => set("closed_message", e.target.value)}
               />
-              <p className="text-[11px] text-muted-foreground mt-1">{form.closed_message.length}/300</p>
+              <p className="text-[11px] text-muted-foreground">{form.closed_message.length}/300</p>
             </div>
           )}
 
-          <div>
-            <label className="text-xs font-semibold">{tr("Minimal pesanan (Rp)", "Minimum order (IDR)")}</label>
-            <input
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">
+              {tr("Minimal pesanan (Rp)", "Minimum order (IDR)")}
+            </Label>
+            <Input
               type="number"
               min={0}
               step={1000}
-              className={INPUT}
               value={form.min_order_amount}
               onChange={(e) => set("min_order_amount", Math.max(0, Number(e.target.value) || 0))}
             />
-            <p className="text-[11px] text-muted-foreground mt-1">
-              {tr("Isi 0 untuk tanpa minimum. Dihitung dari subtotal barang, belum ongkir.", "Use 0 for no minimum. Based on the item subtotal, before shipping.")}
+            <p className="text-[11px] text-muted-foreground">
+              {tr(
+                "Isi 0 untuk tanpa minimum. Dihitung dari subtotal barang, belum ongkir.",
+                "Use 0 for no minimum. Based on the item subtotal, before shipping."
+              )}
             </p>
           </div>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{tr("Pesanan belum dibayar", "Unpaid orders")}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div>
-            <label className="text-xs font-semibold">{tr("Batalkan otomatis setelah (jam)", "Auto-cancel after (hours)")}</label>
-            <input
+      {/* Unpaid orders */}
+      <Card className="border-border/40 shadow-sm">
+        <CardContent className="p-6 space-y-5">
+          <h2 className="text-base font-semibold">
+            {tr("Pesanan belum dibayar", "Unpaid orders")}
+          </h2>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">
+              {tr("Batalkan otomatis setelah (jam)", "Auto-cancel after (hours)")}
+            </Label>
+            <Input
               type="number"
               min={MIN_HOURS}
               max={MAX_HOURS}
-              className={INPUT}
               value={form.abandoned_hours}
               onChange={(e) => set("abandoned_hours", Number(e.target.value) || 0)}
             />
@@ -240,69 +246,77 @@ export default function StoreSettingsPage() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{tr("Notifikasi pembeli", "Buyer notifications")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              className="mt-1"
-              checked={form.notify_buyer_email}
-              onChange={(e) => set("notify_buyer_email", e.target.checked)}
-            />
-            <span>
-              <span className="text-sm font-semibold">{tr("Kirim email status pesanan ke pembeli", "Email order updates to buyers")}</span>
-              <span className="block text-xs text-muted-foreground">
+      {/* Buyer notifications */}
+      <Card className="border-border/40 shadow-sm">
+        <CardContent className="p-6 space-y-5">
+          <h2 className="text-base font-semibold">
+            {tr("Notifikasi pembeli", "Buyer notifications")}
+          </h2>
+
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-0.5">
+              <Label className="text-sm font-semibold">
+                {tr("Kirim email status pesanan ke pembeli", "Email order updates to buyers")}
+              </Label>
+              <p className="text-xs text-muted-foreground max-w-md">
                 {tr(
                   "Dibayar, dikirim (dengan resi), dibatalkan, dan refund. Hanya terkirim jika pembeli mengisi email.",
                   "Paid, shipped (with tracking), cancelled and refunded. Only sent when the buyer provided an email."
                 )}
-              </span>
-            </span>
-          </label>
+              </p>
+            </div>
+            <Switch
+              checked={form.notify_buyer_email}
+              onCheckedChange={(v) => set("notify_buyer_email", v)}
+            />
+          </div>
         </CardContent>
       </Card>
 
-      <Button onClick={save} disabled={saving || hoursInvalid}>
-        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-        {tr("Simpan pengaturan", "Save settings")}
-      </Button>
+      {/* Info pembayaran checklist */}
+      <Card className="border-border/40 shadow-sm">
+        <CardContent className="p-6 space-y-4">
+          <h2 className="text-base font-semibold">
+            {tr("Info pembayaran, pengiriman & retur", "Payment, shipping & return info")}
+          </h2>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{tr("Info pembayaran, pengiriman & retur", "Payment, shipping & return info")}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <ul className="space-y-1.5">
+          <ul className="space-y-2">
             {checklist.map((c) => (
               <li key={c.label} className="flex items-center gap-2 text-sm">
                 {c.ok ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
                 ) : (
-                  <AlertTriangle className="w-4 h-4 text-amber-500" />
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
                 )}
-                {c.label}
+                <span className={c.ok ? "text-foreground" : "text-muted-foreground"}>{c.label}</span>
               </li>
             ))}
           </ul>
+
           {isExample && (
             <p className="text-xs text-amber-600">
-              {tr("Isi saat ini masih contoh bawaan. Ganti dengan data toko Anda.", "Current content is still the sample text. Replace it with your own.")}
+              {tr(
+                "Isi saat ini masih contoh bawaan. Ganti dengan data toko Anda.",
+                "Current content is still the sample text. Replace it with your own."
+              )}
             </p>
           )}
+
           <Link
             href={`/dashboard/sites/${encodeSiteId(siteId)}/katalog`}
-            className="inline-block text-sm text-primary underline"
+            className="inline-block text-sm text-primary underline underline-offset-4"
           >
-            {tr("Edit di halaman Katalog", "Edit on the Catalog page")}
+            {tr("Edit di halaman Katalog →", "Edit on the Catalog page →")}
           </Link>
         </CardContent>
       </Card>
 
-      <ShippingSettingsCard siteId={siteId} />
+      <Button onClick={save} disabled={saving || hoursInvalid} className="gap-2">
+        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+        {tr("Simpan pengaturan", "Save settings")}
+      </Button>
 
+      <ShippingSettingsCard siteId={siteId} />
       {token && activeTenantId && (
         <StoreVouchersCard siteId={siteId} tenantId={activeTenantId} token={token} />
       )}
