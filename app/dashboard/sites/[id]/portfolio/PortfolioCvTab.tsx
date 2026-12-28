@@ -98,10 +98,10 @@ export function PortfolioCvTab({
   const [uploadError,  setUploadError]  = useState("");
   const [dragOver,     setDragOver]     = useState(false);
 
-  const doUpload = async (file: File) => {
+  const doUpload = async (file: File): Promise<boolean> => {
     if (!CV_UPLOAD_EXTS.some((ext) => file.name.toLowerCase().endsWith(ext))) {
       setUploadError(tr("Pilih file PDF, DOC, atau DOCX.", "Choose a PDF, DOC, or DOCX file."));
-      return;
+      return false;
     }
     setUploadError("");
     setUploadedOk(false);
@@ -116,12 +116,14 @@ export function PortfolioCvTab({
             "File uploaded, but visitors can't download it yet. Please contact Webjoz support.",
           ),
         );
-        return;
+        return true;
       }
       setUploadedOk(true);
       setTimeout(() => setUploadedOk(false), 3000);
+      return true;
     } catch (err: unknown) {
       setUploadError(err instanceof Error ? err.message : tr("Gagal mengupload CV.", "Failed to upload CV."));
+      return false;
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -167,6 +169,18 @@ export function PortfolioCvTab({
     } finally {
       setParsing(false);
     }
+  };
+
+  // CV selalu diupload dulu; pembacaan AI hanya tambahan setelahnya.
+  const handleFile = async (file: File) => {
+    setCandidates(null);
+    setParseMessage("");
+    if (!(await doUpload(file)) || !fillEnabled) return;
+    if (!/\.pdf$/i.test(file.name)) {
+      setParseMessage(tr("CV tersimpan. Isi otomatis hanya bisa membaca PDF.", "CV saved. Auto-fill can only read PDF files."));
+      return;
+    }
+    await runParse({ file });
   };
 
   const toggleCandidate = (id: string) =>
@@ -255,10 +269,7 @@ export function PortfolioCvTab({
             e.preventDefault();
             setDragOver(false);
             const file = e.dataTransfer.files?.[0];
-            if (file) {
-              if (fillEnabled) void runParse({ file });
-              else             void doUpload(file);
-            }
+            if (file && !uploading && !parsing) void handleFile(file);
           }}
           className={`flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-7 text-center transition-colors ${
             dragOver
@@ -306,9 +317,7 @@ export function PortfolioCvTab({
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 e.target.value = "";
-                if (!file) return;
-                if (fillEnabled) void runParse({ file });
-                else             void doUpload(file);
+                if (file) void handleFile(file);
               }}
             />
             <Button
