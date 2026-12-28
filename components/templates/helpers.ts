@@ -581,8 +581,7 @@ export function filterEmptySections(sectionOrder: string[], content: any, isEdit
     }
     if (key === "skills") {
       if ((content.skills?.categories?.length ?? 0) === 0 && (content.skills?.groups?.length ?? 0) === 0) return false;
-      // Sama seperti works: contoh tidak tampil di publik, jadi menunya juga tidak.
-      return !(content.skills?._is_example === true && !isEditorMode);
+      return true;
     }
     if (key === "blog") return (content.blog?.posts?.length ?? 0) > 0;
     return true;
