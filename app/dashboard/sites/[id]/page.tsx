@@ -135,6 +135,9 @@ export default function SiteEditorPage() {
       }
     };
     fetchPreviewToken();
+    // Token berlaku 10 menit; diperbarui sebelum habis agar link Preview tetap jalan.
+    const timer = setInterval(fetchPreviewToken, 8 * 60 * 1000);
+    return () => clearInterval(timer);
   }, [siteId, token, activeTenantId]);
 
   const previewHref = previewToken

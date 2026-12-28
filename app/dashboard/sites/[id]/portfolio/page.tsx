@@ -8,6 +8,7 @@ import {
   Bookmark,
   Briefcase,
   CheckCircle2,
+  Eye,
   FolderOpen,
   GraduationCap,
   Loader2,
@@ -34,6 +35,7 @@ import { WorksSectionForm } from "../forms/WorksSectionForm";
 import { SkillsSectionForm } from "../forms/SkillsSectionForm";
 import { CredentialList } from "./CredentialList";
 import { PortfolioCvTab } from "./PortfolioCvTab";
+import { PortfolioPublishButton } from "./PortfolioPublishButton";
 import { SIDEBAR_FIELD_CLASS } from "../forms/shared";
 
 /* ── Tab definitions ────────────────────────────────────────────────────── */
@@ -237,6 +239,34 @@ export default function PortfolioPage() {
     });
   }, [token, activeTenantId, siteId, pushToast, locale]);
 
+  const saveNow = useCallback(async () => {
+    save();
+    await chainRef.current;
+    return !dirtyRef.current && !conflictRef.current;
+  }, [save]);
+
+  // Tab dibuka dulu (masih dalam klik) agar tidak diblokir popup, baru diisi.
+  const openPreview = async () => {
+    if (!token || !activeTenantId) return;
+    const win = window.open("", "_blank");
+    if (win) win.opener = null;
+    try {
+      if (!(await saveNow())) throw new Error(tr("Gagal menyimpan", "Save failed"));
+      // Token preview hanya berlaku 10 menit, jadi diambil setiap kali.
+      const res = await request<{ token: string }>(
+        `/sites/${siteId}/preview-token`,
+        { headers: { "X-Tenant-ID": String(activeTenantId) } },
+        token,
+      );
+      const url = `/preview/${siteId}?preview_token=${encodeURIComponent(res.data?.token ?? "")}`;
+      if (win) win.location.replace(url);
+      else window.location.assign(url);
+    } catch (err: any) {
+      win?.close();
+      pushToast(err?.message || tr("Preview tidak bisa dibuka.", "Could not open the preview."), "error");
+    }
+  };
+
   const saveRef = useRef(save);
   useEffect(() => { saveRef.current = save; }, [save]);
 
@@ -351,7 +381,7 @@ export default function PortfolioPage() {
         </div>
 
         {/* save status + button */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           <SaveStatus state={saveState} label={saveLabel[saveState]} />
           <Button
             size="default"
@@ -364,18 +394,24 @@ export default function PortfolioPage() {
               : <Save className="h-4 w-4" />}
             {tr("Simpan", "Save")}
           </Button>
+          <Button variant="outline" onClick={() => void openPreview()} disabled={saveState === "conflict"} className="gap-2">
+            <Eye className="h-4 w-4" />
+            Preview
+          </Button>
+          <PortfolioPublishButton
+            siteId={siteId ?? 0}
+            content={content}
+            saveNow={saveNow}
+            disabled={saveState === "conflict"}
+          />
         </div>
       </div>
 
       <p className="mb-5 rounded-xl border border-border/60 bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
         {tr(
-          "Perubahan di halaman ini tersimpan sebagai draf. Publish dari ",
-          "Changes here are saved as a draft. Publish from the ",
+          "Perubahan tersimpan sebagai draf. Tekan Publish atau Terapkan agar tampil di situs.",
+          "Changes are saved as a draft. Publish or apply them to show on your site.",
         )}
-        <Link href={getSiteDashboardUrl(siteId ?? 0, "")} className="font-semibold text-primary underline">
-          Editor
-        </Link>
-        {tr(" agar tampil di situs.", " to show them on your site.")}
       </p>
 
       {/* ══ Conflict banner ══════════════════════════════════════════════ */}
