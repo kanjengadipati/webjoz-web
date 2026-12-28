@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { request } from "@/lib/api/client";
@@ -15,6 +16,7 @@ import { Button, Card, CardContent, CardHeader, CardTitle, Dialog, CustomSelect 
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { formatIdNumber } from "@/lib/utils";
+import { decodeSiteId } from "@/lib/sqids";
 
 interface CartVariantTag {
   group_name: string;
@@ -65,7 +67,14 @@ export default function LeadsPage() {
   const [loading, setLoading] = useState(true);
 
   // Filter & Detail states
-  const [selectedSiteId, setSelectedSiteId] = useState("all");
+  const routeParams = useParams();
+  const [initialSiteId] = useState(() => {
+    const fromRoute = typeof routeParams?.id === "string" ? routeParams.id : "";
+    const fromQuery = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("site_id") : "";
+    const n = decodeSiteId(fromRoute || fromQuery);
+    return n > 0 ? String(n) : "all";
+  });
+  const [selectedSiteId, setSelectedSiteId] = useState(initialSiteId);
   const [activeTab, setActiveTab] = useState<"all" | "order" | "contact">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeLead, setActiveLead] = useState<Lead | null>(null);
@@ -86,7 +95,9 @@ export default function LeadsPage() {
       const sitesRes = await request<Site[]>("/sites", {
         headers: { "X-Tenant-ID": activeTenantId.toString() }
       }, token);
-      setSites(sitesRes.data || []);
+      const siteList = sitesRes.data || [];
+      setSites(siteList);
+      setSelectedSiteId((cur) => (cur !== "all" && !siteList.some((s) => String(s.id) === cur) ? "all" : cur));
     } catch (err: any) {
       pushToast(err.message || t("dashboard.leads.loadFailed"), "error");
     } finally {
@@ -170,7 +181,7 @@ export default function LeadsPage() {
   }, [activeLead]);
 
   const resetFilters = () => {
-    setSelectedSiteId("all");
+    setSelectedSiteId(initialSiteId);
     setActiveTab("all");
     setSearchQuery("");
   };

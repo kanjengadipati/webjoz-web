@@ -23,6 +23,7 @@ interface Lead {
   phone: string;
   message: string;
   type: string;
+  site_id?: number;
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -38,7 +39,7 @@ export function isContactLead(l: Pick<Lead, "type">): boolean {
  * Weekly glance for any site (portfolio, company profile, store...): visits and
  * messages from the contact form. Hidden until there is something to show.
  */
-export function WebsiteWeekCard() {
+export function WebsiteWeekCard({ siteId, leadsHref = "/dashboard/leads" }: { siteId?: number; leadsHref?: string } = {}) {
   const token = useAuthToken();
   const { activeTenantId } = useActiveTenant();
   const { locale } = useI18n();
@@ -55,11 +56,11 @@ export function WebsiteWeekCard() {
     const to = new Date();
     const from = new Date(to.getTime() - 6 * DAY);
     Promise.all([
-      request<Analytics>(`/analytics?from=${ymd(from)}&to=${ymd(to)}`, opts, token)
+      request<Analytics>(`/analytics?from=${ymd(from)}&to=${ymd(to)}${siteId ? `&site_id=${siteId}` : ""}`, opts, token)
         .then((r) => r.data ?? null)
         .catch(() => null),
       request<Lead[]>("/leads", opts, token)
-        .then((r) => (Array.isArray(r.data) ? r.data : []))
+        .then((r) => (Array.isArray(r.data) ? r.data : []).filter((l) => !siteId || l.site_id === siteId))
         .catch(() => null),
     ]).then(([a, l]) => {
       if (cancelled) return;
@@ -69,7 +70,7 @@ export function WebsiteWeekCard() {
     return () => {
       cancelled = true;
     };
-  }, [token, activeTenantId]);
+  }, [token, activeTenantId, siteId]);
 
   const weekAgo = Date.now() - 7 * DAY;
   const messages = (leads ?? []).filter(isContactLead);
@@ -128,7 +129,7 @@ export function WebsiteWeekCard() {
               {l.message ? `: ${l.message}` : ""}
             </p>
           ))}
-          <Link href="/dashboard/leads" className="inline-block text-xs text-primary underline">
+          <Link href={leadsHref} className="inline-block text-xs text-primary underline">
             {tr("Buka semua pesan", "Open all messages")}
           </Link>
         </div>

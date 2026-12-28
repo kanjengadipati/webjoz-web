@@ -799,6 +799,7 @@ export interface Translations {
       manageSite: string;
       linkStore: string;
       linkDomain: string;
+      linkLeads: string;
       loadMore: string;
       congratsTitle: string;
       congratsHeading: string;
@@ -5283,6 +5284,7 @@ export const translations: Record<Locale, Translations> = {
         linkTestimonials: "Testimoni",
         linkPortfolio: "Portofolio",
         linkCustomDomain: "Custom Domain",
+      linkLeads: "Pesan Masuk",
         linkStore: "Pengaturan Toko",
         manageSite: "Kelola website",
         linkDomain: "Domain",
@@ -10346,6 +10348,7 @@ export const translations: Record<Locale, Translations> = {
         linkTestimonials: "Testimonials",
         linkPortfolio: "Portfolio",
         linkCustomDomain: "Custom Domain",
+      linkLeads: "Inbox",
         linkStore: "Store settings",
         manageSite: "Manage website",
         linkDomain: "Domain",
