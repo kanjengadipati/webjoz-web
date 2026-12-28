@@ -484,7 +484,7 @@ export default function LandingPageClient() {
                         <Link
                           key={id}
                           href={`/create?for=${id}`}
-                          className="group flex items-center gap-2.5 rounded-2xl border border-border/80 dark:border-white/12 bg-muted/30 dark:bg-white/[0.03] hover:bg-muted/70 dark:hover:bg-white/[0.07] hover:border-border dark:hover:border-white/25 px-3.5 py-2.5 text-left transition-all"
+                          className="group flex items-center gap-2.5 rounded-2xl border border-border/80 dark:border-white/12 bg-muted/30 dark:bg-white/[0.03] hover:bg-muted/70 dark:hover:bg-white/[0.07] hover:border-border dark:hover:border-white/25 px-3 py-2.5 text-left transition-all"
                         >
                           <div className="size-8 shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5">
                             <SculptedPurposeIcon id={id} />
