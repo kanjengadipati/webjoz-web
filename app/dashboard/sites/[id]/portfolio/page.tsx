@@ -367,6 +367,17 @@ export default function PortfolioPage() {
         </div>
       </div>
 
+      <p className="mb-5 rounded-xl border border-border/60 bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+        {tr(
+          "Perubahan di halaman ini tersimpan sebagai draf. Publish dari ",
+          "Changes here are saved as a draft. Publish from the ",
+        )}
+        <Link href={getSiteDashboardUrl(siteId ?? 0, "")} className="font-semibold text-primary underline">
+          Editor
+        </Link>
+        {tr(" agar tampil di situs.", " to show them on your site.")}
+      </p>
+
       {/* ══ Conflict banner ══════════════════════════════════════════════ */}
       {saveState === "conflict" && (
         <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
