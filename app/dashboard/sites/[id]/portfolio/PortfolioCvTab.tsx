@@ -14,7 +14,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { resolveCv } from "@/lib/portfolio-cv";
 import { CV_UPLOAD_EXTS, isCvDeliveryBlocked, uploadCvFile } from "@/components/file-upload";
 import { parsePortfolioCv } from "@/lib/api/ai";
-import { cvCandidates, cvUpdates, type CvCandidate, type CvGroup, type CvUpdate } from "@/lib/cv-import";
+import { cvCandidates, cvUpdates, type CvCandidate, type CvDetail, type CvGroup, type CvUpdate } from "@/lib/cv-import";
 import { safeHref } from "@/lib/safe-url";
 import { SIDEBAR_FIELD_CLASS } from "../forms/shared";
 import type { BaseSectionFormProps } from "../forms/types";
@@ -137,6 +137,7 @@ export function PortfolioCvTab({
   const [candidates,    setCandidates]   = useState<CvCandidate[] | null>(null);
   const [selected,      setSelected]     = useState<Set<string>>(new Set());
   const [parseMessage,  setParseMessage] = useState("");
+  const parsedRef = useRef<CvDetail | null>(null);
 
   const runParse = async (source: { file?: File; url?: string }) => {
     setParseMessage("");
@@ -161,6 +162,7 @@ export function PortfolioCvTab({
         language:   locale,
         detail:     true,
       });
+      parsedRef.current = parsed;
       const found = cvCandidates(content, parsed);
       setCandidates(found);
       setSelected(new Set(found.map((c) => c.id)));
@@ -192,7 +194,10 @@ export function PortfolioCvTab({
     });
 
   const applySelected = () => {
-    onApplyCv(cvUpdates(content, (candidates ?? []).filter((c) => selected.has(c.id)), isEN ? "en" : "id"));
+    // Dicocokkan ulang dengan konten terbaru agar isian yang ditambah manual tidak ganda.
+    if (!parsedRef.current) return;
+    const chosen = cvCandidates(content, parsedRef.current).filter((c) => selected.has(c.id));
+    onApplyCv(cvUpdates(content, chosen, isEN ? "en" : "id"));
     setCandidates(null);
     setParseMessage(tr("Sudah ditambahkan. Periksa hasilnya di tiap tab.", "Added. Check the result in each tab."));
   };

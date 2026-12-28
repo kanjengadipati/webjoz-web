@@ -467,14 +467,15 @@ export default function PortfolioPage() {
       {/* ══ Tab content ══════════════════════════════════════════════════ */}
 
       {/* CV */}
-      {tab === "cv" && (
+      {/* Tetap terpasang agar hasil baca CV tidak hilang saat pindah tab. */}
+      <div hidden={tab !== "cv"}>
         <PortfolioCvTab
           content={content}
           updateField={updateField}
           designToken={designToken}
           onApplyCv={(updates) => updates.forEach((u) => updateField(u.section, u.key, u.value))}
         />
-      )}
+      </div>
 
       {/* Projects */}
       {tab === "works" && (
