@@ -13,6 +13,8 @@ import { SidebarField } from "@/components/sidebar-field";
 import { useI18n } from "@/lib/i18n/context";
 import { formatIdNumber } from "@/lib/utils";
 import { useStock } from "@/components/stock-context";
+import { useToast } from "@/components/toast-provider";
+import { amountFromDisplay, displayFromAmount, priceMismatch } from "@/lib/price-sync";
 import { variantStockKey } from "@/lib/stock";
 import {
   DndContext,
@@ -215,7 +217,9 @@ export function MenuCatalogForm({
   data, updateField, onAiDescription, aiLoadingDesc, isPremium, onUpgradeRequired,
   fieldUndoStacks, undoField, mode = "sidebar",
 }: MenuCatalogFormProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const { pushToast } = useToast();
+  const [newItemId, setNewItemId] = useState<string | null>(null);
   const [expandedCat, setExpandedCat] = useState<number | null>(0);
   const [activeEmojiPicker, setActiveEmojiPicker] = useState<{ catIdx: number; itemIdx: number } | null>(null);
 
@@ -276,11 +280,32 @@ export function MenuCatalogForm({
       newItem.features = defaultFeatures;
     }
     next[catIdx] = { ...next[catIdx], items: [...existingItems, newItem] };
+    setNewItemId(newItem.id);
     updateCategories(next);
   };
 
+  // Toast "Urungkan" hidup lebih lama dari render ini, jadi baca state terbaru lewat ref.
+  const latestRef = useRef({ categories, updateCategories });
+  useEffect(() => {
+    latestRef.current = { categories, updateCategories };
+  });
+
   const removeItem = (catIdx: number, itemIdx: number) => {
     const next = [...categories];
+    const catId = next[catIdx].id;
+    const removed = next[catIdx].items[itemIdx];
+    pushToast(locale === "en" ? `"${removed.name || itemLabel}" deleted` : `"${removed.name || itemLabel}" dihapus`, "info", {
+      actionLabel: locale === "en" ? "Undo" : "Urungkan",
+      durationMs: 8000,
+      onAction: () => {
+        const { categories: current, updateCategories: apply } = latestRef.current;
+        const target = catId ? current.findIndex((c: any) => c.id === catId) : catIdx;
+        if (!current[target]) return;
+        const items = [...(current[target].items ?? [])];
+        items.splice(itemIdx, 0, removed);
+        apply(current.map((c: any, i: number) => (i === target ? { ...c, items } : c)));
+      },
+    });
     next[catIdx] = { ...next[catIdx], items: next[catIdx].items.filter((_: any, i: number) => i !== itemIdx) };
     updateCategories(next);
   };
@@ -371,7 +396,7 @@ export function MenuCatalogForm({
           </div>
         </div>
 
-        <div className={isPageMode ? "grid gap-4 sm:grid-cols-3" : "space-y-3"}>
+        <div className={isPageMode ? "grid gap-4 sm:grid-cols-2" : "space-y-3"}>
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <label className={MCF_INPUT_LABEL}>{t("dashboard.sitesKatalog.labelSectionTitle", "Judul Section")}</label>
@@ -423,7 +448,7 @@ export function MenuCatalogForm({
           </div>
 
           {isPageMode && (
-            <div className="space-y-1">
+            <div className="space-y-1 sm:col-span-2">
               <div className="flex items-center justify-between">
                 <label className={MCF_INPUT_LABEL}>
                   {t("dashboard.sitesKatalog.labelSubtitle", "Subtitle")} <span className="text-muted-foreground/60 font-normal normal-case">({t("dashboard.sitesKatalog.optional", "opsional")})</span>
@@ -500,6 +525,7 @@ export function MenuCatalogForm({
                   sensors={sensors}
                   handleItemDragEnd={handleItemDragEnd}
                   mode={mode}
+                  newItemId={newItemId}
                 />
               );
             })}
@@ -531,7 +557,7 @@ function SortableCategoryRow({
   updateItem, updateItemMulti, removeItem, addItem, updateField,
   onAiDescription, aiLoadingDesc, isPremium, onUpgradeRequired,
   activeEmojiPicker, setActiveEmojiPicker,
-  sensors, handleItemDragEnd, mode,
+  sensors, handleItemDragEnd, mode, newItemId,
 }: any) {
   const { t, locale } = useI18n();
   const isEN = locale === "en";
@@ -619,6 +645,7 @@ function SortableCategoryRow({
                     activeEmojiPicker={activeEmojiPicker}
                     setActiveEmojiPicker={setActiveEmojiPicker}
                     mode={mode}
+                    defaultOpen={item.id === newItemId}
                   />
                 ))}
               </div>
@@ -643,7 +670,7 @@ function SortableCategoryRow({
 function SortableItemRow({
   item, itemIdx, catIdx, itemLabel, sectionKey, hasPrice, hasBadge,
   updateItem, updateItemMulti, removeItem, onAiDescription, aiLoadingDesc, isPremium,
-  onUpgradeRequired, catName, activeEmojiPicker, setActiveEmojiPicker, mode, updateField,
+  onUpgradeRequired, catName, activeEmojiPicker, setActiveEmojiPicker, mode, updateField, defaultOpen,
 }: any) {
   const { t, locale } = useI18n();
   const isEN = locale === "en";
@@ -682,7 +709,7 @@ function SortableItemRow({
   const tags: string[] = item.tags ?? [];
   const deliveryPlatforms: { name: string; url: string }[] = item.delivery_platforms ?? [];
   const isPageMode = mode === "page";
-  const [isOpen, setIsOpen] = useState<boolean>(isPageMode);
+  const [isOpen, setIsOpen] = useState<boolean>(Boolean(defaultOpen));
   const [showAdvanced, setShowAdvanced] = useState<boolean>(isPageMode);
   const [previewOpen, setPreviewOpen] = useState(false);
 
@@ -821,17 +848,13 @@ function SortableItemRow({
                   <input
                     type="text"
                     value={item.price_display ?? item.price ?? ""}
-                    onChange={(e) => {
-                      if (updateItemMulti) {
-                        updateItemMulti(catIdx, itemIdx, {
-                          price_display: e.target.value,
-                          price: e.target.value,
-                        });
-                      } else {
-                        updateItem(catIdx, itemIdx, "price_display", e.target.value);
-                        updateItem(catIdx, itemIdx, "price", e.target.value);
-                      }
-                    }}
+                    onChange={(e) =>
+                      updateItemMulti(catIdx, itemIdx, {
+                        price_display: e.target.value,
+                        price: e.target.value,
+                        price_amount: amountFromDisplay(e.target.value, item.price_amount),
+                      })
+                    }
                     placeholder={t("dashboard.sitesKatalog.priceDisplayPlaceholder", "cth. Rp 25.000")}
                     className={MCF_INPUT_BASE}
                   />
@@ -845,13 +868,27 @@ function SortableItemRow({
                     min={0}
                     step="any"
                     value={item.price_amount ?? ""}
-                    onChange={(e) => updateItem(catIdx, itemIdx, "price_amount", e.target.value === "" ? null : Number(e.target.value))}
+                    onChange={(e) => {
+                      const amount = e.target.value === "" ? null : Number(e.target.value);
+                      const display = displayFromAmount(String(item.price_display ?? item.price ?? ""), item.price_amount, amount);
+                      updateItemMulti(catIdx, itemIdx, { price_amount: amount, price_display: display, price: display });
+                    }}
                     placeholder={t("dashboard.sitesKatalog.priceAmountPlaceholder", "cth. 25000")}
                     className={`${MCF_INPUT_BASE} [appearance:textfield]`}
                   />
                 </div>
               </div>
             )}
+
+            {hasPrice &&
+              (priceMismatch(String(item.price_display ?? item.price ?? ""), item.price_amount) ||
+                priceMismatch(String(item.promo_price_display ?? item.promo_price ?? ""), item.promo_price_amount)) && (
+                <p role="alert" className="text-xs font-semibold text-amber-600 sm:col-span-full">
+                  {isEN
+                    ? "The displayed price differs from the amount. Orders are charged using the amount."
+                    : "Harga tampil berbeda dengan nominal. Pesanan ditagih sesuai nominal."}
+                </p>
+              )}
 
             {showAdvanced && hasPrice && (
               <div className="space-y-1 sm:col-span-full">
@@ -891,7 +928,11 @@ function SortableItemRow({
                     <input
                       type="text"
                       value={item.promo_price_display ?? item.promo_price ?? ""}
-                      onChange={(e) => updateItemMulti(catIdx, itemIdx, { promo_price_display: e.target.value, promo_price: e.target.value })}
+                      onChange={(e) => updateItemMulti(catIdx, itemIdx, {
+                        promo_price_display: e.target.value,
+                        promo_price: e.target.value,
+                        promo_price_amount: amountFromDisplay(e.target.value, item.promo_price_amount),
+                      })}
                       placeholder={t("dashboard.sitesKatalog.promoPriceDisplayPlaceholder", "cth. Rp 19.000")}
                       className={MCF_INPUT_BASE}
                     />
@@ -905,7 +946,11 @@ function SortableItemRow({
                       min={0}
                       step="any"
                       value={item.promo_price_amount ?? ""}
-                      onChange={(e) => updateItem(catIdx, itemIdx, "promo_price_amount", e.target.value === "" ? null : Number(e.target.value))}
+                      onChange={(e) => {
+                        const amount = e.target.value === "" ? null : Number(e.target.value);
+                        const display = displayFromAmount(String(item.promo_price_display ?? item.promo_price ?? ""), item.promo_price_amount, amount);
+                        updateItemMulti(catIdx, itemIdx, { promo_price_amount: amount, promo_price_display: display, promo_price: display });
+                      }}
                       placeholder={t("dashboard.sitesKatalog.promoPriceAmountPlaceholder", "cth. 19000")}
                       className={`${MCF_INPUT_BASE} [appearance:textfield]`}
                     />

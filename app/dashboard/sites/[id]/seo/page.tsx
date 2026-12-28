@@ -5,6 +5,8 @@ import { useParams } from "next/navigation";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { request } from "@/lib/api/client";
+import { useContentSave } from "@/lib/use-content-save";
+import { ContentLoadError, SaveStatusControls } from "@/components/save-status";
 import { useToast } from "@/components/toast-provider";
 import { SiteSubNav } from "@/components/site-sub-nav";
 import { SeoForm, generateFieldText, type SeoFormProps } from "@/components/seo-form";
@@ -32,8 +34,6 @@ export default function SeoManagerPage() {
   const tenantHeaders = { "X-Tenant-ID": activeTenantId?.toString() ?? "" };
 
   const [loading, setLoading]       = useState(true);
-  const [saving, setSaving]         = useState(false);
-  const [savedAt, setSavedAt]       = useState<Date | null>(null);
   const [seoData, setSeoData]           = useState<any>({});
   const [subdomain, setSubdomain]       = useState<string>("");
   const [gscVerification, setGscVerification] = useState<string>("");
@@ -48,38 +48,24 @@ export default function SeoManagerPage() {
     resolve: (val: string | null) => void;
   } | null>(null);
 
-  const fullContentRef = useRef<any>(null);
-  const seoRef         = useRef<any>({});
-  const autosaveTimer  = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // ── fetch ──────────────────────────────────────────────────────────────────
-  const fetchContent = useCallback(async () => {
-    if (!token || !activeTenantId) return;
-    try {
-      setLoading(true);
-      const res = await request<any>(`/sites/${siteId}/content`, { headers: tenantHeaders }, token);
-      const content = res.data?.content ?? {};
-      fullContentRef.current = content;
+  // ── load & save ────────────────────────────────────────────────────────────
+  const { queue, status, loadState, reload } = useContentSave(
+    siteId,
+    token,
+    activeTenantId,
+    (content, data) => {
       setSeoData(content.seo ?? {});
-      seoRef.current = content.seo ?? {};
-      // GSC verification from tracking_codes
-      const trackingCodes = (res.data as any)?.tracking_codes ?? {};
-      setGscVerification(trackingCodes.gsc_verification ?? "");
+      setGscVerification(data.tracking_codes?.gsc_verification ?? "");
       // Fetch site details for subdomain (for SERP preview)
-      try {
-        const siteRes = await request<any>(`/sites/${siteId}`, { headers: tenantHeaders }, token);
-        const sd = siteRes.data?.subdomain ?? "";
-        if (sd && !sd.startsWith("draft-")) setSubdomain(tenantHost(sd));
-      } catch { /* non-critical */ }
-    } catch (err: any) {
-      pushToast(err.message || t("dashboard.sitesSeo.loadFailed"), "error");
-    } finally {
-      setLoading(false);
-    }
-  }, [token, activeTenantId, siteId]);
-
-  useEffect(() => { fetchContent(); }, [fetchContent]);
-  useEffect(() => { seoRef.current = seoData; }, [seoData]);
+      request<any>(`/sites/${siteId}`, { headers: tenantHeaders }, token ?? undefined)
+        .then((siteRes) => {
+          const sd = siteRes.data?.subdomain ?? "";
+          if (sd && !sd.startsWith("draft-")) setSubdomain(tenantHost(sd));
+        })
+        .catch(() => { /* non-critical */ });
+    },
+    (err) => pushToast((err instanceof Error && err.message) || t("dashboard.sitesSeo.saveFailed"), "error"),
+  );
 
   // Register global AI rewrite handler for SEO page
   useEffect(() => {
@@ -141,29 +127,7 @@ export default function SeoManagerPage() {
   }, [token, activeTenantId, siteId, t]);
 
   // ── save ───────────────────────────────────────────────────────────────────
-  const saveContent = useCallback(async (data: any) => {
-    if (!token || !activeTenantId || !fullContentRef.current) return;
-    try {
-      setSaving(true);
-      const updated = { ...fullContentRef.current, seo: data };
-      await request(`/sites/${siteId}/content`, {
-        method: "PUT",
-        headers: tenantHeaders,
-        body: JSON.stringify({ content: updated }),
-      }, token);
-      fullContentRef.current = updated;
-      setSavedAt(new Date());
-    } catch (err: any) {
-      pushToast(err.message || t("dashboard.sitesSeo.saveFailed"), "error");
-    } finally {
-      setSaving(false);
-    }
-  }, [token, activeTenantId, siteId]);
-
-  const scheduleAutosave = useCallback((data: any) => {
-    if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
-    autosaveTimer.current = setTimeout(() => { void saveContent(data); }, 2000);
-  }, [saveContent]);
+  const scheduleAutosave = useCallback((data: any) => queue.set("seo", data), [queue]);
 
   const [fieldUndoStacks, setFieldUndoStacks] = useState<Record<string, string[]>>({});
   const lastFieldUndoPushRef = useRef<Record<string, { val: string; time: number }>>({});
@@ -250,7 +214,7 @@ export default function SeoManagerPage() {
         : prompt;
       const result = await generateFieldText(
         String(token), activeTenantId, siteId, "seo", fieldKey,
-        fullContentRef.current, fullPrompt,
+        queue.getContent(), fullPrompt,
       );
       if (result) {
         updateField("seo", fieldKey, result);
@@ -264,10 +228,13 @@ export default function SeoManagerPage() {
     } finally {
       setAiLoadingField(null);
     }
-  }, [token, activeTenantId, siteId, updateField, pushToast]);
+  }, [token, activeTenantId, siteId, updateField, pushToast, queue]);
 
   // ── loading state ──────────────────────────────────────────────────────────
-  if (loading) {
+  if (loadState === "failed") {
+    return <ContentLoadError onRetry={() => void reload()} />;
+  }
+  if (loadState === "loading") {
     return (
       <div className="flex items-center justify-center h-80">
         <Loader2 className="w-6 h-6 text-primary animate-spin" />
@@ -291,23 +258,7 @@ export default function SeoManagerPage() {
 
         {/* Save status + button */}
         <div className="flex items-center gap-2">
-          {saving ? (
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" /> {t("dashboard.sitesSeo.saving")}
-            </span>
-          ) : savedAt ? (
-            <span className="flex items-center gap-1.5 text-xs text-emerald-500">
-              <Check className="w-3.5 h-3.5" /> {t("dashboard.sitesSeo.saved")}
-            </span>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => { if (autosaveTimer.current) clearTimeout(autosaveTimer.current); void saveContent(seoRef.current); }}
-            disabled={saving}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-60 transition-colors"
-          >
-            <Save className="w-3.5 h-3.5" /> {t("dashboard.sitesSeo.save")}
-          </button>
+          <SaveStatusControls status={status} onSave={() => void queue.flush()} onReload={() => void reload()} />
         </div>
       </div>
 

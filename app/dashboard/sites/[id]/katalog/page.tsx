@@ -8,16 +8,18 @@ import { request } from "@/lib/api/client";
 import { useToast } from "@/components/toast-provider";
 import { SiteSubNav } from "@/components/site-sub-nav";
 import { SparkleGenAI } from "@/components/sparkle-icon";
-import { PageLoading, Spinner, Switch } from "webjoz-ui";
+import { PageLoading, Switch } from "webjoz-ui";
 import Link from "next/link";
 import {
-  ChevronLeft, Save, Check, ShoppingBag, ClipboardList,
+  ChevronLeft, ShoppingBag, ClipboardList,
   Utensils, CreditCard, Truck, RotateCcw, Plus, X, Upload,
 } from "lucide-react";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import { useI18n } from "@/lib/i18n/context";
 import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, paymentMethodDetailPlaceholder, paymentMethodImageField, paymentMethodTypeLabel } from "@/lib/payment-methods";
 import { decodeSiteId } from "@/lib/sqids";
+import { useContentSave } from "@/lib/use-content-save";
+import { ContentLoadError, SaveStatusControls } from "@/components/save-status";
 import { isPaidPlan } from "@/lib/plan";
 import { PaymentMethodsNote } from "@/components/payment-methods-note";
 import { MenuCatalogForm } from "@/components/menu-catalog-form";
@@ -35,14 +37,11 @@ export default function KatalogManagerPage() {
   const { activeTenantId, activeTenant } = useActiveTenant();
   const { pushToast } = useToast();
   const { t, locale } = useI18n();
+  const tr = (idText: string, enText: string) => (locale === "en" ? enText : idText);
   const isPremium = isPaidPlan(activeTenant?.tenant?.plan);
 
   const siteId = decodeSiteId(id as string);
   const tenantHeaders = useMemo(() => ({ "X-Tenant-ID": activeTenantId?.toString() ?? "" }), [activeTenantId]);
-
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [savedAt, setSavedAt] = useState<Date | null>(null);
 
   // sectionKey is detected from the site's existing content
   const [sectionKey, setSectionKey] = useState<"catalog" | "menu">("catalog");
@@ -52,11 +51,7 @@ export default function KatalogManagerPage() {
   const [payments, setPayments] = useState<PaymentConfig>({});
   const paymentsRef = useRef<PaymentConfig>({});
 
-  // Full content ref so we can PUT the whole content object back
-  const fullContentRef = useRef<any>(null);
   const sectionDataRef = useRef<any>({});
-  const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const paymentsAutosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // AI description state
   const [aiLoadingDesc, setAiLoadingDesc] = useState<string | null>(null);
@@ -109,70 +104,28 @@ export default function KatalogManagerPage() {
   );
   const stockCtxValue = useMemo(() => ({ stock, setItemStock }), [stock, setItemStock]);
 
-  const fetchContent = useCallback(async () => {
-    if (!token || !activeTenantId) return;
-    try {
-      setLoading(true);
-      const res = await request<any>(`/sites/${siteId}/content`, { headers: tenantHeaders }, token);
-      const content = res.data?.content ?? {};
-      fullContentRef.current = content;
-
+  const { queue, status, loadState, reload } = useContentSave(
+    siteId,
+    token,
+    activeTenantId,
+    (content) => {
       const paymentsData = (content.payments && typeof content.payments === "object" ? content.payments : {}) as PaymentConfig;
       setPayments(paymentsData);
       paymentsRef.current = paymentsData;
+      const key = content.menu && !content.catalog ? "menu" : "catalog";
+      setSectionKey(key);
+      setSectionData(content[key] ?? {});
+      sectionDataRef.current = content[key] ?? {};
+    },
+    (err) => pushToast((err instanceof Error && err.message) || t("dashboard.sitesKatalog.saveFailed", "Gagal menyimpan perubahan."), "error"),
+  );
 
-      if (content.menu && !content.catalog) {
-        setSectionKey("menu");
-        setSectionData(content.menu ?? {});
-        sectionDataRef.current = content.menu ?? {};
-      } else {
-        setSectionKey("catalog");
-        setSectionData(content.catalog ?? {});
-        sectionDataRef.current = content.catalog ?? {};
-      }
-    } catch (err: any) {
-      pushToast(err.message || t("dashboard.sitesKatalog.loadFailed", "Gagal memuat katalog."), "error");
-    } finally {
-      setLoading(false);
-    }
-  }, [token, activeTenantId, siteId, t, pushToast]);
-
-  useEffect(() => { fetchContent(); }, [fetchContent]);
-
-  useEffect(() => { sectionDataRef.current = sectionData; }, [sectionData]);
-
-  const saveContent = useCallback(async (data: any, key: "catalog" | "menu") => {
-    if (!token || !activeTenantId || !fullContentRef.current) return;
-    try {
-      setSaving(true);
-      const updated = { ...fullContentRef.current, [key]: data };
-      await request(`/sites/${siteId}/content`, {
-        method: "PUT",
-        headers: tenantHeaders,
-        body: JSON.stringify({ content: updated }),
-      }, token);
-      fullContentRef.current = updated;
-      setSavedAt(new Date());
-    } catch (err: any) {
-      pushToast(err.message || t("dashboard.sitesKatalog.saveFailed", "Gagal menyimpan perubahan."), "error");
-    } finally {
-      setSaving(false);
-    }
-  }, [token, activeTenantId, siteId, t, pushToast]);
-
-  // Autosave with 2-second debounce
-  const scheduleAutosave = useCallback((data: any, key: "catalog" | "menu") => {
-    if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
-    autosaveTimer.current = setTimeout(() => { void saveContent(data, key); }, 2000);
-  }, [saveContent]);
-
-  const updateField = useCallback((section: string, key: string, val: any) => {
-    setSectionData((prev: any) => {
-      const next = { ...prev, [key]: val };
-      scheduleAutosave(next, sectionKey);
-      return next;
-    });
-  }, [scheduleAutosave, sectionKey]);
+  const updateField = useCallback((_section: string, key: string, val: any) => {
+    const next = { ...sectionDataRef.current, [key]: val };
+    sectionDataRef.current = next;
+    setSectionData(next);
+    queue.set(sectionKey, next);
+  }, [queue, sectionKey]);
 
   useEffect(() => {
     if (!token || !activeTenantId || !siteId) {
@@ -228,77 +181,35 @@ export default function KatalogManagerPage() {
     };
   }, [token, activeTenantId, siteId, sectionKey, tenantHeaders]);
 
-  // Save the payment & shipping config block back to site content
-  const savePayments = useCallback(async (data: PaymentConfig) => {
-    if (!token || !activeTenantId || !fullContentRef.current) return;
-    try {
-      setSaving(true);
-      const updated = { ...fullContentRef.current, payments: data };
-      await request(`/sites/${siteId}/content`, {
-        method: "PUT",
-        headers: tenantHeaders,
-        body: JSON.stringify({ content: updated }),
-      }, token);
-      fullContentRef.current = updated;
-      setSavedAt(new Date());
-    } catch (err: unknown) {
-      pushToast((err instanceof Error ? err.message : "") || t("dashboard.sitesKatalog.saveFailed", "Gagal menyimpan perubahan."), "error");
-    } finally {
-      setSaving(false);
-    }
-  }, [token, activeTenantId, siteId, tenantHeaders, t, pushToast]);
-
-  const schedulePaymentsAutosave = useCallback((data: PaymentConfig) => {
-    if (paymentsAutosaveTimer.current) clearTimeout(paymentsAutosaveTimer.current);
-    paymentsAutosaveTimer.current = setTimeout(() => { void savePayments(data); }, 2000);
-  }, [savePayments]);
+  const commitPayments = useCallback((next: PaymentConfig) => {
+    paymentsRef.current = next;
+    setPayments(next);
+    queue.set("payments", next);
+  }, [queue]);
 
   const updatePayments = useCallback((patch: Partial<PaymentConfig>) => {
-    setPayments((prev) => {
-      const next: PaymentConfig = { ...prev, ...patch };
-      paymentsRef.current = next;
-      schedulePaymentsAutosave(next);
-      return next;
-    });
-  }, [schedulePaymentsAutosave]);
+    commitPayments({ ...paymentsRef.current, ...patch });
+  }, [commitPayments]);
 
   const updatePaymentMethod = useCallback((idx: number, key: keyof PaymentMethod, val: string) => {
-    setPayments((prev) => {
-      const methods = [...(prev.methods ?? [])];
-      const current = methods[idx];
-      if (current) {
-        if (key === "type" && !(current.label || "").trim()) {
-          methods[idx] = { ...current, type: val, label: paymentMethodDefaultLabel(t, val) } as PaymentMethod;
-        } else {
-          methods[idx] = { ...current, [key]: val } as PaymentMethod;
-        }
-      }
-      const next: PaymentConfig = { ...prev, methods };
-      paymentsRef.current = next;
-      schedulePaymentsAutosave(next);
-      return next;
-    });
-  }, [schedulePaymentsAutosave, t]);
+    const methods = [...(paymentsRef.current.methods ?? [])];
+    const current = methods[idx];
+    if (!current) return;
+    if (key === "type" && !(current.label || "").trim()) {
+      methods[idx] = { ...current, type: val, label: paymentMethodDefaultLabel(t, val) } as PaymentMethod;
+    } else {
+      methods[idx] = { ...current, [key]: val } as PaymentMethod;
+    }
+    commitPayments({ ...paymentsRef.current, methods });
+  }, [commitPayments, t]);
 
   const addPaymentMethod = useCallback(() => {
-    setPayments((prev) => {
-      const next: PaymentConfig = { ...prev, methods: [...(prev.methods ?? []), { type: "transfer", label: "", detail: "" }] };
-      paymentsRef.current = next;
-      schedulePaymentsAutosave(next);
-      return next;
-    });
-  }, [schedulePaymentsAutosave]);
+    updatePayments({ methods: [...(paymentsRef.current.methods ?? []), { type: "transfer", label: "", detail: "" }] });
+  }, [updatePayments]);
 
   const removePaymentMethod = useCallback((idx: number) => {
-    setPayments((prev) => {
-      const methods = [...(prev.methods ?? [])];
-      methods.splice(idx, 1);
-      const next: PaymentConfig = { ...prev, methods };
-      paymentsRef.current = next;
-      schedulePaymentsAutosave(next);
-      return next;
-    });
-  }, [schedulePaymentsAutosave]);
+    updatePayments({ methods: (paymentsRef.current.methods ?? []).filter((_, i) => i !== idx) });
+  }, [updatePayments]);
 
   const renderMethodField = (method: PaymentMethod, idx: number) => {
     const img = paymentMethodImageField(t, method.type);
@@ -341,7 +252,10 @@ export default function KatalogManagerPage() {
 
     const loadKey = `${catIdx}_${itemIdx}`;
     setAiLoadingDesc(loadKey);
+    const itemId = sectionDataRef.current?.categories?.[catIdx]?.items?.[itemIdx]?.id;
     try {
+      // AI membaca konten dari server, jadi simpan dulu perubahan yang tertunda.
+      await queue.flush();
       const imageContext = imageUrl ? ` Gambar item: ${imageUrl}` : "";
       const instructions = `Fokus hanya pada deskripsi item "${itemName}" di kategori "${catName}". Buat deskripsi menarik dan informatif, 1-3 kalimat. Jaga field lain tetap sama.${imageContext}${customPrompt.trim() ? ` Instruksi tambahan: "${customPrompt}"` : ""}`;
       const res = await request<any>("/ai/regenerate-section", {
@@ -350,11 +264,14 @@ export default function KatalogManagerPage() {
       }, token);
 
       if (res.status === "success" && res.data?.section) {
-        const updatedSection = res.data.section;
-        const cats = updatedSection?.categories ?? [];
-        const targetItem = cats[catIdx]?.items?.[itemIdx];
-        if (targetItem?.description) {
-          updateField(sectionKey, "categories", cats);
+        const sameItem = (it: any) => (itemId ? it.id === itemId : it.name === itemName);
+        const description = (res.data.section.categories ?? []).flatMap((c: any) => c.items ?? []).find(sameItem)?.description;
+        if (description) {
+          const categories = (sectionDataRef.current.categories ?? []).map((c: any) => ({
+            ...c,
+            items: (c.items ?? []).map((it: any) => (sameItem(it) ? { ...it, description } : it)),
+          }));
+          updateField(sectionKey, "categories", categories);
         }
       }
     } catch (err: any) {
@@ -367,7 +284,7 @@ export default function KatalogManagerPage() {
     } finally {
       setAiLoadingDesc(null);
     }
-  }, [token, activeTenantId, siteId, sectionKey, updateField, pushToast, t]);
+  }, [token, activeTenantId, siteId, sectionKey, updateField, pushToast, t, queue]);
 
   const handleImportApply = useCallback(
     async (result: {
@@ -376,11 +293,8 @@ export default function KatalogManagerPage() {
       updatedCount: number;
       stockEntries: StockSyncEntry[];
     }) => {
-      if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
-      const nextSection = { ...sectionDataRef.current, categories: result.categories };
-      setSectionData(nextSection);
-      sectionDataRef.current = nextSection;
-      await saveContent(nextSection, sectionKey);
+      updateField(sectionKey, "categories", result.categories);
+      if (!(await queue.flush())) return; // pesan gagal sudah ditampilkan
 
       // Sync stock in small chunks to avoid overloading the API
       for (let i = 0; i < result.stockEntries.length; i += 5) {
@@ -398,11 +312,14 @@ export default function KatalogManagerPage() {
         "success",
       );
     },
-    [saveContent, sectionKey, setItemStock, t, pushToast],
+    [queue, updateField, sectionKey, setItemStock, t, pushToast],
   );
 
-  if (loading) {
+  if (loadState === "loading") {
     return <PageLoading message={t("dashboard.sitesKatalog.loading", "Memuat katalog...")} className="min-h-[400px]" />;
+  }
+  if (loadState === "failed") {
+    return <ContentLoadError onRetry={() => void reload()} />;
   }
 
   const isMenu = sectionKey === "menu";
@@ -414,7 +331,7 @@ export default function KatalogManagerPage() {
   const categoriesList: any[] = sectionData?.categories ?? [];
   const totalCategories = categoriesList.length;
   const totalItems = categoriesList.reduce((acc, cat) => acc + (cat.items?.length ?? 0), 0);
-  const totalAvailable = categoriesList.reduce((acc, cat) => acc + (cat.items?.filter((it: any) => it.is_available !== false).length ?? 0), 0);
+  const totalAvailable = categoriesList.reduce((acc, cat) => acc + (cat.items?.filter((it: any) => it.is_available !== false && stock[it.id] !== 0).length ?? 0), 0);
   const totalVariantGroups = categoriesList.reduce((acc, cat) => acc + (cat.items?.filter((it: any) => it.variant_groups?.length > 0).length ?? 0), 0);
 
   return (
@@ -436,7 +353,7 @@ export default function KatalogManagerPage() {
           </div>
           <div className="min-w-0">
             <h1 className="text-lg sm:text-xl font-extrabold text-foreground truncate leading-tight">{sectionTitle}</h1>
-            <p className="text-xs text-muted-foreground truncate">{t("dashboard.sitesKatalog.allChangesSaved", "Semua perubahan otomatis tersimpan secara aman")}</p>
+            <p className="text-xs text-muted-foreground truncate">{tr("Perubahan disimpan otomatis", "Changes are saved automatically")}</p>
           </div>
         </div>
 
@@ -455,27 +372,7 @@ export default function KatalogManagerPage() {
           >
             <ClipboardList className="w-3.5 h-3.5" /> {t("dashboard.sitesKatalog.viewOrders", "Lihat Pesanan")}
           </Link>
-          {saving ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
-              <Spinner size="xs" variant="current" /> {t("dashboard.sitesKatalog.saving", "Menyimpan...")}
-            </span>
-          ) : savedAt ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-              <Check className="w-3.5 h-3.5" /> {t("dashboard.sitesKatalog.saved", "Tersimpan")}
-            </span>
-          ) : null}
-
-          <button
-            type="button"
-            onClick={() => {
-              if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
-              void saveContent(sectionDataRef.current, sectionKey);
-            }}
-            disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 disabled:opacity-60 transition-all cursor-pointer shadow-sm active:scale-95"
-          >
-            <Save className="w-4 h-4" /> {t("dashboard.sitesKatalog.save", "Simpan Sekarang")}
-          </button>
+          <SaveStatusControls status={status} onSave={() => void queue.flush()} onReload={() => void reload()} />
         </div>
       </div>
 
