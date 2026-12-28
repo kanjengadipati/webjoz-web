@@ -2070,6 +2070,14 @@ export interface Translations {
       unlockDesc: string;
       confirmUnlock: string;
       unlockSuccess: string;
+      move: string;
+      moveTitle: string;
+      moveDesc: string;
+      moveFilterPlaceholder: string;
+      moveSelectPlaceholder: string;
+      moveTenantsFailed: string;
+      moveSuccess: string;
+      moveFailed: string;
     };
     tenantDetail: {
       loadFailed: string;
@@ -6656,6 +6664,15 @@ export const translations: Record<Locale, Translations> = {
           'Situs "{name}" akan diaktifkan kembali dan dapat diakses publik.',
         confirmUnlock: "Ya, Buka Kunci",
         unlockSuccess: "Situs berhasil dibuka",
+        move: "Pindahkan",
+        moveTitle: "Pindahkan Website ke Tenant",
+        moveDesc:
+          'Pindahkan "{name}" (saat ini di {tenant}) beserta pesanan, domain, dan vouchernya ke:',
+        moveFilterPlaceholder: "Cari nama, slug, atau email...",
+        moveSelectPlaceholder: "Pilih tenant tujuan...",
+        moveTenantsFailed: "Gagal memuat daftar tenant",
+        moveSuccess: "Website berhasil dipindahkan",
+        moveFailed: "Gagal memindahkan website",
       },
       tenantDetail: {
         loadFailed: "Gagal memuat detail tenant",
@@ -11697,6 +11714,15 @@ export const translations: Record<Locale, Translations> = {
           'Site "{name}" will be reactivated and accessible to the public.',
         confirmUnlock: "Yes, Unlock",
         unlockSuccess: "Site unlocked successfully",
+        move: "Move",
+        moveTitle: "Move Website to Tenant",
+        moveDesc:
+          'Move "{name}" (currently in {tenant}) and all its orders, domains, and vouchers to:',
+        moveFilterPlaceholder: "Filter by name, slug, or email...",
+        moveSelectPlaceholder: "Select target tenant...",
+        moveTenantsFailed: "Failed to load tenants",
+        moveSuccess: "Website moved to target tenant",
+        moveFailed: "Failed to move website",
       },
       tenantDetail: {
         loadFailed: "Failed to load tenant details",
