@@ -29,6 +29,16 @@ export function WizardChatFooter({
   t,
 }: WizardChatFooterProps) {
   const isEN = locale === "en";
+  // Reset menghapus seluruh chat dan pilihan, jadi butuh dua ketukan; kembali sendiri setelah 4 detik.
+  const [confirmingReset, setConfirmingReset] = React.useState(false);
+  React.useEffect(() => {
+    if (!confirmingReset) return;
+    const timer = setTimeout(() => setConfirmingReset(false), 4000);
+    return () => clearTimeout(timer);
+  }, [confirmingReset]);
+  React.useEffect(() => {
+    setConfirmingReset(false);
+  }, [chatStage, messagesCount]);
   return (
     <>
     <div className="px-5 pt-0.5 pb-1.5 shrink-0 flex items-center justify-between">

@@ -36,7 +36,7 @@ export const PURPOSE_OPTIONS: {
   { value: "business", labelKey: "dashboard.wizard.purposeBusiness", fallback: "Usaha", icon: Briefcase },
   { value: "company_profile", labelKey: "dashboard.wizard.purposeCompany", fallback: "Profil perusahaan", icon: Building2 },
   { value: "institution", labelKey: "dashboard.wizard.purposeInstitution", fallback: "Instansi", icon: Landmark },
-  { value: "personal", labelKey: "dashboard.wizard.purposePersonal", fallback: "Pribadi", icon: User },
+  { value: "personal", labelKey: "dashboard.wizard.purposePersonal", fallback: "Pribadi / Portofolio", icon: User },
   { value: "other", labelKey: "dashboard.wizard.purposeOther", fallback: "Lainnya", icon: MoreHorizontal },
 ];
 
@@ -46,9 +46,9 @@ export const PERSONAL_SUB_OPTIONS: {
   fallback: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { goal: "hire", labelKey: "dashboard.wizard.purposePersonalHire", fallback: "Cari Kerja", icon: Briefcase },
-  { goal: "clients", labelKey: "dashboard.wizard.purposePersonalClients", fallback: "Freelance & Klien", icon: Handshake },
-  { goal: "both", labelKey: "dashboard.wizard.purposePersonalBrand", fallback: "Personal Brand", icon: Award },
+  { goal: "hire", labelKey: "dashboard.wizard.purposePersonalHire", fallback: "Cari kerja", icon: Briefcase },
+  { goal: "clients", labelKey: "dashboard.wizard.purposePersonalClients", fallback: "Cari klien & proyek", icon: Handshake },
+  { goal: "both", labelKey: "dashboard.wizard.purposePersonalBrand", fallback: "Keduanya", icon: Award },
 ];
 
 /**

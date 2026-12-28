@@ -1569,7 +1569,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
   };
 
   /** Leaves the same state a real tap on the purpose (and kind) chips leaves behind. */
-  const applyPreset = (preset: WizardPreset) => {
+  const applyPreset = (preset: WizardPreset, ownerName = "") => {
     const purpose = preset.purpose;
     setSitePurpose(purpose);
     sitePurposeRef.current = purpose;
@@ -1616,7 +1616,27 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       promptText = descriptionPromptForPurpose(purpose, purpose === "personal" ? preset.goal ?? "both" : undefined);
     }
 
-    const intro = locale === "en" ? preset.introEn : preset.introId;
+    const rawIntro = locale === "en" ? preset.introEn : preset.introId;
+    const ownerFirstName = ownerName.trim().split(/\s+/)[0] ?? "";
+    const intro = ownerFirstName
+      ? rawIntro.replace("{name}", ownerFirstName)
+      : rawIntro.replace(/,?\s*\{name\}/, "");
+    if (purpose === "personal") {
+      // Landing portofolio: tujuan sudah dipilih user di landing, jadi tidak ada chip "Pribadi" yang
+      // memakai kata lain. Bila landing belum menentukan tujuan (preset `portfolio`), tanyakan lewat chip.
+      if (!preset.goal) {
+        typeMessage(t("dashboard.wizard.portfolioPurposePrompt", "Portofolio ini untuk apa?"), () => {
+          setMessages((prev) => [
+            ...prev,
+            { id: `widget-personal-subgoal-${Date.now()}`, sender: "ai", text: "", widget: "personal-subgoal-chips" as const },
+          ]);
+        });
+        setChatStage("personal-subgoal");
+        purposeLockRef.current = false;
+        return;
+      }
+    }
+
     typeMessage(intro, () => {
       // Compact chip so the visitor can still correct the choice ("Ubah").
       setMessages((prev) => [

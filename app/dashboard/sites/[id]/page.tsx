@@ -56,7 +56,7 @@ import SectionForms from "./SectionForms";
 import FontPicker from "./components/FontPicker";
 import PublishModal from "./modals/PublishModal";
 import CongratsModal from "./modals/CongratsModal";
-import { type ModerationViolation } from "@/components/moderation-block";
+import { usePublishSite } from "@/hooks/use-publish-site";
 import { SiteEditorNav } from "@/components/site-editor-nav";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId } from "@/lib/sqids";
@@ -230,11 +230,16 @@ export default function SiteEditorPage() {
   const [isSuperadmin, setIsSuperadmin] = useState(false);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
   const [confirmPublishOpen, setConfirmPublishOpen] = useState(false);
-  const [publishing, setPublishing] = useState(false);
+  const {
+    publishing,
+    violations: moderationViolations,
+    appealSubmitting,
+    appealed,
+    publish,
+    appeal,
+    resetModeration,
+  } = usePublishSite();
   const [showCongrats, setShowCongrats] = useState(false);
-  const [moderationViolations, setModerationViolations] = useState<ModerationViolation[] | null>(null);
-  const [appealSubmitting, setAppealSubmitting] = useState(false);
-  const [appealed, setAppealed] = useState(false);
 
   const fetchCustomTemplates = async (reset = false) => {
     if (!token || !activeTenantId || !siteId) return;
@@ -487,83 +492,23 @@ export default function SiteEditorPage() {
   };
 
   const handlePublishWithSubdomain = async (subdomain: string, contentVerified?: boolean) => {
-    if (!siteDetails || !token || !activeTenantId) return;
-    try {
-      setPublishing(true);
-      // Yang terbit adalah draft di server: simpan dulu perubahan yang masih menunggu autosave.
+    if (!siteDetails) return;
+    const result = await publish(siteDetails, subdomain, contentVerified, async () => {
+      // Simpan dulu perubahan yang masih menunggu autosave.
       if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
-      if (!(await requestSaveRef.current())) {
-        pushToast(lastSaveErrorRef.current || t("dashboard.sitesEditor.saveFailed"), "error");
-        return;
-      }
-      // 1. Update subdomain
-      await request(`/sites/${siteDetails.id}`, {
-        method: "PATCH",
-        headers: { "X-Tenant-ID": activeTenantId.toString() },
-        body: JSON.stringify({
-          name: siteDetails.name,
-          template_id: siteDetails.template_id,
-          subdomain: subdomain,
-        })
-      }, token);
-
-      // 2. Publish
-      const publishRes = await request<any>(`/sites/${siteDetails.id}/publish`, {
-        method: "POST",
-        headers: { "X-Tenant-ID": activeTenantId.toString() },
-        body: JSON.stringify({ content_verified: contentVerified === true }),
-      }, token);
-
-      pushToast(t("dashboard.sitesEditor.publishSuccess"), "success");
-      setPublishModalOpen(false);
-      if (publishRes.data) {
-        setSiteDetails(publishRes.data);
-      }
-      setModerationViolations(null);
-      setAppealed(false);
-      setShowCongrats(true);
-    } catch (err) {
-      const apiErr = err as { code?: string; message?: string; details?: unknown };
-      if (apiErr.code === "MODERATION_VIOLATIONS" && Array.isArray(apiErr.details)) {
-        setModerationViolations(apiErr.details as ModerationViolation[]);
-        setAppealed(false);
-        return;
-      }
-      if (apiErr.code === "ERR_CONTENT_NOT_VERIFIED") {
-        // No prior declaration on record (e.g. site published before this rule): ask for it in the modal.
-        setPublishModalOpen(true);
-        return;
-      }
-      if (apiErr.code === "ERR_SUBDOMAIN_TAKEN") {
-        pushToast(t("dashboard.sites.toastSubdomainTaken"), "error");
-        return;
-      }
-      if (apiErr.code === "ERR_SUBDOMAIN_RESERVED") {
-        pushToast(t("dashboard.sites.subdomainReservedHint"), "error");
-        return;
-      }
-      pushToast(apiErr.message || t("dashboard.sitesEditor.publishFailed"), "error");
-    } finally {
-      setPublishing(false);
-    }
+      if (await requestSaveRef.current()) return null;
+      return lastSaveErrorRef.current || t("dashboard.sitesEditor.saveFailed");
+    });
+    if (result.status === "needs-modal") setPublishModalOpen(true);
+    if (result.status !== "published") return;
+    pushToast(t("dashboard.sitesEditor.publishSuccess"), "success");
+    setPublishModalOpen(false);
+    if (result.site) setSiteDetails(result.site);
+    setShowCongrats(true);
   };
 
   const handleAppealSubmit = async (message: string) => {
-    if (!siteDetails || !token || !activeTenantId) return;
-    setAppealSubmitting(true);
-    try {
-      await request(`/sites/${siteDetails.id}/appeal`, {
-        method: "POST",
-        headers: { "X-Tenant-ID": activeTenantId.toString() },
-        body: JSON.stringify({ message }),
-      }, token);
-      setAppealed(true);
-    } catch (err) {
-      const apiErr = err as Error;
-      pushToast(apiErr.message || t("dashboard.sitesEditor.moderationAppealFailed"), "error");
-    } finally {
-      setAppealSubmitting(false);
-    }
+    if (siteDetails) await appeal(siteDetails.id, message);
   };
 
   useEffect(() => {
@@ -2939,8 +2884,7 @@ export default function SiteEditorPage() {
                     type="button"
                     onClick={() => {
                   setConfirmPublishOpen(true);
-                  setModerationViolations(null);
-                  setAppealed(false);
+                  resetModeration();
                 }}
                     disabled={publishing}
                     className="flex h-7 items-center gap-1 rounded-lg px-2.5 text-[11px] font-semibold text-primary-foreground transition-all hover:brightness-110 disabled:opacity-60"
@@ -2955,8 +2899,7 @@ export default function SiteEditorPage() {
                   type="button"
                   onClick={() => {
                   setPublishModalOpen(true);
-                  setModerationViolations(null);
-                  setAppealed(false);
+                  resetModeration();
                 }}
                   data-edu="publish-btn"
                   className="flex h-7 items-center gap-1 rounded-lg px-3 text-[11px] font-semibold text-primary-foreground"
@@ -3172,8 +3115,7 @@ export default function SiteEditorPage() {
                   type="button"
                   onClick={() => {
                     setPublishModalOpen(true);
-                    setModerationViolations(null);
-                    setAppealed(false);
+                    resetModeration();
                   }}
                   className="flex h-7 items-center gap-1.5 rounded-md border border-border/70 bg-foreground px-3 text-[11px] font-semibold text-background transition-all hover:opacity-80 disabled:opacity-50"
                 >
@@ -3929,8 +3871,7 @@ export default function SiteEditorPage() {
                   type="button"
                   onClick={() => {
                   setConfirmPublishOpen(true);
-                  setModerationViolations(null);
-                  setAppealed(false);
+                  resetModeration();
                 }}
                   disabled={publishing}
                   className="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
@@ -3945,8 +3886,7 @@ export default function SiteEditorPage() {
                   type="button"
                   onClick={() => {
                   setPublishModalOpen(true);
-                  setModerationViolations(null);
-                  setAppealed(false);
+                  resetModeration();
                 }}
                   className="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
                 >
@@ -3965,8 +3905,7 @@ export default function SiteEditorPage() {
             onConfirm={handlePublishWithSubdomain}
             onCancel={() => {
               setPublishModalOpen(false);
-              setModerationViolations(null);
-              setAppealed(false);
+              resetModeration();
             }}
             loading={publishing}
             violations={moderationViolations ?? undefined}
@@ -4005,9 +3944,6 @@ export default function SiteEditorPage() {
                   onClick={async () => {
                     setConfirmPublishOpen(false);
                     await handlePublishWithSubdomain(siteDetails.subdomain);
-                    if (moderationViolations && moderationViolations.length > 0) {
-                      setPublishModalOpen(true);
-                    }
                   }}
                   className="flex-1 rounded-xl bg-primary py-2 text-[12px] font-bold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60"
                 >

@@ -225,3 +225,17 @@ test("archetype netral cocok untuk perorangan maupun organisasi", () => {
   assert.deepEqual(groupsForEntity(gs, "individual").map((g) => g.id), ["beauty"]);
   assert.deepEqual(groupsForEntity(gs, "organization").map((g) => g.id), ["beauty", "biz"]);
 });
++test("groupsForArchetype: archetype kecil (portofolio) dipersempit dengan ambang 1", () => {
+  const folio = [svc("food", 0), svc("creative", 9), svc("tech", 3), svc("event", 1), svc("auto", 0)]
+    .map((g) => ({ ...g, industries: g.industries.map((i) => ({ ...i, archetype: g.id === "food" || g.id === "auto" ? "retail_catalog" : "portfolio_individual" })) }));
+  const r = groupsForArchetype(folio, "portfolio_individual", null, 1);
+  assert.deepEqual(ids(r.primary), ["creative", "tech", "event"]);
+  assert.deepEqual(ids(r.rest), ["food", "auto"]);
+});
++test("industrySelection: archetype mengikuti pemilik, label bukan id", () => {
+  const g = [{ id: "home", industries: [{ id: "home.interior", label_id: "Desain Interior", archetype: "professional_firm",
+    archetype_by_entity: { individual: "portfolio_individual", organization: "professional_firm" } }] }];
+  assert.deepEqual(industrySelection(g, "home.interior", "individual", "id"),
+    { id: "home.interior", archetype: "portfolio_individual", label: "Desain Interior" });
+  assert.equal(industrySelection(g, "tidak.ada", null, "id"), null);
+});

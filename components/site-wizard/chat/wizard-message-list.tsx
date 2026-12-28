@@ -244,7 +244,7 @@ export function WizardMessageList({
                       <PersonalSubgoalChipsWidget
                         key={m.id}
                         isLocked={isLocked}
-                        selectedGoal={isLocked && chat.sitePurpose === "personal" ? chat.portfolioGoal : null}
+                        selectedGoal={chat.chatStage !== "personal-subgoal" && chat.sitePurpose === "personal" ? chat.portfolioGoal : null}
                         t={t}
                         onSelect={(goal) => !isLocked && chat.handleSelectPurpose("personal", goal)}
                       />

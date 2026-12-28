@@ -1,4 +1,5 @@
 "use client";
+import { usePublishSite } from "@/hooks/use-publish-site";
 import CongratsModal from "./[id]/modals/CongratsModal";
 import PublishModal from "./[id]/modals/PublishModal";
 import { useSiteCommerce } from "@/lib/use-site-commerce";
@@ -21,7 +22,7 @@ import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { encodeSiteId } from "@/lib/sqids";
 import { BASE_DOMAIN } from "@/lib/site-config";
-import ModerationBlock, { type ModerationViolation } from "@/components/moderation-block";
+import ModerationBlock from "@/components/moderation-block";
 
 /* ── Delete Confirmation Modal ─────────────────────────────────────── */
 interface DeleteModalProps {
@@ -331,9 +332,14 @@ export default function SitesPage() {
   const [renameTarget, setRenameTarget] = useState<Site | null>(null);
   const [publishTarget, setPublishTarget] = useState<Site | null>(null);
   const [publishedSiteTarget, setPublishedSiteTarget] = useState<Site | null>(null);
-  const [moderationViolations, setModerationViolations] = useState<ModerationViolation[] | null>(null);
-  const [appealSubmitting, setAppealSubmitting] = useState(false);
-  const [appealed, setAppealed] = useState(false);
+  const {
+    violations: moderationViolations,
+    appealSubmitting,
+    appealed,
+    publish,
+    appeal,
+    resetModeration,
+  } = usePublishSite();
   const [activeDropdown, setActiveDropdown] = useState<number | null>(null);
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
@@ -400,70 +406,20 @@ export default function SitesPage() {
   }, []);
 
   const handlePublishWithSubdomain = async (subdomain: string, contentVerified?: boolean) => {
-    if (!publishTarget || !token || !activeTenantId) return;
-    try {
-      setActionLoading(publishTarget.id);
-
-      // 1. Update subdomain
-      await request(`/sites/${publishTarget.id}`, {
-        method: "PATCH",
-        headers: { "X-Tenant-ID": activeTenantId.toString() },
-        body: JSON.stringify({
-          name: publishTarget.name,
-          template_id: publishTarget.template_id,
-          subdomain: subdomain,
-        })
-      }, token);
-
-      // 2. Publish
-      await request<Site>(`/sites/${publishTarget.id}/publish`, {
-        method: "POST",
-        headers: { "X-Tenant-ID": activeTenantId.toString() },
-        body: JSON.stringify({ content_verified: contentVerified === true }),
-      }, token);
-
-      pushToast(t("dashboard.sites.toastPublished"), "success");
-      const tempSite = { ...publishTarget, subdomain, status: "published" as const };
-      setPublishTarget(null);
-      setPublishedSiteTarget(tempSite);
-      fetchSites();
-    } catch (err) {
-      const apiErr = err as { code?: string; message?: string; details?: unknown };
-      if (apiErr.code === "MODERATION_VIOLATIONS" && Array.isArray(apiErr.details)) {
-        setModerationViolations(apiErr.details as ModerationViolation[]);
-        setAppealed(false);
-        return;
-      }
-      if (apiErr.code === "ERR_SUBDOMAIN_TAKEN") {
-        pushToast(t("dashboard.sites.toastSubdomainTaken"), "error");
-        return;
-      }
-      if (apiErr.code === "ERR_SUBDOMAIN_RESERVED") {
-        pushToast(t("dashboard.sites.subdomainReservedHint"), "error");
-        return;
-      }
-      pushToast(apiErr.message || t("dashboard.sites.toastPublishFailed"), "error");
-    } finally {
-      setActionLoading(null);
-    }
+    if (!publishTarget) return;
+    setActionLoading(publishTarget.id);
+    const result = await publish(publishTarget, subdomain, contentVerified);
+    setActionLoading(null);
+    // "needs-modal": modalnya sudah terbuka di halaman ini.
+    if (result.status !== "published") return;
+    pushToast(t("dashboard.sites.toastPublished"), "success");
+    setPublishedSiteTarget({ ...publishTarget, subdomain, status: "published" as const });
+    setPublishTarget(null);
+    fetchSites();
   };
 
   const handleAppealSubmit = async (message: string) => {
-    if (!publishTarget || !token || !activeTenantId) return;
-    setAppealSubmitting(true);
-    try {
-      await request(`/sites/${publishTarget.id}/appeal`, {
-        method: "POST",
-        headers: { "X-Tenant-ID": activeTenantId.toString() },
-        body: JSON.stringify({ message }),
-      }, token);
-      setAppealed(true);
-    } catch (err) {
-      const apiErr = err as Error;
-      pushToast(apiErr.message || t("dashboard.sites.moderationAppealFailed"), "error");
-    } finally {
-      setAppealSubmitting(false);
-    }
+    if (publishTarget) await appeal(publishTarget.id, message);
   };
 
   const handleUnpublish = async (site: Site) => {
@@ -670,8 +626,7 @@ export default function SitesPage() {
           onConfirm={handlePublishWithSubdomain}
           onCancel={() => {
             setPublishTarget(null);
-            setModerationViolations(null);
-            setAppealed(false);
+            resetModeration();
           }}
           loading={actionLoading === publishTarget.id}
           violations={moderationViolations ?? undefined}
@@ -1023,8 +978,7 @@ export default function SitesPage() {
                         onClick={(e) => {
                           e.stopPropagation();
                           setPublishTarget(site);
-                          setModerationViolations(null);
-                          setAppealed(false);
+                          resetModeration();
                         }}
                         disabled={actionLoading === site.id}
                         className="btn-primary min-w-0 rounded-xl h-9 px-2.5 text-[11px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"

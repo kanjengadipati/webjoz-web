@@ -3866,6 +3866,8 @@ export interface Translations {
       purposePersonalClients: string;
       purposePersonalBrand: string;
       purposePersonalSubPrompt: string;
+      portfolioPurposePrompt: string;
+      resetChatConfirm: string;
       purposeBusiness: string;
       purposeCompany: string;
       purposeInstitution: string;
@@ -8729,6 +8731,8 @@ export const translations: Record<Locale, Translations> = {
         purposePersonalClients: "Freelance & Klien",
         purposePersonalBrand: "Personal Brand",
         purposePersonalSubPrompt: "Fokus utama website pribadi Anda?",
+        portfolioPurposePrompt: "Portofolio ini untuk apa?",
+        resetChatConfirm: "Yakin? Ketuk lagi untuk mulai ulang",
         purposeBusiness: "Usaha",
         purposeCompany: "Profil perusahaan",
         purposeInstitution: "Instansi",
@@ -13778,6 +13782,8 @@ export const translations: Record<Locale, Translations> = {
         purposePersonalClients: "Freelance & Clients",
         purposePersonalBrand: "Personal Brand",
         purposePersonalSubPrompt: "What is the main focus of your personal website?",
+        portfolioPurposePrompt: "What is this portfolio for?",
+        resetChatConfirm: "Sure? Tap again to start over",
         purposeBusiness: "Business",
         purposeCompany: "Company profile",
         purposeInstitution: "Institution",

@@ -82,9 +82,10 @@ export const WIZARD_PRESETS = {
   portfolio: {
     showcaseGroup: "portofolio",
     purpose: "personal",
-    goal: "both",
-    introId: "Siap, kita buat portofolio Anda.",
-    introEn: "Great, let's build your portfolio.",
+    // Tanpa `goal`: tujuan portofolio ditanyakan lewat chip di chat (lihat applyPreset).
+    // `{name}` diganti nama depan pemilik; tanpa nama, sapaan dipangkas.
+    introId: "Salam kenal, {name}! Kita buat portofolio Anda.",
+    introEn: "Nice to meet you, {name}! Let's build your portfolio.",
     namePlaceholders: {
       id: ["Cth: Dimas Pratama (Desainer UI/UX)", "Cth: Rina Anggraini (Fotografer)", "Cth: Bagas Wicaksono (Software Engineer)", "Cth: Alya Putri (Ilustrator)"],
       en: ["e.g. Alex Morgan (UI/UX Designer)", "e.g. Maya Chen (Photographer)", "e.g. Daniel Reyes (Software Engineer)", "e.g. Sofia Lindqvist (Illustrator)"],
