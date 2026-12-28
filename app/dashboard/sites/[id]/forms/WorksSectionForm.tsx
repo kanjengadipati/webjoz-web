@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
-import { Plus, Trash2 } from "lucide-react";
+import React, { useState } from "react";
+import { ArrowDown, ArrowUp, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { SidebarField } from "@/components/sidebar-field";
+import { uploadImageFile } from "@/components/file-upload";
 import { SIDEBAR_FIELD_CLASS } from "./shared";
 import type { BaseSectionFormProps } from "./types";
 
@@ -16,7 +17,39 @@ export function WorksSectionForm({
   undoField,
   renderFieldActions,
 }: BaseSectionFormProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const isEN = locale === "en";
+  const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
+  const [uploadError, setUploadError] = useState("");
+  // Daftar terbaru saat upload selesai; pemilik bisa mengedit selagi menunggu.
+  const itemsRef = React.useRef<any[]>([]);
+  itemsRef.current = content.works?.items || [];
+
+  const move = (idx: number, dir: -1 | 1) => {
+    const next = [...itemsRef.current];
+    [next[idx], next[idx + dir]] = [next[idx + dir], next[idx]];
+    updateField("works", "items", next);
+  };
+
+  const uploadImage = async (idx: number, file: File) => {
+    const target = itemsRef.current[idx];
+    setUploadError("");
+    setUploadingIdx(idx);
+    try {
+      const url = await uploadImageFile(file);
+      // Cari lagi item yang sama: urutannya bisa berubah selama upload.
+      const next = [...itemsRef.current];
+      const at = next.indexOf(target);
+      const pos = at >= 0 ? at : idx;
+      if (!next[pos]) return;
+      next[pos] = { ...next[pos], image_url: url };
+      updateField("works", "items", next);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : isEN ? "Image upload failed." : "Gagal mengupload gambar.");
+    } finally {
+      setUploadingIdx(null);
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -96,8 +129,29 @@ export function WorksSectionForm({
               <span className="text-[11px] text-sidebar-subtle-foreground font-medium">
                 {t("dashboard.sitesEditor.worksItem")} #{idx + 1}
               </span>
+              <div className="flex items-center gap-1">
               <button
                 type="button"
+                disabled={idx === 0 || uploadingIdx !== null}
+                onClick={() => move(idx, -1)}
+                aria-label={isEN ? "Move up" : "Naikkan"}
+                className="p-1 text-sidebar-subtle-foreground hover:text-sidebar-foreground disabled:opacity-30 cursor-pointer"
+              >
+                <ArrowUp className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={idx === (content.works?.items?.length || 0) - 1 || uploadingIdx !== null}
+                onClick={() => move(idx, 1)}
+                aria-label={isEN ? "Move down" : "Turunkan"}
+                className="p-1 text-sidebar-subtle-foreground hover:text-sidebar-foreground disabled:opacity-30 cursor-pointer"
+              >
+                <ArrowDown className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={uploadingIdx !== null}
+                aria-label={isEN ? "Delete project" : "Hapus proyek"}
                 onClick={() => {
                   const next = (content.works?.items || []).filter((_: any, i: number) => i !== idx);
                   updateField("works", "items", next);
@@ -106,6 +160,7 @@ export function WorksSectionForm({
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
+              </div>
             </div>
             <div className="space-y-1">
               <label className="text-[11px] uppercase tracking-wide font-semibold text-sidebar-muted-foreground">
@@ -253,7 +308,23 @@ export function WorksSectionForm({
                   className="flex-1 px-2.5 py-1.5 border rounded-md text-[13px] outline-none focus:border-primary/60 bg-transparent font-mono"
                   placeholder="https://images.unsplash.com/..."
                 />
+                <label className="inline-flex items-center gap-1 px-2 rounded-md bg-primary/15 text-primary hover:bg-primary/25 text-[11px] font-semibold cursor-pointer shrink-0">
+                  {uploadingIdx === idx ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+                  Upload
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploadingIdx !== null}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (file) void uploadImage(idx, file);
+                    }}
+                  />
+                </label>
               </div>
+              {uploadError && <p className="text-[10px] text-red-500">{uploadError}</p>}
               {item.image_url && (
                 <div className="mt-2 w-20 h-20 rounded-lg overflow-hidden border border-border">
                   <img
