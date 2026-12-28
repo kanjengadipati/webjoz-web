@@ -4,8 +4,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
-import { Button } from "webjoz-ui";
+import { ChevronLeft, Loader2 } from "lucide-react";
+import { Button, Card, CardContent } from "webjoz-ui";
 import { request } from "@/lib/api/client";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
@@ -25,11 +25,11 @@ import { ImportFromCv } from "./ImportFromCv";
 import { SIDEBAR_FIELD_CLASS } from "../forms/shared";
 
 const TABS = [
+  { key: "cv", id: "CV", en: "CV" },
   { key: "works", id: "Proyek", en: "Projects" },
   { key: "experience", id: "Pengalaman", en: "Experience" },
   { key: "skills", id: "Keahlian", en: "Skills" },
   { key: "education", id: "Pendidikan", en: "Education" },
-  { key: "cv", id: "CV", en: "CV" },
 ] as const;
 
 type Tab = (typeof TABS)[number]["key"];
@@ -44,7 +44,7 @@ export default function PortfolioPage() {
   const { locale } = useI18n();
   const tr = (idText: string, enText: string) => (locale === "en" ? enText : idText);
 
-  const [tab, setTab] = useState<Tab>("works");
+  const [tab, setTab] = useState<Tab>("cv");
   const [content, setContent] = useState<any>(null);
   const [designToken, setDesignToken] = useState<any>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -149,17 +149,25 @@ export default function PortfolioPage() {
 
   if (loadFailed) {
     return (
-      <div className="max-w-2xl space-y-3">
-        <p className="text-sm text-muted-foreground">{tr("Gagal memuat data.", "Failed to load.")}</p>
-        <Button onClick={() => void load()}>{tr("Coba lagi", "Try again")}</Button>
+      <div className="space-y-6 max-w-7xl mx-auto pb-12">
+        <SiteSubNav siteId={siteId} />
+        <Card className="border-border/40 shadow-sm">
+          <CardContent className="p-6 space-y-3">
+            <p className="text-sm text-muted-foreground">{tr("Gagal memuat data.", "Failed to load.")}</p>
+            <Button size="sm" onClick={() => void load()}>{tr("Coba lagi", "Try again")}</Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   if (!content) {
     return (
-      <div className="flex h-80 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <div className="space-y-6 max-w-7xl mx-auto pb-12">
+        <SiteSubNav siteId={siteId} />
+        <div className="flex h-80 items-center justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        </div>
       </div>
     );
   }
@@ -193,14 +201,32 @@ export default function PortfolioPage() {
   };
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <SiteSubNav siteId={siteId} />
 
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-bold">{tr("Portofolio", "Portfolio")}</h1>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-muted-foreground" role="status">{saveLabel[saveState]}</span>
-          <Button size="sm" onClick={save} disabled={saveState !== "dirty" && saveState !== "error"}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl border border-border/80 bg-card shadow-xs">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <Link
+            href={getSiteDashboardUrl(siteId, "")}
+            className="flex items-center justify-center w-9 h-9 rounded-xl border border-border bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0"
+            title={tr("Kembali ke Website", "Back to Website")}
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </Link>
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-foreground leading-tight truncate">{tr("Portofolio", "Portfolio")}</h2>
+            <p className="text-[11px] text-muted-foreground font-medium mt-0.5 truncate">
+              {tr("Kelola CV, proyek, pengalaman, dan keahlian Anda", "Manage your CV, projects, experience, and skills")}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0">
+          <span className={`text-xs font-medium px-2 py-1 rounded-md ${saveState === "dirty" || saveState === "error" || saveState === "conflict" ? "text-amber-600 bg-amber-50 dark:bg-amber-500/10" : saveState === "saving" ? "text-blue-600 bg-blue-50 dark:bg-blue-500/10" : saveState === "saved" ? "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10" : "text-muted-foreground"}`} role="status">
+            {saveLabel[saveState] || tr("Semua tersimpan", "All saved")}
+          </span>
+          <Button size="sm" onClick={save} disabled={saveState !== "dirty" && saveState !== "error"} className="gap-1.5 h-9 shadow-sm">
+            {saveState === "saving" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
             {tr("Simpan", "Save")}
           </Button>
         </div>
@@ -218,37 +244,46 @@ export default function PortfolioPage() {
         </div>
       )}
 
-      <div className="flex gap-1 rounded-full border border-border bg-muted/40 p-1" role="tablist">
-        {TABS.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.key}
-            onClick={() => setTab(item.key)}
-            className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold ${
-              tab === item.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {tr(item.id, item.en)}
-          </button>
-        ))}
-      </div>
+      <Card>
+        <CardContent className="py-3">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist">
+            {TABS.map((item) => {
+              const active = tab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(item.key)}
+                  className={`flex items-center gap-1.5 whitespace-nowrap cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                  }`}
+                >
+                  {tr(item.id, item.en)}
+                </button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
 
       {(status === "hidden-user" || status === "not-in-plan") && (
-        <p className="rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+        <p className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
           {tr("Section ini belum tampil di situs. Aktifkan di ", "This section is not shown on your site. Turn it on in the ")}
           <Link href={getSiteDashboardUrl(siteId, "")} className="font-semibold text-primary underline">Editor</Link>.
         </p>
       )}
       {status === "hidden-empty" && (
-        <p className="rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+        <p className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
           {tr("Section ini disembunyikan karena tadinya kosong. Setelah diisi, tampilkan lagi di ", "This section was hidden because it was empty. After adding items, show it again in the ")}
           <Link href={getSiteDashboardUrl(siteId, "")} className="font-semibold text-primary underline">Editor</Link>.
         </p>
       )}
       {tab === "experience" && aboutVariant !== "timeline" && aboutVariant !== "milestone-showcase" && (
-        <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
+        <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
           {tr(
             "Gaya section About yang dipakai sekarang tidak menampilkan pengalaman. Pilih gaya Timeline atau Milestone di Editor.",
             "Your current About style does not show experience. Pick the Timeline or Milestone style in the Editor.",
@@ -256,8 +291,8 @@ export default function PortfolioPage() {
         </p>
       )}
 
-      {/* Form editor memakai warna sidebar, jadi latarnya disamakan. */}
-      <div className="rounded-2xl border border-border bg-sidebar p-4 text-sidebar-foreground">
+      <Card className="border-border/40 shadow-sm">
+        <CardContent className="p-5 sm:p-6">
         {tab === "works" && <WorksSectionForm {...formProps} />}
         {tab === "skills" && <SkillsSectionForm {...formProps} />}
         {tab === "cv" && (
@@ -301,7 +336,7 @@ export default function PortfolioPage() {
         {tab === "experience" && (
           <div className="space-y-3">
             {milestones.map((m, idx) => (
-              <div key={idx} className="space-y-2 rounded-xl border border-border/50 bg-muted/30 p-3">
+              <div key={idx} className="space-y-2 rounded-lg border border-border/50 bg-muted/30 p-3">
                 <input aria-label={tr("Periode", "Period")} value={m.year || ""} onChange={(e) => setMilestone(idx, { year: e.target.value })} placeholder={tr("Periode, cth. 2021 – sekarang", "Period, e.g. 2021 – present")} className={SIDEBAR_FIELD_CLASS} />
                 <input aria-label={tr("Jabatan", "Role")} value={m.title || ""} onChange={(e) => setMilestone(idx, { title: e.target.value })} placeholder={tr("Jabatan", "Role")} className={SIDEBAR_FIELD_CLASS} />
                 <input aria-label={tr("Perusahaan", "Company")} value={m.company || ""} onChange={(e) => setMilestone(idx, { company: e.target.value, _sample: undefined })} placeholder={tr("Perusahaan", "Company")} className={SIDEBAR_FIELD_CLASS} />
@@ -321,13 +356,14 @@ export default function PortfolioPage() {
                   stampSample("about.milestones", { year: String(new Date().getFullYear()), title: tr("Jabatan", "Role"), description: "" }),
                 ])
               }
-              className="w-full cursor-pointer rounded-xl border border-dashed border-border py-2 text-[12px]"
+              className="w-full cursor-pointer rounded-lg border border-dashed border-border py-2 text-[12px]"
             >
               {tr("+ Tambah pengalaman", "+ Add experience")}
             </button>
           </div>
         )}
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
