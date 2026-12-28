@@ -43,7 +43,7 @@ export function SiteEditorNav({ siteId, placement }: { siteId: number; placement
 
   const items = siteNavItems(commerce, "").filter((i) => i.href !== "" && i.href !== "/seo");
   const sells = items.some((i) => i.href === "/katalog");
-  const primaryHrefs: string[] = sells ? ["/katalog", "/orders"] : ["/blog"];
+  const primaryHrefs: string[] = sells ? ["/katalog", "/orders"] : ["/portfolio", "/blog"];
   const primary = items.filter((i) => primaryHrefs.includes(i.href));
   const more = items.filter((i) => !primaryHrefs.includes(i.href));
 

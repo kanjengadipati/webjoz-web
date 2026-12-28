@@ -28,7 +28,7 @@ export function SiteSubNav({ siteId, compact, hasCatalog, hasMenu, className = "
   const detected = useSiteCommerce(siteId, !overridden);
   const isMenu = overridden ? !!hasMenu : detected === "menu";
   const sells = overridden ? !!(hasCatalog || hasMenu) : detected === "catalog" || detected === "menu";
-  const commerce = sells ? (isMenu ? "menu" : "catalog") : "none";
+  const commerce = sells ? (isMenu ? "menu" : "catalog") : detected === "portfolio" ? "portfolio" : "none";
   const allTabs = siteNavItems(commerce, current);
 
   return (

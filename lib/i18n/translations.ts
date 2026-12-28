@@ -792,6 +792,7 @@ export interface Translations {
       linkSeo: string;
       linkIntegrations: string;
       linkTestimonials: string;
+      linkPortfolio: string;
       linkCustomDomain: string;
       manageSite: string;
       linkStore: string;
@@ -5265,6 +5266,7 @@ export const translations: Record<Locale, Translations> = {
         linkSeo: "SEO",
         linkIntegrations: "Integrasi",
         linkTestimonials: "Testimoni",
+        linkPortfolio: "Portofolio",
         linkCustomDomain: "Custom Domain",
         linkStore: "Pengaturan Toko",
         manageSite: "Kelola website",
@@ -10313,6 +10315,7 @@ export const translations: Record<Locale, Translations> = {
         linkSeo: "SEO",
         linkIntegrations: "Integrations",
         linkTestimonials: "Testimonials",
+        linkPortfolio: "Portfolio",
         linkCustomDomain: "Custom Domain",
         linkStore: "Store settings",
         manageSite: "Manage website",

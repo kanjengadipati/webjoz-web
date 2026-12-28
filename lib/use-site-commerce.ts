@@ -5,20 +5,22 @@ import { useEffect, useState } from "react";
 import { request } from "@/lib/api/client";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
+import { isPortfolioCvSite } from "@/lib/portfolio-cv";
 
-/** What a site sells: a product catalog, a restaurant menu, or nothing (portfolio, profile...). */
-export type SiteCommerce = "catalog" | "menu" | "none";
+/** What a site sells (product catalog or restaurant menu); otherwise whether it
+ *  is a personal portfolio, or neither. */
+export type SiteCommerce = "catalog" | "menu" | "portfolio" | "none";
 
 // Stale-while-revalidate: navigating between dashboard tabs shows the last known
 // answer immediately and refreshes it in the background.
 const cache = new Map<string, SiteCommerce>();
 
-export function commerceFromContent(content: any): SiteCommerce {
+export function commerceFromContent(content: any, designToken?: any): SiteCommerce {
   if (content && typeof content === "object") {
     if (content.catalog) return "catalog";
     if (content.menu) return "menu";
   }
-  return "none";
+  return isPortfolioCvSite(designToken) ? "portfolio" : "none";
 }
 
 /** `null` while unknown (first load, not cached yet). */
@@ -36,7 +38,7 @@ export function useSiteCommerce(siteId: number | string, enabled = true): SiteCo
     setValue(cache.get(key) ?? null);
     request<any>(`/sites/${siteId}/content`, { headers: { "X-Tenant-ID": String(activeTenantId) } }, token)
       .then((res) => {
-        const v = commerceFromContent(res.data?.content);
+        const v = commerceFromContent(res.data?.content, res.data?.design_token);
         cache.set(key, v);
         if (!cancelled) setValue(v);
       })
