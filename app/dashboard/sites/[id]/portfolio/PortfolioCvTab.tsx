@@ -15,6 +15,7 @@ import { resolveCv } from "@/lib/portfolio-cv";
 import { CV_UPLOAD_EXTS, isCvDeliveryBlocked, uploadCvFile } from "@/components/file-upload";
 import { parsePortfolioCv } from "@/lib/api/ai";
 import { cvCandidates, cvUpdates, type CvCandidate, type CvGroup, type CvUpdate } from "@/lib/cv-import";
+import { safeHref } from "@/lib/safe-url";
 import { SIDEBAR_FIELD_CLASS } from "../forms/shared";
 import type { BaseSectionFormProps } from "../forms/types";
 
@@ -347,6 +348,47 @@ export function PortfolioCvTab({
               {uploadError || parseMessage}
             </p>
           )}
+        </div>
+
+        {/* CV yang dipakai situs */}
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <label htmlFor="portfolio-cv-url" className="block text-xs font-medium text-foreground">
+              {tr("Tautan CV (dari upload, atau tempel tautan sendiri)", "CV link (from upload, or paste your own)")}
+            </label>
+            <input
+              id="portfolio-cv-url"
+              type="url"
+              value={header?.cv_url || cv.url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://..."
+              className={SIDEBAR_FIELD_CLASS}
+            />
+            {cv.url && (
+              <div className="flex gap-3 text-[11px] font-semibold">
+                <a href={safeHref(cv.url, "#")} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                  {tr("Lihat CV", "View CV")}
+                </a>
+                <button type="button" onClick={() => setUrl("")} className="cursor-pointer text-red-500">
+                  {tr("Hapus CV", "Remove CV")}
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="portfolio-cv-label" className="block text-xs font-medium text-foreground">
+              {tr("Teks tombol", "Button text")}
+            </label>
+            <input
+              id="portfolio-cv-label"
+              type="text"
+              maxLength={labelMaxLen}
+              value={labelValue}
+              onChange={(e) => setLabel(e.target.value)}
+              placeholder={tr("Unduh CV", "Download CV")}
+              className={SIDEBAR_FIELD_CLASS}
+            />
+          </div>
         </div>
 
         {/* Fill from CV candidates */}
