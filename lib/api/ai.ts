@@ -64,7 +64,7 @@ export type ParseCvResult = {
   owner_linkedin: string;
   owner_instagram: string;
   owner_portfolio_url: string;
-};
+} & import("@/lib/cv-import").CvDetail;
 
 /**
  * Ekstrak data profil portofolio dari file CV PDF (base64) atau URL PDF publik.
@@ -73,6 +73,8 @@ export async function parsePortfolioCv(params: {
   fileBase64?: string;
   cvUrl?: string;
   language?: string;
+  /** Minta juga pengalaman, pendidikan, sertifikasi, proyek, dan semua skill. */
+  detail?: boolean;
 }): Promise<ParseCvResult> {
   const lang = (params.language || "id").split(/[-_]/)[0].toLowerCase();
   const res = await request<ParseCvResult>("/ai/public/parse-cv", {
@@ -81,6 +83,7 @@ export async function parsePortfolioCv(params: {
       file_base64: params.fileBase64 || "",
       cv_url: params.cvUrl || "",
       language: lang,
+      detail: params.detail || false,
     }),
   });
   return res.data;
