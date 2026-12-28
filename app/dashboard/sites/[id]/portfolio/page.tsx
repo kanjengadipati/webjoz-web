@@ -194,7 +194,16 @@ export default function PortfolioPage() {
     }
   }, [token, activeTenantId, siteId]);
 
-  useEffect(() => { void load(); }, [load]);
+  // Muat sekali per situs. Token yang diperbarui otomatis tidak boleh memuat
+  // ulang dan menimpa isian yang belum tersimpan.
+  const loadedKeyRef = useRef("");
+  useEffect(() => {
+    if (!token || !activeTenantId || !siteId) return;
+    const key = `${activeTenantId}:${siteId}`;
+    if (loadedKeyRef.current === key) return;
+    loadedKeyRef.current = key;
+    void load();
+  }, [load, token, activeTenantId, siteId]);
 
   /* save ------------------------------------------------------------------ */
   const save = useCallback(() => {
