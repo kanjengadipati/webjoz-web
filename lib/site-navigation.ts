@@ -1,4 +1,4 @@
-import { Briefcase, Code, FileText, Globe, LayoutDashboard, SearchIcon, ShoppingBag, Star, Store, Utensils, Receipt, type LucideIcon } from "lucide-react";
+import { Briefcase, Code, FileText, Globe, LayoutDashboard, SearchIcon, ShoppingBag, Star, Store, Utensils, Receipt, User, type LucideIcon } from "lucide-react";
 import type { SiteCommerce } from "@/lib/use-site-commerce";
 
 export type SiteNavGroup = "website" | "store" | "content";
@@ -22,7 +22,7 @@ export function siteNavItems(commerce: SiteCommerce | null, current: string): Si
     { href: "/katalog", labelKey: isMenu ? "dashboard.sites.linkMenu" : "dashboard.sites.linkCatalog", icon: isMenu ? Utensils : ShoppingBag, group: "store" },
     { href: "/orders", labelKey: "dashboard.sites.linkOrders", icon: Receipt, group: "store" },
     { href: "/store", labelKey: "dashboard.sites.linkStore", icon: Store, group: "store" },
-    { href: "/portfolio", labelKey: "dashboard.sites.linkPortfolio", icon: Briefcase, group: "content" },
+    { href: "/portfolio", labelKey: "dashboard.sites.linkPortfolio", icon: User, group: "content" },
     { href: "/blog", labelKey: "dashboard.sites.linkBlog", icon: FileText, group: "content" },
     { href: "/testimonials", labelKey: "dashboard.sites.linkTestimonials", icon: Star, group: "content" },
     { href: "/seo", labelKey: "dashboard.sites.linkSeo", icon: SearchIcon, group: "website" },
