@@ -828,6 +828,9 @@ export interface Translations {
       gatewayHintFree: string;
       testOrder: string;
       testOrderHint: string;
+      shipping: string;
+      shippingHintPaid: string;
+      shippingHintFree: string;
     };
     paymentGateway: {
       title: string;
@@ -5315,6 +5318,9 @@ export const translations: Record<Locale, Translations> = {
         gatewayHintFree: "Tersedia di paket berbayar. Tanpa ini pembeli transfer manual dan Anda memverifikasi bukti bayar.",
         testOrder: "Coba satu pesanan",
         testOrderHint: "Pesan dari situs Anda sendiri dan pastikan muncul di Pesanan, lalu batalkan bila hanya uji coba.",
+        shipping: "Aktifkan ongkir otomatis (opsional)",
+        shippingHintPaid: "Pilih kota asal dan kurir agar ongkir dihitung otomatis saat checkout.",
+        shippingHintFree: "Tersedia di paket berbayar. Tanpa ini Anda menentukan ongkir manual setelah pesanan masuk.",
       },
       paymentGateway: {
         title: "Pembayaran Online (Midtrans)",
@@ -10375,6 +10381,9 @@ export const translations: Record<Locale, Translations> = {
         gatewayHintFree: "Available on paid plans. Without it, customers pay manually and you verify proof of payment.",
         testOrder: "Place a test order",
         testOrderHint: "Order from your own site and make sure it appears in Orders, then cancel it if it was just a test.",
+        shipping: "Turn on automatic shipping rates (optional)",
+        shippingHintPaid: "Choose an origin city and couriers so rates are calculated at checkout.",
+        shippingHintFree: "Available on paid plans. Without it you set the shipping fee manually after an order arrives.",
       },
       paymentGateway: {
         title: "Online Payments (Midtrans)",

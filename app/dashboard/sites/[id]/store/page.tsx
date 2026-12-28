@@ -12,6 +12,7 @@ import { useToast } from "@/components/toast-provider";
 import { ShippingSettingsCard } from "@/components/shipping-settings-card";
 import { StoreVouchersCard } from "@/components/store-vouchers-card";
 import { SiteSubNav } from "@/components/site-sub-nav";
+import { StoreChecklist } from "@/components/store-checklist";
 import { PaymentGatewayCard } from "@/components/payment-gateway-card";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId, encodeSiteId } from "@/lib/sqids";
@@ -151,6 +152,8 @@ export default function StoreSettingsPage() {
   return (
     <div className="space-y-6 pb-12">
       <SiteSubNav siteId={siteId} />
+
+      <StoreChecklist siteId={siteId} />
 
       {/* Order intake */}
       <Card className="border-border/40 shadow-sm">
@@ -316,12 +319,16 @@ export default function StoreSettingsPage() {
         {tr("Simpan pengaturan", "Save settings")}
       </Button>
 
-      <ShippingSettingsCard siteId={siteId} />
+      <div id="shipping" className="scroll-mt-24">
+        <ShippingSettingsCard siteId={siteId} />
+      </div>
       {token && activeTenantId && (
         <StoreVouchersCard siteId={siteId} tenantId={activeTenantId} token={token} />
       )}
 
-      <PaymentGatewayCard siteId={siteId} />
+      <div id="payment-gateway" className="scroll-mt-24">
+        <PaymentGatewayCard siteId={siteId} />
+      </div>
     </div>
   );
 }

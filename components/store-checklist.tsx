@@ -50,6 +50,7 @@ export function StoreChecklist({ siteId }: { siteId: number }) {
 
   const [content, setContent] = useState<any>(null);
   const [gatewayOn, setGatewayOn] = useState(false);
+  const [shippingOn, setShippingOn] = useState(false);
   const [orders, setOrders] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -67,14 +68,16 @@ export function StoreChecklist({ siteId }: { siteId: number }) {
     let cancelled = false;
     const headers = { "X-Tenant-ID": activeTenantId.toString() };
     (async () => {
-      const [c, g, o] = await Promise.allSettled([
+      const [c, g, o, sh] = await Promise.allSettled([
         request<any>(`/sites/${siteId}/content`, { headers }, token),
         request<{ configured: boolean; enabled: boolean }>(`/sites/${siteId}/payment-gateway`, { headers }, token),
         request<unknown[]>(`/orders?site_id=${siteId}&limit=1`, { headers }, token),
+        request<{ enabled: boolean; origin_id: number; couriers?: string[] }>(`/sites/${siteId}/shipping-settings`, { headers }, token),
       ]);
       if (cancelled) return;
       if (c.status === "fulfilled") setContent(c.value.data?.content ?? {});
       if (g.status === "fulfilled") setGatewayOn(!!(g.value.data?.configured && g.value.data?.enabled));
+      if (sh.status === "fulfilled") setShippingOn(!!(sh.value.data?.enabled && sh.value.data?.origin_id));
       if (o.status === "fulfilled") setOrders(Number(o.value.meta?.total ?? (o.value.data ?? []).length));
       setLoaded(true);
     })();
@@ -105,7 +108,15 @@ export function StoreChecklist({ siteId }: { siteId: number }) {
         label: t("dashboard.storeChecklist.gateway"),
         hint: paid ? t("dashboard.storeChecklist.gatewayHintPaid") : t("dashboard.storeChecklist.gatewayHintFree"),
         done: gatewayOn,
-        href: `${base}/integrations`,
+        href: `${base}/store#payment-gateway`,
+        optional: true,
+      },
+      {
+        key: "shipping",
+        label: t("dashboard.storeChecklist.shipping"),
+        hint: paid ? t("dashboard.storeChecklist.shippingHintPaid") : t("dashboard.storeChecklist.shippingHintFree"),
+        done: shippingOn,
+        href: `${base}/store#shipping`,
         optional: true,
       },
       {
@@ -116,7 +127,7 @@ export function StoreChecklist({ siteId }: { siteId: number }) {
         href: `${base}/orders`,
       },
     ];
-  }, [content, gatewayOn, orders, paid, siteId, t]);
+  }, [content, gatewayOn, shippingOn, orders, paid, siteId, t]);
 
   if (!loaded || dismissed) return null;
   // Situs tanpa katalog bukan toko: tidak perlu daftar ini.
