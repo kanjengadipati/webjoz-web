@@ -129,7 +129,7 @@ export function PortfolioCvTab({
   };
 
   /* ── Fill-from-CV state ─────────────────────────────────────────────── */
-  const [fillEnabled,   setFillEnabled]  = useState(false);
+  const [fillEnabled,   setFillEnabled]  = useState(true);
   const [parsing,       setParsing]      = useState(false);
   const [candidates,    setCandidates]   = useState<CvCandidate[] | null>(null);
   const [selected,      setSelected]     = useState<Set<string>>(new Set());
