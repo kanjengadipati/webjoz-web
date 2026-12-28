@@ -854,7 +854,7 @@ function SortableItemRow({
             )}
 
             {showAdvanced && hasPrice && (
-              <div>
+              <div className="space-y-1 sm:col-span-full">
                 <label className={MCF_INPUT_LABEL}>{isEN ? "Weight (grams), for shipping" : "Berat (gram), untuk ongkir"}</label>
                 <input
                   type="number"
@@ -862,12 +862,13 @@ function SortableItemRow({
                   max={100000}
                   value={item.weight_grams ?? ""}
                   onChange={(e) => updateItem(catIdx, itemIdx, "weight_grams", e.target.value === "" ? null : Number(e.target.value))}
-                  className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm"
+                  placeholder={isEN ? "e.g. 500" : "cth. 500"}
+                  className={`${MCF_INPUT_BASE} [appearance:textfield] sm:max-w-[220px]`}
                 />
               </div>
             )}
             {showAdvanced && hasPrice && (
-              <div className="space-y-1 rounded-xl border border-dashed p-3">
+              <div className="space-y-1.5 rounded-xl border border-dashed p-3 sm:col-span-full">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-semibold flex items-center gap-1.5">
                     <span>{t("dashboard.sitesKatalog.promoPrice", "Harga Promo")}</span>
@@ -882,7 +883,7 @@ function SortableItemRow({
                     </button>
                   )}
                 </div>
-                <div className="space-y-3 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-0.5">
                   <div className="space-y-1">
                     <label className={MCF_INPUT_LABEL}>
                       {t("dashboard.sitesKatalog.promoPriceDisplay", "Harga Promo Tampil")}
@@ -941,7 +942,7 @@ function SortableItemRow({
 
           {/* Badge & Capacity Row */}
           {showAdvanced && (hasBadge || (sectionKey === "catalog")) && (
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {hasBadge && (
                 <div className="space-y-1">
                   <label className={MCF_INPUT_LABEL}>
