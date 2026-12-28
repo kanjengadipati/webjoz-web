@@ -23,6 +23,7 @@ interface StoreSettings {
   min_order_amount: number;
   abandoned_hours: number;
   notify_buyer_email: boolean;
+  notify_seller_email: boolean;
 }
 
 const DEFAULTS: StoreSettings = {
@@ -31,6 +32,7 @@ const DEFAULTS: StoreSettings = {
   min_order_amount: 0,
   abandoned_hours: 48,
   notify_buyer_email: true,
+  notify_seller_email: true,
 };
 
 const MIN_HOURS = 12;
@@ -249,11 +251,11 @@ export default function StoreSettingsPage() {
         </CardContent>
       </Card>
 
-      {/* Buyer notifications */}
+      {/* Notifications */}
       <Card className="border-border/40 shadow-sm">
         <CardContent className="p-6 space-y-5">
           <h2 className="text-base font-semibold">
-            {tr("Notifikasi pembeli", "Buyer notifications")}
+            {tr("Notifikasi", "Notifications")}
           </h2>
 
           <div className="flex items-start justify-between gap-4">
@@ -271,6 +273,26 @@ export default function StoreSettingsPage() {
             <Switch
               checked={form.notify_buyer_email}
               onCheckedChange={(v) => set("notify_buyer_email", v)}
+            />
+          </div>
+
+          <div className="h-px bg-border/60" />
+
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-0.5">
+              <Label className="text-sm font-semibold">
+                {tr("Email saya saat ada pesanan baru", "Email me when a new order arrives")}
+              </Label>
+              <p className="text-xs text-muted-foreground max-w-md">
+                {tr(
+                  "Dikirim ke email pemilik akun, selain notifikasi di dashboard.",
+                  "Sent to the account owner's email, in addition to the dashboard notification."
+                )}
+              </p>
+            </div>
+            <Switch
+              checked={form.notify_seller_email}
+              onCheckedChange={(v) => set("notify_seller_email", v)}
             />
           </div>
         </CardContent>
