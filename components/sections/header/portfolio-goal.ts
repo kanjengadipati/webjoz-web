@@ -20,9 +20,13 @@ export function isIndividualPortfolio(token: HeaderVariantProps["design_token"])
   return token?.layout?.entity === "individual" && portfolioGoalOf(token) !== null;
 }
 
-/** Cloudinary: fl_attachment membuat tautan mengunduh, bukan membuka di tab. */
+/**
+ * Cloudinary: fl_attachment membuat tautan mengunduh, bukan membuka di tab.
+ * Aset "raw" (hasil upload CV) tidak bisa ditransformasi, jadi URL-nya dipakai
+ * apa adanya agar tautannya tidak berisiko rusak.
+ */
 export function cvDownloadUrl(url: string): string {
-  if (!/cloudinary\.com/i.test(url)) return url;
+  if (!/cloudinary\.com/i.test(url) || url.includes("/raw/upload/")) return url;
   if (/\/upload\/[^/]*fl_attachment/.test(url)) return url;
   return url.replace("/upload/", "/upload/fl_attachment/");
 }

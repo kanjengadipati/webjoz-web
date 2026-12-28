@@ -8,7 +8,7 @@ import {
   Wrench, Stethoscope, BookOpen, Home, Building2, Briefcase, Upload, Loader2, Check,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
-import { CV_UPLOAD_EXTS, uploadCvFile } from "@/components/file-upload";
+import { CV_UPLOAD_EXTS, isCvDeliveryBlocked, uploadCvFile } from "@/components/file-upload";
 import { SIDEBAR_FIELD_CLASS, SIDEBAR_FIELD_CLASS_ICON } from "@/lib/editor-field-class";
 export { SIDEBAR_FIELD_CLASS, SIDEBAR_FIELD_CLASS_ICON };
 import { buildWaUrl, extractWaDigits, isWhatsAppUrl, normalizeWaDigits } from "@/lib/wa-phone";
@@ -318,6 +318,15 @@ export function CvUrlField({
     try {
       const url = await uploadCvFile(file);
       onChange(url);
+      if (await isCvDeliveryBlocked(url)) {
+        console.warn("CV delivery blocked: allow PDF/ZIP delivery in Cloudinary Settings → Security.");
+        setError(
+          isEN
+            ? "The file was uploaded, but visitors can't download it yet. Please contact Webjoz support."
+            : "File sudah terupload, tetapi belum bisa diunduh pengunjung. Hubungi dukungan Webjoz.",
+        );
+        return;
+      }
       setUploadedOk(true);
       setTimeout(() => setUploadedOk(false), 2500);
     } catch (err: unknown) {

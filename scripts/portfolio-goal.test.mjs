@@ -33,7 +33,7 @@ test("hire/both with a CV replace the header CTA with a download link", () => {
       "id",
     );
     assert.equal(action.kind, "cv");
-    assert.match(action.href, /\/upload\/fl_attachment\//);
+    assert.equal(action.href, "https://res.cloudinary.com/demo/raw/upload/v1/cv.pdf");
     assert.equal(action.label, "Unduh CV");
     assert.match(action.ariaLabel, /PDF/);
   }
@@ -60,8 +60,11 @@ test("clients and non-personal sites never show the CV action", () => {
 });
 
 test("cvDownloadUrl is idempotent and leaves non-Cloudinary URLs intact", () => {
-  const url = "https://res.cloudinary.com/demo/raw/upload/v1/cv.pdf";
+  const url = "https://res.cloudinary.com/demo/image/upload/v1/cv.pdf";
+  assert.match(cvDownloadUrl(url), /\/upload\/fl_attachment\//);
   assert.equal(cvDownloadUrl(cvDownloadUrl(url)), cvDownloadUrl(url));
+  const raw = "https://res.cloudinary.com/demo/raw/upload/v1/cv.pdf";
+  assert.equal(cvDownloadUrl(raw), raw);
   assert.equal(cvDownloadUrl("https://cdn.example/cv.pdf"), "https://cdn.example/cv.pdf");
 });
 

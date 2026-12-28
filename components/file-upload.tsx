@@ -206,6 +206,20 @@ export async function uploadCvFile(file: File): Promise<string> {
   return uploadRawFileToCloudinary(file, "CV");
 }
 
+/**
+ * True bila file sudah tersimpan tetapi Cloudinary menolak mengirimnya (401),
+ * biasanya karena pengiriman PDF/ZIP belum diizinkan di Settings → Security.
+ * Gagal memeriksa (jaringan/CORS) tidak dianggap diblokir.
+ */
+export async function isCvDeliveryBlocked(url: string): Promise<boolean> {
+  try {
+    const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+    return res.status === 401;
+  } catch {
+    return false;
+  }
+}
+
 export default function FileUpload({
   label,
   value,
