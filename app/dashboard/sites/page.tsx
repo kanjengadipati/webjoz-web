@@ -2,7 +2,7 @@
 import CongratsModal from "./[id]/modals/CongratsModal";
 import PublishModal from "./[id]/modals/PublishModal";
 import { useSiteCommerce } from "@/lib/use-site-commerce";
-import { Briefcase } from "lucide-react";
+import { User } from "lucide-react";
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -306,7 +306,7 @@ function PortfolioChip({ siteId, label }: { siteId: number; label: string }) {
       onClick={(e) => e.stopPropagation()}
       className="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg border border-border/60 bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/70 hover:border-border transition-all text-[11px] font-medium"
     >
-      <Briefcase className="w-3 h-3 text-muted-foreground/80" />
+      <User className="w-3 h-3 text-muted-foreground/80" />
       {label}
     </Link>
   );
