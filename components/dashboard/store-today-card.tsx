@@ -17,6 +17,7 @@ interface OrderSummary {
   outstanding: number;
   proof_submitted?: number;
   awaiting_fee?: number;
+  open_requests?: number;
 }
 
 const idr = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -66,6 +67,7 @@ export function StoreTodayCard() {
     { n: all.by_status?.new ?? 0, label: tr("pesanan baru", "new orders") },
     { n: all.awaiting_fee ?? 0, label: tr("menunggu ongkir diisi", "waiting for shipping fee") },
     { n: all.proof_submitted ?? 0, label: tr("bukti bayar perlu dicek", "payment proofs to verify") },
+    { n: all.open_requests ?? 0, label: tr("permintaan batal/retur dari pembeli", "cancel/return requests from buyers") },
   ].filter((x) => x.n > 0);
 
   return (

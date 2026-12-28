@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { CreditCard, Loader2, PackageSearch, Truck } from "lucide-react";
 import { API_BASE_URL } from "@/lib/config";
+import { OrderRequestPanel } from "@/components/order-request-panel";
 
 interface PublicOrder {
   order_no: string;
@@ -16,6 +17,9 @@ interface PublicOrder {
   payment_status?: string;
   courier?: string;
   tracking_number?: string;
+  request_type?: string;
+  request_at?: string | null;
+  request_handled?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -299,6 +303,8 @@ export default function TrackOrderPage() {
               {order.tracking_number && <div className="select-all break-all">Resi: {order.tracking_number}</div>}
             </div>
           )}
+
+          <OrderRequestPanel order={order} onUpdated={(o) => setOrder(o)} />
 
           <div className="rounded-xl border p-4 text-sm">
             <div className="mb-2 text-xs opacity-60">Item</div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { BuyerRequestPanel } from "@/components/buyer-request-panel";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
@@ -45,6 +46,10 @@ interface Order {
   refunded_at?: string | null;
   refund_note?: string;
   internal_note?: string;
+  buyer_request_type?: string;
+  buyer_request_reason?: string;
+  buyer_request_at?: string | null;
+  buyer_request_handled_at?: string | null;
   items: OrderItem[];
   subtotal?: number | null;
   shipping_fee?: number | null;
@@ -725,6 +730,26 @@ export function OrdersManager({
   };
 
   const [noteSaving, setNoteSaving] = useState(false);
+  const [requestSaving, setRequestSaving] = useState(false);
+  const handleBuyerRequest = async (o: Order) => {
+    if (!token || !activeTenantId) return;
+    try {
+      setRequestSaving(true);
+      const res = await request<Order>(`/orders/${o.id}/request/handle`, {
+        method: "POST",
+        headers: { "X-Tenant-ID": activeTenantId.toString() },
+      }, token);
+      const updated = res.data;
+      setOrders((prev) => prev.map((x) => (x.id === o.id ? updated : x)));
+      if (activeOrder?.id === o.id) setActiveOrder(updated);
+      pushToast(locale === "en" ? "Request marked as handled" : "Permintaan ditandai selesai", "success");
+    } catch (err) {
+      pushToast(errorMessage(err, locale === "en" ? "Failed to update the request" : "Gagal memperbarui permintaan"), "error");
+    } finally {
+      setRequestSaving(false);
+    }
+  };
+
   const saveNote = async (o: Order, note: string) => {
     if (!token || !activeTenantId) return;
     try {
@@ -956,6 +981,7 @@ export function OrdersManager({
               <p className="whitespace-pre-wrap">{o.message}</p>
             </div>
           )}
+          <BuyerRequestPanel order={o} locale={locale} saving={requestSaving} onHandle={() => handleBuyerRequest(o)} />
           <PaymentEditor
             key={`pay-${o.id}-${o.payment_status ?? ""}`}
             order={o}
