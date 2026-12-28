@@ -7,6 +7,7 @@ import { ABOUT_VARIANTS } from "./variants";
 import { ExampleBadgeWrap } from "../example-badge";
 import { useShowEditorOnly } from "../editor-chrome-context";
 import { stampSample } from "@/lib/sample-content";
+import { AboutCredentials } from "./credentials";
 
 export default function AboutSection({
   about,
@@ -55,6 +56,7 @@ export default function AboutSection({
   const effectiveAbout = milestonesExample && !showEditorOnly ? { ...about, milestones: undefined } : about;
 
   return (
+    <>
     <ExampleBadgeWrap show={milestonesExample && showsMilestones && !!isEditorMode} language={language}>
     <Renderer
       about={effectiveAbout}
@@ -68,5 +70,15 @@ export default function AboutSection({
       language={language}
     />
     </ExampleBadgeWrap>
+    <AboutCredentials
+      about={about}
+      language={language}
+      onUpdateField={onUpdateField}
+      isEditorMode={isEditorMode}
+      isSelected={isSelected}
+      collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+      onEditingStateChange={onEditingStateChange}
+    />
+    </>
   );
 }
