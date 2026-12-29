@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 import { CheckSquare, Mail, RefreshCw, Send, Square, Users } from "lucide-react";
 import {
   Badge,
@@ -28,6 +28,11 @@ interface Quota { enabled: boolean; daily_limit: number; sent_last_24h: number }
 interface Recipient { id: number; name: string; email: string }
 interface Broadcast { id: number; subject: string; total: number; sent: number; failed: number; pending: number; sending: number; skipped: number; paused: boolean; note: string; created_at: string }
 
+const newRequestId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
 export default function AdminBroadcastPage() {
   const token = useAuthToken();
   const { pushToast } = useToast();
@@ -47,6 +52,8 @@ export default function AdminBroadcastPage() {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [quota, setQuota] = useState<Quota | null>(null);
+  // Isi yang sama memakai request_id yang sama, jadi kirim ulang setelah timeout tidak dobel.
+  const pendingSend = useRef<{ body: string; id: string } | null>(null);
 
   const fail = useCallback((err: unknown) => pushToast((err as Error)?.message || "Terjadi kesalahan", "error"), [pushToast]);
 
@@ -117,6 +124,18 @@ export default function AdminBroadcastPage() {
       ids.forEach((id) => (checked ? next.delete(id) : next.add(id)));
       return next;
     });
+  }
+
+  function createBroadcast() {
+    const payload = { subject, message, language, user_ids: userIds };
+    const body = JSON.stringify(payload);
+    if (pendingSend.current?.body !== body) pendingSend.current = { body, id: newRequestId() };
+    const request_id = pendingSend.current.id;
+    run(async () => {
+      await post("/admin/broadcasts", { ...payload, request_id });
+      // Berhasil: kirim lagi setelah ini dianggap broadcast baru yang disengaja.
+      pendingSend.current = null;
+    }, "Broadcast masuk antrean");
   }
 
   const act = (id: number, action: string, success: string) =>
@@ -346,7 +365,7 @@ export default function AdminBroadcastPage() {
               variant={confirming ? "destructive" : "default"}
               onClick={() => {
                 if (!confirming) return setConfirming(true);
-                run(() => post("/admin/broadcasts", { subject, message, language, user_ids: userIds }), "Broadcast masuk antrean");
+                createBroadcast();
               }}
               className="gap-2"
             >
