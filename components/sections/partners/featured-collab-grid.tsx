@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Handshake } from "lucide-react";
 import { InlineText, InlineImage } from "../../templates/shared";
@@ -14,6 +15,7 @@ export default function PartnersFeaturedCollabGrid({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: PartnersVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!partners?.items?.length) return null;
   const L = partnersStrings(language);
 
@@ -34,7 +36,7 @@ export default function PartnersFeaturedCollabGrid({
             {(partners.eyebrow || isEditorMode) && (
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.16em", color: "var(--dt-primary)", marginBottom: "0.5rem" }}>
                 <Handshake className="w-3.5 h-3.5" />
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="partners" fieldKey="eyebrow" value={partners.eyebrow || ""}
                     onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected}
@@ -45,7 +47,7 @@ export default function PartnersFeaturedCollabGrid({
               </span>
             )}
             <h2 style={{ fontFamily: "var(--dt-heading-font)", fontWeight: "var(--dt-heading-weight)" as any, fontSize: "clamp(1.5rem, 4cqw, 2rem)", color: "var(--dt-text)" }}>
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="partners" fieldKey="title" value={partners.title || ""}
                   placeholder={L.collabTitlePlaceholder}
@@ -92,7 +94,7 @@ export default function PartnersFeaturedCollabGrid({
                 )}
               </div>
               <div style={{ fontFamily: "var(--dt-heading-font)", fontWeight: 700, fontSize: "0.9rem", color: "var(--dt-text)" }}>
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="partners" fieldKey={`items.${idx}.name`} value={item.name}
                     onUpdateField={(_, __, val) => handleUpdateItem(idx, "name", val)}
@@ -104,7 +106,7 @@ export default function PartnersFeaturedCollabGrid({
               </div>
               {(item.category || isEditorMode) && (
                 <div style={{ color: "color-mix(in srgb, var(--dt-text) 60%, transparent)", fontSize: "0.7rem", marginTop: "0.25rem" }}>
-                  {isEditorMode ? (
+                  {isEditorMode || previewEditing ? (
                     <InlineText
                       section="partners" fieldKey={`items.${idx}.category`} value={item.category || ""}
                       placeholder={L.collabRolePlaceholder}

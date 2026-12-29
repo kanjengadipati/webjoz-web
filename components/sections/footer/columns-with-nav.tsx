@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { ArrowUp } from "lucide-react";
 import type { FooterVariantProps } from "./types";
@@ -27,6 +28,7 @@ export default function ColumnsWithNav({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: FooterVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   const isEN = language === "en";
   const nav = footerNavContext({ presentSections, design_token, language });
   const L = footerStrings(language);
@@ -59,7 +61,7 @@ export default function ColumnsWithNav({
             </p>
             {(displayTagline || isEditorMode) && (
               <p className="text-xs leading-relaxed max-w-sm" style={{ color: TXT_MED }}>
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="footer"
                     fieldKey="tagline"
@@ -176,7 +178,7 @@ export default function ColumnsWithNav({
           style={{ borderTop: `1px solid ${BORDER_LIGHT}`, color: TXT_LOW }}
         >
           <p>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="footer"
                 fieldKey="copyright_text"

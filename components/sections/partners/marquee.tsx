@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Handshake } from "lucide-react";
 import { InlineText } from "../../templates/shared";
@@ -16,6 +17,7 @@ export default function PartnersMarquee({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: PartnersVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!partners?.items?.length) return null;
   const L = partnersStrings(language);
   const brandPrimary = "var(--dt-primary)";
@@ -58,7 +60,7 @@ export default function PartnersMarquee({
                   marginBottom: "0.35rem",
                 }}
               >
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="partners"
                     fieldKey="eyebrow"
@@ -85,7 +87,7 @@ export default function PartnersMarquee({
                   color: brandText,
                 }}
               >
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="partners"
                     fieldKey="title"
@@ -153,7 +155,7 @@ export default function PartnersMarquee({
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {isEditorMode ? (
+                  {isEditorMode || previewEditing ? (
                     <InlineText
                       section="partners"
                       fieldKey={`items.${realIdx}.name`}
@@ -178,7 +180,7 @@ export default function PartnersMarquee({
                       marginLeft: "0.25rem",
                     }}
                   >
-                    • {isEditorMode ? (
+                    • {isEditorMode || previewEditing ? (
                       <InlineText
                         section="partners"
                         fieldKey={`items.${realIdx}.category`}

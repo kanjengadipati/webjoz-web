@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useId, useState, useMemo } from "react";
 import { ChevronDown, MessageCircleQuestion, Search, X } from "lucide-react";
 import type { FaqItem, TemplateProps, DesignToken } from "../../templates/types";
@@ -31,6 +32,7 @@ const DynamicFaqAccordionItem: React.FC<{
   onEditingStateChange,
   deleteQuestionTitle,
 }) => {
+  const previewEditing = !!usePreviewEdit();
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const effectiveOpen = isEditorMode ? true : isOpen;
   const reactId = useId();
@@ -88,7 +90,7 @@ const DynamicFaqAccordionItem: React.FC<{
         }}
       >
         <span style={{ fontSize: "0.925rem", flex: 1, lineHeight: 1.45 }}>
-          {isEditorMode ? (
+          {isEditorMode || previewEditing ? (
             <InlineText
               section={section}
               fieldKey={`items.${index}.question`}
@@ -129,7 +131,7 @@ const DynamicFaqAccordionItem: React.FC<{
             paddingTop: "0.875rem",
           }}
         >
-          {isEditorMode ? (
+          {isEditorMode || previewEditing ? (
             <InlineText
               section={section}
               fieldKey={`items.${index}.answer`}

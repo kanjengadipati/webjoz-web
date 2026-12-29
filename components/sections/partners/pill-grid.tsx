@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Handshake, ArrowUpRight } from "lucide-react";
 import { SparkleIcon } from "@/components/sparkle-icon";
@@ -17,6 +18,7 @@ export default function PartnersPillGrid({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: PartnersVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!partners?.items?.length) return null;
   const L = partnersStrings(language);
   const brandPrimary = "var(--dt-primary)";
@@ -56,7 +58,7 @@ export default function PartnersPillGrid({
               }}
             >
               <SparkleIcon className="w-3.5 h-3.5" />
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="partners"
                   fieldKey="eyebrow"
@@ -84,7 +86,7 @@ export default function PartnersPillGrid({
                 lineHeight: 1.2,
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="partners"
                   fieldKey="title"
@@ -111,7 +113,7 @@ export default function PartnersPillGrid({
                 margin: "0.5rem auto 0",
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="partners"
                   fieldKey="subtitle"
@@ -162,7 +164,7 @@ export default function PartnersPillGrid({
                     color: brandText,
                   }}
                 >
-                  {isEditorMode ? (
+                  {isEditorMode || previewEditing ? (
                     <InlineText
                       section="partners"
                       fieldKey={`items.${idx}.name`}
@@ -186,7 +188,7 @@ export default function PartnersPillGrid({
                       color: brandPrimary,
                     }}
                   >
-                    {isEditorMode ? (
+                    {isEditorMode || previewEditing ? (
                       <InlineText
                         section="partners"
                         fieldKey={`items.${idx}.category`}

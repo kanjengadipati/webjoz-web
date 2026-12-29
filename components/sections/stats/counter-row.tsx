@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { TrendingUp, Users, Award, Shield, CheckCircle2 } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
@@ -17,6 +18,7 @@ export default function StatsCounterRow({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: StatsVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!stats?.items?.length) return null;
   const L = statsStrings(language);
   const brandPrimary = "var(--dt-primary)";
@@ -61,7 +63,7 @@ export default function StatsCounterRow({
                   marginBottom: "0.5rem",
                 }}
               >
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="stats"
                     fieldKey="eyebrow"
@@ -90,7 +92,7 @@ export default function StatsCounterRow({
                   lineHeight: 1.2,
                 }}
               >
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="stats"
                     fieldKey="title"
@@ -117,7 +119,7 @@ export default function StatsCounterRow({
                   margin: "0.5rem auto 0",
                 }}
               >
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="stats"
                     fieldKey="subtitle"
@@ -184,7 +186,7 @@ export default function StatsCounterRow({
                   letterSpacing: "-0.02em",
                 }}
               >
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="stats"
                     fieldKey={`items.${idx}.value`}
@@ -208,7 +210,7 @@ export default function StatsCounterRow({
                   marginTop: "0.35rem",
                 }}
               >
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="stats"
                     fieldKey={`items.${idx}.label`}
@@ -234,7 +236,7 @@ export default function StatsCounterRow({
                     minHeight: "2.4rem",
                   }}
                 >
-                  {isEditorMode ? (
+                  {isEditorMode || previewEditing ? (
                     <InlineText
                       section="stats"
                       fieldKey={`items.${idx}.description`}

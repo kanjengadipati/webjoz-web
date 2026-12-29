@@ -58,3 +58,21 @@ export function useShowEditorOnly(isEditorMode?: boolean): boolean {
   const chrome = useEditorChromeEnabled();
   return !!isEditorMode && chrome;
 }
+
+/**
+ * Edit langsung di preview wizard. Section tetap dirender seperti tampilan publik
+ * (tanpa placeholder atau tombol tambah); hanya InlineText dan InlineImage yang
+ * sudah ada isinya yang jadi bisa diedit. `null` = hanya lihat.
+ */
+export interface PreviewEdit {
+  onUpdateField: (section: string, key: string, value: unknown) => void;
+  onEditingStateChange?: (isEditing: boolean) => void;
+}
+
+const PreviewEditContext = React.createContext<PreviewEdit | null>(null);
+
+export const PreviewEditProvider = PreviewEditContext.Provider;
+
+export function usePreviewEdit(): PreviewEdit | null {
+  return React.useContext(PreviewEditContext);
+}

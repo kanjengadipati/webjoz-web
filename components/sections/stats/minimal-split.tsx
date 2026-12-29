@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { TrendingUp, Users, Award, Shield, CheckCircle2, Flame } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
@@ -17,6 +18,7 @@ export default function StatsMinimalSplit({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: StatsVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!stats?.items?.length) return null;
   const L = statsStrings(language);
   const brandPrimary = "var(--dt-primary)";
@@ -58,7 +60,7 @@ export default function StatsMinimalSplit({
                 }}
               >
                 <Flame className="w-4 h-4" />
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="stats"
                     fieldKey="eyebrow"
@@ -85,7 +87,7 @@ export default function StatsMinimalSplit({
                 lineHeight: 1.15,
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="stats"
                   fieldKey="title"
@@ -110,7 +112,7 @@ export default function StatsMinimalSplit({
                   lineHeight: 1.6,
                 }}
               >
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="stats"
                     fieldKey="subtitle"
@@ -165,7 +167,7 @@ export default function StatsMinimalSplit({
                     letterSpacing: "-0.02em",
                   }}
                 >
-                  {isEditorMode ? (
+                  {isEditorMode || previewEditing ? (
                     <InlineText
                       section="stats"
                       fieldKey={`items.${idx}.value`}
@@ -189,7 +191,7 @@ export default function StatsMinimalSplit({
                     marginTop: "0.35rem",
                   }}
                 >
-                  {isEditorMode ? (
+                  {isEditorMode || previewEditing ? (
                     <InlineText
                       section="stats"
                       fieldKey={`items.${idx}.label`}
@@ -214,7 +216,7 @@ export default function StatsMinimalSplit({
                       lineHeight: 1.4,
                     }}
                   >
-                    {isEditorMode ? (
+                    {isEditorMode || previewEditing ? (
                       <InlineText
                         section="stats"
                         fieldKey={`items.${idx}.description`}

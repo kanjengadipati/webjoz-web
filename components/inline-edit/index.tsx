@@ -21,7 +21,7 @@ import { AiRefreshIcon, SparkleGenAI } from "webjoz-ui";
 import { uploadImageFile } from "@/components/file-upload";
 import { createDeferredImageUrl } from "@/lib/deferred-image";
 import { useToast } from "@/components/toast-provider";
-import { useEditorChromeEnabled } from "@/components/sections/editor-chrome-context";
+import { useEditorChromeEnabled, usePreviewEdit } from "@/components/sections/editor-chrome-context";
 import { useImageContext } from "./image-context";
 import { pickStockPhoto } from "@/lib/stock-photo-pool";
 import { rememberAutoValue } from "@/lib/sample-content";
@@ -189,8 +189,8 @@ export function InlineText({
   section,
   fieldKey,
   value,
-  onUpdateField,
-  isEditorMode,
+  onUpdateField: onUpdateFieldProp,
+  isEditorMode: isEditorModeProp,
   isSelected,
   multiline = false,
   className = "",
@@ -198,7 +198,7 @@ export function InlineText({
   id,
   as: Component = "span",
   collapseSheetForInlineEdit,
-  onEditingStateChange,
+  onEditingStateChange: onEditingStateChangeProp,
   placeholder,
   children,
   onAiRewrite,
@@ -210,6 +210,13 @@ export function InlineText({
 }: InlineTextProps) {
   const { t, locale } = useI18n();
   const onRegen = onRegenProp;
+  // Preview wizard: teks yang sudah ada isinya bisa diedit; yang kosong tetap tersembunyi.
+  const previewEdit = usePreviewEdit();
+  const inPreview = !isEditorModeProp && !!previewEdit && !!(value || (typeof children === "string" && children));
+  const isEditorMode = isEditorModeProp || inPreview;
+  // Prop didahulukan: sebagian komponen memakai adapter (indeks slide, daftar terfilter).
+  const onUpdateField = inPreview ? onUpdateFieldProp ?? previewEdit?.onUpdateField : onUpdateFieldProp;
+  const onEditingStateChange = inPreview ? previewEdit?.onEditingStateChange : onEditingStateChangeProp;
   const elementRef = useRef<HTMLElement | null>(null);
   const wrapperRef = useRef<HTMLElement | null>(null);
   const savedTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -416,7 +423,10 @@ export function InlineText({
     const limit = maxLength ?? (multiline ? 4000 : 400);
     const newText = el.innerText.trim().slice(0, limit);
     const oldText = (value || "").trim();
-    if (newText === "") {
+    if (newText === "" && inPreview) {
+      // Di preview, teks kosong tidak bisa diklik lagi: kembalikan isi semula.
+      el.innerText = currentDisplay;
+    } else if (newText === "") {
       if (hasValue) {
         onUpdateField(section, fieldKey, "");
         triggerJustSaved();
@@ -717,7 +727,7 @@ export function InlineText({
               ? "bg-white text-slate-950 border-white/20 cursor-wait opacity-100 scale-100"
               : isFocused
               ? "bg-slate-900/95 text-white border-white/40 shadow-lg shadow-black/50 ring-2 ring-white/20 opacity-100 scale-110"
-              : badgeRevealed || alwaysShowPencil
+              : badgeRevealed || (alwaysShowPencil && !inPreview)
               ? "bg-slate-900/90 text-white border-white/20 opacity-100 scale-100"
               : "bg-slate-900/90 text-white border-white/20 opacity-0 pointer-events-none [@media(hover:hover)]:pointer-events-auto [@media(hover:hover)]:group-hover/inline:opacity-100 focus-visible:opacity-100 focus-visible:pointer-events-auto active:scale-95"
           }
@@ -790,8 +800,8 @@ export function InlineImage({
   fieldKey,
   src,
   alt = "",
-  onUpdateField,
-  isEditorMode,
+  onUpdateField: onUpdateFieldProp,
+  isEditorMode: isEditorModeProp,
   isSelected,
   className = "",
   style,
@@ -807,6 +817,11 @@ export function InlineImage({
   const { t, locale } = useI18n();
   const s = inlineStrings(locale);
   const imageCtx = useImageContext();
+  // Preview wizard: foto yang sudah ada bisa diganti.
+  const previewEdit = usePreviewEdit();
+  const inPreview = !isEditorModeProp && !!previewEdit && !!src;
+  const isEditorMode = isEditorModeProp || inPreview;
+  const onUpdateField = inPreview ? onUpdateFieldProp ?? previewEdit?.onUpdateField : onUpdateFieldProp;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
@@ -829,7 +844,10 @@ export function InlineImage({
     ...(imgFilter !== undefined ? { filter: imgFilter } : {}),
   };
 
-  const overlayPos = explicitOverlayPosition ?? (isBackground ? (section === "hero" ? "bottom-right" : "top-right") : "center");
+  // Di preview wizard, kanan bawah tertutup tombol mengambang: pakai kanan atas.
+  const overlayPos = inPreview && isBackground
+    ? "top-right"
+    : explicitOverlayPosition ?? (isBackground ? (section === "hero" ? "bottom-right" : "top-right") : "center");
   const positionClasses = {
     center: "items-center justify-center p-4",
     "top-right": "items-start justify-end p-4 sm:p-6",

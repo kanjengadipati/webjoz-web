@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { MessageCircleQuestion, HelpCircle } from "lucide-react";
 import type { TemplateProps, DesignToken } from "../../templates/types";
@@ -30,6 +31,7 @@ export default function FaqTwoColumnGrid({
   onAddItem,
   onDeleteItem,
 }: FaqVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
   const isEN = language === "en";
   const L = faqStrings(language);
@@ -46,7 +48,7 @@ export default function FaqTwoColumnGrid({
         <div style={{ textAlign: "center", marginBottom: "3rem" }}>
           <span style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-primary)" }}>{L.eyebrow}</span>
           <h2 style={{ fontFamily: "var(--dt-heading-font)", fontWeight: "var(--dt-heading-weight)" as any, fontSize: "clamp(1.35rem, 4.5cqw, 2.25rem)", color: "var(--dt-text)", marginTop: "0.5rem" }}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="faq"
                 fieldKey="title"
@@ -82,7 +84,7 @@ export default function FaqTwoColumnGrid({
               <div className="flex items-start gap-2.5 mb-2.5">
                 <HelpCircle className="w-4 h-4 text-[var(--dt-primary)] shrink-0 mt-1 opacity-90" />
                 <h3 style={{ fontFamily: "var(--dt-heading-font)", color: "var(--dt-text)", fontWeight: 700, fontSize: "1rem", margin: 0, lineHeight: 1.4 }}>
-                  {isEditorMode ? (
+                  {isEditorMode || previewEditing ? (
                     <InlineText
                       section="faq"
                       fieldKey={`items.${idx}.question`}
@@ -98,7 +100,7 @@ export default function FaqTwoColumnGrid({
                 </h3>
               </div>
               <p className="flex-1" style={{ color: "var(--dt-text-muted)", fontSize: "0.875rem", lineHeight: 1.7, margin: 0, paddingLeft: "1.65rem" }}>
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="faq"
                     fieldKey={`items.${idx}.answer`}

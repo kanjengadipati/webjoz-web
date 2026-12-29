@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { TrendingUp } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
@@ -15,6 +16,7 @@ export default function StatsBigNumberSpotlight({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: StatsVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!stats?.items?.length) return null;
   const L = statsStrings(language);
   const [hero, ...rest] = stats.items;
@@ -41,7 +43,7 @@ export default function StatsBigNumberSpotlight({
               textTransform: "uppercase", letterSpacing: "0.16em", color: "var(--dt-primary)", marginBottom: "1rem",
             }}
           >
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="stats" fieldKey="eyebrow" value={stats.eyebrow || ""}
                 onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected}
@@ -62,7 +64,7 @@ export default function StatsBigNumberSpotlight({
               margin: "0 0 0.5rem",
             }}
           >
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="stats" fieldKey="title" value={stats.title || ""}
                 placeholder={L.titlePlaceholder}
@@ -75,7 +77,7 @@ export default function StatsBigNumberSpotlight({
         )}
         {(stats.subtitle || isEditorMode) && (
           <p style={{ color: "color-mix(in srgb, var(--dt-text) 65%, transparent)", fontSize: "0.95rem", margin: "0 auto 2rem", maxWidth: "36rem" }}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="stats" fieldKey="subtitle" value={stats.subtitle || ""}
                 placeholder={L.subtitlePlaceholder}
@@ -98,7 +100,7 @@ export default function StatsBigNumberSpotlight({
             </div>
           )}
           <div style={{ fontFamily: "var(--dt-heading-font)", fontWeight: 900, fontSize: "clamp(3rem, 10cqw, 6rem)", color: "var(--dt-primary)", lineHeight: 1 }}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="stats" fieldKey="items.0.value" value={hero.value}
                 onUpdateField={(_, __, val) => handleUpdateItem(0, "value", val)}
@@ -109,7 +111,7 @@ export default function StatsBigNumberSpotlight({
             ) : hero.value}
           </div>
           <div style={{ fontFamily: "var(--dt-heading-font)", fontWeight: 700, fontSize: "1.25rem", color: "var(--dt-text)", marginTop: "0.5rem" }}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="stats" fieldKey="items.0.label" value={hero.label}
                 onUpdateField={(_, __, val) => handleUpdateItem(0, "label", val)}
@@ -121,7 +123,7 @@ export default function StatsBigNumberSpotlight({
           </div>
           {(hero.description || isEditorMode) && (
             <p style={{ color: "color-mix(in srgb, var(--dt-text) 65%, transparent)", fontSize: "0.9rem", marginTop: "0.5rem", maxWidth: "32rem", marginInline: "auto" }}>
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="stats" fieldKey="items.0.description" value={hero.description || ""}
                   onUpdateField={(_, __, val) => handleUpdateItem(0, "description", val)}
@@ -141,7 +143,7 @@ export default function StatsBigNumberSpotlight({
               return (
                 <div key={idx} style={{ textAlign: "center" }}>
                   <div style={{ fontFamily: "var(--dt-heading-font)", fontWeight: 800, fontSize: "1.5rem", color: "var(--dt-text)" }}>
-                    {isEditorMode ? (
+                    {isEditorMode || previewEditing ? (
                       <InlineText
                         section="stats" fieldKey={`items.${idx}.value`} value={item.value}
                         onUpdateField={(_, __, val) => handleUpdateItem(idx, "value", val)}
@@ -152,7 +154,7 @@ export default function StatsBigNumberSpotlight({
                     ) : item.value}
                   </div>
                   <div style={{ color: "color-mix(in srgb, var(--dt-text) 65%, transparent)", fontSize: "0.8rem" }}>
-                    {isEditorMode ? (
+                    {isEditorMode || previewEditing ? (
                       <InlineText
                         section="stats" fieldKey={`items.${idx}.label`} value={item.label}
                         onUpdateField={(_, __, val) => handleUpdateItem(idx, "label", val)}

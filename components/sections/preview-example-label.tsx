@@ -1,4 +1,5 @@
 import React from "react";
+import { PreviewEditProvider } from "./editor-chrome-context";
 
 /** Penanda kecil di preview wizard untuk section berisi data contoh. */
 export default function PreviewExampleLabel({ content, language, children }: { content: unknown; language?: string; children: React.ReactNode }) {
@@ -16,7 +17,8 @@ export default function PreviewExampleLabel({ content, language, children }: { c
       >
         {label}
       </p>
-      {children}
+      {/* Contoh hanya untuk dilihat: editannya tidak akan ikut terbit. */}
+      <PreviewEditProvider value={null}>{children}</PreviewEditProvider>
     </div>
   );
 }

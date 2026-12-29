@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Check, X, ArrowRight } from "lucide-react";
 import { SparkleIcon } from "@/components/sparkle-icon";
@@ -16,6 +17,7 @@ export default function PricingComparisonTable({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: PricingVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!pricing?.plans?.length) return null;
   const brandPrimary = "var(--dt-primary)";
   const brandBg = "var(--dt-bg)";
@@ -76,7 +78,7 @@ export default function PricingComparisonTable({
               }}
             >
               <SparkleIcon className="w-3.5 h-3.5" />
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="pricing"
                   fieldKey="eyebrow"
@@ -103,7 +105,7 @@ export default function PricingComparisonTable({
               lineHeight: 1.2,
             }}
           >
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="pricing"
                 fieldKey="title"
@@ -129,7 +131,7 @@ export default function PricingComparisonTable({
                 margin: "0.5rem auto 0",
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="pricing"
                   fieldKey="subtitle"
@@ -181,7 +183,7 @@ export default function PricingComparisonTable({
                           className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-2"
                           style={{ background: brandPrimary, color: brandBg }}
                         >
-                          {isEditorMode ? (
+                          {isEditorMode || previewEditing ? (
                             <InlineText
                               section="pricing"
                               fieldKey={`plans.${idx}.badge`}
@@ -207,7 +209,7 @@ export default function PricingComparisonTable({
                           color: brandText,
                         }}
                       >
-                        {isEditorMode ? (
+                        {isEditorMode || previewEditing ? (
                           <InlineText
                             section="pricing"
                             fieldKey={`plans.${idx}.name`}
@@ -232,7 +234,7 @@ export default function PricingComparisonTable({
                           marginTop: "0.25rem",
                         }}
                       >
-                        {isEditorMode ? (
+                        {isEditorMode || previewEditing ? (
                           <InlineText
                             section="pricing"
                             fieldKey={`plans.${idx}.price`}
@@ -260,7 +262,7 @@ export default function PricingComparisonTable({
                     className="p-4 px-6 text-sm font-medium"
                     style={{ color: `color-mix(in srgb, ${brandText} 85%, transparent)` }}
                   >
-                    {isEditorMode ? (
+                    {isEditorMode || previewEditing ? (
                       <InlineText
                         section="pricing"
                         fieldKey={`plans.${planIdx}.features.${featureIdx}`}
@@ -334,7 +336,7 @@ export default function PricingComparisonTable({
                           border: isFeatured ? "none" : `1px solid color-mix(in srgb, ${brandPrimary} 25%, transparent)`,
                         }}
                       >
-                        {isEditorMode ? (
+                        {isEditorMode || previewEditing ? (
                           <InlineText
                             section="pricing"
                             fieldKey={`plans.${pIdx}.cta_text`}

@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Check, ArrowRight, Star } from "lucide-react";
 import { InlineText } from "../../templates/shared";
@@ -15,6 +16,7 @@ export default function PricingHorizontalRows({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: PricingVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!pricing?.plans?.length) return null;
   const brandPrimary = "var(--dt-primary)";
   const brandBg = "var(--dt-bg)";
@@ -61,7 +63,7 @@ export default function PricingHorizontalRows({
                 marginBottom: "0.5rem",
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="pricing"
                   fieldKey="eyebrow"
@@ -88,7 +90,7 @@ export default function PricingHorizontalRows({
               lineHeight: 1.2,
             }}
           >
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="pricing"
                 fieldKey="title"
@@ -114,7 +116,7 @@ export default function PricingHorizontalRows({
                 margin: "0.5rem auto 0",
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="pricing"
                   fieldKey="subtitle"
@@ -164,7 +166,7 @@ export default function PricingHorizontalRows({
                         color: brandText,
                       }}
                     >
-                      {isEditorMode ? (
+                      {isEditorMode || previewEditing ? (
                         <InlineText
                           section="pricing"
                           fieldKey={`plans.${idx}.name`}
@@ -188,7 +190,7 @@ export default function PricingHorizontalRows({
                           color: brandBg,
                         }}
                       >
-                        {isEditorMode ? (
+                        {isEditorMode || previewEditing ? (
                           <InlineText
                             section="pricing"
                             fieldKey={`plans.${idx}.badge`}
@@ -209,7 +211,7 @@ export default function PricingHorizontalRows({
                   </div>
                   {(plan.description || isEditorMode) && (
                     <p style={{ color: `color-mix(in srgb, ${brandText} 65%, transparent)`, fontSize: "0.875rem" }}>
-                      {isEditorMode ? (
+                      {isEditorMode || previewEditing ? (
                         <InlineText
                           section="pricing"
                           fieldKey={`plans.${idx}.description`}
@@ -233,7 +235,7 @@ export default function PricingHorizontalRows({
                         <div key={fi} className="flex items-center gap-1.5 text-xs">
                           <Check className="w-3.5 h-3.5 shrink-0" style={{ color: brandPrimary }} />
                           <span style={{ color: `color-mix(in srgb, ${brandText} 80%, transparent)` }}>
-                            {isEditorMode ? (
+                            {isEditorMode || previewEditing ? (
                               <InlineText
                                 section="pricing"
                                 fieldKey={`plans.${idx}.features.${fi}`}
@@ -267,7 +269,7 @@ export default function PricingHorizontalRows({
                         lineHeight: 1,
                       }}
                     >
-                      {isEditorMode ? (
+                      {isEditorMode || previewEditing ? (
                         <InlineText
                           section="pricing"
                           fieldKey={`plans.${idx}.price`}
@@ -285,7 +287,7 @@ export default function PricingHorizontalRows({
                     </div>
                     {(plan.period || isEditorMode) && (
                       <span style={{ fontSize: "0.75rem", color: `color-mix(in srgb, ${brandText} 60%, transparent)` }}>
-                        {isEditorMode ? (
+                        {isEditorMode || previewEditing ? (
                           <InlineText
                             section="pricing"
                             fieldKey={`plans.${idx}.period`}
@@ -314,7 +316,7 @@ export default function PricingHorizontalRows({
                       border: isFeatured ? "none" : `1px solid color-mix(in srgb, ${brandPrimary} 25%, transparent)`,
                     }}
                   >
-                    {isEditorMode ? (
+                    {isEditorMode || previewEditing ? (
                       <InlineText
                         section="pricing"
                         fieldKey={`plans.${idx}.cta_text`}

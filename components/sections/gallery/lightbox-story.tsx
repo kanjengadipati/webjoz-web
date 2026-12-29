@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useState, useEffect, useCallback } from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { GalleryItem } from "@/components/templates/types";
@@ -45,6 +46,7 @@ function StoryLightbox({
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
 }) {
+  const previewEditing = !!usePreviewEdit();
   const L = galleryStrings(language);
   const [current, setCurrent] = useState(index);
 
@@ -118,7 +120,7 @@ function StoryLightbox({
         )}
         {(item.caption || isEditorMode) && (
           <div className="mt-6 text-center max-w-xl">
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="gallery"
                 fieldKey={`items.${current}.caption`}
@@ -178,6 +180,7 @@ export default function GalleryLightboxStory({
   onReplaceImage, onRemoveItem, onMoveItem,
   language,
 }: LightboxStoryProps & { language?: "id" | "en" }) {
+  const previewEditing = !!usePreviewEdit();
   const L = galleryStrings(language);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -205,7 +208,7 @@ export default function GalleryLightboxStory({
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
             {(item.caption || isEditorMode) && (
               <div className={`absolute inset-x-0 bottom-0 p-3 md:p-4 ${isEditorMode ? "z-30 pointer-events-auto" : ""}`}>
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="gallery"
                     fieldKey={`items.${idx}.caption`}

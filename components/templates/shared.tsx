@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../sections/editor-chrome-context";
 import LeafletMap from "../sections/contact/leaflet-map";
 import type { ProductKind } from "../sections/product/kind-config";
 import { KIND_CONFIG, useProductKind } from "../sections/product/kind-config";
@@ -3387,6 +3388,7 @@ const FaqAccordion: React.FC<{
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
 }> = ({ item, isDark = false, variant = "card", index = 0, onUpdateItem, section, isEditorMode = false, isSelected = false, collapseSheetForInlineEdit, onEditingStateChange }) => {
+  const previewEditing = !!usePreviewEdit();
   const [isOpen, setIsOpen] = useState(false);
   const reactId = useId();
   const answerId = `faq-answer-${reactId}`;
@@ -3419,7 +3421,7 @@ const FaqAccordion: React.FC<{
             ? isOpen ? "text-white" : "text-slate-200"
             : isOpen ? "text-stone-900" : "text-stone-700"
             }`}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section={section || "faq"}
                 fieldKey={`items.${index}.question`}
@@ -3446,7 +3448,7 @@ const FaqAccordion: React.FC<{
         >
           <div className="overflow-hidden">
             <div className={`pl-8 pb-5 text-sm leading-relaxed ${isDark ? "text-slate-400" : "text-stone-500"}`}>
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section={section || "faq"}
                   fieldKey={`items.${index}.answer`}
@@ -3484,7 +3486,7 @@ const FaqAccordion: React.FC<{
             ? isOpen ? "text-white" : "text-slate-300"
             : isOpen ? "text-stone-900" : "text-stone-700"
             }`}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section={section || "faq"}
                 fieldKey={`items.${index}.question`}
@@ -3511,7 +3513,7 @@ const FaqAccordion: React.FC<{
         >
           <div className="overflow-hidden">
             <div className={`pb-5 text-sm leading-relaxed font-light ${isDark ? "text-slate-400" : "text-stone-500"}`}>
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section={section || "faq"}
                   fieldKey={`items.${index}.answer`}
@@ -3553,7 +3555,7 @@ const FaqAccordion: React.FC<{
           ? isOpen ? "text-white" : "text-slate-200"
           : isOpen ? "text-amber-950" : "text-amber-900"
           }`}>
-          {isEditorMode ? (
+          {isEditorMode || previewEditing ? (
             <InlineText
               section={section || "faq"}
               fieldKey={`items.${index}.question`}
@@ -3583,7 +3585,7 @@ const FaqAccordion: React.FC<{
             ? "text-slate-300 border-slate-700/40"
             : "text-[#6D5D50] border-[#E8DDD0]/60"
             }`}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section={section || "faq"}
                 fieldKey={`items.${index}.answer`}

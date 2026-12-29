@@ -9035,10 +9035,10 @@ export const translations: Record<Locale, Translations> = {
           "Tambah nomor WA supaya tombol kontak di website aktif.",
         editPublishHintTitle: "Mau ubah isi website?",
         editPublishHintDesc:
-          "Tenang, semua teks, gambar, dan bagian website bisa kamu edit, ganti, atau hapus sesuai keinginan.",
+          "Arahkan ke teks atau foto untuk mengubahnya di sini. Susunan bagian website diatur di Editor.",
         mobileEditPublishHintTitle: "✏️ Mau ubah isi website?",
         mobileEditPublishHintDesc:
-          "Bisa edit teks, ganti, atau hapus bagian sesukamu",
+          "Ketuk teks atau foto untuk mengubahnya",
         mobileHintTitle: "📋 Tambah nomor WA & area",
         mobileHintDesc: "Supaya tombol kontak aktif",
         tooFastTitle: "Terlalu cepat!",
@@ -14093,9 +14093,9 @@ export const translations: Record<Locale, Translations> = {
           "Add your WhatsApp number so contact buttons on the website work.",
         editPublishHintTitle: "Want to customize your site?",
         editPublishHintDesc:
-          "Don't worry, you can edit text, swap, or delete any section however you like.",
+          "Hover over text or a photo to change it here. Sections are arranged in the Editor.",
         mobileEditPublishHintTitle: "✏️ Customize your site",
-        mobileEditPublishHintDesc: "Easily edit, change, or remove any section",
+        mobileEditPublishHintDesc: "Tap text or a photo to change it",
         mobileHintTitle: "📋 Add WhatsApp & service area",
         mobileHintDesc: "To activate contact buttons",
         tooFastTitle: "Too fast!",

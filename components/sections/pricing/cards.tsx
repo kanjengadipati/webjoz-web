@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Check, ArrowRight } from "lucide-react";
 import { SparkleIcon } from "@/components/sparkle-icon";
@@ -16,6 +17,7 @@ export default function PricingCards({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: PricingVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!pricing?.plans?.length) return null;
   const brandPrimary = "var(--dt-primary)";
   const brandBg = "var(--dt-bg)";
@@ -67,7 +69,7 @@ export default function PricingCards({
               }}
             >
               <SparkleIcon className="w-3.5 h-3.5" />
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="pricing"
                   fieldKey="eyebrow"
@@ -95,7 +97,7 @@ export default function PricingCards({
               lineHeight: 1.2,
             }}
           >
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="pricing"
                 fieldKey="title"
@@ -122,7 +124,7 @@ export default function PricingCards({
                 lineHeight: 1.5,
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="pricing"
                   fieldKey="subtitle"
@@ -171,7 +173,7 @@ export default function PricingCards({
                         color: brandBg,
                       }}
                     >
-                      {isEditorMode ? (
+                      {isEditorMode || previewEditing ? (
                         <InlineText
                           section="pricing"
                           fieldKey={`plans.${idx}.badge`}
@@ -200,7 +202,7 @@ export default function PricingCards({
                       color: brandText,
                     }}
                   >
-                    {isEditorMode ? (
+                    {isEditorMode || previewEditing ? (
                       <InlineText
                         section="pricing"
                         fieldKey={`plans.${idx}.name`}
@@ -225,7 +227,7 @@ export default function PricingCards({
                         minHeight: "2.5rem",
                       }}
                     >
-                      {isEditorMode ? (
+                      {isEditorMode || previewEditing ? (
                         <InlineText
                           section="pricing"
                           fieldKey={`plans.${idx}.description`}
@@ -255,7 +257,7 @@ export default function PricingCards({
                       lineHeight: 1,
                     }}
                   >
-                    {isEditorMode ? (
+                    {isEditorMode || previewEditing ? (
                       <InlineText
                         section="pricing"
                         fieldKey={`plans.${idx}.price`}
@@ -279,7 +281,7 @@ export default function PricingCards({
                         color: `color-mix(in srgb, ${brandText} 60%, transparent)`,
                       }}
                     >
-                      {isEditorMode ? (
+                      {isEditorMode || previewEditing ? (
                         <InlineText
                           section="pricing"
                           fieldKey={`plans.${idx}.period`}
@@ -313,7 +315,7 @@ export default function PricingCards({
                         <Check className="w-3 h-3 stroke-[3]" />
                       </div>
                       <span style={{ color: `color-mix(in srgb, ${brandText} 85%, transparent)` }}>
-                        {isEditorMode ? (
+                        {isEditorMode || previewEditing ? (
                           <InlineText
                             section="pricing"
                             fieldKey={`plans.${idx}.features.${fIdx}`}
@@ -345,7 +347,7 @@ export default function PricingCards({
                     border: isFeatured ? "none" : `1px solid color-mix(in srgb, ${brandPrimary} 25%, transparent)`,
                   }}
                 >
-                  {isEditorMode ? (
+                  {isEditorMode || previewEditing ? (
                     <InlineText
                       section="pricing"
                       fieldKey={`plans.${idx}.cta_text`}

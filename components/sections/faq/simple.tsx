@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { MessageCircleQuestion } from "lucide-react";
 import type { TemplateProps, DesignToken } from "../../templates/types";
@@ -30,6 +31,7 @@ export default function FaqSimple({
   onAddItem,
   onDeleteItem,
 }: FaqVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
   const isEN = language === "en";
   const L = faqStrings(language);
@@ -46,7 +48,7 @@ export default function FaqSimple({
         <div style={{ textAlign: "center", marginBottom: "3rem" }}>
           <span style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-primary)" }}>{L.eyebrow}</span>
           <h2 style={{ fontFamily: "var(--dt-heading-font)", fontWeight: "var(--dt-heading-weight)" as any, fontSize: "clamp(1.35rem, 4.5cqw, 2.25rem)", color: "var(--dt-text)", marginTop: "0.5rem" }}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="faq"
                 fieldKey="title"
@@ -76,7 +78,7 @@ export default function FaqSimple({
                 <InlineDeleteButton onDelete={() => onDeleteItem!(idx)} compact className="absolute top-2.5 right-2.5" />
               )}
               <h3 style={{ fontFamily: "var(--dt-heading-font)", color: "var(--dt-text)", fontWeight: 700, fontSize: "1.05rem", margin: 0, marginBottom: "0.6rem", lineHeight: 1.4 }}>
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="faq"
                     fieldKey={`items.${idx}.question`}
@@ -91,7 +93,7 @@ export default function FaqSimple({
                 ) : item.question}
               </h3>
               <p style={{ color: "var(--dt-text-muted)", fontSize: "0.9rem", lineHeight: 1.75, margin: 0, maxWidth: "44rem" }}>
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="faq"
                     fieldKey={`items.${idx}.answer`}

@@ -1,6 +1,7 @@
 "use client";
 
 import { showExampleContactLinks, showExampleSections } from "@/lib/preview-examples";
+import { fallbackItemsToSeed, isExampleSection } from "@/lib/preview-inline-edit";
 import React from "react";
 import { PreviewData } from "./types";
 import { getTemplateComponent, getTemplatePool, resolveBusinessName } from "./helpers";
@@ -14,7 +15,7 @@ import { useWizardPreview } from "./use-wizard-preview";
 import { useWizardDevice } from "./use-wizard-device";
 import { useI18n } from "@/lib/i18n/context";
 import type { useThemeDraft } from "./use-theme-draft";
-import { EditorChromeProvider } from "@/components/sections/editor-chrome-context";
+import { EditorChromeProvider, PreviewEditProvider } from "@/components/sections/editor-chrome-context";
 
 interface PreviewCanvasProps {
   chat: ReturnType<typeof useWizardChat>;
@@ -57,7 +58,7 @@ const MOOD_PREVIEW_TOKENS: Record<string, Record<string, any>> = {
   },
 };
 
-export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenRequest }: PreviewCanvasProps) {
+export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenRequest, onEditingStateChange }: PreviewCanvasProps) {
   const { locale } = useI18n();
 
   const handleInlineRegen = React.useCallback(() => {
@@ -86,6 +87,40 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenReques
   // Before that, old previewData from a prior generation must not be shown —
   // it would produce a flash of the previous result at the start of the new stream.
   const hasPreviewData = isStreamingLive ? hasLiveData : !!previewData;
+
+  // Edit langsung: teks dan foto, hanya setelah hasil jadi.
+  const canEdit = previewState === "result" && !!previewData;
+  // Handler stabil: section yang di-memo boleh menyimpan referensinya.
+  const inlineUpdateRef = React.useRef<(section: string, key: string, value: unknown) => void>(() => { });
+  const handleInlineUpdate = React.useCallback(
+    (section: string, key: string, value: unknown) => inlineUpdateRef.current(section, key, value),
+    [],
+  );
+  React.useEffect(() => {
+    inlineUpdateRef.current = (section, key, value) => {
+      if (!canEdit || !previewData) return;
+      const stored = previewData.content as Record<string, Record<string, unknown> | undefined>;
+      if (isExampleSection(stored[section])) return;
+      // Nama usaha, WhatsApp, dan email juga dipakai di luar previewData (header, tombol, simpan).
+      const text = typeof value === "string" ? value.trim() : "";
+      if (key === "brand_name") {
+        if (text) chat.setBusinessName(text);
+        return;
+      }
+      if (section === "contact" && key === "phone" && text) chat.setWhatsapp(text);
+      if (section === "contact" && key === "email") chat.setEmail(text);
+
+      const shown = buildFullContent(previewData, chat.businessName, chat.businessSubType || chat.businessType, chat.description, chat.whatsapp);
+      const seed = fallbackItemsToSeed(stored, shown as unknown as typeof stored, section, key);
+      if (seed) preview.updateField(section, "items", seed);
+      preview.updateField(section, key, value);
+    };
+  });
+
+  const previewEdit = React.useMemo(
+    () => (canEdit ? { onUpdateField: handleInlineUpdate, onEditingStateChange } : null),
+    [canEdit, handleInlineUpdate, onEditingStateChange],
+  );
 
   const siteLang: "id" | "en" = (chat.siteLanguage || (locale === "en" ? "en" : "id")) as "id" | "en";
   const previewBusinessName = resolveBusinessName(
@@ -130,24 +165,30 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenReques
     logo_url: chat.brandLogoUrl,
   };
 
+  const shownContent = showExampleContactLinks(showExampleSections(buildFullContent(displayData, previewBusinessName, chat.businessSubType || chat.businessType, chat.description, chat.whatsapp)), `${chat.businessType} ${chat.businessSubType}`);
+
   const templatePreview = TemplateComponent ? (
     <React.Suspense fallback={null}>
     <PreviewErrorBoundary resetKey={`${liveTemplateId}-${regenCount}-${historyIndex}`}>
-    {/* Hasil generate tampil seperti website jadi; edit dilakukan di Editor. */}
+    {/* Tampil seperti website jadi; teks dan foto bisa diedit, struktur di Editor. */}
     <EditorChromeProvider value={false}>
+    <PreviewEditProvider value={previewEdit}>
     {/* eslint-disable-next-line react-hooks/static-components */}
     <TemplateComponent
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      content={showExampleContactLinks(showExampleSections(buildFullContent(displayData, previewBusinessName, chat.businessSubType || chat.businessType, chat.description, chat.whatsapp)), `${chat.businessType} ${chat.businessSubType}`) as any}
+      content={shownContent as any}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       design_token={liveToken as any}
       language={(chat.siteLanguage || "id") as any}
       viewMode="wizard"
       isEditorMode={false}
       editorChrome={false}
+      // Adapter di komponen section menulis lewat prop ini; tampilannya tetap publik.
+      onUpdateField={handleInlineUpdate}
       arrivedSections={isStreamingLive ? arrivedSections : undefined}
       onSubmitLead={async () => { }}
     />
+    </PreviewEditProvider>
     </EditorChromeProvider>
     </PreviewErrorBoundary>
     </React.Suspense>

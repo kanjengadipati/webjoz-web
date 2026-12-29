@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { TrendingUp, Users, Award, Shield, CheckCircle2, Zap } from "lucide-react";
 import { DynamicIcon, InlineText } from "../../templates/shared";
@@ -17,6 +18,7 @@ export default function StatsCardGrid({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: StatsVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!stats?.items?.length) return null;
   const L = statsStrings(language);
   const brandPrimary = "var(--dt-primary)";
@@ -58,7 +60,7 @@ export default function StatsCardGrid({
                 marginBottom: "0.5rem",
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="stats"
                   fieldKey="eyebrow"
@@ -87,7 +89,7 @@ export default function StatsCardGrid({
                 lineHeight: 1.2,
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="stats"
                   fieldKey="title"
@@ -114,7 +116,7 @@ export default function StatsCardGrid({
                 margin: "0.5rem auto 0",
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="stats"
                   fieldKey="subtitle"
@@ -185,7 +187,7 @@ export default function StatsCardGrid({
                     letterSpacing: "-0.03em",
                   }}
                 >
-                  {isEditorMode ? (
+                  {isEditorMode || previewEditing ? (
                     <InlineText
                       section="stats"
                       fieldKey={`items.${idx}.value`}
@@ -210,7 +212,7 @@ export default function StatsCardGrid({
                     marginTop: "0.5rem",
                   }}
                 >
-                  {isEditorMode ? (
+                  {isEditorMode || previewEditing ? (
                     <InlineText
                       section="stats"
                       fieldKey={`items.${idx}.label`}
@@ -235,7 +237,7 @@ export default function StatsCardGrid({
                       lineHeight: 1.5,
                     }}
                   >
-                    {isEditorMode ? (
+                    {isEditorMode || previewEditing ? (
                       <InlineText
                         section="stats"
                         fieldKey={`items.${idx}.description`}

@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useState } from "react";
 import { ChevronDown, MessageCircleQuestion } from "lucide-react";
 import type { FaqItem, TemplateProps, DesignToken } from "../../templates/types";
@@ -41,6 +42,7 @@ function DynamicFaqItem({
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
 }) {
+  const previewEditing = !!usePreviewEdit();
   const [isOpen, setIsOpen] = useState(false);
   const Header = isEditorMode ? "div" : "button";
   return (
@@ -53,7 +55,7 @@ function DynamicFaqItem({
         onClick={() => setIsOpen(!isOpen)}
         style={{ width: "100%", padding: isEditorMode && onDelete ? "0.85rem 3rem 0.85rem 1rem" : "0.85rem 1rem", display: "flex", justifyContent: "space-between", alignItems: "center", background: "transparent", cursor: "pointer", color: "var(--dt-text)", fontWeight: 600, textAlign: "left" as const, gap: "1rem" }}>
         <span style={{ fontSize: "0.875rem", flex: 1 }}>
-          {isEditorMode ? (
+          {isEditorMode || previewEditing ? (
             <InlineText
               section={section}
               fieldKey={`items.${index}.question`}
@@ -76,7 +78,7 @@ function DynamicFaqItem({
       <div style={{ display: "grid", gridTemplateRows: isOpen ? "1fr" : "0fr", transition: "grid-template-rows 0.28s ease" }}>
         <div style={{ overflow: "hidden" }}>
           <div style={{ padding: "0 1rem 1rem", fontSize: "0.85rem", lineHeight: 1.7, color: "var(--dt-text-muted)", borderTop: `1px solid color-mix(in srgb, var(--dt-primary) 12%, transparent)` }}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section={section}
                 fieldKey={`items.${index}.answer`}
@@ -108,6 +110,7 @@ export default function FaqSidebarCategory({
   onAddItem,
   onDeleteItem,
 }: FaqVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   const isEN = language === "en";
   const L = faqStrings(language);
   const rawItems = faq.items || [];
@@ -139,7 +142,7 @@ export default function FaqSidebarCategory({
         <div style={{ textAlign: "center", marginBottom: "3rem" }}>
           <span style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-primary)" }}>{L.eyebrow}</span>
           <h2 style={{ fontFamily: "var(--dt-heading-font)", fontWeight: "var(--dt-heading-weight)" as any, fontSize: "clamp(1.35rem, 4.5cqw, 2.25rem)", color: "var(--dt-text)", marginTop: "0.5rem" }}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="faq"
                 fieldKey="title"
@@ -176,7 +179,7 @@ export default function FaqSidebarCategory({
                     gap: "0.35rem",
                   }}
                 >
-                  {isEditorMode ? (
+                  {isEditorMode || previewEditing ? (
                     <InlineText pencilAs="span"
                       section="faq"
                       fieldKey={`items.${catIdx}.category`}

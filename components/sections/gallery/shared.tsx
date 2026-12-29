@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { X, ChevronLeft, ChevronRight, Play, Camera, Link2, Loader2, Plus, Trash2, Check } from "lucide-react";
 import type { GalleryItem, DesignToken } from "@/components/templates/types";
@@ -676,6 +677,7 @@ export function GallerySectionHeader({
   GalleryVariantProps,
   "gallery" | "design_token" | "language" | "isEditorMode" | "isSelected" | "onUpdateField" | "collapseSheetForInlineEdit" | "onEditingStateChange" | "onAddItem"
 >) {
+  const previewEditing = !!usePreviewEdit();
   const L = galleryStrings(language);
   return (
     <div className="text-center space-y-2">
@@ -684,7 +686,7 @@ export function GallerySectionHeader({
           className="text-xs font-bold uppercase tracking-widest block"
           style={{ color: design_token?.palette?.primary || "var(--dt-primary, #b45309)" }}
         >
-          {isEditorMode ? (
+          {isEditorMode || previewEditing ? (
             <InlineText
               section="gallery"
               fieldKey="eyebrow"
@@ -704,7 +706,7 @@ export function GallerySectionHeader({
         className="text-3xl md:text-4xl font-bold"
         style={{ fontFamily: "var(--dt-heading-font)", color: "var(--dt-text)" }}
       >
-        {isEditorMode ? (
+        {isEditorMode || previewEditing ? (
           <InlineText
             section="gallery"
             fieldKey="title"
@@ -750,6 +752,7 @@ export function Lightbox({
   onEditingStateChange?: (isEditing: boolean) => void;
   language?: "id" | "en";
 }) {
+  const previewEditing = !!usePreviewEdit();
   const L = galleryStrings(language);
   const [current, setCurrent] = useState(index);
 
@@ -848,7 +851,7 @@ export function Lightbox({
         ) : null}
         {(item.caption || isEditorMode) && (
           <p className="mt-3 text-white/80 text-sm text-center max-w-lg">
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="gallery"
                 fieldKey={`items.${current}.caption`}

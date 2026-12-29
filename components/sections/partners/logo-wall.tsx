@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Handshake, ExternalLink } from "lucide-react";
 import { InlineText, InlineImage } from "../../templates/shared";
@@ -16,6 +17,7 @@ export default function PartnersLogoWall({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: PartnersVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!partners?.items?.length) return null;
   const L = partnersStrings(language);
   const brandPrimary = "var(--dt-primary)";
@@ -58,7 +60,7 @@ export default function PartnersLogoWall({
                 marginBottom: "0.5rem",
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="partners"
                   fieldKey="eyebrow"
@@ -87,7 +89,7 @@ export default function PartnersLogoWall({
                 lineHeight: 1.2,
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="partners"
                   fieldKey="title"
@@ -114,7 +116,7 @@ export default function PartnersLogoWall({
                 margin: "0.5rem auto 0",
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="partners"
                   fieldKey="subtitle"
@@ -173,7 +175,7 @@ export default function PartnersLogoWall({
                       }}
                       className="group-hover:opacity-100 transition-opacity"
                     >
-                      {isEditorMode ? (
+                      {isEditorMode || previewEditing ? (
                         <InlineText
                           section="partners"
                           fieldKey={`items.${idx}.name`}
@@ -202,7 +204,7 @@ export default function PartnersLogoWall({
                       marginTop: "0.25rem",
                     }}
                   >
-                    {isEditorMode ? (
+                    {isEditorMode || previewEditing ? (
                       <InlineText
                         section="partners"
                         fieldKey={`items.${idx}.category`}

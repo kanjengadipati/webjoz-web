@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useId, useState } from "react";
 import { ChevronDown, MessageCircleQuestion } from "lucide-react";
 import type { FaqItem, TemplateProps, DesignToken } from "../../templates/types";
@@ -19,6 +20,7 @@ const DynamicFaqAccordion: React.FC<{
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
 }> = ({ item, index, defaultOpen = false, onUpdateItem, onDelete, section = "faq", isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange }) => {
+  const previewEditing = !!usePreviewEdit();
   const [isOpen, setIsOpen] = useState(defaultOpen);
   // In editor mode the panel is always expanded so both question and answer
   // are reachable for inline editing without having to toggle first.
@@ -59,7 +61,7 @@ const DynamicFaqAccordion: React.FC<{
         }}
       >
         <span style={{ fontSize: "0.875rem", flex: 1 }}>
-          {isEditorMode ? (
+          {isEditorMode || previewEditing ? (
             <InlineText
               section={section}
               fieldKey={`items.${index}.question`}
@@ -105,7 +107,7 @@ const DynamicFaqAccordion: React.FC<{
             borderTop: "1px solid color-mix(in srgb, var(--dt-primary) 12%, transparent)",
             background: "color-mix(in srgb, var(--dt-primary) 3%, transparent)",
           }}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section={section}
                 fieldKey={`items.${index}.answer`}
@@ -150,6 +152,7 @@ export default function FaqClassic({
   onAddItem,
   onDeleteItem,
 }: FaqVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
   const isEN = language === "en";
   const L = faqStrings(language);
@@ -166,7 +169,7 @@ export default function FaqClassic({
         <div style={{ textAlign: "center", marginBottom: "3rem" }}>
           <span style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-primary)" }}>{L.eyebrow}</span>
           <h2 style={{ fontFamily: "var(--dt-heading-font)", fontWeight: "var(--dt-heading-weight)" as any, fontSize: "clamp(1.35rem, 4.5cqw, 2.25rem)", color: "var(--dt-text)", marginTop: "0.5rem" }}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="faq"
                 fieldKey="title"

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useState } from "react";
 import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
@@ -35,6 +36,7 @@ export default function MultiColumnNewsletter({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: FooterVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   const isEn = language === "en";
   const nav = footerNavContext({ presentSections, design_token, language });
   // Portofolio pribadi tidak punya newsletter kecuali pemilik mengisinya sendiri.
@@ -86,7 +88,7 @@ export default function MultiColumnNewsletter({
               />
             </p>
             <p className="text-xs leading-relaxed max-w-xs" style={{ color: TXT_LOW }}>
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="footer"
                   fieldKey="tagline"

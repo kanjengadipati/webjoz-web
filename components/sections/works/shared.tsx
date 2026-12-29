@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Plus, Trash2, Check, ChevronLeft, ChevronRight, Camera, Link2, Loader2, X, ExternalLink, Play } from "lucide-react";
@@ -69,6 +70,7 @@ export function WorksSectionHeader({
   WorksVariantProps,
   "works" | "design_token" | "isEditorMode" | "isSelected" | "onUpdateField" | "collapseSheetForInlineEdit" | "onEditingStateChange" | "onAddItem" | "language"
 >) {
+  const previewEditing = !!usePreviewEdit();
   const isEN = language === "en";
   return (
     <div className="text-center space-y-2">
@@ -77,7 +79,7 @@ export function WorksSectionHeader({
           className="text-xs font-bold uppercase tracking-widest block"
           style={{ color: design_token?.palette?.primary || "var(--dt-primary, #b45309)" }}
         >
-          {isEditorMode ? (
+          {isEditorMode || previewEditing ? (
             <InlineText
               section="works"
               fieldKey="eyebrow"
@@ -97,7 +99,7 @@ export function WorksSectionHeader({
         className="text-3xl md:text-4xl font-bold"
         style={{ fontFamily: "var(--dt-heading-font)", color: "var(--dt-text)" }}
       >
-        {isEditorMode ? (
+        {isEditorMode || previewEditing ? (
           <InlineText
             section="works"
             fieldKey="title"
@@ -116,7 +118,7 @@ export function WorksSectionHeader({
           className="max-w-2xl mx-auto text-sm md:text-base leading-relaxed mb-4"
           style={{ color: "var(--dt-text-muted)" }}
         >
-          {isEditorMode ? (
+          {isEditorMode || previewEditing ? (
             <InlineText
               section="works"
               fieldKey="subtitle"
@@ -660,6 +662,7 @@ export function WorksCard({
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
 }) {
+  const previewEditing = !!usePreviewEdit();
   const upd = useCallback(
     (key: string) => (_: string, __: string, val: unknown) => onUpdateItem(idx, key, val),
     [idx, onUpdateItem]
@@ -882,7 +885,7 @@ export function WorksCard({
         )}
         {(item.description || isEditorMode) && (
           <p className="text-sm leading-relaxed text-[var(--dt-text-muted)]">
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="works"
                 fieldKey={`items.${idx}.description`}

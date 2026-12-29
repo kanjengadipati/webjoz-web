@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import type { GalleryItem } from "@/components/templates/types";
 import PhotoCredit from "../PhotoCredit";
@@ -29,6 +30,7 @@ export default function GalleryMasonry({
   collapseSheetForInlineEdit, onEditingStateChange,
   onReplaceImage, onRemoveItem, onMoveItem, onAddItem,
 }: MasonryProps) {
+  const previewEditing = !!usePreviewEdit();
   const L = galleryStrings(language);
   const col1 = items.filter((_, i) => i % 3 === 0);
   const col2 = items.filter((_, i) => i % 3 === 1);
@@ -67,7 +69,7 @@ export default function GalleryMasonry({
             )}
             {(item.caption || isEditorMode) && (
               <div className={`absolute inset-x-0 bottom-0 p-3 md:p-4 bg-gradient-to-t from-black/70 to-transparent ${isEditorMode ? "opacity-100 z-30 pointer-events-auto" : "opacity-0 group-hover:opacity-100"} transition-opacity duration-300`}>
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="gallery"
                     fieldKey={`items.${itemIdx}.caption`}

@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { MapPin, Clock, ExternalLink } from "lucide-react";
 import type { FooterVariantProps } from "./types";
@@ -11,6 +12,7 @@ export default function LocationAndHours({
   onUpdateField, isEditorMode = false, editorChrome, isSelected = false,
   collapseSheetForInlineEdit, onEditingStateChange,
 }: FooterVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   const isEN = language === "en";
   const L = footerStrings(language);
   const displayBrand = brand_name || (isEN ? "Our Business" : "Bisnis Kami");
@@ -39,7 +41,7 @@ export default function LocationAndHours({
             </p>
             {(displayTagline || isEditorMode) && (
               <p style={{ fontSize: "0.8rem", lineHeight: 1.5, margin: 0 }}>
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="footer"
                     fieldKey="tagline"
@@ -132,7 +134,7 @@ export default function LocationAndHours({
 
         {/* Copyright */}
         <div style={{ marginTop: "1.5rem", paddingTop: "1rem", borderTop: "1px solid color-mix(in srgb, var(--dt-primary) 8%, transparent)", textAlign: "center", fontSize: "0.7rem", color: "color-mix(in srgb, var(--dt-text) 40%, transparent)" }}>
-          {isEditorMode ? (
+          {isEditorMode || previewEditing ? (
             <InlineText
               section="footer"
               fieldKey="copyright_text"

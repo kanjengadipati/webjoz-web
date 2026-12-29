@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import type { FooterVariantProps } from "./types";
 import { InlineText } from "../../templates/shared";
@@ -17,6 +18,7 @@ export default function MinimalBand({
   collapseSheetForInlineEdit, onEditingStateChange,
   language = "id",
 }: FooterVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   const isEN = language === "en";
   const L = footerStrings(language);
   const displayBrand = brand_name || (isEN ? "Our Business" : "Bisnis Kami");
@@ -32,7 +34,7 @@ export default function MinimalBand({
       </p>
       {(displayTagline || isEditorMode) && (
         <p style={{ color: TXT_MED }}>
-          {isEditorMode ? (
+          {isEditorMode || previewEditing ? (
             <InlineText
               section="footer"
               fieldKey="tagline"
@@ -54,7 +56,7 @@ export default function MinimalBand({
         </a>
       )}
       <p style={{ color: TXT_LOW }}>
-        {isEditorMode ? (
+        {isEditorMode || previewEditing ? (
           <InlineText
             section="footer"
             fieldKey="copyright_text"

@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Check, ArrowRight } from "lucide-react";
 import { SparkleIcon } from "@/components/sparkle-icon";
@@ -14,6 +15,7 @@ export default function PricingSingleTierHighlight({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: PricingVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!pricing?.plans?.length) return null;
   const isEN = language === "en";
   const plan = pricing.plans.find((p) => p.is_featured) ?? pricing.plans[0];
@@ -49,7 +51,7 @@ export default function PricingSingleTierHighlight({
             }}
           >
             <SparkleIcon className="w-3.5 h-3.5" />
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="pricing" fieldKey="eyebrow" value={pricing.eyebrow || ""}
                 placeholder={isEN ? "Eyebrow..." : "Label..."}
@@ -62,7 +64,7 @@ export default function PricingSingleTierHighlight({
         )}
 
         <h2 style={{ fontFamily: "var(--dt-heading-font)", fontWeight: "var(--dt-heading-weight)" as any, fontSize: "clamp(1.75rem, 4.5cqw, 2.5rem)", color: "var(--dt-text)", marginBottom: "2rem" }}>
-          {isEditorMode ? (
+          {isEditorMode || previewEditing ? (
             <InlineText
               section="pricing" fieldKey="title" value={pricing.title || ""}
               placeholder={isEN ? "Pricing Title..." : "Judul Paket..."}
@@ -90,7 +92,7 @@ export default function PricingSingleTierHighlight({
                 padding: "0.35rem 0.9rem", borderRadius: "9999px", marginBottom: "1.25rem",
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="pricing" fieldKey={`plans.${planIdx}.badge`}
                   value={plan.badge ?? ""}
@@ -105,7 +107,7 @@ export default function PricingSingleTierHighlight({
           )}
 
           <div style={{ fontFamily: "var(--dt-heading-font)", fontWeight: 800, fontSize: "1.15rem", color: "var(--dt-text)", marginBottom: "0.5rem" }}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="pricing" fieldKey={`plans.${planIdx}.name`} value={plan.name}
                 onUpdateField={(_, __, val) => handleUpdatePlan("name", val)}
@@ -118,7 +120,7 @@ export default function PricingSingleTierHighlight({
 
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: "0.35rem", margin: "1rem 0" }}>
             <span style={{ fontFamily: "var(--dt-heading-font)", fontWeight: 900, fontSize: "3rem", color: "var(--dt-primary)" }}>
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="pricing" fieldKey={`plans.${planIdx}.price`} value={plan.price}
                   onUpdateField={(_, __, val) => handleUpdatePlan("price", val)}
@@ -130,7 +132,7 @@ export default function PricingSingleTierHighlight({
             </span>
             {(plan.period || isEditorMode) && (
               <span style={{ color: "color-mix(in srgb, var(--dt-text) 60%, transparent)", fontSize: "1rem" }}>
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="pricing" fieldKey={`plans.${planIdx}.period`} value={plan.period || ""}
                     placeholder="/bln"
@@ -146,7 +148,7 @@ export default function PricingSingleTierHighlight({
 
           {(plan.description || isEditorMode) && (
             <p style={{ color: "color-mix(in srgb, var(--dt-text) 70%, transparent)", fontSize: "0.95rem", marginBottom: "1.5rem" }}>
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="pricing" fieldKey={`plans.${planIdx}.description`} value={plan.description || ""}
                   placeholder={isEN ? "Plan description..." : "Deskripsi paket..."}
@@ -163,7 +165,7 @@ export default function PricingSingleTierHighlight({
             {(plan.features || []).map((feat, idx) => (
               <li key={idx} style={{ display: "flex", alignItems: "flex-start", gap: "0.6rem", padding: "0.5rem 0", color: "var(--dt-text)", fontSize: "0.9rem" }}>
                 <Check className="w-4 h-4 flex-shrink-0" style={{ color: "var(--dt-primary)", marginTop: "0.15rem" }} />
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="pricing" fieldKey={`plans.${planIdx}.features.${idx}`} value={feat}
                     onUpdateField={(_, __, val) => handleUpdateFeature(idx, val)}
@@ -181,7 +183,7 @@ export default function PricingSingleTierHighlight({
             className="inline-flex items-center justify-center gap-2 w-full font-bold uppercase tracking-wide transition-all hover:brightness-110"
             style={{ background: "var(--dt-primary)", color: "var(--dt-bg)", padding: "0.9rem 1.5rem", borderRadius: "var(--dt-radius)", fontSize: "0.85rem" }}
           >
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="pricing" fieldKey={`plans.${planIdx}.cta_text`} value={isEditorMode ? (plan.cta_text ?? "") : (plan.cta_text || (isEN ? "Get Started" : "Mulai Sekarang"))} placeholder={(isEN ? "Get Started" : "Mulai Sekarang")}
                 onUpdateField={(_, __, val) => handleUpdatePlan("cta_text", val)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
@@ -32,6 +33,7 @@ export default function SocialPillCta({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: FooterVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   const isEn = language === "en";
   const L = footerStrings(language);
   const displayBrand = brand_name || (isEn ? "Our Brand" : "Brand Kami");
@@ -74,7 +76,7 @@ export default function SocialPillCta({
                 />
               </p>
               <p className="text-[11px]" style={{ color: TXT_LOW }}>
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="footer"
                     fieldKey="tagline"

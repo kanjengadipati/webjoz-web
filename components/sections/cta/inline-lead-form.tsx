@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { InlineText } from "../../templates/shared";
 import DynamicLeadForm from "../contact/lead-form";
@@ -17,6 +18,7 @@ export default function CtaInlineLeadForm({
   leadSuccess,
   leadError,
 }: CtaVariantProps) {
+  const previewEditing = !!usePreviewEdit();
   if (!cta) return null;
 
   return (
@@ -36,7 +38,7 @@ export default function CtaInlineLeadForm({
                 textTransform: "uppercase", letterSpacing: "0.14em", color: "var(--dt-primary)", marginBottom: "0.75rem",
               }}
             >
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="cta" fieldKey="eyebrow" value={cta.eyebrow || ""}
                   onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected}
@@ -47,7 +49,7 @@ export default function CtaInlineLeadForm({
             </span>
           )}
           <h2 style={{ fontFamily: "var(--dt-heading-font)", fontWeight: "var(--dt-heading-weight)" as any, fontSize: "clamp(1.75rem, 4.5cqw, 2.25rem)", color: "var(--dt-text)", marginBottom: "0.75rem" }}>
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="cta" fieldKey="headline" value={cta.headline}
                 onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} multiline
@@ -58,7 +60,7 @@ export default function CtaInlineLeadForm({
           </h2>
           {(cta.subheadline || isEditorMode) && (
             <p style={{ color: "color-mix(in srgb, var(--dt-text) 70%, transparent)", fontSize: "1rem", marginBottom: "1rem" }}>
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="cta" fieldKey="subheadline" value={cta.subheadline || ""}
                   onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} multiline
@@ -70,7 +72,7 @@ export default function CtaInlineLeadForm({
           )}
           {(cta.trust_signal || isEditorMode) && (
             <p style={{ color: "color-mix(in srgb, var(--dt-text) 55%, transparent)", fontSize: "0.8rem" }}>
-              {isEditorMode ? (
+              {isEditorMode || previewEditing ? (
                 <InlineText
                   section="cta" fieldKey="trust_signal" value={cta.trust_signal || ""}
                   onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected}

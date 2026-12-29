@@ -1,4 +1,5 @@
 "use client";
+import { PreviewEditProvider } from "../editor-chrome-context";
 import React, { useCallback } from "react";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import { useI18n } from "@/lib/i18n/context";
@@ -73,7 +74,7 @@ export default function TestimonialsSection({
   // Semua hook di atas; baru boleh return awal.
   if (isExample && !isEditorMode) return null;
 
-  return (
+  const body = (
     <div style={{ position: "relative" }}>
       {isPreviewExample && (
         <p
@@ -99,4 +100,6 @@ export default function TestimonialsSection({
       />
     </div>
   );
+  // Contoh hanya untuk dilihat: editannya tidak akan ikut terbit.
+  return isPreviewExample ? <PreviewEditProvider value={null}>{body}</PreviewEditProvider> : body;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useState, useEffect } from "react";
 import { Play, X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { GalleryItem } from "@/components/templates/types";
@@ -50,6 +51,7 @@ function VideoModal({
   onEditingStateChange?: (isEditing: boolean) => void;
   language?: "id" | "en";
 }) {
+  const previewEditing = !!usePreviewEdit();
   const L = galleryStrings(language);
 
   const [current, setCurrent] = useState(index);
@@ -153,7 +155,7 @@ function VideoModal({
 
         {(item?.caption || isEditorMode) && (
           <p className="mt-3 text-white/80 text-sm text-center max-w-lg">
-            {isEditorMode ? (
+            {isEditorMode || previewEditing ? (
               <InlineText
                 section="gallery"
                 fieldKey={`items.${current}.caption`}
@@ -187,6 +189,7 @@ function VideoModal({
 }
 
 export default function GalleryVideoGrid(props: GalleryVideoGridProps) {
+  const previewEditing = !!usePreviewEdit();
   const {
     gallery,
     design_token,
@@ -348,7 +351,7 @@ export default function GalleryVideoGrid(props: GalleryVideoGridProps) {
 
                 {(item.caption || isEditorMode) && (
                   <div className={`absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/70 to-transparent ${isEditorMode ? "opacity-100 z-30 pointer-events-auto" : "opacity-0 group-hover:opacity-100"} transition-opacity duration-300`}>
-                    {isEditorMode ? (
+                    {isEditorMode || previewEditing ? (
                       <InlineText
                         section="gallery"
                         fieldKey={`items.${idx}.caption`}

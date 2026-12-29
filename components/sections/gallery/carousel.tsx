@@ -1,4 +1,5 @@
 "use client";
+import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { GalleryItem } from "@/components/templates/types";
@@ -33,6 +34,7 @@ export default function GalleryCarousel({
   collapseSheetForInlineEdit, onEditingStateChange,
   onReplaceImage, onRemoveItem, onMoveItem,
 }: CarouselProps) {
+  const previewEditing = !!usePreviewEdit();
   const L = galleryStrings(language);
   const [current, setCurrent] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -87,7 +89,7 @@ export default function GalleryCarousel({
             )}
             {(item.caption || isEditorMode) && (
               <div className={`absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/60 to-transparent ${isEditorMode ? "z-30 pointer-events-auto" : ""}`}>
-                {isEditorMode ? (
+                {isEditorMode || previewEditing ? (
                   <InlineText
                     section="gallery"
                     fieldKey={`items.${idx}.caption`}
