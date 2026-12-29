@@ -11,6 +11,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { sampleKeys } from "@/lib/sample-content";
 import { useToast } from "@/components/toast-provider";
 import { usePublishSite } from "@/hooks/use-publish-site";
+import { UnpublishedBadge } from "@/components/unpublished-badge";
 import PublishModal from "../modals/PublishModal";
 
 /** Publish dari halaman Portofolio, dengan alur yang sama seperti di Editor. */
@@ -18,12 +19,20 @@ export function PortfolioPublishButton({
   siteId,
   content,
   saveNow,
+  onConflict,
+  unpublished,
+  onPublished,
   disabled,
 }: {
   siteId: number;
   content: any;
-  /** Simpan draf sekarang; false bila masih ada isian yang belum tersimpan. */
-  saveNow: () => Promise<boolean>;
+  /** Simpan draf sekarang; versinya, atau null bila ada isian yang belum tersimpan. */
+  saveNow: () => Promise<number | null>;
+  /** Draf sudah berubah di tempat lain. */
+  onConflict: () => void;
+  /** Draf berbeda dari versi terbit. */
+  unpublished: boolean;
+  onPublished: () => void;
   disabled?: boolean;
 }) {
   const { t } = useI18n();
@@ -57,18 +66,27 @@ export function PortfolioPublishButton({
   };
 
   const runPublish = async (subdomain: string, contentVerified?: boolean) => {
-    const result = await publish(site, subdomain, contentVerified, async () =>
-      (await saveNow()) ? null : t("dashboard.sitesEditor.saveFailed"),
-    );
+    const result = await publish(site, subdomain, contentVerified, async () => {
+      const baseVersion = await saveNow();
+      return baseVersion === null
+        ? { error: t("dashboard.sitesEditor.saveFailed") }
+        : { baseVersion: baseVersion || undefined };
+    });
+    if (result.status === "conflict") {
+      setModalOpen(false);
+      onConflict();
+    }
     if (result.status === "needs-modal") setModalOpen(true);
     if (result.status !== "published") return;
     if (result.site) setSite(result.site);
+    onPublished();
     setModalOpen(false);
     pushToast(t("dashboard.sitesEditor.publishSuccess"), "success");
   };
 
   return (
     <>
+      {site.status === "published" && unpublished && <UnpublishedBadge />}
       <Button onClick={open} disabled={disabled || publishing} className="gap-2 shadow-sm">
         {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
         {site.status === "published" ? t("dashboard.sitesEditor.apply") : t("dashboard.sitesEditor.publishShort")}

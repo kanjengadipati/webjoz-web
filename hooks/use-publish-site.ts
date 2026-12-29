@@ -11,14 +11,17 @@ import type { ModerationViolation } from "@/components/moderation-block";
 
 export interface PublishableSite {
   id: number | string;
-  name: string;
-  template_id?: string;
 }
+
+/** Hasil menyimpan draf sebelum publish. */
+export type PublishDraft = { error: string } | { baseVersion?: number };
 
 export type PublishResult =
   | { status: "published"; site?: any }
   /** Butuh PublishModal: deklarasi konten belum ada, atau ada pelanggaran moderasi. */
   | { status: "needs-modal" }
+  /** Draf berubah di tempat lain sejak disimpan dari halaman ini. */
+  | { status: "conflict" }
   | { status: "failed" };
 
 /** Satu-satunya alur publish: dipakai Editor, daftar situs, dan halaman Portofolio. */
@@ -42,28 +45,28 @@ export function usePublishSite() {
     site: PublishableSite,
     subdomain: string,
     contentVerified?: boolean,
-    /** Menyimpan draf sebelum publish. Mengembalikan pesan bila gagal. */
-    beforePublish?: () => Promise<string | null>,
+    /** Menyimpan draf, lalu mengembalikan versinya agar server menolak draf lain. */
+    saveDraft?: () => Promise<PublishDraft>,
   ): Promise<PublishResult> => {
     if (!token || !activeTenantId) return { status: "failed" };
     const headers = { "X-Tenant-ID": String(activeTenantId) };
     setPublishing(true);
     try {
       // Yang terbit adalah draf di server.
-      const saveError = await beforePublish?.();
-      if (saveError) {
-        pushToast(saveError, "error");
+      const draft = await saveDraft?.();
+      if (draft && "error" in draft) {
+        pushToast(draft.error, "error");
         return { status: "failed" };
       }
-      await request(`/sites/${site.id}`, {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({ name: site.name, template_id: site.template_id, subdomain }),
-      }, token);
       const res = await request<any>(`/sites/${site.id}/publish`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ content_verified: contentVerified === true }),
+        // Subdomain ikut di sini agar hanya berubah bila publish berhasil.
+        body: JSON.stringify({
+          content_verified: contentVerified === true,
+          subdomain,
+          base_version: draft && "baseVersion" in draft ? draft.baseVersion : undefined,
+        }),
       }, token);
       resetModeration();
       return { status: "published", site: res.data };
@@ -76,6 +79,10 @@ export function usePublishSite() {
       }
       // Belum ada deklarasi tercatat (mis. situs terbit sebelum aturan ini ada).
       if (apiErr.code === "ERR_CONTENT_NOT_VERIFIED") return { status: "needs-modal" };
+      if (apiErr.code === "ERR_CONTENT_CONFLICT") {
+        pushToast(apiErr.message || t("dashboard.sitesEditor.publishFailed"), "error");
+        return { status: "conflict" };
+      }
       if (apiErr.code === "ERR_SUBDOMAIN_TAKEN") {
         pushToast(t("dashboard.sites.toastSubdomainTaken"), "error");
       } else if (apiErr.code === "ERR_SUBDOMAIN_RESERVED") {

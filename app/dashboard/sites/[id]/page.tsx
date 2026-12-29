@@ -57,6 +57,8 @@ import FontPicker from "./components/FontPicker";
 import PublishModal from "./modals/PublishModal";
 import CongratsModal from "./modals/CongratsModal";
 import { usePublishSite } from "@/hooks/use-publish-site";
+import { UnpublishedBadge } from "@/components/unpublished-badge";
+import { PublishHistory } from "@/components/publish-history";
 import { SiteEditorNav } from "@/components/site-editor-nav";
 import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId } from "@/lib/sqids";
@@ -220,6 +222,7 @@ export default function SiteEditorPage() {
   const [autosaveStatus, setAutosaveStatus] = useState<"idle" | "saving" | "saved" | "error" | "conflict">("idle");
   const [conflictOpen, setConflictOpen] = useState(false);
   const contentVersionRef = useRef<number | null>(null);
+  const [hasUnpublished, setHasUnpublished] = useState(false);
   const autosaveTimerRef = useRef<any>(null);
   const lastSavedRef = useRef<{ content: any; designToken: any; siteDetails: any } | null>(null);
   const initialLoadedRef = useRef(false);
@@ -352,6 +355,7 @@ export default function SiteEditorPage() {
       const data = stripRegeneratedMarkers(contentRes.data?.content || {});
       const fetchedDesignToken = contentRes.data?.design_token || null;
       contentVersionRef.current = typeof contentRes.data?.content_version === "number" ? contentRes.data.content_version : null;
+      setHasUnpublished(contentRes.data?.has_unpublished_changes === true);
       const defaultTileStyle = (() => {
         if (!fetchedDesignToken) return "default";
         const mood = (fetchedDesignToken.mood || "").toLowerCase();
@@ -491,19 +495,49 @@ export default function SiteEditorPage() {
     }
   };
 
+  /** Ganti isi editor dengan draf yang ada di server. */
+  const reloadLatest = async () => {
+    if (!token || !activeTenantId || !siteId) return;
+    const res = await request<any>(`/sites/${siteId}/content`, {
+      headers: { "X-Tenant-ID": activeTenantId.toString() },
+    }, token);
+    const nextContent = stripRegeneratedMarkers(res.data?.content || {});
+    const nextDesignToken = res.data?.design_token ?? designTokenRef.current;
+    contentVersionRef.current = typeof res.data?.content_version === "number" ? res.data.content_version : null;
+    setContent(nextContent);
+    if (res.data?.design_token) setDesignToken(res.data.design_token);
+    lastSavedRef.current = { content: nextContent, designToken: nextDesignToken, siteDetails };
+    setHasUnpublished(res.data?.has_unpublished_changes === true);
+    setGlobalUndo([]);
+    setAutosaveStatus("saved");
+    setConflictOpen(false);
+  };
+
+  /** Simpan perubahan yang masih menunggu autosave; versinya, atau null bila gagal. */
+  const saveDraftNow = async () => {
+    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    return (await requestSaveRef.current()) ? contentVersionRef.current : null;
+  };
+
   const handlePublishWithSubdomain = async (subdomain: string, contentVerified?: boolean) => {
     if (!siteDetails) return;
     const result = await publish(siteDetails, subdomain, contentVerified, async () => {
       // Simpan dulu perubahan yang masih menunggu autosave.
       if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
-      if (await requestSaveRef.current()) return null;
-      return lastSaveErrorRef.current || t("dashboard.sitesEditor.saveFailed");
+      if (await requestSaveRef.current()) return { baseVersion: contentVersionRef.current ?? undefined };
+      return { error: lastSaveErrorRef.current || t("dashboard.sitesEditor.saveFailed") };
     });
+    if (result.status === "conflict") {
+      // Pilihan muat ulang atau timpa sudah ada di dialog konflik.
+      setPublishModalOpen(false);
+      setConflictOpen(true);
+    }
     if (result.status === "needs-modal") setPublishModalOpen(true);
     if (result.status !== "published") return;
     pushToast(t("dashboard.sitesEditor.publishSuccess"), "success");
     setPublishModalOpen(false);
     if (result.site) setSiteDetails(result.site);
+    setHasUnpublished(false);
     setShowCongrats(true);
   };
 
@@ -773,6 +807,7 @@ export default function SiteEditorPage() {
       if (typeof putRes?.data?.content_version === "number") {
         contentVersionRef.current = putRes.data.content_version;
       }
+      setHasUnpublished(putRes?.data?.has_unpublished_changes === true);
       const nextSiteDetails = patchRes?.data ?? snap.siteDetails;
       if (patchRes?.data) setSiteDetails(patchRes.data);
 
@@ -2871,6 +2906,7 @@ export default function SiteEditorPage() {
                   {autosaveStatus === "error" && <AlertCircle className="h-3 w-3" />}
                 </span>
               )}
+              {siteId && <PublishHistory compact siteId={siteId} saveDraft={saveDraftNow} onRestored={reloadLatest} />}
               {siteDetails?.status === "published" ? (
                 <span className="flex items-center gap-1.5">
                   <span className="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
@@ -2880,6 +2916,7 @@ export default function SiteEditorPage() {
                     </span>
                     {t("dashboard.sitesEditor.live")}
                   </span>
+                  {hasUnpublished && <UnpublishedBadge />}
                   <button
                     type="button"
                     onClick={() => {
@@ -3866,6 +3903,8 @@ export default function SiteEditorPage() {
           <div className="hidden md:flex relative z-30 has-[[aria-expanded=true]]:z-[500] h-[52px] flex-shrink-0 items-center justify-between gap-3 border-t border-border bg-background/95 backdrop-blur px-6 py-1">
             <SiteEditorNav siteId={siteId!} placement="up" />
             <div className="flex items-center gap-3 flex-shrink-0">
+              {siteDetails?.status === "published" && hasUnpublished && <UnpublishedBadge />}
+              {siteId && <PublishHistory siteId={siteId} saveDraft={saveDraftNow} onRestored={reloadLatest} />}
               {siteDetails?.status === "published" ? (
                 <button
                   type="button"
@@ -4161,20 +4200,8 @@ export default function SiteEditorPage() {
                 type="button"
                 variant="outline"
                 onClick={async () => {
-                  if (!token || !activeTenantId || !siteId) return;
                   try {
-                    const res = await request<any>(`/sites/${siteId}/content`, {
-                      headers: { "X-Tenant-ID": activeTenantId.toString() },
-                    }, token);
-                    const nextContent = stripRegeneratedMarkers(res.data?.content || {});
-                    const nextDesignToken = res.data?.design_token ?? designTokenRef.current;
-                    contentVersionRef.current = typeof res.data?.content_version === "number" ? res.data.content_version : null;
-                    setContent(nextContent);
-                    if (res.data?.design_token) setDesignToken(res.data.design_token);
-                    lastSavedRef.current = { content: nextContent, designToken: nextDesignToken, siteDetails: latestRef.current.siteDetails };
-                    setGlobalUndo([]);
-                    setAutosaveStatus("saved");
-                    setConflictOpen(false);
+                    await reloadLatest();
                   } catch {
                     pushToast(t("dashboard.sitesEditor.saveFailed"), "error");
                   }

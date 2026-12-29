@@ -35,6 +35,7 @@ import { SkillsSectionForm } from "../forms/SkillsSectionForm";
 import { CredentialList } from "./CredentialList";
 import { PortfolioCvTab } from "./PortfolioCvTab";
 import { PortfolioPublishButton } from "./PortfolioPublishButton";
+import { PublishHistory } from "@/components/publish-history";
 import { SIDEBAR_FIELD_CLASS } from "../forms/shared";
 
 /* ── Tab definitions ────────────────────────────────────────────────────── */
@@ -137,6 +138,8 @@ export default function PortfolioPage() {
   const [designToken, setDesignToken] = useState<any>(null);
   const [loadFailed,  setLoadFailed]  = useState(false);
   const [saveState,   setSaveState]   = useState<SaveState>("idle");
+  // null: belum diketahui (mis. API lama), lencana tidak ditampilkan.
+  const [unpublished, setUnpublished] = useState<boolean | null>(null);
 
   const contentRef  = useRef<any>(null);
   const versionRef  = useRef<number | undefined>(undefined);
@@ -161,6 +164,7 @@ export default function PortfolioPage() {
       dirtyRef.current   = false;
       conflictRef.current = false;
       setContent(next);
+      setUnpublished(res.data?.has_unpublished_changes ?? null);
       setDesignToken(res.data?.design_token ?? null);
       setSaveState("idle");
     } catch {
@@ -197,6 +201,7 @@ export default function PortfolioPage() {
           token,
         );
         if (typeof res.data?.content_version === "number") versionRef.current = res.data.content_version;
+        setUnpublished(res.data?.has_unpublished_changes ?? null);
         setSaveState(dirtyRef.current ? "dirty" : "saved");
       } catch (err: any) {
         dirtyRef.current = true;
@@ -211,10 +216,12 @@ export default function PortfolioPage() {
     });
   }, [token, activeTenantId, siteId, pushToast, locale]);
 
+  /** Simpan sekarang. Mengembalikan versi draf, atau null bila belum tersimpan. */
   const saveNow = useCallback(async () => {
     save();
     await chainRef.current;
-    return !dirtyRef.current && !conflictRef.current;
+    if (dirtyRef.current || conflictRef.current) return null;
+    return versionRef.current ?? 0;
   }, [save]);
 
   // Tab dibuka dulu (masih dalam klik) agar tidak diblokir popup, baru diisi.
@@ -331,11 +338,22 @@ export default function PortfolioPage() {
           <Eye className="h-4 w-4" />
           Preview
         </Button>
+        <PublishHistory
+          siteId={siteId ?? 0}
+          saveDraft={saveNow}
+          onRestored={load}
+          disabled={saveState === "conflict"}
+        />
         <PortfolioPublishButton
           siteId={siteId ?? 0}
           content={content}
           saveNow={saveNow}
+          // Muat versi terbaru hanya bila tidak ada ketikan yang akan hilang.
+          onConflict={() => { if (!dirtyRef.current) void load(); }}
           disabled={saveState === "conflict"}
+          // Isian yang belum tersimpan juga belum terbit.
+          unpublished={unpublished !== null && (unpublished || (saveState !== "idle" && saveState !== "saved"))}
+          onPublished={() => setUnpublished(false)}
         />
       </div>
 
