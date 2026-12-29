@@ -114,7 +114,7 @@ export function PortfolioPublishButton({
         <Dialog open onOpenChange={(next) => !next && setConfirmOpen(false)} title={t("dashboard.sitesEditor.confirmPublishTitle")}>
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              {t("dashboard.sitesEditor.confirmPublishBody", undefined, { subdomain: site.subdomain })}.
+              {t("dashboard.sitesEditor.confirmPublishBody", undefined, { subdomain: site.subdomain })}
             </p>
             <div className="flex gap-2">
               <Button variant="outline" className="flex-1" onClick={() => setConfirmOpen(false)}>

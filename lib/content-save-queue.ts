@@ -100,6 +100,7 @@ export function createContentSaveQueue({ load, put, onStatus, delayMs = 2000 }: 
     },
     flush,
     hasUnsaved: () => pending.size > 0,
+    version: (): number | null => base?.version ?? null,
     getContent: (): Record<string, unknown> => ({ ...base?.content, ...Object.fromEntries(pending) }),
   };
 }

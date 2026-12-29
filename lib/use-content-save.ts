@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { request } from "@/lib/api/client";
 import { createContentSaveQueue, type SaveStatus } from "@/lib/content-save-queue";
 
-type ContentData = { content?: Record<string, unknown>; content_version?: number; tracking_codes?: Record<string, string> };
+type ContentData = { content?: Record<string, unknown>; content_version?: number; tracking_codes?: Record<string, string>; has_unpublished_changes?: boolean };
 
 /** Muat dan autosave konten satu situs. `onLoaded` dipanggil setiap kali data server dipakai ulang. */
 export function useContentSave(
@@ -16,6 +16,8 @@ export function useContentSave(
 ) {
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading");
+  // null: belum diketahui (mis. API lama).
+  const [unpublished, setUnpublished] = useState<boolean | null>(null);
   // Lewat ref: ganti bahasa atau refresh token tidak boleh memuat ulang halaman.
   const latest = useRef({ token, onLoaded, onError });
   useEffect(() => {
@@ -28,6 +30,7 @@ export function useContentSave(
     const headers = { "X-Tenant-ID": String(tenantId ?? "") };
     const snapshot = (data: ContentData) => {
       lastData.current = { ...lastData.current, ...data };
+      setUnpublished(data.has_unpublished_changes ?? null);
       return { content: data.content ?? {}, version: data.content_version ?? 0 };
     };
     return createContentSaveQueue({
@@ -80,5 +83,15 @@ export function useContentSave(
     };
   }, [queue]);
 
-  return { queue, status, loadState, reload };
+  /** Simpan sekarang; versi draf, atau null bila masih ada yang belum tersimpan. */
+  const saveNow = useCallback(async () => {
+    const ok = await queue.flush();
+    return ok && !queue.hasUnsaved() ? queue.version() : null;
+  }, [queue]);
+  const markPublished = useCallback(() => setUnpublished(false), []);
+
+  // Isian yang belum tersimpan juga belum terbit.
+  const hasUnpublished = unpublished !== null && (unpublished || (status !== "idle" && status !== "saved"));
+
+  return { queue, status, loadState, reload, saveNow, hasUnpublished, markPublished };
 }

@@ -21,6 +21,8 @@ import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, pay
 import { decodeSiteId } from "@/lib/sqids";
 import { useContentSave } from "@/lib/use-content-save";
 import { ContentLoadError, SaveStatusControls } from "@/components/save-status";
+import { SitePreviewButton } from "@/components/site-preview-button";
+import { PortfolioPublishButton as SitePublishButton } from "../portfolio/PortfolioPublishButton";
 import { isPaidPlan } from "@/lib/plan";
 import { PaymentMethodsNote } from "@/components/payment-methods-note";
 import { MenuCatalogForm } from "@/components/menu-catalog-form";
@@ -105,7 +107,7 @@ export default function KatalogManagerPage() {
   );
   const stockCtxValue = useMemo(() => ({ stock, setItemStock }), [stock, setItemStock]);
 
-  const { queue, status, loadState, reload } = useContentSave(
+  const { queue, status, loadState, reload, saveNow, hasUnpublished, markPublished } = useContentSave(
     siteId,
     token,
     activeTenantId,
@@ -353,7 +355,7 @@ export default function KatalogManagerPage() {
           </div>
           <div className="min-w-0">
             <h1 className="text-lg sm:text-xl font-extrabold text-foreground truncate leading-tight">{sectionTitle}</h1>
-            <p className="text-xs text-muted-foreground truncate">{tr("Perubahan disimpan otomatis", "Changes are saved automatically")}</p>
+            <p className="text-xs text-muted-foreground truncate">{tr("Tersimpan sebagai draf", "Saved as a draft")}</p>
           </div>
         </div>
 
@@ -376,6 +378,29 @@ export default function KatalogManagerPage() {
             <NotificationsBell />
           </span>
           <SaveStatusControls status={status} onSave={() => void queue.flush()} onReload={() => void reload()} />
+        </div>
+      </div>
+
+      {/* Harga dan stok yang dilihat pembeli baru berubah setelah diterapkan (stok langsung). */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-muted-foreground">
+          {tr(
+            "Perubahan produk, harga, dan pembayaran baru dilihat pembeli setelah diterapkan. Stok berlaku langsung.",
+            "Buyers see product, price, and payment changes only after you apply them. Stock takes effect immediately.",
+          )}
+        </p>
+        <div className="flex flex-wrap items-center justify-end gap-3 shrink-0">
+          <SitePreviewButton siteId={siteId} saveNow={saveNow} disabled={status === "conflict"} />
+          <SitePublishButton
+            siteId={siteId}
+            content={queue.getContent()}
+            saveNow={saveNow}
+            // Muat versi terbaru hanya bila tidak ada ketikan yang akan hilang.
+            onConflict={() => { if (!queue.hasUnsaved()) void reload(); }}
+            disabled={status === "conflict"}
+            unpublished={hasUnpublished}
+            onPublished={markPublished}
+          />
         </div>
       </div>
 
