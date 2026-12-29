@@ -554,30 +554,22 @@ export function filterEmptySections(sectionOrder: string[], content: any, isEdit
   return sectionOrder.filter((key) => {
     if (key === "faq") return (content.faq?.items?.length ?? 0) > 0;
     if (key === "testimonials") {
-      if ((content.testimonials?.items?.length ?? 0) === 0) return false;
-      // Example testimonials stay visible in the editor (badged), only hidden publicly.
-      if (content.testimonials?._is_example === true && !isEditorMode) return false;
-      return true;
+      return (content.testimonials?.items?.length ?? 0) > 0;
     }
     if (key === "gallery") return (content.gallery?.items?.length ?? 0) > 0;
     if (key === "works") {
-      if ((content.works?.items?.length ?? 0) === 0) return false;
-      // WorksSection merender null untuk contoh di publik; menu dan CTA harus ikut.
-      return !(content.works?._is_example === true && !isEditorMode);
+      return (content.works?.items?.length ?? 0) > 0;
     }
     if (key === "menu") return (content.menu?.categories?.length ?? 0) > 0;
     if (key === "catalog") return (content.catalog?.categories?.length ?? 0) > 0;
     if (key === "stats") {
-      if ((content.stats?.items?.length ?? 0) === 0) return false;
-      return !(content.stats?._is_example === true && !isEditorMode);
+      return (content.stats?.items?.length ?? 0) > 0;
     }
     if (key === "partners") {
-      if ((content.partners?.items?.length ?? 0) === 0) return false;
-      return !(content.partners?._is_example === true && !isEditorMode);
+      return (content.partners?.items?.length ?? 0) > 0;
     }
     if (key === "pricing") {
-      if ((content.pricing?.plans?.length ?? 0) === 0) return false;
-      return !(content.pricing?._is_example === true && !isEditorMode);
+      return (content.pricing?.plans?.length ?? 0) > 0;
     }
     if (key === "skills") {
       if ((content.skills?.categories?.length ?? 0) === 0 && (content.skills?.groups?.length ?? 0) === 0) return false;
