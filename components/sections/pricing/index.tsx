@@ -5,6 +5,7 @@ import type { DesignToken, TemplateProps } from "../../templates/types";
 import { resolveVariant } from "../variant-meta";
 import { PRICING_VARIANTS } from "./variants";
 import { ExampleBadgeWrap } from "../example-badge";
+import PreviewExampleLabel from "../preview-example-label";
 import { useShowEditorOnly } from "../editor-chrome-context";
 
 export interface PricingVariantProps {
@@ -35,8 +36,10 @@ export default function PricingSection(props: {
   const isExample = props.pricing._is_example === true;
   if (isExample && !showEditorOnly) return null; // sample prices never show publicly
   return (
+    <PreviewExampleLabel content={props.pricing} language={props.language}>
     <ExampleBadgeWrap show={isExample} language={props.language}>
       <Renderer {...props} pricing={props.pricing} />
     </ExampleBadgeWrap>
+    </PreviewExampleLabel>
   );
 }

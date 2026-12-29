@@ -5,6 +5,7 @@ import type { DesignToken, TemplateProps } from "../../templates/types";
 import { resolveVariant } from "../variant-meta";
 import { PARTNERS_VARIANTS } from "./variants";
 import { ExampleBadgeWrap } from "../example-badge";
+import PreviewExampleLabel from "../preview-example-label";
 import { useShowEditorOnly } from "../editor-chrome-context";
 
 export interface PartnersVariantProps {
@@ -35,8 +36,10 @@ export default function PartnersSection(props: {
   const isExample = props.partners._is_example === true;
   if (isExample && !showEditorOnly) return null; // sample partners never show publicly
   return (
+    <PreviewExampleLabel content={props.partners} language={props.language}>
     <ExampleBadgeWrap show={isExample} language={props.language}>
       <Renderer {...props} partners={props.partners} />
     </ExampleBadgeWrap>
+    </PreviewExampleLabel>
   );
 }

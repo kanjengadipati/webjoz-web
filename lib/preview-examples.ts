@@ -1,27 +1,48 @@
-/**
- * Tampilan presentasi: testimoni contoh tetap terlihat (dengan label) walau
- * bukan mode edit. Hanya untuk data tampilan, jangan disimpan.
- */
-export function showExampleTestimonials<T extends { testimonials?: unknown }>(content: T): T {
-  const section = content?.testimonials as Record<string, unknown> | undefined;
-  if (section?._is_example !== true) return content;
-  const { _is_example, ...rest } = section;
-  void _is_example;
-  return { ...content, testimonials: { ...rest, _preview_example: true } };
-}
+const EXAMPLE_SECTIONS = ["testimonials", "works", "skills", "stats", "partners", "pricing"] as const;
 
 /**
- * Pratinjau wizard: proyek dan keahlian contoh tetap terlihat (dengan label),
- * supaya portofolio tidak tampak kosong. Di situs publik tetap disembunyikan.
+ * Preview wizard: section contoh tetap terlihat (dengan label) walau bukan mode
+ * edit. Hanya untuk data tampilan, jangan disimpan; web publish tetap membaca
+ * `_is_example` dan menyembunyikannya.
  */
-export function showExamplePortfolio<T extends { works?: unknown; skills?: unknown }>(content: T): T {
-  let out = content;
-  for (const key of ["works", "skills"] as const) {
-    const section = content?.[key] as Record<string, unknown> | undefined;
+export function showExampleSections<T extends object>(content: T): T {
+  const next = { ...content } as Record<string, unknown>;
+  for (const key of EXAMPLE_SECTIONS) {
+    const section = next[key] as Record<string, unknown> | undefined;
     if (section?._is_example !== true) continue;
     const { _is_example, ...rest } = section;
     void _is_example;
-    out = { ...out, [key]: { ...rest, _preview_example: true } };
+    next[key] = { ...rest, _preview_example: true };
   }
-  return out;
+  return next as T;
+}
+
+// Alias kompatibilitas lama.
+export const showExampleTestimonials = showExampleSections;
+export const showExamplePortfolio = showExampleSections;
+
+/** Contoh tautan kontak sesuai jenis usaha, bila pemilik belum punya tautan sendiri. */
+export function showExampleContactLinks<T extends { contact?: unknown; footer?: unknown; hero?: unknown; works?: unknown }>(content: T, business: string): T {
+  const contact = content?.contact as Record<string, unknown> | undefined;
+  const social = (content?.footer as { social_links?: unknown[] } | undefined)?.social_links;
+  if (!contact || (social?.length ?? 0) > 0) return content;
+
+  const kind = business.toLowerCase();
+  let links = ["whatsapp", "instagram", "email"];
+  if (content.works) {
+    links = /developer|programmer|software|engineer/.test(kind)
+      ? ["linkedin", "github", "email"]
+      : /foto|photo|video/.test(kind)
+        ? ["instagram", "whatsapp", "email"]
+        : ["linkedin", "behance", "dribbble"];
+  } else if (/kuliner|makan|resto|cafe|kafe|kopi|warung|bakery|catering|food|jasa|service|bengkel|salon|laundry|klinik/.test(kind)) {
+    links = ["whatsapp", "instagram", "maps"];
+  } else if (/toko|produk|shop|store|retail|fashion/.test(kind)) {
+    links = ["whatsapp", "instagram", "tiktok"];
+  }
+
+  // Status "open to work" hanya kalau memang sudah ada di konten hero.
+  const accessory = (content.hero as { accessory?: { type?: string; value?: string } } | undefined)?.accessory;
+  const availability = accessory?.type === "availability" ? accessory.value : undefined;
+  return { ...content, contact: { ...contact, _preview_contact: { links, availability } } };
 }

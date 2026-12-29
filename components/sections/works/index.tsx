@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import type { WorksItem, WorksLayout } from "@/components/templates/types";
 import { WorksSectionHeader, WorksAddTile, getRadius } from "./shared";
 import { ExampleBadgeWrap } from "../example-badge";
-import { PreviewExampleNote } from "../preview-example-note";
+import PreviewExampleLabel from "../preview-example-label";
 import { useShowEditorOnly } from "../editor-chrome-context";
 import type { WorksVariantProps } from "./shared";
 
@@ -119,8 +119,8 @@ export default function WorksSection({
   };
 
   return (
+    <PreviewExampleLabel content={works} language={language}>
     <ExampleBadgeWrap show={isExample} language={language}>
-    <PreviewExampleNote show={(works as { _preview_example?: boolean })._preview_example === true} language={language}>
     <section
       id="works"
       className="py-16 md:py-24 px-4 md:px-8"
@@ -171,7 +171,7 @@ export default function WorksSection({
         )}
       </div>
     </section>
-    </PreviewExampleNote>
     </ExampleBadgeWrap>
+    </PreviewExampleLabel>
   );
 }

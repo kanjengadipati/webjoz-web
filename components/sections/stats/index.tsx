@@ -5,6 +5,7 @@ import type { DesignToken, TemplateProps } from "../../templates/types";
 import { resolveVariant } from "../variant-meta";
 import { STATS_VARIANTS } from "./variants";
 import { ExampleBadgeWrap } from "../example-badge";
+import PreviewExampleLabel from "../preview-example-label";
 import { useShowEditorOnly } from "../editor-chrome-context";
 
 export interface StatsVariantProps {
@@ -35,8 +36,10 @@ export default function StatsSection(props: {
   const isExample = props.stats._is_example === true;
   if (isExample && !showEditorOnly) return null; // sample numbers never show publicly
   return (
+    <PreviewExampleLabel content={props.stats} language={props.language}>
     <ExampleBadgeWrap show={isExample} language={props.language}>
       <Renderer {...props} stats={props.stats} />
     </ExampleBadgeWrap>
+    </PreviewExampleLabel>
   );
 }

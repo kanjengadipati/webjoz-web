@@ -1,6 +1,6 @@
 "use client";
 
-import { showExamplePortfolio, showExampleTestimonials } from "@/lib/preview-examples";
+import { showExampleContactLinks, showExampleSections } from "@/lib/preview-examples";
 import React from "react";
 import { PreviewData } from "./types";
 import { getTemplateComponent, getTemplatePool, resolveBusinessName } from "./helpers";
@@ -138,7 +138,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenReques
     {/* eslint-disable-next-line react-hooks/static-components */}
     <TemplateComponent
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      content={showExamplePortfolio(showExampleTestimonials(buildFullContent(displayData, previewBusinessName, chat.businessSubType || chat.businessType, chat.description, chat.whatsapp))) as any}
+      content={showExampleContactLinks(showExampleSections(buildFullContent(displayData, previewBusinessName, chat.businessSubType || chat.businessType, chat.description, chat.whatsapp)), `${chat.businessType} ${chat.businessSubType}`) as any}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       design_token={liveToken as any}
       language={(chat.siteLanguage || "id") as any}

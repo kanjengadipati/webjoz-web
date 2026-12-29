@@ -21,16 +21,18 @@ export default function WorksFullWidth({
 }: WorksRackProps) {
   const L = worksStrings(isEN ? "en" : "id");
 
+  // Karya pertama selebar penuh, sisanya berdampingan supaya section tidak terlalu panjang.
   return (
-    <div className="space-y-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {items.map((item, idx) => {
         const href = safeHref(item.project_url, "");
         const external = isExternalHref(href);
+        const wide = idx === 0 || ((items.length - 1) % 2 === 1 && idx === items.length - 1);
 
         return (
           <article
             key={idx}
-            className="group relative w-full overflow-hidden flex items-end min-h-[340px] sm:min-h-[400px]"
+            className={`group relative w-full overflow-hidden flex items-end min-h-[340px] sm:min-h-[400px] ${wide ? "md:col-span-2" : ""}`}
             style={{
               borderRadius: radius,
               background: "color-mix(in srgb, var(--dt-primary) 10%, var(--dt-surface))",
@@ -170,7 +172,7 @@ export default function WorksFullWidth({
           onAdd={onAddItem}
           collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           isEN={isEN}
-          style={{ borderRadius: radius, minHeight: "160px" }}
+          style={{ borderRadius: radius, minHeight: "160px", gridColumn: "1 / -1" }}
         />
       )}
     </div>

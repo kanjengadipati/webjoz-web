@@ -279,12 +279,13 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
         const c = sec.data as TemplateProps["content"]["contact"];
         return (
           <MemoPreviewSectionWrapper key={key} section={key} label={label} activeSection={activeSection} currentVariant={secVariant} onSelectSection={onSelectSection} onRegenSection={onRegenSection} onUpdateVariant={onUpdateSectionVariant} isEditorMode={editorChrome ?? isEditorMode}>
-            <MemoSectionContent content={{ contact: c, onSubmitLead, leadSubmitting, leadSuccess, leadError, dt }} render={(data) => {
-              const { contact: cc, onSubmitLead: osl, leadSubmitting: ls, leadSuccess: lsc, leadError: le } = data;
+            <MemoSectionContent content={{ contact: c, footer: content.footer, hasWorks: Boolean(content.works), onSubmitLead, leadSubmitting, leadSuccess, leadError, dt }} render={(data) => {
+              const { contact: cc, footer: cf, hasWorks, onSubmitLead: osl, leadSubmitting: ls, leadSuccess: lsc, leadError: le } = data;
               return (
                 <ContactSectionInner
                   contact={cc}
-                  footer={footer}
+                  footer={cf}
+                  linkSuggestions={hasWorks ? ["linkedin", "behance", "dribbble"] : ["instagram", "facebook", "tiktok"]}
                   design_token={dt}
                   onSubmitLead={osl}
                   leadSubmitting={ls}

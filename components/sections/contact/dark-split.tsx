@@ -3,10 +3,11 @@ import React from "react";
 import { MapPin, Mail, Navigation, Phone } from "lucide-react";
 import type { ContactVariantProps } from "./types";
 import DynamicLeadForm from "./lead-form";
+import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import InlineMapPicker from "./inline-map-picker";
 import { InlineText } from "../../templates/shared";
 
-export default function DarkSplit({ contact: c, onSubmitLead, leadSubmitting, leadSuccess, leadError, language = "id", onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange }: ContactVariantProps) {
+export default function DarkSplit({ contact: c, footer, linkSuggestions, onSubmitLead, leadSubmitting, leadSuccess, leadError, language = "id", onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange }: ContactVariantProps) {
   const isEN = language === "en";
   const hasLeadForm = Boolean(c.show_lead_form && onSubmitLead);
   const showMap = c.show_map !== false;
@@ -41,6 +42,7 @@ export default function DarkSplit({ contact: c, onSubmitLead, leadSubmitting, le
             </div>
           )}
 
+          <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} />
           <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
             {(c.phone || isEditorMode) && (
               <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>

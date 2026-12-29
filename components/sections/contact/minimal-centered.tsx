@@ -3,10 +3,13 @@ import React from "react";
 import { Mail, Phone, MapPin } from "lucide-react";
 import type { ContactVariantProps } from "./types";
 import DynamicLeadForm from "./lead-form";
+import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import { InlineText } from "../../templates/shared";
 
 export default function MinimalCentered({
   contact: c,
+  footer,
+  linkSuggestions,
   onSubmitLead,
   leadSubmitting,
   leadSuccess,
@@ -57,6 +60,8 @@ export default function MinimalCentered({
           />
         </div>
         <InlineText section="contact" fieldKey="subtitle" value={c.subtitle ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="p" multiline style={{ color: "var(--dt-text-muted)", fontSize: "0.875rem", maxWidth: "24rem", margin: "0 auto 2rem", lineHeight: 1.6 } as any} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+
+        <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} center />
 
         {hasLeadForm && (
           <div style={{ textAlign: "left", background: "var(--dt-surface)", padding: "2rem", borderRadius: "var(--dt-radius-lg)", border: "1px solid color-mix(in srgb, var(--dt-primary) 15%, transparent)" }}>

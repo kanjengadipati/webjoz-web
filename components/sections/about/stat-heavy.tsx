@@ -20,6 +20,8 @@ export default function AboutStatHeavy({
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
   const stats = [a.highlight_stat_1, a.highlight_stat_2, a.highlight_stat_3];
   const hasAnyStat = stats.some(Boolean);
+  // Tanpa statistik, teks dan foto disandingkan supaya foto tidak jadi strip lebar.
+  const sideBySide = !hasAnyStat && Boolean(a.image_url || isEditorMode);
   return (
     <section id="about" style={{ ...py, padding: `var(--dt-spacing) 1.5rem`, background: "var(--dt-bg)" }}>
       <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
@@ -42,7 +44,8 @@ export default function AboutStatHeavy({
           })}
         </div>
       )}
-      <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", textAlign: "center", alignItems: "center", maxWidth: "48rem", margin: "0 auto" }}>
+      <div className={sideBySide ? "grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center" : ""}>
+      <div className={`flex flex-col gap-5 text-center items-center mx-auto max-w-3xl ${sideBySide ? "md:text-left md:items-start" : ""}`}>
         <div className="mb-3">
           {(a.eyebrow || isEditorMode) && (
             <span style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-primary)" }}><InlineText section="about" fieldKey="eyebrow" value={a.eyebrow ?? ""} placeholder={L.eyebrowDefault} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
@@ -78,7 +81,7 @@ export default function AboutStatHeavy({
         />
       </div>
       {(a.image_url || isEditorMode) && (
-        <div style={{ position: "relative", marginTop: "2.5rem", borderRadius: "var(--dt-radius-lg)", overflow: "hidden", maxHeight: "300px" }}>
+        <div style={{ position: "relative", marginTop: sideBySide ? 0 : "2.5rem", borderRadius: "var(--dt-radius-lg)", overflow: "hidden" }}>
           <InlineImage
             section="about"
             fieldKey="image_url"
@@ -87,8 +90,8 @@ export default function AboutStatHeavy({
             onUpdateField={onUpdateField}
             isEditorMode={isEditorMode}
             isSelected={isSelected}
-            className="w-full h-[300px]"
-            style={{ width: "100%", height: "300px", objectFit: "cover" }}
+            className="w-full"
+            style={{ width: "100%", height: sideBySide ? "380px" : "300px", objectFit: "cover" }}
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           />
           <div style={{ position: "absolute", bottom: 4, right: 8, zIndex: 20 }}>
@@ -104,6 +107,7 @@ export default function AboutStatHeavy({
           </div>
         </div>
       )}
+      </div>
       </div>
     </section>
   );

@@ -3,11 +3,14 @@ import React from "react";
 import { Mail, Phone, MapPin, Globe } from "lucide-react";
 import type { ContactVariantProps } from "./types";
 import DynamicLeadForm from "./lead-form";
+import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import InlineMapPicker from "./inline-map-picker";
 import { InlineText } from "../../templates/shared";
 
 export default function ClassicSplit({
   contact: c,
+  footer,
+  linkSuggestions,
   onSubmitLead,
   leadSubmitting,
   leadSuccess,
@@ -93,6 +96,7 @@ export default function ClassicSplit({
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
               onEditingStateChange={onEditingStateChange}
             />
+            <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} />
             <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
               {c.phone || isEditorMode ? (
                 <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem" }}>
