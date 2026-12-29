@@ -1,4 +1,5 @@
 "use client";
+import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import React from "react";
 import { MapPin, Navigation, ExternalLink } from "lucide-react";
 import type { ContactVariantProps } from "./types";
@@ -11,7 +12,7 @@ function mapsDirUrl(c: ContactVariantProps["contact"]): string {
   return `https://maps.google.com/?q=${encodeURIComponent(c.address)}`;
 }
 
-export default function OverlayMap({ contact: c, onSubmitLead, leadSubmitting, leadSuccess, leadError, language = "id", onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange }: ContactVariantProps) {
+export default function OverlayMap({ contact: c, onSubmitLead, leadSubmitting, leadSuccess, leadError, language = "id", onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, footer, linkSuggestions }: ContactVariantProps) {
   const isEN = language === "en";
   const hasLeadForm = Boolean(c.show_lead_form && onSubmitLead);
   const showMap = c.show_map !== false;
@@ -44,12 +45,18 @@ export default function OverlayMap({ contact: c, onSubmitLead, leadSubmitting, l
       )}
 
       <div className="relative z-10" style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", minHeight: "580px", padding: "1.5rem" }}>
+        {!hasLeadForm && (
+          <div style={{ alignSelf: "flex-end" }}>
+            <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} />
+          </div>
+        )}
         {hasLeadForm && (
           <div style={{ width: "100%", maxWidth: "420px", background: "color-mix(in srgb, var(--dt-surface) 92%, transparent)", backdropFilter: "blur(12px)", padding: "1.5rem 2rem", borderRadius: "var(--dt-radius-lg)", border: "1px solid color-mix(in srgb, var(--dt-primary) 12%, transparent)" }}>
             <h2 style={{ fontFamily: "var(--dt-heading-font)", fontWeight: "var(--dt-heading-weight)", fontSize: "1.25rem", color: "var(--dt-text)", margin: "0 0 0.25rem" } as any}>
               <InlineText section="contact" fieldKey="title" value={c.title ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
             </h2>
             <InlineText section="contact" fieldKey="subtitle" value={c.subtitle ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="p" multiline style={{ fontSize: "0.75rem", color: "var(--dt-text-muted)", marginBottom: "1.25rem", lineHeight: 1.5 } as any} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+            <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} />
             <DynamicLeadForm
               buttonText={c.button_text}
               onUpdateField={onUpdateField}
@@ -63,6 +70,7 @@ export default function OverlayMap({ contact: c, onSubmitLead, leadSubmitting, l
               error={leadError}
               language={language}
             />
+            {(c.phone || c.email || isEditorMode) && (
             <div style={{ marginTop: "1rem", paddingTop: "0.75rem", borderTop: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", fontSize: "0.7rem", color: "var(--dt-text-muted)" }}>
               {(c.phone || isEditorMode) && (
                 <div>
@@ -77,6 +85,7 @@ export default function OverlayMap({ contact: c, onSubmitLead, leadSubmitting, l
                 </div>
               )}
             </div>
+            )}
             {c.address && (
               <a href={mapsDirUrl(c)} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "var(--dt-primary)", textDecoration: "none", fontSize: "0.7rem", fontWeight: 600, marginTop: "0.75rem" }}>
                 <Navigation style={{ width: 12, height: 12 }} /> {isEN ? "Open Navigation" : "Buka Navigasi"} <ExternalLink style={{ width: 10, height: 10 }} />

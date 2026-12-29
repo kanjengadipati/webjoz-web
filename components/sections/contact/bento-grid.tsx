@@ -1,4 +1,5 @@
 "use client";
+import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import React from "react";
 import { MapPin, Phone, Mail, Clock, ExternalLink } from "lucide-react";
 import type { ContactVariantProps } from "./types";
@@ -25,7 +26,7 @@ export default function BentoGrid({
   isEditorMode,
   isSelected,
   collapseSheetForInlineEdit,
-  onEditingStateChange,
+  onEditingStateChange, linkSuggestions,
 }: ContactVariantProps) {
   const str = contactStrings(language);
   const hasLeadForm = c.show_lead_form !== false;
@@ -149,6 +150,7 @@ export default function BentoGrid({
                 collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                 onEditingStateChange={onEditingStateChange}
               />
+            <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} hideFilled />
             </p>
           </div>
           <div

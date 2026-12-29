@@ -1,4 +1,5 @@
 "use client";
+import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import React from "react";
 import {
   Mail,
@@ -62,7 +63,7 @@ export default function ProfessionalLinks({
   isSelected,
   collapseSheetForInlineEdit,
   onEditingStateChange,
-  language = "id",
+  language = "id", linkSuggestions,
 }: ContactVariantProps) {
   const isEN = language === "en";
 
@@ -188,6 +189,7 @@ export default function ProfessionalLinks({
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
             onEditingStateChange={onEditingStateChange}
           />
+            <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} center hideFilled />
         </div>
 
         {/* ── CTA Tiles: email / WA / CV ── */}

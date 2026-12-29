@@ -1,4 +1,5 @@
 "use client";
+import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import React from "react";
 import { Phone, Mail, MapPin, Clock, ArrowRight, Building2 } from "lucide-react";
 import { InlineText, InlineImage } from "../../templates/shared";
@@ -16,7 +17,7 @@ export default function ContactOfficeShowcase({
   isSelected,
   collapseSheetForInlineEdit,
   onEditingStateChange,
-  language = "id",
+  language = "id", footer, linkSuggestions,
 }: ContactVariantProps) {
   const L = contactStrings((language?.toLowerCase().startsWith("en") ? "en" : "id"));
   const alignVal = c.align || "left";
@@ -166,6 +167,7 @@ export default function ContactOfficeShowcase({
               onEditingStateChange={onEditingStateChange}
             />
           )}
+          <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} center />
 
           {/* Contact Info List */}
           <div className="w-full flex flex-col gap-3.5 mb-6" style={{ textAlign: "left" }}>

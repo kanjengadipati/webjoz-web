@@ -205,9 +205,10 @@ export const TemplateColorful: React.FC<TemplateProps> = ({
     ),
     contact: (
       <MemoPreviewSectionWrapper section="contact"  activeSection={activeSection} currentVariant={getSectionVariant(dt, "contact")} onSelectSection={onSelectSection} onRegenSection={onRegenSection} onUpdateVariant={onUpdateSectionVariant} isEditorMode={editorChrome ?? isEditorMode}>
-        <MemoSectionContent content={contact} render={(c) => (
+        <MemoSectionContent content={{ contact, footer: content.footer }} render={({ contact: c, footer: contactFooter }) => (
           <ContactSectionInner
             contact={c}
+            footer={contactFooter}
             design_token={dt}
             onSubmitLead={onSubmitLead}
             leadSubmitting={leadSubmitting}

@@ -32,19 +32,21 @@ interface Props {
   onEditingStateChange?: (isEditing: boolean) => void;
   language?: string;
   center?: boolean;
+  /** Varian yang sudah menampilkan tautannya sendiri: di sini cukup tombol tambah dan contoh. */
+  hideFilled?: boolean;
 }
 
 const chip = "inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold";
 const chipStyle: React.CSSProperties = { border: "1px solid color-mix(in srgb, var(--dt-primary) 25%, transparent)", color: "var(--dt-text)", textDecoration: "none" };
 
-export default function ContactLinks({ links = [], sample, suggestions = [], onUpdateField, isEditorMode, onEditingStateChange, language, center }: Props) {
+export default function ContactLinks({ links = [], sample, suggestions = [], onUpdateField, isEditorMode, onEditingStateChange, language, center, hideFilled }: Props) {
   const canEdit = useShowEditorOnly(isEditorMode) && Boolean(onUpdateField);
   const [adding, setAdding] = useState<string | null>(null);
   const [url, setUrl] = useState("");
   const [invalid, setInvalid] = useState(false);
   const isEN = language === "en";
 
-  const filled = links.filter((l) => safeHref(l.url, ""));
+  const filled = hideFilled ? [] : links.filter((l) => safeHref(l.url, ""));
   const missing = canEdit ? suggestions.filter((s) => !links.some((l) => l.platform.toLowerCase() === s)) : [];
   if (!sample && filled.length === 0 && missing.length === 0) return null;
 

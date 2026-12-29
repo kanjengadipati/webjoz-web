@@ -1,4 +1,5 @@
 "use client";
+import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import React from "react";
 import { MessageCircle, Phone, Mail, MapPin, ArrowRight, ShieldCheck, Clock } from "lucide-react";
 import type { ContactVariantProps } from "./types";
@@ -31,7 +32,7 @@ export default function WhatsAppDirect({
   isSelected,
   collapseSheetForInlineEdit,
   onEditingStateChange,
-  language = "id",
+  language = "id", footer, linkSuggestions,
 }: ContactVariantProps) {
   const isEN = language === "en";
   const hasPhone = Boolean(c.phone && c.phone.trim()) || isEditorMode;
@@ -115,6 +116,7 @@ export default function WhatsAppDirect({
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
             onEditingStateChange={onEditingStateChange}
           />
+            <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} center />
         </div>
 
         {/* Main Grid: WhatsApp Hero Card + Optional Secondary Form/Info */}

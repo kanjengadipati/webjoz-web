@@ -228,9 +228,10 @@ export const TemplateProduk: React.FC<TemplateProps> = ({
     ),
     contact: (
       <MemoPreviewSectionWrapper section="contact"  activeSection={activeSection} currentVariant={getSectionVariant(dt, "contact")} onSelectSection={onSelectSection} onRegenSection={onRegenSection} onUpdateVariant={onUpdateSectionVariant} isEditorMode={editorChrome ?? isEditorMode}>
-        <MemoSectionContent content={{ contact, onSubmitLead, leadSubmitting, leadSuccess, leadError }} render={(data) => (
+        <MemoSectionContent content={{ contact, footer: content.footer, onSubmitLead, leadSubmitting, leadSuccess, leadError }} render={(data) => (
           <ContactSectionInner
             contact={data.contact}
+            footer={data.footer}
             design_token={dt}
             onSubmitLead={data.onSubmitLead}
             leadSubmitting={data.leadSubmitting}
