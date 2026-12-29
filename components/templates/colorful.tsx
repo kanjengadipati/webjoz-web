@@ -1,4 +1,5 @@
 "use client";
+import { extraSectionNodes } from "./extra-sections";
 
 import React from "react";
 import { ArrowRight } from "lucide-react";
@@ -240,6 +241,11 @@ export const TemplateColorful: React.FC<TemplateProps> = ({
         }} />
       </MemoPreviewSectionWrapper>
     ) : null,
+    ...extraSectionNodes({
+      content, design_token, language, activeSection, onSelectSection, onRegenSection,
+      onUpdateSectionVariant, onUpdateField, isEditorMode, editorChrome,
+      collapseSheetForInlineEdit, onEditingStateChange,
+    }),
   };
 
   return (

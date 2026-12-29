@@ -1,4 +1,5 @@
 "use client";
+import { extraSectionNodes } from "./extra-sections";
 
 import React from "react";
 import { Utensils, ArrowRight } from "lucide-react";
@@ -292,6 +293,11 @@ export const TemplateKuliner: React.FC<TemplateProps> = ({
         }} />
       </MemoPreviewSectionWrapper>
     ) : null,
+    ...extraSectionNodes({
+      content, design_token, language, activeSection, onSelectSection, onRegenSection,
+      onUpdateSectionVariant, onUpdateField, isEditorMode, editorChrome,
+      collapseSheetForInlineEdit, onEditingStateChange,
+    }),
   } as Record<string, React.ReactNode>;
 
   const waPhone = contact?.phone ?? "";

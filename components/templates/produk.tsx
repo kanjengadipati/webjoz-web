@@ -1,4 +1,5 @@
 "use client";
+import { extraSectionNodes } from "./extra-sections";
 
 import React from "react";
 import { Globe, ArrowRight } from "lucide-react";
@@ -313,6 +314,11 @@ export const TemplateProduk: React.FC<TemplateProps> = ({
     blog: (blog?.posts?.length ?? 0) > 0 ? (
       <BlogPostsSection posts={blog!.posts!} layout={blog_layout} />
     ) : null,
+    ...extraSectionNodes({
+      content, design_token, language, activeSection, onSelectSection, onRegenSection,
+      onUpdateSectionVariant, onUpdateField, isEditorMode, editorChrome,
+      collapseSheetForInlineEdit, onEditingStateChange,
+    }),
   } as Record<string, React.ReactNode>;
 
   const waPhone = contact?.phone ?? "";
