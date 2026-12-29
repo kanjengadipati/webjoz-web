@@ -4,17 +4,23 @@ import { NavMenu, LogoImage, InlineText } from "../../templates/shared";
 import { Globe } from "lucide-react";
 import type { HeaderVariantProps } from "./types";
 import HeaderAction from "./header-action";
+import { useScrolled } from "./use-scrolled";
 
 export default function StackedLogoTagline({
   header, sectionOrder, hiddenSections,
   navLinkClass = "", drawerStyle, extraLinks, language, design_token,
   onUpdateField, isEditorMode, editorChrome, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
 }: HeaderVariantProps) {
+  const { ref, scrolled } = useScrolled<HTMLElement>();
+
   return (
     <header
-      className="sticky top-0 z-50 backdrop-blur-md px-4 sm:px-6 py-3 flex flex-col items-center gap-1 relative"
+      ref={ref}
+      className={`sticky top-0 z-50 backdrop-blur-md px-4 sm:px-6 flex flex-col items-center gap-1 relative transition-all duration-300 ${
+        scrolled ? "py-2 shadow-[0_6px_24px_rgba(0,0,0,0.08)]" : "py-3"
+      }`}
       style={{
-        background: "color-mix(in srgb, var(--dt-bg) 85%, transparent)",
+        background: scrolled ? "var(--dt-bg)" : "color-mix(in srgb, var(--dt-bg) 85%, transparent)",
         borderBottom: "1px solid var(--dt-border)",
       }}
     >
@@ -23,8 +29,8 @@ export default function StackedLogoTagline({
           url={header?.logo_url}
           icon={header?.icon}
           defaultIcon={Globe}
-          iconClass={`w-7 h-7 shrink-0 ${design_token?.theme_mode === "dark" ? "text-white" : "text-[var(--dt-primary)]"}`}
-          imgClass="h-10 w-auto shrink-0 object-contain"
+          iconClass={`shrink-0 transition-all duration-300 ${scrolled ? "w-5 h-5" : "w-7 h-7"} ${design_token?.theme_mode === "dark" ? "text-white" : "text-[var(--dt-primary)]"}`}
+          imgClass={`w-auto shrink-0 object-contain transition-all duration-300 ${scrolled ? "h-7" : "h-10"}`}
           section="header"
           onUpdateField={onUpdateField}
           isEditorMode={isEditorMode && editorChrome !== false}
@@ -32,7 +38,7 @@ export default function StackedLogoTagline({
           collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           lightOnHero={design_token?.theme_mode === "dark"}
         />
-        <span className="text-lg font-bold text-[var(--dt-text)] tracking-wide text-center">
+        <span className={`font-bold text-[var(--dt-text)] tracking-wide text-center transition-all duration-300 ${scrolled ? "text-base" : "text-lg"}`}>
           <InlineText
             section="header"
             fieldKey="brand_name"
@@ -46,7 +52,11 @@ export default function StackedLogoTagline({
           />
         </span>
         {(header?.tagline || isEditorMode) && (
-          <span className="text-[11px] text-[var(--dt-text-muted)] text-center italic tracking-wide">
+          <span
+            className={`text-[11px] text-[var(--dt-text-muted)] text-center italic tracking-wide transition-all duration-300 overflow-hidden ${
+              scrolled && !isEditorMode ? "max-h-0 opacity-0" : "max-h-10 opacity-100"
+            }`}
+          >
             <InlineText
               section="header"
               fieldKey="tagline"
@@ -62,7 +72,7 @@ export default function StackedLogoTagline({
           </span>
         )}
       </div>
-      <div className="flex items-center gap-2 sm:gap-4 w-full justify-center pt-1">
+      <div className={`flex items-center gap-2 sm:gap-4 w-full justify-center transition-all duration-300 ${scrolled ? "pt-0.5" : "pt-1"}`}>
         {!header?.nav_cta_hidden && (
           <HeaderAction
             header={header}
