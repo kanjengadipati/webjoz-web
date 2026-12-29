@@ -3,6 +3,7 @@
 // bawaan sistem di daftar yang menerima data baru dibuang.
 
 import { isSampleItem } from "./sample-content.ts";
+import { isExampleSkill } from "./example-skill.ts";
 
 export interface CvDetail {
   experiences?: { period: string; title: string; company: string; description: string }[];
@@ -38,7 +39,11 @@ function ownWorks(content: any): any[] {
 }
 function ownGroups(content: any): any[] {
   if (content?.skills?._is_example) return [];
-  return (content?.skills?.groups ?? []).filter((g: any) => !isSampleItem("skills", g));
+  // Skill contoh bukan milik pemilik: CV boleh menawarkannya lagi.
+  return (content?.skills?.groups ?? [])
+    .filter((g: any) => !isSampleItem("skills", g))
+    .map((g: any) => ({ ...g, items: (g.items ?? []).filter((i: any) => !isExampleSkill(i)) }))
+    .filter((g: any) => g.items.length > 0);
 }
 
 /** Isi CV yang belum ada di situs, siap dipilih pemilik. */

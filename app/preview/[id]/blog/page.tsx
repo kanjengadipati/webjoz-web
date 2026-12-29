@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { API_BASE_URL } from "@/lib/config";
+import { previewQuery } from "@/lib/preview-query";
 import { Loader2 } from "lucide-react";
 import { BlogIndexContent } from "@/components/public-blog-index";
 import { buildCssVars, loadGoogleFont } from "@/components/templates/helpers";
@@ -15,6 +16,8 @@ import FooterSection from "@/components/sections/footer";
 export default function PreviewBlogIndexPage() {
   const { id } = useParams();
   const siteId = Number(id);
+  // Diisi setelah halaman terpasang; dipakai tautan antar halaman preview.
+  const [query, setQuery] = useState("");
 
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [variant, setVariant] = useState<BlogIndexVariant>("grid");
@@ -24,14 +27,16 @@ export default function PreviewBlogIndexPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const buildDetailHref = (slug: string) => `/preview/${siteId}/blog/${slug}`;
-  const homeHref = `/preview/${siteId}`;
+  const buildDetailHref = (slug: string) => `/preview/${siteId}/blog/${slug}${query}`;
+  const homeHref = `/preview/${siteId}${query}`;
 
   useEffect(() => {
     if (!siteId) return;
     const fetchData = async () => {
       try {
-        const siteRes = await fetch(`${API_BASE_URL}/public/sites?site_id=${siteId}`);
+        const search = previewQuery(window.location.search);
+        setQuery(search);
+        const siteRes = await fetch(`${API_BASE_URL}/public/sites?site_id=${siteId}${search.replace("?", "&")}`);
         if (!siteRes.ok) throw new Error("Situs tidak ditemukan");
         const siteEnvelope = await siteRes.json();
         const siteData = siteEnvelope.data;
@@ -97,7 +102,7 @@ export default function PreviewBlogIndexPage() {
         sectionOrder={sectionOrder}
         hiddenSections={dt?.layout?.hidden_sections}
         language={language}
-        extraLinks={[{ label: "Blog", href: `/preview/${siteId}/blog` }]}
+        extraLinks={[{ label: "Blog", href: `/preview/${siteId}/blog${query}` }]}
       />
 
       {/* Blog content */}

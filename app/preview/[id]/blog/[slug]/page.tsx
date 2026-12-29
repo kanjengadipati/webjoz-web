@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { API_BASE_URL } from "@/lib/config";
+import { previewQuery } from "@/lib/preview-query";
 import { renderBlogHtml } from "@/lib/blog-content";
 import { Loader2, ChevronLeft, Calendar } from "lucide-react";
 import { buildCssVars, loadGoogleFont } from "@/components/templates/helpers";
@@ -23,6 +24,8 @@ interface BlogPost {
 export default function PreviewBlogDetailPage() {
   const { id, slug } = useParams();
   const siteId = Number(id);
+  // Diisi setelah halaman terpasang; dipakai tautan antar halaman preview.
+  const [query, setQuery] = useState("");
 
   const [post, setPost] = useState<BlogPost | null>(null);
   const [dt, setDt] = useState<DesignToken | null>(null);
@@ -31,15 +34,17 @@ export default function PreviewBlogDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const blogIndexHref = `/preview/${siteId}/blog`;
-  const homeHref = `/preview/${siteId}`;
+  const blogIndexHref = `/preview/${siteId}/blog${query}`;
+  const homeHref = `/preview/${siteId}${query}`;
 
   useEffect(() => {
     if (!siteId || !slug) return;
     const fetchPost = async () => {
       try {
+        const search = previewQuery(window.location.search);
+        setQuery(search);
         // Fetch design token and content from site
-        const siteRes = await fetch(`${API_BASE_URL}/public/sites?site_id=${siteId}`);
+        const siteRes = await fetch(`${API_BASE_URL}/public/sites?site_id=${siteId}${search.replace("?", "&")}`);
         if (!siteRes.ok) throw new Error("Situs tidak ditemukan");
         const siteEnvelope = await siteRes.json();
         const siteData = siteEnvelope.data;

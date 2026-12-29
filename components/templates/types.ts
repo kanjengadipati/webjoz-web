@@ -171,6 +171,8 @@ export interface SkillItem {
   label: string;
   level?: "beginner" | "intermediate" | "expert";
   icon?: string | null;
+  /** Skill contoh: selama sama dengan `label`, tidak ikut tayang. */
+  _example_label?: string;
 }
 
 export interface SkillGroup {

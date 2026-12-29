@@ -3,6 +3,7 @@
 import React from "react";
 import { Plus, Trash2, Layers, Wrench } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { isExampleSkill } from "@/lib/example-skill";
 import { SidebarField } from "@/components/sidebar-field";
 import { IconPicker, CollapsibleGroup, SIDEBAR_FIELD_CLASS } from "./shared";
 import type { BaseSectionFormProps } from "./types";
@@ -194,6 +195,19 @@ export function SkillsSectionForm({
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
+
+                      {isExampleSkill(item) && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-700 dark:text-amber-400">
+                          <span>{isEN ? "Sample, not published" : "Contoh, tidak tayang"}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleItemChange(gIdx, iIdx, { _example_label: undefined })}
+                            className="font-semibold underline cursor-pointer"
+                          >
+                            {isEN ? "I have this skill" : "Ini keahlian saya"}
+                          </button>
+                        </div>
+                      )}
 
                       <div className="grid grid-cols-2 gap-2 items-center">
                         <div>

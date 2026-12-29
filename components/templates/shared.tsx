@@ -585,7 +585,7 @@ const NavMenu: React.FC<NavMenuProps> = ({
 
       // Preview mode: /preview/[id] → /preview/[id]/blog
       if (parts[0] === "preview" && parts[1]) {
-        window.location.href = `/preview/${parts[1]}/blog`;
+        window.location.href = `/preview/${parts[1]}/blog${window.location.search}`;
         return;
       }
 
@@ -607,7 +607,7 @@ const NavMenu: React.FC<NavMenuProps> = ({
       } else if (parts[0] === "site" && parts[1]) {
         homeUrl = `/${parts[0]}/${parts[1]}`;
       } else if (parts[0] === "preview" && parts[1]) {
-        homeUrl = `/preview/${parts[1]}`;
+        homeUrl = `/preview/${parts[1]}${window.location.search}`;
       }
       window.location.href = `${homeUrl}#${item.key}`;
       return;
@@ -1174,7 +1174,7 @@ function navCtaHref(navCtaText?: string, customHref?: string): string {
     } else if (parts[0] === "site" && parts[1]) {
       homeUrl = `/${parts[0]}/${parts[1]}`;
     } else if (parts[0] === "preview" && parts[1]) {
-      homeUrl = `/preview/${parts[1]}`;
+      homeUrl = `/preview/${parts[1]}${window.location.search}`;
     }
     return `${homeUrl}${hash}`;
   }
