@@ -62,35 +62,43 @@ function ExperienceCard({
 }) {
   return (
     <div className="space-y-2 rounded-lg border border-border/50 bg-muted/30 p-3">
-      <input
-        aria-label={tr("Periode", "Period")}
-        value={m.year || ""}
-        onChange={(e) => onChange({ year: e.target.value })}
-        placeholder={tr("Periode, cth. 2021 – sekarang", "Period, e.g. 2021 – present")}
-        className={SIDEBAR_FIELD_CLASS}
-      />
-      <input
-        aria-label={tr("Jabatan", "Role")}
-        value={m.title || ""}
-        onChange={(e) => onChange({ title: e.target.value })}
-        placeholder={tr("Jabatan", "Role")}
-        className={SIDEBAR_FIELD_CLASS}
-      />
-      <input
-        aria-label={tr("Perusahaan", "Company")}
-        value={m.company || ""}
-        onChange={(e) => onChange({ company: e.target.value, _sample: undefined })}
-        placeholder={tr("Perusahaan", "Company")}
-        className={SIDEBAR_FIELD_CLASS}
-      />
-      <textarea
-        aria-label={tr("Deskripsi", "Description")}
-        rows={3}
-        value={m.description || ""}
-        onChange={(e) => onChange({ description: e.target.value })}
-        placeholder={tr("Apa yang Anda kerjakan", "What you did")}
-        className={`${SIDEBAR_FIELD_CLASS} resize-none`}
-      />
+      <label className="block space-y-1">
+        <span className="text-[11px] font-semibold text-muted-foreground">{tr("Periode", "Period")}</span>
+        <input
+          value={m.year || ""}
+          onChange={(e) => onChange({ year: e.target.value })}
+          placeholder={tr("cth. 2021 – sekarang", "e.g. 2021 – present")}
+          className={SIDEBAR_FIELD_CLASS}
+        />
+      </label>
+      <label className="block space-y-1">
+        <span className="text-[11px] font-semibold text-muted-foreground">{tr("Jabatan", "Role")}</span>
+        <input
+          value={m.title || ""}
+          onChange={(e) => onChange({ title: e.target.value })}
+          placeholder={tr("cth. Desainer Grafis", "e.g. Graphic Designer")}
+          className={SIDEBAR_FIELD_CLASS}
+        />
+      </label>
+      <label className="block space-y-1">
+        <span className="text-[11px] font-semibold text-muted-foreground">{tr("Perusahaan", "Company")}</span>
+        <input
+          value={m.company || ""}
+          onChange={(e) => onChange({ company: e.target.value, _sample: undefined })}
+          placeholder={tr("cth. PT Maju Bersama", "e.g. Acme Inc.")}
+          className={SIDEBAR_FIELD_CLASS}
+        />
+      </label>
+      <label className="block space-y-1">
+        <span className="text-[11px] font-semibold text-muted-foreground">{tr("Deskripsi", "Description")}</span>
+        <textarea
+          rows={3}
+          value={m.description || ""}
+          onChange={(e) => onChange({ description: e.target.value })}
+          placeholder={tr("Apa yang Anda kerjakan", "What you did")}
+          className={`${SIDEBAR_FIELD_CLASS} resize-none`}
+        />
+      </label>
       <div className="flex justify-end gap-3 text-[11px] font-semibold">
         <button
           type="button"
@@ -357,7 +365,7 @@ export default function PortfolioPage() {
         />
       </div>
 
-      <p className="rounded-xl border border-border/60 bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground sm:rounded-xl sm:border sm:border-border/60 sm:bg-muted/40 sm:px-4 sm:py-3">
         {tr(
           "Perubahan tersimpan sebagai draf. Tekan Publish atau Terapkan agar tampil di situs.",
           "Changes are saved as a draft. Publish or apply them to show on your site.",
@@ -365,7 +373,7 @@ export default function PortfolioPage() {
       </p>
 
       {/* ══ Tab nav — underline style, full-width separator ══════════════ */}
-      <div className="mb-6 border-b border-border/60">
+      <div className="mb-3 border-b border-border/60 sm:mb-6">
         <div className="flex overflow-x-auto no-scrollbar" role="tablist">
           {TABS.map(({ key, id: idLabel, en: enLabel, Icon }) => {
             const active = tab === key;
@@ -553,9 +561,9 @@ export default function PortfolioPage() {
             deleteLabel={tr("Hapus", "Delete")}
             items={content.about?.education || []}
             fields={[
-              ["school", tr("Sekolah / kampus", "School")],
-              ["degree", tr("Jurusan / gelar", "Degree / major")],
-              ["period", tr("Periode", "Period")],
+              ["school", tr("Sekolah / kampus", "School"), tr("cth. Universitas Gadjah Mada", "e.g. State University")],
+              ["degree", tr("Jurusan / gelar", "Degree / major"), tr("cth. S1 Desain Komunikasi Visual", "e.g. BA in Design")],
+              ["period", tr("Periode", "Period"), tr("cth. 2017 – 2021", "e.g. 2017 – 2021")],
             ]}
             onChange={(items) => updateField("about", "education", items)}
           />
@@ -565,10 +573,10 @@ export default function PortfolioPage() {
             deleteLabel={tr("Hapus", "Delete")}
             items={content.about?.certifications || []}
             fields={[
-              ["name",   tr("Nama sertifikat",              "Certificate name")],
-              ["issuer", tr("Penerbit",                     "Issuer")],
-              ["year",   tr("Tahun",                        "Year")],
-              ["url",    tr("Link verifikasi (opsional)",   "Verification link (optional)")],
+              ["name",   tr("Nama sertifikat", "Certificate name"), tr("cth. Google UX Design", "e.g. Google UX Design")],
+              ["issuer", tr("Penerbit", "Issuer"), tr("cth. Coursera", "e.g. Coursera")],
+              ["year",   tr("Tahun", "Year"), tr("cth. 2024", "e.g. 2024")],
+              ["url",    tr("Link verifikasi (opsional)", "Verification link (optional)"), "https://"],
             ]}
             onChange={(items) => updateField("about", "certifications", items)}
           />

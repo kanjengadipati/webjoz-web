@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
- * CV tab — layout dua kolom:
+ * CV tab — layout dua kolom (di HP hanya form, agar upload langsung terlihat):
  *   kiri  : ilustrasi + tagline
  *   kanan : form (CV / Resume header, Enable Fill from CV, drag-drop upload, button text)
  */
@@ -210,7 +210,7 @@ export function PortfolioCvTab({
     <div className="flex flex-col gap-0 overflow-hidden rounded-xl border border-border/60 bg-card md:flex-row">
 
       {/* ── Left column: illustration ───────────────────────────────────── */}
-      <div className="flex flex-col items-center justify-center gap-3 border-b border-border/40 bg-muted/20 px-8 py-8 text-center md:w-56 md:shrink-0 md:border-b-0 md:border-r md:py-10">
+      <div className="hidden flex-col items-center justify-center gap-3 border-r border-border/40 bg-muted/20 px-8 py-10 text-center md:flex md:w-56 md:shrink-0">
         <CvIllustration />
         <p className="text-sm font-semibold text-foreground">
           {tr("CV Anda, mudah", "Your CV, made easy")}
@@ -224,7 +224,7 @@ export function PortfolioCvTab({
       </div>
 
       {/* ── Right column: form ──────────────────────────────────────────── */}
-      <div className="flex-1 p-5 sm:p-6 space-y-5">
+      <div className="flex-1 space-y-4 p-4 sm:space-y-5 sm:p-6">
 
         {/* Section header */}
         <div className="flex items-start gap-3">
@@ -277,7 +277,7 @@ export function PortfolioCvTab({
             const file = e.dataTransfer.files?.[0];
             if (file && !uploading && !parsing) void handleFile(file);
           }}
-          className={`flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-7 text-center transition-colors ${
+          className={`flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-4 py-5 text-center sm:px-6 sm:py-7 transition-colors ${
             dragOver
               ? "border-primary/60 bg-primary/5"
               : uploadedOk
