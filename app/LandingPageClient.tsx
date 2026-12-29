@@ -350,8 +350,8 @@ export default function LandingPageClient() {
       />
       {/* ── Navbar ─────────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="https://www.webjoz.com" className="flex items-center gap-2">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <Link href="https://www.webjoz.com" className="flex shrink-0 items-center gap-2">
             <Image
               src="https://res.cloudinary.com/dckbihkyp/image/upload/f_webp,q_auto/v1795067895/giwangan/logo2.png"
               alt="Webjoz"
@@ -363,22 +363,22 @@ export default function LandingPageClient() {
           </Link>
 
           {/* ── Desktop Center Nav Links (Clean & Simple) ── */}
-          <nav className="hidden md:flex items-center gap-6">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 min-w-0">
             <a
               href="#how-it-works"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="whitespace-nowrap text-[13px] xl:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               {t("landing.navHowItWorks")}
             </a>
             <a
               href="#features"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="whitespace-nowrap text-[13px] xl:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               {t("landing.navFeatures")}
             </a>
             <a
               href="#pricing"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="whitespace-nowrap text-[13px] xl:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               {t("landing.navPricing")}
             </a>
@@ -386,14 +386,14 @@ export default function LandingPageClient() {
               <Link
                 key={p.id}
                 href={p.path[locale === "en" ? "en" : "id"]}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                className="whitespace-nowrap text-[13px] xl:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
                 {p.copy[locale === "en" ? "en" : "id"].linkLabel}
               </Link>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <ThemeToggle showAccent />
             <LanguageSwitcher />
 
