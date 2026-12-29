@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { History, Loader2 } from "lucide-react";
 import { Button, Dialog } from "webjoz-ui";
 import { request } from "@/lib/api/client";
@@ -21,6 +22,7 @@ export function PublishHistory({
   saveDraft,
   onRestored,
   compact,
+  iconOnlyOnMobile,
   disabled,
 }: {
   siteId: number | string;
@@ -30,6 +32,7 @@ export function PublishHistory({
   onRestored: () => Promise<void> | void;
   /** Tombol ikon saja. */
   compact?: boolean;
+  iconOnlyOnMobile?: boolean;
   disabled?: boolean;
 }) {
   const { locale } = useI18n();
@@ -106,10 +109,11 @@ export function PublishHistory({
         className={compact ? "h-7 w-7 p-0" : "gap-2"}
       >
         <History className="h-4 w-4" />
-        {!compact && tr("Riwayat", "History")}
+        {!compact && <span className={iconOnlyOnMobile ? "hidden sm:inline" : undefined}>{tr("Riwayat", "History")}</span>}
       </Button>
 
-      {open && (
+      {/* Portal: tombol ini bisa berada di dalam bar sticky, yang akan mengurung dialog. */}
+      {open && createPortal(
         <Dialog open onOpenChange={(next) => !next && !restoring && setOpen(false)} title={title}>
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
@@ -151,7 +155,8 @@ export function PublishHistory({
               ))}
             </ul>
           </div>
-        </Dialog>
+        </Dialog>,
+        document.body,
       )}
     </>
   );

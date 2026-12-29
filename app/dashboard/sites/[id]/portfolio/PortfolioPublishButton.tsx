@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Loader2, Rocket } from "lucide-react";
 import { Button, Dialog } from "webjoz-ui";
 import { request } from "@/lib/api/client";
@@ -86,53 +87,59 @@ export function PortfolioPublishButton({
 
   return (
     <>
-      {site.status === "published" && unpublished && <UnpublishedBadge />}
+      {site.status === "published" && unpublished && <UnpublishedBadge className="order-first mr-auto basis-[calc(100%-2.5rem)] sm:order-none sm:mr-0 sm:basis-auto" />}
       <Button onClick={open} disabled={disabled || publishing} className="gap-2 shadow-sm">
         {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
         {site.status === "published" ? t("dashboard.sitesEditor.apply") : t("dashboard.sitesEditor.publishShort")}
       </Button>
 
-      {modalOpen && (
-        <PublishModal
-          site={site}
-          siteId={String(site.id)}
-          sampleSections={sampleKeys(content)}
-          onConfirm={runPublish}
-          onCancel={() => {
-            setModalOpen(false);
-            resetModeration();
-          }}
-          loading={publishing}
-          violations={violations ?? undefined}
-          onAppealSubmit={(message) => void appeal(site.id, message)}
-          appealLoading={appealSubmitting}
-          appealDone={appealed}
-        />
-      )}
+      {/* Portal: tombol ini bisa berada di dalam bar sticky, yang akan mengurung dialog. */}
+      {(modalOpen || confirmOpen) && createPortal(
+        <>
+          {modalOpen && (
+            <PublishModal
+              site={site}
+              siteId={String(site.id)}
+              sampleSections={sampleKeys(content)}
+              onConfirm={runPublish}
+              onCancel={() => {
+                setModalOpen(false);
+                resetModeration();
+              }}
+              loading={publishing}
+              violations={violations ?? undefined}
+              onAppealSubmit={(message) => void appeal(site.id, message)}
+              appealLoading={appealSubmitting}
+              appealDone={appealed}
+            />
+          )}
 
-      {confirmOpen && (
-        <Dialog open onOpenChange={(next) => !next && setConfirmOpen(false)} title={t("dashboard.sitesEditor.confirmPublishTitle")}>
-          <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              {t("dashboard.sitesEditor.confirmPublishBody", undefined, { subdomain: site.subdomain })}
-            </p>
-            <div className="flex gap-2">
-              <Button variant="outline" className="flex-1" onClick={() => setConfirmOpen(false)}>
-                {t("dashboard.sitesEditor.cancel")}
-              </Button>
-              <Button
-                className="flex-1"
-                disabled={publishing}
-                onClick={() => {
-                  setConfirmOpen(false);
-                  void runPublish(site.subdomain);
-                }}
-              >
-                {t("dashboard.sitesEditor.confirmApply")}
-              </Button>
-            </div>
-          </div>
-        </Dialog>
+          {confirmOpen && (
+            <Dialog open onOpenChange={(next) => !next && setConfirmOpen(false)} title={t("dashboard.sitesEditor.confirmPublishTitle")}>
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  {t("dashboard.sitesEditor.confirmPublishBody", undefined, { subdomain: site.subdomain })}
+                </p>
+                <div className="flex gap-2">
+                  <Button variant="outline" className="flex-1" onClick={() => setConfirmOpen(false)}>
+                    {t("dashboard.sitesEditor.cancel")}
+                  </Button>
+                  <Button
+                    className="flex-1"
+                    disabled={publishing}
+                    onClick={() => {
+                      setConfirmOpen(false);
+                      void runPublish(site.subdomain);
+                    }}
+                  >
+                    {t("dashboard.sitesEditor.confirmApply")}
+                  </Button>
+                </div>
+              </div>
+            </Dialog>
+          )}
+        </>,
+        document.body,
       )}
     </>
   );

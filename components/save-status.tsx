@@ -1,10 +1,12 @@
 "use client";
 
 import { Check, Loader2, Save } from "lucide-react";
+import { Button } from "webjoz-ui";
 import { useI18n } from "@/lib/i18n/context";
 import type { SaveStatus } from "@/lib/content-save-queue";
 
-export function SaveStatusControls({ status, onSave, onReload }: { status: SaveStatus; onSave: () => void; onReload: () => void }) {
+/** `subtle`: tombol Simpan bergaya sekunder (ikon saja di HP), untuk bar yang punya aksi utama lain. */
+export function SaveStatusControls({ status, onSave, onReload, subtle }: { status: SaveStatus; onSave: () => void; onReload: () => void; subtle?: boolean }) {
   const { locale } = useI18n();
   const tr = (idText: string, enText: string) => (locale === "en" ? enText : idText);
 
@@ -27,23 +29,32 @@ export function SaveStatusControls({ status, onSave, onReload }: { status: SaveS
     error: tr("Gagal menyimpan", "Save failed"),
   }[status];
 
+  const saveLabel = status === "error" ? tr("Coba lagi", "Retry") : tr("Simpan", "Save");
+
   return (
     <div className="flex items-center gap-2">
       {label && (
-        <span role="status" className={`flex items-center gap-1.5 text-xs font-semibold ${status === "error" ? "text-red-500" : status === "saved" ? "text-emerald-500" : "text-amber-500"}`}>
+        <span role="status" className={`${subtle && status !== "error" ? "hidden sm:flex" : "flex"} items-center gap-1.5 text-xs font-semibold ${status === "error" ? "text-red-500" : status === "saved" ? "text-emerald-500" : "text-amber-500"}`}>
           {status === "saving" && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
           {status === "saved" && <Check className="w-3.5 h-3.5" />}
           {label}
         </span>
       )}
-      <button
-        type="button"
-        onClick={onSave}
-        disabled={status === "saving"}
-        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 disabled:opacity-60 cursor-pointer"
-      >
-        <Save className="w-4 h-4" /> {status === "error" ? tr("Coba lagi", "Retry") : tr("Simpan", "Save")}
-      </button>
+      {subtle ? (
+        <Button type="button" variant="outline" onClick={onSave} disabled={status === "saving"} aria-label={saveLabel} className="gap-2">
+          <Save className="h-4 w-4" />
+          <span className="hidden sm:inline">{saveLabel}</span>
+        </Button>
+      ) : (
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={status === "saving"}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 disabled:opacity-60 cursor-pointer"
+        >
+          <Save className="w-4 h-4" /> {saveLabel}
+        </button>
+      )}
     </div>
   );
 }

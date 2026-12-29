@@ -335,36 +335,6 @@ export default function PortfolioPage() {
   return (
     <SitePageShell siteId={siteId} width="medium">
 
-      {/* ══ Save status & actions (the page title lives in the dashboard top bar) ═══ */}
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <SaveStatusControls
-          status={saveState === "dirty" ? "pending" : saveState}
-          onSave={save}
-          onReload={() => void load()}
-        />
-        <Button variant="outline" onClick={() => void openPreview()} disabled={saveState === "conflict"} className="gap-2">
-          <Eye className="h-4 w-4" />
-          Preview
-        </Button>
-        <PublishHistory
-          siteId={siteId ?? 0}
-          saveDraft={saveNow}
-          onRestored={load}
-          disabled={saveState === "conflict"}
-        />
-        <PortfolioPublishButton
-          siteId={siteId ?? 0}
-          content={content}
-          saveNow={saveNow}
-          // Muat versi terbaru hanya bila tidak ada ketikan yang akan hilang.
-          onConflict={() => { if (!dirtyRef.current) void load(); }}
-          disabled={saveState === "conflict"}
-          // Isian yang belum tersimpan juga belum terbit.
-          unpublished={unpublished !== null && (unpublished || (saveState !== "idle" && saveState !== "saved"))}
-          onPublished={() => setUnpublished(false)}
-        />
-      </div>
-
       <p className="text-xs text-muted-foreground sm:rounded-xl sm:border sm:border-border/60 sm:bg-muted/40 sm:px-4 sm:py-3">
         {tr(
           "Perubahan tersimpan sebagai draf. Tekan Publish atau Terapkan agar tampil di situs.",
@@ -465,7 +435,7 @@ export default function PortfolioPage() {
               </p>
             </div>
           </div>
-          <WorksSectionForm {...formProps} />
+          <WorksSectionForm {...formProps} compact />
         </div>
       )}
 
@@ -582,6 +552,39 @@ export default function PortfolioPage() {
           />
         </div>
       )}
+
+      {/* ══ Save status & actions: menempel di bawah agar selalu terjangkau ══ */}
+      {/* Jarak kanan di layar lebar memberi tempat untuk tombol Bantuan. */}
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-border/60 bg-card/95 p-3 shadow-lg backdrop-blur md:pr-32">
+        <SaveStatusControls
+          status={saveState === "dirty" ? "pending" : saveState}
+          onSave={save}
+          onReload={() => void load()}
+          subtle
+        />
+        <Button variant="outline" onClick={() => void openPreview()} disabled={saveState === "conflict"} aria-label="Preview" className="gap-2">
+          <Eye className="h-4 w-4" />
+          <span className="hidden sm:inline">Preview</span>
+        </Button>
+        <PublishHistory
+          siteId={siteId ?? 0}
+          saveDraft={saveNow}
+          onRestored={load}
+          iconOnlyOnMobile
+          disabled={saveState === "conflict"}
+        />
+        <PortfolioPublishButton
+          siteId={siteId ?? 0}
+          content={content}
+          saveNow={saveNow}
+          // Muat versi terbaru hanya bila tidak ada ketikan yang akan hilang.
+          onConflict={() => { if (!dirtyRef.current) void load(); }}
+          disabled={saveState === "conflict"}
+          // Isian yang belum tersimpan juga belum terbit.
+          unpublished={unpublished !== null && (unpublished || (saveState !== "idle" && saveState !== "saved"))}
+          onPublished={() => setUnpublished(false)}
+        />
+      </div>
     </SitePageShell>
   );
 }
