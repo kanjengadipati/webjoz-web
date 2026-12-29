@@ -64,7 +64,6 @@ export default function HeaderAction({
             as="span"
             className="truncate"
             pencilAs="span"
-            alwaysShowPencil
           />
         </span>
       </EditableActionLink>
@@ -98,7 +97,6 @@ export default function HeaderAction({
               as="span"
               className="truncate"
               pencilAs="span"
-              alwaysShowPencil
             />
           ) : null}
         </span>
@@ -127,7 +125,6 @@ export default function HeaderAction({
         as="span"
         className="truncate"
         pencilAs="span"
-        alwaysShowPencil
       />
     </EditableActionLink>
   );

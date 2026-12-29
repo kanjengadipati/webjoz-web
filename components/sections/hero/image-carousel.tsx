@@ -139,6 +139,8 @@ export default function HeroImageCarousel({
       onMouseLeave={() => setIsPaused(false)}
       style={{
         position: "relative",
+        // Editor: tombol foto (z-100) tetap di bawah header sticky saat digulir.
+        isolation: isEditorMode ? "isolate" : undefined,
         // Sisakan ruang untuk header agar kontrol slide tetap terlihat di layar pertama.
         minHeight: "min(92vh, calc(100svh - 6.5rem))",
         display: "flex",
@@ -153,7 +155,8 @@ export default function HeroImageCarousel({
         style={{
           position: "absolute",
           inset: 0,
-          zIndex: 0,
+          // Editor: tanpa z-index agar tombol foto tidak terkurung di bawah gradasi.
+          zIndex: isEditorMode ? undefined : 0,
           overflow: "hidden",
         }}
       >

@@ -844,10 +844,9 @@ export function InlineImage({
     ...(imgFilter !== undefined ? { filter: imgFilter } : {}),
   };
 
-  // Di preview wizard, kanan bawah tertutup tombol mengambang: pakai kanan atas.
-  const overlayPos = inPreview && isBackground
-    ? "top-right"
-    : explicitOverlayPosition ?? (isBackground ? (section === "hero" ? "bottom-right" : "top-right") : "center");
+  // Satu aturan untuk editor dan preview wizard: kanan bawah dipakai kontrol
+  // slide / tombol mengambang, jadi tombol foto latar ada di kanan atas.
+  const overlayPos = explicitOverlayPosition ?? (isBackground ? "top-right" : "center");
   const positionClasses = {
     center: "items-center justify-center p-4",
     "top-right": "items-start justify-end p-4 sm:p-6",
@@ -1176,7 +1175,7 @@ export function InlineImage({
       {/* Hover overlay or URL input – position/backdrop driven by isBackground/overlayPosition */}
       {(src || showUrlInput) && (
         <div
-          className={`absolute inset-0 ${isBackground ? "z-[100]" : "z-30"} flex ${positionClasses} ${backdropClass} transition-all duration-200 pointer-events-none ${
+          className={`absolute inset-0 ${isBackground ? "z-[100]" : "z-30"} flex ${positionClasses} ${isBackground && section === "hero" ? "wj-hero-photo-tools" : ""} ${backdropClass} transition-all duration-200 pointer-events-none ${
             isBackground
               ? "opacity-100 pointer-events-none"
               : showUrlInput || isTouched

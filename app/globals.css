@@ -709,3 +709,8 @@ a {
   /* Header overlay menimpa hero: sisakan ruang setinggi header. */
   body:has(.wj-header-overlay) .wj-hero .wj-hero-pad { padding-top: 6rem !important; }
 }
+
+/* Tombol foto latar hero (editor & preview): di bawah tombol Regen section. */
+.wj-hero-photo-tools { padding-top: 3rem !important; }
+/* Header overlay menimpa hero: turunkan lagi. */
+body:has(.wj-header-overlay) .wj-hero-photo-tools { padding-top: 8rem !important; }
