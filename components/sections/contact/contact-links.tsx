@@ -97,11 +97,6 @@ export default function ContactLinks({ links = [], sample, suggestions = [], onU
             </span>
           );
         })}
-        {sample && (
-          <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--dt-text-muted)" }}>
-            {isEN ? "Example" : "Contoh"}
-          </span>
-        )}
         {missing.map((key) => (
           <button
             key={key}

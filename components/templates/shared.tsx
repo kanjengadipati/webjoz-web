@@ -2091,7 +2091,7 @@ function MenuCatalogCard({
           onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }}
           className="ml-1 text-[11px] font-semibold underline text-slate-500 hover:text-slate-850 sdark:text-slate-400 sdark:hover:text-slate-200 transition-colors inline-block focus:outline-none cursor-pointer"
         >
-          {isExpanded ? "Sembunyikan" : "Selengkapnya"}
+          {isExpanded ? (isEN ? "Show less" : "Sembunyikan") : (isEN ? "Read more" : "Selengkapnya")}
         </button>
       )}
     </p>
@@ -2744,7 +2744,7 @@ function MenuCatalogCard({
                   className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0"
                   style={{ background: "color-mix(in srgb, var(--dt-primary) 6%, transparent)", color: "var(--dt-primary)", opacity: 0.8 }}
                 >
-                  +{extraFeaturesCount} lainnya
+                  +{extraFeaturesCount} {isEN ? "more" : "lainnya"}
                 </li>
               )}
               {isEditorMode && onUpdateField && editSection === "catalog" && pathBase && (!hasMaxFeatures || maxFeatures > 0) && (
