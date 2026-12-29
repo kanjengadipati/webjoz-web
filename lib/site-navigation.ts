@@ -34,3 +34,13 @@ export function siteNavItems(features: SiteFeatures | null, current: string): Si
   const isPortfolio = features?.portfolio || current === "/portfolio";
   return items.filter((item) => (item.group !== "store" || sells) && (item.href !== "/portfolio" || isPortfolio));
 }
+
+/** Which pages get their own button in the editor; the rest go under "More". */
+export function editorPrimaryHrefs(features: SiteFeatures | null): string[] {
+  const sells = !!features && features.commerce !== "none";
+  // A personal site lists services in its catalog without being a shop.
+  const personalFirst = features?.purpose === "personal" && !features.takesOrders;
+  if (sells && !personalFirst) return ["/katalog", "/orders"];
+  if (features?.portfolio) return ["/portfolio", "/leads"];
+  return ["/blog"];
+}

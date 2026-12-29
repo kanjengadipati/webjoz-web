@@ -139,7 +139,8 @@ export default function HeroImageCarousel({
       onMouseLeave={() => setIsPaused(false)}
       style={{
         position: "relative",
-        minHeight: "92vh",
+        // Sisakan ruang untuk header agar kontrol slide tetap terlihat di layar pertama.
+        minHeight: "min(92vh, calc(100svh - 6.5rem))",
         display: "flex",
         alignItems: "center",
         overflow: "hidden",
@@ -509,7 +510,10 @@ export default function HeroImageCarousel({
           {slideList[safeIndex].caption}
         </p>
       ) : null}
-      <PhotoCredit credit={slideList[safeIndex]?.credit} src={slideList[safeIndex]?.src} />
+      {/* Latar hero selalu gelap, jadi warna teks kredit dipaksa putih. */}
+      <div className="absolute bottom-3 left-4 z-20" style={{ "--dt-text": "#FFFFFF" } as React.CSSProperties}>
+        <PhotoCredit credit={slideList[safeIndex]?.credit} src={slideList[safeIndex]?.src} />
+      </div>
 
     </section>
   );

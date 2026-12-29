@@ -5,7 +5,7 @@ import Link from "next/link";
 import { MoreHorizontal } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { useSiteCommerce } from "@/lib/use-site-commerce";
-import { siteNavItems } from "@/lib/site-navigation";
+import { editorPrimaryHrefs, siteNavItems } from "@/lib/site-navigation";
 import { getSiteDashboardUrl } from "@/lib/sqids";
 import { cn } from "@/lib/utils";
 
@@ -42,12 +42,7 @@ export function SiteEditorNav({ siteId, placement }: { siteId: number; placement
   }, [open]);
 
   const items = siteNavItems(commerce, "").filter((i) => i.href !== "" && i.href !== "/seo");
-  const sells = items.some((i) => i.href === "/katalog");
-  const primaryHrefs: string[] = sells
-    ? ["/katalog", "/orders"]
-    : items.some((i) => i.href === "/portfolio")
-      ? ["/portfolio", "/leads"]
-      : ["/blog"];
+  const primaryHrefs = editorPrimaryHrefs(commerce);
   const primary = items.filter((i) => primaryHrefs.includes(i.href));
   const more = items.filter((i) => !primaryHrefs.includes(i.href));
 

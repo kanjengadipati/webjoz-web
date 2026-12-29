@@ -29,7 +29,10 @@ export function SiteSubNav({ siteId, compact, hasCatalog, hasMenu, className = "
   const isMenu = overridden ? !!hasMenu : detected?.commerce === "menu";
   const sells = overridden ? !!(hasCatalog || hasMenu) : detected?.commerce === "catalog" || detected?.commerce === "menu";
   const commerce = sells ? (isMenu ? "menu" : "catalog") : "none";
-  const allTabs = siteNavItems({ commerce, portfolio: !!detected?.portfolio }, current);
+  const allTabs = siteNavItems(
+    { commerce, portfolio: !!detected?.portfolio, purpose: detected?.purpose ?? "", takesOrders: !!detected?.takesOrders },
+    current,
+  );
 
   return (
     <nav className={`flex gap-1.5 overflow-x-auto no-scrollbar ${compact ? "" : "border-b border-border pb-3 mb-6 lg:hidden"} ${className}`}>

@@ -14,6 +14,10 @@ export type SiteCommerce = "catalog" | "menu" | "none";
 export interface SiteFeatures {
   commerce: SiteCommerce;
   portfolio: boolean;
+  /** Website type chosen for this site; "" when unknown. */
+  purpose: string;
+  /** A real store (online store or has orders), not just a list of services. */
+  takesOrders: boolean;
 }
 
 // Stale-while-revalidate: navigating between dashboard tabs shows the last known
@@ -34,11 +38,13 @@ export function commerceFromContent(content: any): SiteCommerce {
   return "none";
 }
 
-/** `hasPortfolio` comes from the API; an older API falls back to the design token. */
-export function featuresFromSite(content: any, designToken?: any, hasPortfolio?: boolean): SiteFeatures {
+/** `data` is the site content response; an older API lacks the last three fields. */
+export function featuresFromSite(data: any): SiteFeatures {
   return {
-    commerce: commerceFromContent(content),
-    portfolio: hasPortfolio ?? isPortfolioCvSite(designToken),
+    commerce: commerceFromContent(data?.content),
+    portfolio: data?.has_portfolio ?? isPortfolioCvSite(data?.design_token),
+    purpose: data?.purpose ?? "",
+    takesOrders: data?.takes_orders ?? false,
   };
 }
 
@@ -66,7 +72,7 @@ export function useSiteCommerce(siteId: number | string, enabled = true): SiteFe
     setValue(cache.get(key) ?? null);
     request<any>(`/sites/${siteId}/content`, { headers: { "X-Tenant-ID": String(activeTenantId) } }, token)
       .then((res) => {
-        const v = featuresFromSite(res.data?.content, res.data?.design_token, res.data?.has_portfolio);
+        const v = featuresFromSite(res.data);
         cache.set(key, v);
         if (!cancelled) setValue(v);
       })
