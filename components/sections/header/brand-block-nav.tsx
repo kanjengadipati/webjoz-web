@@ -4,6 +4,7 @@ import { NavMenu, LogoImage, InlineText } from "../../templates/shared";
 import { Globe } from "lucide-react";
 import type { HeaderVariantProps } from "./types";
 import HeaderAction from "./header-action";
+import { useScrolled } from "./use-scrolled";
 
 /**
  * Brand Block + Navigation Rail Header
@@ -19,17 +20,23 @@ export default function BrandBlockNav({
   onUpdateField, isEditorMode, editorChrome, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
 }: HeaderVariantProps) {
   const isDark = design_token?.theme_mode === "dark";
+  const { ref, scrolled } = useScrolled<HTMLElement>();
 
   return (
     <header
-      className="sticky top-0 z-50 w-full flex items-stretch"
+      ref={ref}
+      className="sticky top-0 z-50 w-full flex items-stretch transition-all duration-300"
       style={{
-        height: "72px",
+        height: scrolled ? "58px" : "72px",
         background: isDark ? "var(--dt-bg)" : "var(--dt-bg)",
         borderBottom: "1px solid var(--dt-border)",
         boxShadow: isDark
-          ? "0 4px 20px rgba(0,0,0,0.3)"
-          : "0 2px 12px rgba(0,0,0,0.06)",
+          ? scrolled
+            ? "0 6px 24px rgba(0,0,0,0.45)"
+            : "0 4px 20px rgba(0,0,0,0.3)"
+          : scrolled
+            ? "0 6px 24px rgba(0,0,0,0.1)"
+            : "0 2px 12px rgba(0,0,0,0.06)",
       }}
     >
       {/* Brand Block — warna solid primary */}

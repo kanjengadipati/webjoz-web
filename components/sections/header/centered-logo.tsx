@@ -4,17 +4,23 @@ import { NavMenu, LogoImage, InlineText } from "../../templates/shared";
 import { Globe } from "lucide-react";
 import type { HeaderVariantProps } from "./types";
 import HeaderAction from "./header-action";
+import { useScrolled } from "./use-scrolled";
 
 export default function CenteredLogo({
   header, sectionOrder, hiddenSections,
   navLinkClass = "", drawerStyle, extraLinks, language, design_token,
   onUpdateField, isEditorMode, editorChrome, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
 }: HeaderVariantProps) {
+  const { ref, scrolled } = useScrolled<HTMLElement>();
+
   return (
     <header
-      className="sticky top-0 z-50 backdrop-blur-md px-4 sm:px-6 py-3 flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-3 sm:gap-2 relative"
+      ref={ref}
+      className={`sticky top-0 z-50 backdrop-blur-md px-4 sm:px-6 flex flex-row sm:flex-col items-center justify-between sm:justify-center relative transition-all duration-300 ${
+        scrolled ? "py-2 gap-2 sm:gap-1 shadow-[0_6px_24px_rgba(0,0,0,0.08)]" : "py-3 gap-3 sm:gap-2"
+      }`}
       style={{
-        background: "color-mix(in srgb, var(--dt-bg) 85%, transparent)",
+        background: scrolled ? "var(--dt-bg)" : "color-mix(in srgb, var(--dt-bg) 85%, transparent)",
         borderBottom: "1px solid var(--dt-border)",
       }}
     >
@@ -24,8 +30,8 @@ export default function CenteredLogo({
             url={header?.logo_url}
             icon={header?.icon}
             defaultIcon={Globe}
-            iconClass={`w-6 h-6 shrink-0 ${design_token?.theme_mode === "dark" ? "text-white" : "text-[var(--dt-primary)]"}`}
-            imgClass="h-9 w-auto shrink-0 object-contain"
+            iconClass={`shrink-0 transition-all duration-300 ${scrolled ? "w-5 h-5" : "w-6 h-6"} ${design_token?.theme_mode === "dark" ? "text-white" : "text-[var(--dt-primary)]"}`}
+            imgClass={`w-auto shrink-0 object-contain transition-all duration-300 ${scrolled ? "h-7" : "h-9"}`}
             section="header"
             onUpdateField={onUpdateField}
             isEditorMode={isEditorMode}
@@ -34,7 +40,7 @@ export default function CenteredLogo({
             lightOnHero={design_token?.theme_mode === "dark"}
           />
           <div className="flex flex-col items-start min-w-0">
-            <span className="text-lg font-bold text-[var(--dt-text)] tracking-wide leading-tight truncate max-w-full">
+            <span className={`font-bold text-[var(--dt-text)] tracking-wide leading-tight truncate max-w-full transition-all duration-300 ${scrolled ? "text-base" : "text-lg"}`}>
               <InlineText
                 section="header"
                 fieldKey="brand_name"
