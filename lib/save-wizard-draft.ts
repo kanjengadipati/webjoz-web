@@ -17,6 +17,8 @@ export interface WizardDraft {
   /** Peta blob-URL → URL asli yang disimpan di IndexedDB sebelum redirect login. */
   previewMediaOriginals?: Record<string, string>;
   logo_url?: string | null;
+  purpose?: string;
+  businessArchetype?: string;
 }
 
 function slugPart(name: string) {
@@ -48,6 +50,8 @@ export async function saveDraftAsSite(args: {
         template_id: draft.templateId || "TEMPLATE_DYNAMIC",
         subdomain: `${slugPart(draft.businessName)}-${Math.floor(Math.random() * 9000 + 1000)}`,
         language: draft.language || "id",
+        purpose: draft.purpose,
+        business_archetype: draft.businessArchetype,
       }),
     },
     token

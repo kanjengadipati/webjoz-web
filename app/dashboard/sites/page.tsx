@@ -2,7 +2,6 @@
 import { usePublishSite } from "@/hooks/use-publish-site";
 import CongratsModal from "./[id]/modals/CongratsModal";
 import PublishModal from "./[id]/modals/PublishModal";
-import { useSiteCommerce } from "@/lib/use-site-commerce";
 import { User } from "lucide-react";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -282,6 +281,7 @@ interface Site {
   subdomain: string;
   has_catalog: boolean;
   has_menu: boolean;
+  has_portfolio?: boolean;
   admin_locked?: boolean;
   admin_lock_reason?: string;
 }
@@ -295,22 +295,6 @@ interface Domain {
   type: string;
   status: "pending" | "verified" | "failed";
   verified_at?: string;
-}
-
-/** Chip portfolio — fetch commerce type per-card, pakai shared cache dari useSiteCommerce. */
-function PortfolioChip({ siteId, label }: { siteId: number; label: string }) {
-  const commerce = useSiteCommerce(siteId);
-  if (commerce !== "portfolio") return null;
-  return (
-    <Link
-      href={`/dashboard/sites/${encodeSiteId(siteId)}/portfolio`}
-      onClick={(e) => e.stopPropagation()}
-      className="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg border border-border/60 bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/70 hover:border-border transition-all text-[11px] font-medium"
-    >
-      <User className="w-3 h-3 text-muted-foreground/80" />
-      {label}
-    </Link>
-  );
 }
 
 export default function SitesPage() {
@@ -1027,7 +1011,16 @@ export default function SitesPage() {
                         {t("dashboard.sites.linkStore", "Toko")}
                       </Link>
                     )}
-                    <PortfolioChip siteId={site.id} label={t("dashboard.sites.linkPortfolio", "Portfolio")} />
+                    {site.has_portfolio && (
+                      <Link
+                        href={`/dashboard/sites/${encodeSiteId(site.id)}/portfolio`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg border border-border/60 bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/70 hover:border-border transition-all text-[11px] font-medium"
+                      >
+                        <User className="w-3 h-3 text-muted-foreground/80" />
+                        {t("dashboard.sites.linkPortfolio", "Portfolio")}
+                      </Link>
+                    )}
                     <Link
                       href={(() => {
                         const customDom = domains.find(d => d.site_id === site.id);

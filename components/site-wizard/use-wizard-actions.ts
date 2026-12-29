@@ -237,6 +237,8 @@ export function useWizardActions({
         description: nextDescription || "",
         whatsapp: nextWhatsapp || "", email: nextEmail || "", service_area: nextServiceArea || "", mood: nextMood || "",
         language: nextLanguage,
+        purpose: chat.sitePurposeRef.current || undefined,
+        businessArchetype: chat.archetypeRef.current || undefined,
         ...(nextLogoUrl ? { logo_url: nextLogoUrl } : {}),
         ...(nextBrandPalette ? { brandPalette: nextBrandPalette, brandLogoThemeMode: overrides.brandLogoThemeMode ?? chat.brandLogoThemeMode } : {}),
       }));

@@ -512,6 +512,8 @@ export function SiteWizard({
             description: chat.descriptionRef.current,
             whatsapp: chat.whatsappRef.current || "",
             service_area: chat.serviceAreaRef.current || "",
+            purpose: chat.sitePurposeRef.current || undefined,
+            businessArchetype: chat.archetypeRef.current || undefined,
             templateId: mergedPreview.template_id,
             previewContent: mergedPreview.content,
             previewDesignToken: mergedPreview.design_token,

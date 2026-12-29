@@ -245,6 +245,8 @@ export interface PendingUpgradeSiteDraft {
   previewMediaOriginals?: Record<string, string>;
   language?: string;
   logoUrl?: string | null;
+  purpose?: string;
+  businessArchetype?: string;
   /** Tenant yang kena batas paket; upgrade dan simpan harus ke tenant yang sama. */
   tenantId?: number | string;
   savedAt: number;

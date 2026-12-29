@@ -9,11 +9,13 @@ import { useActiveTenant } from "@/lib/tenant-store";
 import { request } from "@/lib/api/client";
 import { useSiteCommerce } from "@/lib/use-site-commerce";
 import { siteNavItems, type SiteNavGroup } from "@/lib/site-navigation";
+import { SitePurposeSelect } from "@/components/site-purpose-select";
 import { getSiteDashboardUrl } from "@/lib/sqids";
 import { tenantHost, tenantSiteUrl } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 interface SiteSummary {
+  purpose?: string;
   id: number;
   name: string;
   subdomain: string;
@@ -77,6 +79,7 @@ export function SiteSidebarNav({ siteId, current, onNavigate }: { siteId: number
             )}
           </div>
         )}
+        {site && <SitePurposeSelect key={site.id} siteId={site.id} initial={site.purpose ?? ""} />}
       </div>
 
       {GROUPS.map((group) => {

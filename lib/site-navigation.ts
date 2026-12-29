@@ -1,5 +1,5 @@
 import { Briefcase, Code, FileText, Globe, Inbox, LayoutDashboard, SearchIcon, ShoppingBag, Star, Store, Utensils, Receipt, User, type LucideIcon } from "lucide-react";
-import type { SiteCommerce } from "@/lib/use-site-commerce";
+import type { SiteFeatures } from "@/lib/use-site-commerce";
 
 export type SiteNavGroup = "website" | "store" | "content";
 
@@ -14,7 +14,8 @@ const COMMERCE_PAGES = ["/katalog", "/orders", "/store"];
 
 /** Pages of one site. Store pages only show for sites that sell something, or
  *  when the seller is already standing on one. */
-export function siteNavItems(commerce: SiteCommerce | null, current: string): SiteNavItem[] {
+export function siteNavItems(features: SiteFeatures | null, current: string): SiteNavItem[] {
+  const commerce = features?.commerce;
   const sells = commerce === "catalog" || commerce === "menu" || COMMERCE_PAGES.includes(current);
   const isMenu = commerce === "menu";
   const items: SiteNavItem[] = [
@@ -30,6 +31,6 @@ export function siteNavItems(commerce: SiteCommerce | null, current: string): Si
     { href: "/domain", labelKey: "dashboard.sites.linkDomain", icon: Globe, group: "website" },
     { href: "/integrations", labelKey: "dashboard.sites.linkIntegrations", icon: Code, group: "website" },
   ];
-  const isPortfolio = commerce === "portfolio" || current === "/portfolio";
+  const isPortfolio = features?.portfolio || current === "/portfolio";
   return items.filter((item) => (item.group !== "store" || sells) && (item.href !== "/portfolio" || isPortfolio));
 }

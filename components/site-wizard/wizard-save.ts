@@ -76,6 +76,8 @@ export async function goToEditorOrSave(args: {
         logo_url: chat.brandLogoUrl || undefined,
         brandPalette: chat.brandLogoPalette || undefined,
         brandLogoThemeMode: chat.brandLogoThemeMode || undefined,
+        purpose: chat.sitePurposeRef.current || undefined,
+        businessArchetype: chat.archetypeRef.current || undefined,
         savedAt: Date.now(),
       }));
       localStorage.setItem("webjoz_login_redirect", "/create?action=save");
@@ -112,6 +114,7 @@ export async function goToEditorOrSave(args: {
           business_archetype: chat.archetypeRef.current || chat.archetype || undefined,
           business_industry_id: chat.industryIdRef.current || chat.industryId || undefined,
           business_industry_custom: chat.industryCustom || undefined,
+          purpose: chat.sitePurposeRef.current || undefined,
         }),
       },
       token
@@ -196,6 +199,8 @@ export async function goToEditorOrSave(args: {
         templateId: preview.previewData?.template_id || "TEMPLATE_DYNAMIC",
         previewContent: preview.previewData?.content,
         previewDesignToken: renderedToken ?? undefined,
+        purpose: chat.sitePurposeRef.current || undefined,
+        businessArchetype: chat.archetypeRef.current || undefined,
         savedAt: Date.now(),
       });
       isSavingRef.current = false;

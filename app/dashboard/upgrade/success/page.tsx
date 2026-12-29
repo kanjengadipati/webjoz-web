@@ -78,6 +78,8 @@ export default function PaymentSuccessPage() {
           previewContent: pendingDraft.previewContent,
           previewDesignToken: pendingDraft.previewDesignToken,
           previewMediaOriginals: pendingDraft.previewMediaOriginals,
+          purpose: pendingDraft.purpose,
+          businessArchetype: pendingDraft.businessArchetype,
           logo_url: pendingDraft.logoUrl,
         },
         tenantId,
