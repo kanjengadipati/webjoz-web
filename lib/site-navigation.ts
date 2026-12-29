@@ -16,7 +16,8 @@ const COMMERCE_PAGES = ["/katalog", "/orders", "/store"];
  *  when the seller is already standing on one. */
 export function siteNavItems(features: SiteFeatures | null, current: string): SiteNavItem[] {
   const commerce = features?.commerce;
-  const sells = commerce === "catalog" || commerce === "menu" || COMMERCE_PAGES.includes(current);
+  const sells = features?.salesMode === "store" || COMMERCE_PAGES.includes(current);
+  const hasList = sells || commerce === "catalog" || commerce === "menu";
   const isMenu = commerce === "menu";
   const items: SiteNavItem[] = [
     { href: "", labelKey: "dashboard.sites.linkEditor", icon: LayoutDashboard, group: "website" },
@@ -32,15 +33,13 @@ export function siteNavItems(features: SiteFeatures | null, current: string): Si
     { href: "/integrations", labelKey: "dashboard.sites.linkIntegrations", icon: Code, group: "website" },
   ];
   const isPortfolio = features?.portfolio || current === "/portfolio";
-  return items.filter((item) => (item.group !== "store" || sells) && (item.href !== "/portfolio" || isPortfolio));
+  return items.filter((item) => (item.group !== "store" || (item.href === "/katalog" ? hasList : sells)) && (item.href !== "/portfolio" || isPortfolio));
 }
 
 /** Which pages get their own button in the editor; the rest go under "More". */
 export function editorPrimaryHrefs(features: SiteFeatures | null): string[] {
-  const sells = !!features && features.commerce !== "none";
-  // A personal site lists services in its catalog without being a shop.
-  const personalFirst = features?.purpose === "personal" && !features.takesOrders;
-  if (sells && !personalFirst) return ["/katalog", "/orders"];
+  if (features?.salesMode === "store") return ["/katalog", "/orders"];
   if (features?.portfolio) return ["/portfolio", "/leads"];
+  if (features && features.commerce !== "none") return ["/katalog", "/leads"];
   return ["/blog"];
 }

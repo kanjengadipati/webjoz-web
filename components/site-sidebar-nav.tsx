@@ -9,13 +9,15 @@ import { useActiveTenant } from "@/lib/tenant-store";
 import { request } from "@/lib/api/client";
 import { useSiteCommerce } from "@/lib/use-site-commerce";
 import { siteNavItems, type SiteNavGroup } from "@/lib/site-navigation";
-import { SitePurposeSelect } from "@/components/site-purpose-select";
+import { SitePortfolioToggle } from "@/components/site-portfolio-toggle";
+import { SiteSalesSelect } from "@/components/site-sales-select";
 import { getSiteDashboardUrl } from "@/lib/sqids";
 import { tenantHost, tenantSiteUrl } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 interface SiteSummary {
-  purpose?: string;
+  has_portfolio?: boolean;
+  sales_mode?: string;
   id: number;
   name: string;
   subdomain: string;
@@ -79,7 +81,8 @@ export function SiteSidebarNav({ siteId, current, onNavigate }: { siteId: number
             )}
           </div>
         )}
-        {site && <SitePurposeSelect key={site.id} siteId={site.id} initial={site.purpose ?? ""} />}
+        {site && <SitePortfolioToggle key={site.id} siteId={site.id} initial={commerce?.portfolio ?? !!site.has_portfolio} />}
+        {site && <SiteSalesSelect key={`sales-${site.id}`} siteId={site.id} initial={commerce?.salesMode || site.sales_mode || ""} />}
       </div>
 
       {GROUPS.map((group) => {

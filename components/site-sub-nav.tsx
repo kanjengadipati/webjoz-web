@@ -30,7 +30,7 @@ export function SiteSubNav({ siteId, compact, hasCatalog, hasMenu, className = "
   const sells = overridden ? !!(hasCatalog || hasMenu) : detected?.commerce === "catalog" || detected?.commerce === "menu";
   const commerce = sells ? (isMenu ? "menu" : "catalog") : "none";
   const allTabs = siteNavItems(
-    { commerce, portfolio: !!detected?.portfolio, purpose: detected?.purpose ?? "", takesOrders: !!detected?.takesOrders },
+    { commerce, portfolio: !!detected?.portfolio, salesMode: detected?.salesMode ?? "" },
     current,
   );
 

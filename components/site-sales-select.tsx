@@ -9,15 +9,13 @@ import { useToast } from "@/components/toast-provider";
 import { refreshSiteCommerce } from "@/lib/use-site-commerce";
 
 const OPTIONS = [
-  { value: "business", id: "Usaha", en: "Business" },
-  { value: "company_profile", id: "Profil perusahaan", en: "Company profile" },
-  { value: "institution", id: "Instansi", en: "Institution" },
-  { value: "personal", id: "Pribadi (kelola CV & proyek)", en: "Personal (manage CV & projects)" },
-  { value: "other", id: "Lainnya", en: "Other" },
+  { value: "store", id: "Terima pesanan", en: "Accept orders" },
+  { value: "listing", id: "Hanya tampilkan daftar", en: "Show list only" },
+  { value: "none", id: "Tidak berjualan", en: "Not selling" },
 ];
 
-/** Jenis website hanya mengatur menu dashboard; konten dan desain tidak berubah. */
-export function SitePurposeSelect({ siteId, initial }: { siteId: number; initial: string }) {
+/** Hanya "store" yang menerima pesanan. */
+export function SiteSalesSelect({ siteId, initial }: { siteId: number; initial: string }) {
   const token = useAuthToken();
   const { activeTenantId } = useActiveTenant();
   const { locale } = useI18n();
@@ -32,8 +30,8 @@ export function SitePurposeSelect({ siteId, initial }: { siteId: number; initial
     setSaving(true);
     try {
       await request(
-        `/sites/${siteId}/purpose`,
-        { method: "PATCH", headers: { "X-Tenant-ID": String(activeTenantId) }, body: JSON.stringify({ purpose: next }) },
+        `/sites/${siteId}/sales-mode`,
+        { method: "PATCH", headers: { "X-Tenant-ID": String(activeTenantId) }, body: JSON.stringify({ sales_mode: next }) },
         token,
       );
       refreshSiteCommerce();
@@ -47,7 +45,7 @@ export function SitePurposeSelect({ siteId, initial }: { siteId: number; initial
 
   return (
     <label className="mt-2 block text-[11px] text-muted-foreground">
-      {en ? "Website type" : "Jenis website"}
+      {en ? "Online orders" : "Pesanan online"}
       <select
         value={value}
         disabled={saving}

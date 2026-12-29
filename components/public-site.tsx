@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "@/lib/config";
 import { ProductLinks } from "@/components/product-links";
 import { applyStockToContent, fetchPublicStock, fetchPublicStoreSettings, type PublicStoreRules, type StockMap } from "@/lib/stock";
-import { StoreRulesContext, ShippingContext, VoucherContext } from "@/components/cart";
+import { OrderingContext, StoreRulesContext, ShippingContext, VoucherContext } from "@/components/cart";
 import { fetchShippingEnabled } from "@/lib/shipping";
 import { fetchVoucherEnabled } from "@/lib/checkout-voucher";
 import type { PublicSiteInitial } from "@/lib/public-site-data";
@@ -619,6 +619,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
   const TemplateComponent = getTemplate(template_id)?.component ?? getTemplate("TEMPLATE_DYNAMIC")!.component;
 
   const renderedTemplate = (
+    <OrderingContext.Provider value={(siteInfo as { sales_mode?: string } | undefined)?.sales_mode === "store"}>
     <StoreRulesContext.Provider value={storeRules}>
     <ShippingContext.Provider value={autoShipping && stockSiteId ? { siteId: stockSiteId } : null}>
     <VoucherContext.Provider value={vouchersOn && stockSiteId ? { siteId: stockSiteId } : null}>
@@ -636,6 +637,7 @@ export default function PublicSite({ subdomain, host, siteId, previewToken, init
     </VoucherContext.Provider>
     </ShippingContext.Provider>
     </StoreRulesContext.Provider>
+    </OrderingContext.Provider>
   );
 
   const showColorModeToggle = rawDesignToken?.layout?.show_color_mode_toggle !== false;

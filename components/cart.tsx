@@ -105,6 +105,9 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+/** false = situs tidak menerima pesanan: keranjang disembunyikan. */
+export const OrderingContext = createContext(true);
+
 export function useCart(): CartContextValue {
   const ctx = useContext(CartContext);
   if (!ctx) throw new Error("useCart must be used inside <CartProvider>");
@@ -209,6 +212,7 @@ export function CartProvider({ children, waPhone, brandName, previewMode, primar
   // site (phone/brand, falling back to the current URL) so carts from different
   // businesses never mix. Disabled in editor/preview mode to avoid polluting a
   // merchant's real cart and because preview content changes frequently.
+  const ordering = useContext(OrderingContext);
   const storageKey = useMemo(() => cartStorageKey(waPhone, brandName), [waPhone, brandName]);
   const hydratedRef = useRef(false);
 
@@ -286,7 +290,7 @@ export function CartProvider({ children, waPhone, brandName, previewMode, primar
       <SitePaymentsContext.Provider value={{ payments, language }}>
         {children}
       </SitePaymentsContext.Provider>
-      <CartPopover waPhone={waPhone} brandName={brandName} onSubmitLead={onSubmitLead} language={language} payments={payments} />
+      {ordering && <CartPopover waPhone={waPhone} brandName={brandName} onSubmitLead={onSubmitLead} language={language} payments={payments} />}
     </CartContext.Provider>
   );
 }
@@ -295,8 +299,10 @@ export function CartProvider({ children, waPhone, brandName, previewMode, primar
 
 export function CartFab({ colorStyle }: { colorStyle?: React.CSSProperties }) {
   const { totalQty, setOpen } = useCart();
+  const ordering = useContext(OrderingContext);
   if (totalQty === 0) return null;
 
+  if (!ordering) return null;
   return (
     <button
       type="button"
@@ -357,6 +363,7 @@ export function AddToCartButton({
   className, style, variant = "dynamic", disabled = false, variant_groups,
 }: AddToCartButtonProps) {
   const { items, add, increment, decrement } = useCart();
+  const ordering = useContext(OrderingContext);
   const { language } = useSitePayments();
   const isEN = language === "en";
   const [selectorOpen, setSelectorOpen] = useState(false);
@@ -381,6 +388,8 @@ export function AddToCartButton({
   const totalItemQty = items
     .filter((i) => i.base_id === itemId || i.id === itemId)
     .reduce((s, i) => s + i.qty, 0);
+
+  if (!ordering) return null;
 
   if (disabled) {
     return (

@@ -282,6 +282,7 @@ interface Site {
   has_catalog: boolean;
   has_menu: boolean;
   has_portfolio?: boolean;
+  sales_mode?: string;
   admin_locked?: boolean;
   admin_lock_reason?: string;
 }
@@ -981,7 +982,7 @@ export default function SitesPage() {
 
                   {/* Secondary action shortcut pills (kept concise on 1 row; full nav is in SiteSubNav) */}
                   <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/40">
-                    {site.has_catalog && (
+                    {(site.has_catalog || (site.sales_mode === "store" && !site.has_menu)) && (
                       <Link
                         href={`/dashboard/sites/${encodeSiteId(site.id)}/katalog`}
                         onClick={(e) => e.stopPropagation()}
@@ -1001,7 +1002,7 @@ export default function SitesPage() {
                         {t("dashboard.sites.linkMenu")}
                       </Link>
                     )}
-                    {(site.has_catalog || site.has_menu) && (
+                    {site.sales_mode === "store" && (
                       <Link
                         href={`/dashboard/sites/${encodeSiteId(site.id)}/store`}
                         onClick={(e) => e.stopPropagation()}

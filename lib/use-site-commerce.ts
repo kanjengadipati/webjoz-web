@@ -5,19 +5,17 @@ import { useEffect, useState } from "react";
 import { request } from "@/lib/api/client";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
-import { isPortfolioCvSite } from "@/lib/portfolio-cv";
 
 /** What a site sells (product catalog or restaurant menu), if anything. */
 export type SiteCommerce = "catalog" | "menu" | "none";
 
 /** Selling and having a portfolio are independent: a site can do both. */
+export type SalesMode = "store" | "listing" | "none" | "";
+
 export interface SiteFeatures {
   commerce: SiteCommerce;
   portfolio: boolean;
-  /** Website type chosen for this site; "" when unknown. */
-  purpose: string;
-  /** A real store (online store or has orders), not just a list of services. */
-  takesOrders: boolean;
+  salesMode: SalesMode;
 }
 
 // Stale-while-revalidate: navigating between dashboard tabs shows the last known
@@ -42,9 +40,8 @@ export function commerceFromContent(content: any): SiteCommerce {
 export function featuresFromSite(data: any): SiteFeatures {
   return {
     commerce: commerceFromContent(data?.content),
-    portfolio: data?.has_portfolio ?? isPortfolioCvSite(data?.design_token),
-    purpose: data?.purpose ?? "",
-    takesOrders: data?.takes_orders ?? false,
+    portfolio: data?.has_portfolio ?? false,
+    salesMode: data?.sales_mode ?? "",
   };
 }
 
