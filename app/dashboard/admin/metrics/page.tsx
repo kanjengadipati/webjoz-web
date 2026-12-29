@@ -52,6 +52,21 @@ const SOURCE_AI = 1;
 const SOURCE_MOCK = 2;
 const SOURCE_PARTIAL = 3;
 
+function generatedVariantEntries(log: {
+  section_variants?: Record<string, SectionVariantTrace> | null;
+  section_sources?: Record<string, number> | null;
+}): [string, SectionVariantTrace][] {
+  if (!log.section_variants) return [];
+  const entries = Object.entries(log.section_variants);
+  const sources = log.section_sources;
+  if (!sources || Object.keys(sources).length === 0) {
+    return entries.sort(([a], [b]) => a.localeCompare(b));
+  }
+  return entries
+    .filter(([k]) => k === "header" || k === "footer" || Object.prototype.hasOwnProperty.call(sources, k))
+    .sort(([a], [b]) => a.localeCompare(b));
+}
+
 function sourceMeta(source: number): { labelKey: "sourceAI" | "sourcePartial" | "sourceMock"; cls: string } {
   switch (source) {
     case SOURCE_AI:
@@ -513,7 +528,7 @@ export default function AdminMetricsPage() {
                                 </td>
                                 <td className="px-3 py-2.5 align-top whitespace-nowrap">
                                   {(() => {
-                                    const vCount = log.section_variants ? Object.keys(log.section_variants).length : 0;
+                                    const vCount = generatedVariantEntries(log).length;
                                     const sCount = log.section_sources ? Object.keys(log.section_sources).length : 0;
                                     const count = Math.max(vCount, sCount);
                                     if (count === 0) {
@@ -602,7 +617,7 @@ export default function AdminMetricsPage() {
                       >
                         {tab === "variants" ? "Variants" : "Sources"}
                         {tab === "variants" && selectedLog.section_variants
-                          ? ` (${Object.keys(selectedLog.section_variants).length})`
+                          ? ` (${generatedVariantEntries(selectedLog).length})`
                           : tab === "sources" && selectedLog.section_sources
                           ? ` (${Object.keys(selectedLog.section_sources).length})`
                           : ""}
@@ -631,9 +646,7 @@ export default function AdminMetricsPage() {
             <div className="overflow-auto flex-1">
               {detailTab === "variants" ? (
                 (() => {
-                  const entries = selectedLog.section_variants
-                    ? Object.entries(selectedLog.section_variants).sort(([a], [b]) => a.localeCompare(b))
-                    : [];
+                  const entries = generatedVariantEntries(selectedLog);
                   if (entries.length === 0) {
                     return <p className="text-sm text-muted-foreground p-6">Tidak ada data section_variants</p>;
                   }
