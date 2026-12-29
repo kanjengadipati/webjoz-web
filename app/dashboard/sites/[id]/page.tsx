@@ -162,6 +162,7 @@ export default function SiteEditorPage() {
   // masuk design token, undo stack, maupun yang disimpan/dipublish. Default tema situs
   // diubah lewat kontrol "Gelap/Terang" di panel Tampilan.
   const [previewThemeOverride, setPreviewThemeOverride] = useState<"light" | "dark" | null>(null);
+  const [colorModePopoverOpen, setColorModePopoverOpen] = useState(false);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [sheetCollapsed, setSheetCollapsed] = useState(true);
   const [qualityModalOpen, setQualityModalOpen] = useState(false);
@@ -1896,13 +1897,71 @@ export default function SiteEditorPage() {
   const TemplateComponent = currentTemplate.component;
   const renderPreviewColorModeButton = (posClass: string) =>
     designToken?.layout?.show_color_mode_toggle !== false ? (
-      <ColorModeFloatingToggle
-        variant={designToken?.layout?.color_mode_toggle_variant}
-        isDark={previewThemeIsDark}
-        onToggle={togglePreviewTheme}
-        isEN={siteDetails?.language === "en"}
-        className={posClass}
-      />
+      <div className={`${posClass} group/cm-toggle flex items-center gap-1.5`}>
+        {colorModePopoverOpen && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute bottom-full left-0 mb-2 w-48 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-xl z-50"
+          >
+            <div className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {siteDetails?.language === "en" ? "Toggle Style" : "Gaya Tombol"}
+            </div>
+            <div className="grid grid-cols-2 gap-1">
+              {COLOR_MODE_TOGGLE_VARIANTS.map((v) => {
+                const active =
+                  normalizeColorModeToggleVariant(designToken?.layout?.color_mode_toggle_variant) === v.id;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => updateDesignTokenField("layout", "color_mode_toggle_variant", v.id)}
+                    className={`rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted/60 text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {siteDetails?.language === "en" ? v.labelEn : v.labelId}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setColorModePopoverOpen(false);
+                updateDesignTokenField("layout", "show_color_mode_toggle", false);
+              }}
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-border/70 px-2 py-1.5 text-[11px] font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 transition-colors cursor-pointer"
+            >
+              <EyeOff className="w-3 h-3" />
+              {siteDetails?.language === "en" ? "Hide button" : "Sembunyikan"}
+            </button>
+          </div>
+        )}
+        <ColorModeFloatingToggle
+          variant={designToken?.layout?.color_mode_toggle_variant}
+          isDark={previewThemeIsDark}
+          onToggle={togglePreviewTheme}
+          isEN={siteDetails?.language === "en"}
+        />
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setColorModePopoverOpen((v) => !v);
+          }}
+          title={siteDetails?.language === "en" ? "Edit toggle style or hide" : "Ubah gaya atau sembunyikan"}
+          aria-label={siteDetails?.language === "en" ? "Edit toggle style or hide" : "Ubah gaya atau sembunyikan"}
+          className={`flex h-7 w-7 items-center justify-center rounded-full border border-border bg-popover/95 text-popover-foreground shadow-md backdrop-blur-md transition-all hover:scale-105 cursor-pointer ${
+            colorModePopoverOpen
+              ? "opacity-100"
+              : "opacity-0 group-hover/cm-toggle:opacity-100 focus-visible:opacity-100"
+          }`}
+        >
+          <Pencil className="w-3.5 h-3.5" />
+        </button>
+      </div>
     ) : null;
   const dynamicTemplate = TEMPLATE_REGISTRY.find(t => t.id === "TEMPLATE_DYNAMIC");
 
