@@ -714,3 +714,9 @@ a {
 .wj-hero-photo-tools { padding-top: 3rem !important; }
 /* Header overlay menimpa hero: turunkan lagi. */
 body:has(.wj-header-overlay) .wj-hero-photo-tools { padding-top: 8rem !important; }
+/* Sembunyikan toolbar foto hero sampai section hero di-hover / fokus (desktop). */
+@media (hover: hover) and (pointer: fine) {
+  #hero .wj-hero-photo-tools { opacity: 0; }
+  #hero:hover .wj-hero-photo-tools,
+  #hero:focus-within .wj-hero-photo-tools { opacity: 1; }
+}
