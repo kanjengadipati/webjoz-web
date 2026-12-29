@@ -54,6 +54,7 @@ export default function HeroChronologyBadge({
   const showStats = rawStats !== null || (Array.isArray(h.stats) && h.stats.length > 0);
   const bigYear = stats[0];
   const milestones = stats.slice(1);
+  const hasChronologyCol = showStats || isEditorMode;
 
   return (
     <section
@@ -64,9 +65,10 @@ export default function HeroChronologyBadge({
         background: h.background_color || "var(--dt-bg)",
         overflow: "hidden",
       }}
-      className="flex flex-col lg:grid lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
+      className={`flex flex-col ${hasChronologyCol ? "lg:grid lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]" : ""}`}
     >
       {/* Left: giant chronology badge */}
+      {hasChronologyCol && (
       <motion.div
         className="order-2 lg:order-none"
         initial={{ opacity: 0, x: -30 }}
@@ -303,6 +305,7 @@ export default function HeroChronologyBadge({
           {new Date().getFullYear()}
         </div>
       </motion.div>
+      )}
 
       {/* Right: text content */}
       <div className="wj-hero-pad"

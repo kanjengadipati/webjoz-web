@@ -522,6 +522,7 @@ const NavMenu: React.FC<NavMenuProps> = ({
   const desktopNavClass = menuBreakpoint === "lg" ? "hidden lg:flex" : "hidden md:flex";
   const mobileMenuClass = menuBreakpoint === "lg" ? "lg:hidden" : "md:hidden";
   const [open, setOpen] = useState(false);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
   const [drawerTop, setDrawerTop] = useState(0);
   const btnRef = useRef<HTMLButtonElement>(null);
 
@@ -559,6 +560,7 @@ const NavMenu: React.FC<NavMenuProps> = ({
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>, item: { key: string; label: string; href: string }) => {
     e.preventDefault();
     e.stopPropagation();
+    setActiveKey(item.key);
     if (item.href === "__blog__") {
       // Editor mode: siteId is set via setEditorSiteId() → use /preview/[id]/blog
       if (EDITOR_SITE_ID) {
@@ -624,7 +626,10 @@ const NavMenu: React.FC<NavMenuProps> = ({
       >
         {navItems.map((item) => {
           const isExtraLink = extraLinks.some(l => l.href === item.key);
-          const className = `px-3 py-1.5 rounded-lg text-sm font-medium transition-colors hover:opacity-70 cursor-pointer focus:outline-none ${linkClass}`;
+          const isActive = activeKey === item.key;
+          const className = `px-3 py-1.5 rounded-lg text-sm transition-colors hover:opacity-70 cursor-pointer focus:outline-none ${linkClass} ${
+            isActive ? "font-semibold opacity-100 !text-[var(--dt-text)]" : "font-medium"
+          }`;
           // InlineText renders its own pencil <button> in editor mode. Wrapping it in
           // another <button> is invalid HTML and causes a hydration error, so the
           // editor variant uses a <span> (InlineText stops propagation itself).
@@ -649,6 +654,7 @@ const NavMenu: React.FC<NavMenuProps> = ({
             <button
               key={item.key}
               type="button"
+              aria-current={isActive ? "page" : undefined}
               onClick={(e) => handleClick(e, item)}
               className={className}
             >
@@ -689,7 +695,10 @@ const NavMenu: React.FC<NavMenuProps> = ({
           >
             {navItems.map((item) => {
               const isExtraLink = extraLinks.some(l => l.href === item.key);
-              const className = `w-full text-left px-5 py-3 text-sm font-medium hover:opacity-70 transition-opacity cursor-pointer focus:outline-none ${linkClass}`;
+              const isActive = activeKey === item.key;
+              const className = `w-full text-left px-5 py-3 text-sm hover:opacity-70 transition-opacity cursor-pointer focus:outline-none ${linkClass} ${
+                isActive ? "font-semibold opacity-100 !text-[var(--dt-text)]" : "font-medium"
+              }`;
               // See desktop nav above: avoid a <button> around InlineText's pencil button.
               if (!isExtraLink && isEditorMode) {
                 return (
