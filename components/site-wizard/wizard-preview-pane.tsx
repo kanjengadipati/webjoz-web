@@ -36,6 +36,7 @@ export interface WizardPreviewPaneProps {
   showEditPublishHint: boolean;
   setShowEditPublishHint: (val: boolean) => void;
   isIndonesian: boolean;
+  showRekomendasiHint: boolean;
   setShowRekomendasiHint: (val: boolean) => void;
   setRegenModalOpen: (open: boolean) => void;
   isInlineEditing: boolean;
@@ -65,6 +66,7 @@ export function WizardPreviewPane({
   showEditPublishHint,
   setShowEditPublishHint,
   isIndonesian,
+  showRekomendasiHint,
   setShowRekomendasiHint,
   setRegenModalOpen,
   isInlineEditing,
@@ -156,24 +158,43 @@ export function WizardPreviewPane({
           })()}
 
           {preview.layoutOptionCount > 1 && preview.previewState === "result" && (
-            <RecommendationDropdown
-              options={preview.layoutOptions}
-              activeIndex={preview.layoutOptionIndex}
-              designToken={preview.previewData?.design_token}
-              heroImageUrl={
-                preview.previewData?.content?.hero?.image_url ||
-                preview.previewData?.content?.hero?.images?.[0]?.url ||
-                (preview.streamedSections?.hero as Record<string, any> | undefined)?.image_url
-              }
-              siteName={chat.businessName || preview.previewData?.content?.hero?.title}
-              onSelect={(idx) => {
-                setShowRekomendasiHint(false);
-                preview.selectLayoutOption(idx);
-              }}
-              onOpenChange={(open) => {
-                if (open) setShowRekomendasiHint(false);
-              }}
-            />
+            <div className="relative z-50 shrink-0">
+              <RecommendationDropdown
+                options={preview.layoutOptions}
+                activeIndex={preview.layoutOptionIndex}
+                designToken={preview.previewData?.design_token}
+                heroImageUrl={
+                  preview.previewData?.content?.hero?.image_url ||
+                  preview.previewData?.content?.hero?.images?.[0]?.url ||
+                  (preview.streamedSections?.hero as Record<string, any> | undefined)?.image_url
+                }
+                siteName={chat.businessName || preview.previewData?.content?.hero?.title}
+                onSelect={(idx) => {
+                  setShowRekomendasiHint(false);
+                  preview.selectLayoutOption(idx);
+                }}
+                onOpenChange={(open) => {
+                  if (open) setShowRekomendasiHint(false);
+                }}
+              />
+              {showRekomendasiHint && (
+                <div className="absolute top-full left-0 mt-3 w-[220px] animate-in fade-in slide-in-from-top-2 duration-300">
+                  <div className="relative bg-[#1a1d24] border border-white/10 rounded-2xl p-3 shadow-[0_12px_32px_rgba(0,0,0,0.6)]">
+                    <div className="absolute -top-1.5 left-6 w-3 h-3 bg-[#1a1d24] border-l border-t border-white/10 rotate-45" />
+                    <button
+                      type="button"
+                      onClick={() => setShowRekomendasiHint(false)}
+                      aria-label={isIndonesian ? "Tutup" : "Close"}
+                      className="absolute top-2 right-2 text-slate-500 hover:text-white p-0.5 rounded cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                    <p className="text-xs font-bold text-slate-100 leading-tight pr-5">{t("dashboard.wizard.rekomendasiHintTitle", "Coba tampilan lain")}</p>
+                    <p className="text-[11px] text-slate-400 leading-snug mt-1">{t("dashboard.wizard.rekomendasiHintDesc", "Pilih rekomendasi tampilan lainnya lewat menu ini.")}</p>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
 
           <div className="flex-1 min-w-0">

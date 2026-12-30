@@ -1071,6 +1071,7 @@ export function SiteWizard({
         showEditPublishHint={showEditPublishHint && !successModalOpen}
         setShowEditPublishHint={setShowEditPublishHint}
         isIndonesian={isIndonesian}
+        showRekomendasiHint={showRekomendasiHint && !successModalOpen}
         setShowRekomendasiHint={setShowRekomendasiHint}
         setRegenModalOpen={setRegenModalOpen}
         isInlineEditing={isInlineEditing}
