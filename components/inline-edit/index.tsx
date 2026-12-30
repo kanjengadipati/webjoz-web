@@ -1280,6 +1280,7 @@ export function InlineImage({
               {/* Main Change Photo Button */}
               <button
                 type="button"
+                data-edu="change-photo"
                 onClick={handleTriggerUpload}
                 onPointerDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}

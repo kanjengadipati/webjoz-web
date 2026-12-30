@@ -156,6 +156,8 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
           const r = item.getBoundingClientRect();
           return r.width > 40 && r.height > 40 && r.top >= 50 && r.bottom <= vh - 50;
         }) || imgs[0] || null;
+        // Aim at the button itself: it sits centered, or top-right on background photos.
+        el = el?.querySelector<HTMLElement>('[data-edu="change-photo"]') ?? el;
       }
     } else if (tipIdx === 2 && vw < 768) {
       // 3. Mobile: the design panel lives in the bottom sheet
@@ -218,22 +220,21 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
 
     } else if (tipIdx === 1) {
       // Tip 1: Ganti foto
-      // Point directly at the "Ganti Foto" button area at top-right of image (rect.right - 24, rect.top + 24)
-      const targetX = rect.right - 24;
+      const targetX = rect.left + rect.width / 2;
       const canPlaceAbove = rect.top - H - GAP >= 50;
       const canPlaceBelow = rect.bottom + H + GAP <= vh - 20;
 
       if (canPlaceAbove) {
         // Place ABOVE image: arrow at BOTTOM pointing DOWN directly at the Ganti Foto button
         top = rect.top - H - GAP;
-        left = targetX - W + 40;
+        left = targetX - W / 2;
         left = Math.max(16, Math.min(left, vw - W - 16));
         arrowSide = "bottom"; // Arrow on bottom pointing DOWN at Ganti Foto button
         arrowOffset = Math.min(Math.max(targetX - left - 6, 20), W - 32);
       } else if (canPlaceBelow) {
         // Place BELOW image: arrow at TOP pointing UP directly at the image
         top = rect.bottom + GAP;
-        left = targetX - W + 40;
+        left = targetX - W / 2;
         left = Math.max(16, Math.min(left, vw - W - 16));
         arrowSide = "top"; // Arrow on top pointing UP at image
         arrowOffset = Math.min(Math.max(targetX - left - 6, 20), W - 32);
