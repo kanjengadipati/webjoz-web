@@ -106,7 +106,7 @@ export function PublishHistory({
         disabled={disabled}
         aria-label={title}
         title={title}
-        className={compact ? "h-7 w-7 p-0" : "gap-2"}
+        className={compact ? "!h-7 !w-7 !p-0" : "gap-2"}
       >
         <History className="h-4 w-4" />
         {!compact && <span className={iconOnlyOnMobile ? "hidden sm:inline" : undefined}>{tr("Riwayat", "History")}</span>}
