@@ -3225,6 +3225,8 @@ export interface Translations {
       tourSaveDesc: string;
       tourNext: string;
       tourStart: string;
+      designHintText: string;
+      designHintClose: string;
       tourClose: string;
       tourStep: string;
       heroCarouselMainSlide: string;
@@ -7927,6 +7929,8 @@ export const translations: Record<Locale, Translations> = {
         tourSaveDesc: "Perubahan tersimpan otomatis. Klik Publish untuk menampilkannya ke pengunjung.",
         tourNext: "Selanjutnya",
         tourStart: "Mulai Edit",
+        designHintText: "Di tab ini kamu bisa ganti susunan tampilan (Grid, Kartu, dll) dan warna website.",
+        designHintClose: "Mengerti",
         tourClose: "Tutup panduan",
         tourStep: "Langkah {step}",
         heroCarouselMainSlide: "Gambar Utama (slide 1)",
@@ -13003,6 +13007,8 @@ export const translations: Record<Locale, Translations> = {
         tourSaveDesc: "Changes save automatically. Press Publish to show them to visitors.",
         tourNext: "Next",
         tourStart: "Start editing",
+        designHintText: "Use this tab to switch layouts (grid, cards and more) and your site colors.",
+        designHintClose: "Got it",
         tourClose: "Close guide",
         tourStep: "Step {step}",
         heroCarouselMainSlide: "Main Image (slide 1)",

@@ -101,6 +101,7 @@ import SectionVariantVisualPicker from "./components/SectionVariantVisualPicker"
 import { SectionVariantBridge } from "./components/SectionVariantBridge";
 import PageLayoutHub from "./components/PageLayoutHub";
 import EditorOnboardingModal, { useEditorOnboarding } from "@/components/editor-onboarding-modal";
+import { DesignTabHint } from "@/components/design-tab-hint";
 
 const SectionVariantPicker = SectionVariantBridge;
 
@@ -2340,6 +2341,7 @@ export default function SiteEditorPage() {
                   </p>
                 </div>
                 <div ref={designContentRef} className="flex-1 overflow-y-auto px-3.5 py-3 space-y-4 relative bg-sidebar text-sidebar-foreground">
+                  <DesignTabHint />
                   {/* Brand Style: Quick consistent font & accent color picker */}
                   <BrandStylePicker
                     designToken={designToken}
@@ -3777,6 +3779,7 @@ export default function SiteEditorPage() {
                 </>
               ) : (
                 <div className="space-y-3 pb-2">
+                  <DesignTabHint />
                   {/* Dark/Light mode toggle */}
                   <button
                     onClick={() => {
