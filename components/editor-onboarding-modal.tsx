@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { SparkleGenAI } from "./sparkle-icon";
 import { useI18n } from "@/lib/i18n/context";
+import { trackUiEvent } from "@/lib/ad-tracking";
 
 const STORAGE_KEY = "webjoz_editor_onboarding_v4";
 
@@ -246,9 +247,10 @@ export default function EditorOnboardingModal({ isOpen, onClose }: Props) {
   }, [calcPos]);
 
   const dismiss = useCallback(() => {
+    trackUiEvent(isLast ? "editor_tour_completed" : "editor_tour_skipped", { step: step + 1 });
     setVisible(false);
     setTimeout(onClose, 200);
-  }, [onClose]);
+  }, [onClose, isLast, step]);
 
   const next = () => isLast ? dismiss() : goTo(step + 1);
 
@@ -261,6 +263,10 @@ export default function EditorOnboardingModal({ isOpen, onClose }: Props) {
     const t = setTimeout(() => setVisible(true), 60);
     return () => clearTimeout(t);
   }, [isOpen, calcPos]);
+
+  useEffect(() => {
+    if (isOpen) trackUiEvent("editor_tour_started");
+  }, [isOpen]);
 
   // Re-place once the card has rendered and its height is known
   const mounted = isOpen && pos !== null;

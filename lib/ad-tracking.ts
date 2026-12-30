@@ -86,6 +86,16 @@ export function isTrackableWebjozContext(): boolean {
   return true;
 }
 
+/** Product-usage event sent to GA4 only (not to the ad pixels). */
+export function trackUiEvent(name: string, params: Record<string, string | number> = {}): void {
+  if (!isTrackableWebjozContext() || typeof window.gtag !== "function") return;
+  try {
+    window.gtag("event", name, params);
+  } catch {
+    /* ignore gtag runtime errors */
+  }
+}
+
 /**
  * Parse UTM and ad click IDs from a query string (e.g. window.location.search).
  * Returns null if no attribution parameters are present.
