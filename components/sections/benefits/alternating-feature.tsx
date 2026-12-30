@@ -5,6 +5,7 @@ import { DynamicIcon, InlineImage, InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings } from "./benefits-strings";
 import type { DesignToken, TemplateProps } from "../../templates/types";
+import { listActions, withActions } from "../item-toolbar";
 
 interface BenefitsVariantProps {
   benefits: TemplateProps["content"]["benefits"];
@@ -287,7 +288,7 @@ export default function BenefitsAlternatingFeature({
                     <div className="absolute top-2 right-2">
                       <InlineDeleteButton
                         compact
-                        onDelete={() => handleDeleteItem(idx)}
+                        onDelete={withActions(() => handleDeleteItem(idx), listActions(items, idx, (next) => onUpdateField?.("benefits", "items", next)))}
                         title={L.deleteStepTitle}
                       />
                     </div>

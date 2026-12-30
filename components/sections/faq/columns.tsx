@@ -6,6 +6,7 @@ import type { TemplateProps, DesignToken } from "../../templates/types";
 import { InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { faqStrings } from "./faq-strings";
+import { listActions, withActions } from "../item-toolbar";
 
 interface FaqVariantProps {
   faq: TemplateProps["content"]["faq"];
@@ -77,7 +78,7 @@ export default function FaqColumns({
               }}
             >
               {isEditorMode && onDeleteItem && (
-                <InlineDeleteButton onDelete={() => onDeleteItem!(idx)} compact className="absolute top-2.5 right-2.5" />
+                <InlineDeleteButton onDelete={withActions(() => onDeleteItem!(idx), listActions(faq.items ?? [], idx, (next) => onUpdateField?.("faq", "items", next)))} compact className="absolute top-2.5 right-2.5" />
               )}
               <div className="flex items-start gap-2.5 mb-2">
                 <span

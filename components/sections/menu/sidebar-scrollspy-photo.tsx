@@ -7,6 +7,7 @@ import { AddToCartButton } from "@/components/cart";
 import { SectionHeader } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { menuStrings } from "./menu-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 interface MenuVariantProps {
   menu: TemplateProps["content"]["menu"];
@@ -154,7 +155,7 @@ export default function SidebarScrollspyPhoto({ menu, onUpdateField, isEditorMod
                     {canDelete && (
                       <InlineDeleteButton
                         compact
-                        onDelete={() => onDeleteCategory?.(index)}
+                        onDelete={withActions(() => onDeleteCategory?.(index), listActions((menu?.categories ?? []), index, (next) => onUpdateField?.("menu", "categories", next)))}
                         title={L.deleteCategory}
                         className="absolute top-1/2 -translate-y-1/2 right-0 z-40"
                       />
@@ -198,7 +199,7 @@ export default function SidebarScrollspyPhoto({ menu, onUpdateField, isEditorMod
                   {canDelete && (
                     <InlineDeleteButton
                       compact
-                      onDelete={() => onDeleteCategory?.(index)}
+                      onDelete={withActions(() => onDeleteCategory?.(index), listActions((menu?.categories ?? []), index, (next) => onUpdateField?.("menu", "categories", next)))}
                       title={L.deleteCategory}
                       className="absolute top-1/2 -translate-y-1/2 right-1 z-10"
                     />
@@ -229,9 +230,18 @@ export default function SidebarScrollspyPhoto({ menu, onUpdateField, isEditorMod
                       <div
                         key={item.id || item.name}
                         id={`scrollspy-item-${index}-${itemIndex}`}
-                        className="group flex flex-col sm:flex-row bg-dt-surface rounded-dt overflow-hidden border border-dt-border hover:shadow-md hover:border-dt-primary/30 transition-all duration-300 min-h-[160px] cursor-pointer"
+                        className="group relative flex flex-col sm:flex-row bg-dt-surface rounded-dt overflow-hidden border border-dt-border hover:shadow-md hover:border-dt-primary/30 transition-all duration-300 min-h-[160px] cursor-pointer"
                         onClick={() => setQuickView({ catIdx: index, itemIdx: itemIndex })}
                       >
+                        {isEditorMode && onDeleteItem && (
+                          <InlineDeleteButton
+                            className="absolute top-2.5 right-2.5"
+                            onDelete={withActions(
+                              () => onDeleteItem(index, itemIndex),
+                              categoryItemActions((menu?.categories ?? []), index, itemIndex, (next) => onUpdateField?.("menu", "categories", next)),
+                            )}
+                          />
+                        )}
                         <div className="relative w-full sm:w-[180px] md:w-[210px] lg:w-[230px] h-[190px] sm:h-auto overflow-hidden bg-dt-accent/5 shrink-0">
                           <InlineImage
                             section="menu"

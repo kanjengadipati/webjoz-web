@@ -7,6 +7,7 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { menuStrings } from "./menu-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 /**
  * Accordion by Category — each category is a collapsible accordion panel.
@@ -66,7 +67,7 @@ export default function MenuAccordionByCategory({ menu, onUpdateField, isEditorM
                   <InlineDeleteButton
                     compact
                     className="absolute top-2.5 right-2.5 z-40"
-                    onDelete={() => onDeleteCategory(ci)}
+                    onDelete={withActions(() => onDeleteCategory(ci), listActions((menu?.categories ?? []), ci, (next) => onUpdateField?.("menu", "categories", next)))}
                     title={L.deleteCategory}
                   />
                 )}
@@ -122,7 +123,7 @@ export default function MenuAccordionByCategory({ menu, onUpdateField, isEditorM
                           {isEditorMode && onDeleteItem && (
                             <InlineDeleteButton
                               compact
-                              onDelete={() => onDeleteItem(ci, ii)}
+                              onDelete={withActions(() => onDeleteItem(ci, ii), categoryItemActions((menu?.categories ?? []), ci, ii, (next) => onUpdateField?.("menu", "categories", next)))}
                               className="absolute top-3 right-3"
                             />
                           )}

@@ -9,6 +9,7 @@ import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle }
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { menuStrings } from "./menu-strings";
 import { EditableActionLink } from "../../inline-edit";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 /**
  * Text List — traditional restaurant menu style.
@@ -93,7 +94,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                 {isEditorMode && onDeleteCategory && (
                   <InlineDeleteButton
                     compact
-                    onDelete={() => onDeleteCategory(cat.originalCatIdx)}
+                    onDelete={withActions(() => onDeleteCategory(cat.originalCatIdx), listActions((menu?.categories ?? []), cat.originalCatIdx, (next) => onUpdateField?.("menu", "categories", next)))}
                     title={L.deleteCategory}
                   />
                 )}
@@ -133,7 +134,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                       {isEditorMode && onDeleteItem && (
                         <InlineDeleteButton
                           compact
-                          onDelete={() => onDeleteItem(originalCatIdx, originalItemIdx)}
+                          onDelete={withActions(() => onDeleteItem(originalCatIdx, originalItemIdx), categoryItemActions((menu?.categories ?? []), originalCatIdx, originalItemIdx, (next) => onUpdateField?.("menu", "categories", next)))}
                           className="absolute top-2.5 right-0"
                         />
                       )}

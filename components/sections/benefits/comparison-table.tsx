@@ -5,6 +5,7 @@ import { InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings } from "./benefits-strings";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { listActions, withActions } from "../item-toolbar";
 
 interface BenefitsVariantProps {
   benefits: TemplateProps["content"]["benefits"];
@@ -360,7 +361,7 @@ export default function BenefitsComparisonTable({
                       <td style={{ padding: "0.5rem 0.5rem", textAlign: "center" }}>
                         <InlineDeleteButton
                           compact
-                          onDelete={() => handleDeleteRow(idx)}
+                          onDelete={withActions(() => handleDeleteRow(idx), listActions(rows, idx, (next) => onUpdateField?.("benefits", "comparison.rows", next)))}
                           title={L.deleteRowTitle}
                         />
                       </td>

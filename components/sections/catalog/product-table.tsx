@@ -8,6 +8,7 @@ import { AddToCartButton } from "@/components/cart";
 import { useProductKind } from "../product/kind-config";
 import type { TemplateProps, DesignToken, CatalogItem } from "../../templates/types";
 import { catalogStrings } from "./catalog-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -198,7 +199,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
                             style={{ color: "var(--dt-accent)", fontFamily: "var(--dt-heading-font)" }}
                           />
                           {isEditorMode && onDeleteCategory && (
-                            <InlineDeleteButton compact onDelete={() => onDeleteCategory(catIdx)} title={L.deleteCategory} />
+                            <InlineDeleteButton compact onDelete={withActions(() => onDeleteCategory(catIdx), listActions((catalog?.categories ?? []), catIdx, (next) => onUpdateField?.("catalog", "categories", next)))} title={L.deleteCategory} />
                           )}
                         </div>
                       </td>
@@ -268,7 +269,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
                           <div className="flex items-center justify-end gap-2">
                             {renderAddToCart(item, category.name, catIdx, itemIdx, "inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:brightness-110")}
                             {isEditorMode && onDeleteItem && (
-                              <InlineDeleteButton compact onDelete={() => onDeleteItem(catIdx, itemIdx)} />
+                              <InlineDeleteButton compact onDelete={withActions(() => onDeleteItem(catIdx, itemIdx), categoryItemActions((catalog?.categories ?? []), catIdx, itemIdx, (next) => onUpdateField?.("catalog", "categories", next)))} />
                             )}
                           </div>
                         </td>
@@ -302,7 +303,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
                       style={{ color: "var(--dt-accent)", fontFamily: "var(--dt-heading-font)" }}
                     />
                     {isEditorMode && onDeleteCategory && (
-                      <InlineDeleteButton compact onDelete={() => onDeleteCategory(catIdx)} title={L.deleteCategory} />
+                      <InlineDeleteButton compact onDelete={withActions(() => onDeleteCategory(catIdx), listActions((catalog?.categories ?? []), catIdx, (next) => onUpdateField?.("catalog", "categories", next)))} title={L.deleteCategory} />
                     )}
                   </div>
 
@@ -360,7 +361,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
                         </div>
                       </div>
                       {isEditorMode && onDeleteItem && (
-                        <InlineDeleteButton onDelete={() => onDeleteItem(catIdx, itemIdx)} className="absolute top-2 right-2 z-30" />
+                        <InlineDeleteButton onDelete={withActions(() => onDeleteItem(catIdx, itemIdx), categoryItemActions((catalog?.categories ?? []), catIdx, itemIdx, (next) => onUpdateField?.("catalog", "categories", next)))} className="absolute top-2 right-2 z-30" />
                       )}
                     </div>
                   ))}

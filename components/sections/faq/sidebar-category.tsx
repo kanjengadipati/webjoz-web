@@ -7,6 +7,7 @@ import { EditableControlButton } from "../../inline-edit";
 import { InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { faqStrings } from "./faq-strings";
+import { listActions, withActions } from "../item-toolbar";
 
 interface FaqVariantProps {
   faq: TemplateProps["content"]["faq"];
@@ -44,11 +45,12 @@ function DynamicFaqItem({
 }) {
   const previewEditing = !!usePreviewEdit();
   const [isOpen, setIsOpen] = useState(false);
-  const Header = isEditorMode ? "div" : "button";
+  // Saat teks bisa diedit, InlineText punya tombol sendiri: header tidak boleh <button>.
+  const Header = isEditorMode || previewEditing ? "div" : "button";
   return (
     <div style={{ border: `1px solid color-mix(in srgb, var(--dt-primary) 20%, transparent)`, background: "color-mix(in srgb, var(--dt-primary) 3%, var(--dt-bg))", borderRadius: "var(--dt-radius)", overflow: "hidden", position: "relative" }}>
       <Header
-        {...(isEditorMode
+        {...(isEditorMode || previewEditing
           ? { role: "button", tabIndex: 0, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") setIsOpen(!isOpen); } }
           : { type: "button" as const }
         )}
@@ -220,7 +222,7 @@ export default function FaqSidebarCategory({
                 item={item}
                 index={idx}
                 onUpdateItem={handleUpdateItem}
-                onDelete={onDeleteItem ? () => onDeleteItem(idx) : undefined}
+                onDelete={onDeleteItem ? withActions(() => onDeleteItem(idx), listActions(faq.items ?? [], idx, (next) => onUpdateField?.("faq", "items", next))) : undefined}
                 section="faq"
                 isEditorMode={isEditorMode}
                 isSelected={isSelected}

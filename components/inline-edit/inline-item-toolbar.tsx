@@ -18,10 +18,8 @@ import {
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, ChevronUp, ChevronDown, Copy, Trash2 } from "lucide-react";
-import { useI18n } from "@/lib/i18n/context";
+import { ItemToolbar, cloneWithNewIds } from "@/components/sections/item-toolbar";
 import { useEditCapabilities } from "@/components/sections/editor-chrome-context";
-import { inlineStrings } from "./inline-strings";
 
 export interface InlineItemListProps {
   ids: string[];
@@ -82,8 +80,6 @@ export function InlineSortableItem({
   className = "",
   children,
 }: InlineSortableItemProps) {
-  const { locale } = useI18n();
-  const s = inlineStrings(locale);
   // Reorder / duplicate / delete toolbar is structural chrome: dashboard only.
   const { structure } = useEditCapabilities();
   const isEditorMode = isEditorModeProp && structure;
@@ -104,81 +100,16 @@ export function InlineSortableItem({
     zIndex: isDragging ? 30 : undefined,
   };
 
-  const stop = (e: React.MouseEvent | React.PointerEvent) => {
-    e.stopPropagation();
-  };
-
   return (
-    // tabIndex: di layar sentuh, tap pada item memberi fokus sehingga toolbarnya muncul.
-    <div ref={setNodeRef} style={style} tabIndex={-1} className={`group/item relative outline-none ${className}`}>
+    <div ref={setNodeRef} style={style} className={`group/item relative ${className}`}>
       {children}
-
-      {/* Floating mini toolbar */}
-      <div
-        onClick={stop}
-        onPointerDown={stop}
-        className="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-full bg-slate-900/90 text-slate-200 border border-white/15 px-1.5 py-0.5 shadow-lg backdrop-blur-md opacity-0 pointer-events-none group-hover/item:opacity-100 group-hover/item:pointer-events-auto has-[:focus-visible]:opacity-100 has-[:focus-visible]:pointer-events-auto pointer-coarse:group-focus-within/item:opacity-100 pointer-coarse:group-focus-within/item:pointer-events-auto transition-opacity"
-      >
-        <button
-          type="button"
-          {...attributes}
-          {...listeners}
-          title={s("dragToReorder")}
-          aria-label={s("dragToReorder")}
-          className="p-1 pointer-coarse:p-2 rounded-full hover:bg-white/15 cursor-grab active:cursor-grabbing"
-        >
-          <GripVertical className="w-3 h-3" />
-        </button>
-
-        {onMove && (
-          <>
-            <button
-              type="button"
-              disabled={index <= 0}
-              onClick={() => onMove(index, index - 1)}
-              title={s("moveUp")}
-              aria-label={s("moveUp")}
-              className="p-1 pointer-coarse:p-2 rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
-            >
-              <ChevronUp className="w-3 h-3" />
-            </button>
-            <button
-              type="button"
-              disabled={index >= total - 1}
-              onClick={() => onMove(index, index + 1)}
-              title={s("moveDown")}
-              aria-label={s("moveDown")}
-              className="p-1 pointer-coarse:p-2 rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
-            >
-              <ChevronDown className="w-3 h-3" />
-            </button>
-          </>
-        )}
-
-        {onDuplicate && (
-          <button
-            type="button"
-            onClick={() => onDuplicate(index)}
-            title={s("duplicateItem")}
-            aria-label={s("duplicateItem")}
-            className="p-1 pointer-coarse:p-2 rounded-full hover:bg-white/15 cursor-pointer"
-          >
-            <Copy className="w-3 h-3" />
-          </button>
-        )}
-
-        {onDelete && total > 1 && (
-          <button
-            type="button"
-            onClick={() => onDelete(index)}
-            title={s("deleteItem")}
-            aria-label={s("deleteItem")}
-            className="p-1 pointer-coarse:p-2 rounded-full hover:bg-red-500/80 hover:text-white cursor-pointer"
-          >
-            <Trash2 className="w-3 h-3" />
-          </button>
-        )}
-      </div>
+      <ItemToolbar
+        groupName="item"
+        className="absolute top-2 right-2 z-20"
+        dragHandleProps={{ ...attributes, ...listeners }}
+        actions={onMove ? { index, total, onMove, onDuplicate: onDuplicate ? () => onDuplicate(index) : undefined } : undefined}
+        onDelete={onDelete && total > 1 ? () => onDelete(index) : undefined}
+      />
     </div>
   );
 }
@@ -198,10 +129,7 @@ export function useRepeaterItemActions<T>(
   };
   const onDuplicate = (index: number) => {
     if (!onUpdateField || index < 0 || index >= items.length) return;
-    const copy =
-      typeof structuredClone === "function"
-        ? structuredClone(items[index])
-        : JSON.parse(JSON.stringify(items[index]));
+    const copy = cloneWithNewIds(items[index]);
     const next = [...items.slice(0, index + 1), copy, ...items.slice(index + 1)];
     onUpdateField(section, fieldKey, next);
   };

@@ -6,6 +6,7 @@ import { testimonialsStrings } from "./testimonials-strings";
 import { InlineAddTile } from "../inline-add";
 import { headingVars, avatarTextColor } from "../../templates/helpers";
 import type { TemplateProps, DesignToken, TestimonialItem } from "../../templates/types";
+import TestimonialTools from "./item-tools";
 
 interface TestimonialsVariantProps {
   testimonials: TemplateProps["content"]["testimonials"];
@@ -106,7 +107,6 @@ export default function TestimonialsVideoWall({
   const labelWatch = L.watch;
   const labelPlay = L.playVideo;
   const labelClose = L.closeVideo;
-  const labelRemove = L.removeTestimonial;
   const labelAdd = L.addTestimonial;
   const labelEmpty = isEN
     ? "No testimonials yet. Add real testimonial data."
@@ -220,19 +220,7 @@ export default function TestimonialsVideoWall({
             const accentGradient = `linear-gradient(135deg, ${accent}, color-mix(in srgb, ${accent} 55%, #000))`;
 
             const deleteButton = isEditorMode && onUpdateField && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const updated = items.filter((_, i) => i !== idx);
-                  onUpdateField("testimonials", "items", updated);
-                }}
-                className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center opacity-70 group-hover:opacity-100 transition-all cursor-pointer z-30 shadow-sm border border-red-500/20"
-                title={labelRemove}
-                aria-label={labelRemove}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+              <TestimonialTools items={items} index={idx} onUpdateField={onUpdateField} language={language} />
             );
 
             return (

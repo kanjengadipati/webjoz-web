@@ -7,6 +7,7 @@ import { useProductKind } from "../product/kind-config";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { catalogStrings } from "./catalog-strings";
 import { AddToCartButton } from "@/components/cart";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -120,7 +121,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
               {isEditorMode && onDeleteCategory && (
                 <InlineDeleteButton
                   compact
-                  onDelete={() => onDeleteCategory(catIdx)}
+                  onDelete={withActions(() => onDeleteCategory(catIdx), listActions((catalog?.categories ?? []), catIdx, (next) => onUpdateField?.("catalog", "categories", next)))}
                   title={L.deleteCategory}
                 />
               )}
@@ -359,7 +360,7 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                       />
                     </div>
                     {isEditorMode && onDeleteItem && (
-                      <InlineDeleteButton onDelete={() => onDeleteItem(catIdx, index)} className="absolute top-2.5 right-2.5 z-40" />
+                      <InlineDeleteButton onDelete={withActions(() => onDeleteItem(catIdx, index), categoryItemActions((catalog?.categories ?? []), catIdx, index, (next) => onUpdateField?.("catalog", "categories", next)))} className="absolute top-2.5 right-2.5 z-40" />
                     )}
                   </div>
                 );

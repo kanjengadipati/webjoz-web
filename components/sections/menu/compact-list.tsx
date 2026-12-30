@@ -7,6 +7,7 @@ import { useCatalogFilter } from "../use-catalog-filter";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { menuStrings } from "./menu-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 /**
  * Compact List — horizontal card layout (image left, text right).
@@ -84,7 +85,7 @@ export default function MenuCompactList({ menu, onUpdateField, isEditorMode, isS
                 {isEditorMode && onDeleteCategory && (
                   <InlineDeleteButton
                     compact
-                    onDelete={() => onDeleteCategory(cat.originalCatIdx)}
+                    onDelete={withActions(() => onDeleteCategory(cat.originalCatIdx), listActions((menu?.categories ?? []), cat.originalCatIdx, (next) => onUpdateField?.("menu", "categories", next)))}
                     title={L.deleteCategory}
                   />
                 )}
@@ -135,7 +136,7 @@ export default function MenuCompactList({ menu, onUpdateField, isEditorMode, isS
                     isSelected={isSelected}
                     collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                     onEditingStateChange={onEditingStateChange}
-                    onDelete={isEditorMode && onDeleteItem ? () => onDeleteItem(originalCatIdx, originalItemIdx) : undefined}
+                    onDelete={isEditorMode && onDeleteItem ? withActions(() => onDeleteItem(originalCatIdx, originalItemIdx), categoryItemActions((menu?.categories ?? []), originalCatIdx, originalItemIdx, (next) => onUpdateField?.("menu", "categories", next))) : undefined}
                   />
                 ))}
               </div>

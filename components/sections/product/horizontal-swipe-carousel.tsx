@@ -7,6 +7,7 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { SectionHeader } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
 import { productKindStrings, productStrings } from "./product-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 export default function ProductHorizontalSwipeCarousel({
   section, kind, data, design_token, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
@@ -167,7 +168,7 @@ export default function ProductHorizontalSwipeCarousel({
                 <InlineDeleteButton
                   compact
                   className="absolute -top-1.5 -right-1.5 z-40"
-                  onDelete={() => onDeleteCategory(idx)}
+                  onDelete={withActions(() => onDeleteCategory(idx), listActions(productCategories(data), idx, (next) => onUpdateField?.(section, "categories", next)))}
                   title={s.deleteCategory}
                 />
               )}
@@ -232,7 +233,7 @@ export default function ProductHorizontalSwipeCarousel({
                     isSelected={isSelected}
                     collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                     onEditingStateChange={onEditingStateChange}
-                    onDelete={isEditorMode && onDeleteItem ? () => onDeleteItem(safeActiveIdx, index) : undefined}
+                    onDelete={isEditorMode && onDeleteItem ? withActions(() => onDeleteItem(safeActiveIdx, index), categoryItemActions(productCategories(data), safeActiveIdx, index, (next) => onUpdateField?.(section, "categories", next))) : undefined}
                   />
                 </div>
               );

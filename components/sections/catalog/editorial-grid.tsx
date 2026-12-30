@@ -9,6 +9,7 @@ import { AddToCartButton } from "@/components/cart";
 import { useProductKind } from "../product/kind-config";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { catalogStrings } from "./catalog-strings";
+import { listActions, withActions } from "../item-toolbar";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -120,7 +121,7 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
               {isEditorMode && onDeleteCategory && (
                 <InlineDeleteButton
                   compact
-                  onDelete={() => onDeleteCategory(catIdx)}
+                  onDelete={withActions(() => onDeleteCategory(catIdx), listActions((catalog?.categories ?? []), catIdx, (next) => onUpdateField?.("catalog", "categories", next)))}
                   title={L.deleteCategory}
                 />
               )}

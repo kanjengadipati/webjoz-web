@@ -11,6 +11,7 @@ import { useProductKind } from "../product/kind-config";
 import PhotoCredit from "../PhotoCredit";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { catalogStrings } from "./catalog-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -102,7 +103,7 @@ export default function CatalogShowcaseFeatured({
                 {isEditorMode && onDeleteCategory && (
                   <InlineDeleteButton
                     compact
-                    onDelete={() => onDeleteCategory(ci)}
+                    onDelete={withActions(() => onDeleteCategory(ci), listActions((catalog?.categories ?? []), ci, (next) => onUpdateField?.("catalog", "categories", next)))}
                     title={L.deleteCategory}
                   />
                 )}
@@ -241,7 +242,7 @@ export default function CatalogShowcaseFeatured({
                             />
                           </div>
                           {isEditorMode && onDeleteItem && (
-                            <InlineDeleteButton onDelete={() => onDeleteItem(ci, itemIdx)} className="absolute top-2.5 right-2.5 z-40" />
+                            <InlineDeleteButton onDelete={withActions(() => onDeleteItem(ci, itemIdx), categoryItemActions((catalog?.categories ?? []), ci, itemIdx, (next) => onUpdateField?.("catalog", "categories", next)))} className="absolute top-2.5 right-2.5 z-40" />
                           )}
                         </div>
                       </div>
@@ -314,7 +315,7 @@ export default function CatalogShowcaseFeatured({
                         isSelected={isSelected}
                         collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                         onEditingStateChange={onEditingStateChange}
-                        onDelete={isEditorMode && onDeleteItem ? () => onDeleteItem(ci, itemIdx) : undefined}
+                        onDelete={isEditorMode && onDeleteItem ? withActions(() => onDeleteItem(ci, itemIdx), categoryItemActions((catalog?.categories ?? []), ci, itemIdx, (next) => onUpdateField?.("catalog", "categories", next))) : undefined}
                       />
                     ))}
                     {isEditorMode && onAddItem && (

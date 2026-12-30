@@ -1,11 +1,12 @@
 "use client";
 import React from "react";
-import { ArrowUpRight, Image as ImageIcon, Trash2 } from "lucide-react";
+import { ArrowUpRight, Image as ImageIcon, } from "lucide-react";
 import { InlineText, InlineImage } from "../../templates/shared";
 import { safeHref, isExternalHref } from "@/lib/safe-url";
 import { WorksAddTile } from "./shared";
 import type { WorksRackProps } from "./shared";
 import { worksStrings } from "./works-strings";
+import { ItemToolbar } from "../item-toolbar";
 
 export default function WorksFullWidth({
   items,
@@ -15,6 +16,7 @@ export default function WorksFullWidth({
   isEN,
   onUpdateItem,
   onRemoveItem,
+  onMoveItem,
   onAddItem,
   collapseSheetForInlineEdit,
   onEditingStateChange,
@@ -154,14 +156,12 @@ export default function WorksFullWidth({
             </div>
 
             {isEditorMode && onRemoveItem && items.length > 1 && (
-              <button
-                type="button"
-                onClick={() => onRemoveItem(idx)}
-                className="absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center bg-rose-500/90 text-white hover:bg-rose-600 transition-all cursor-pointer z-20 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"
-                aria-label={L.deleteProject}
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+              <ItemToolbar
+                className="absolute top-3 right-3 z-20"
+                actions={onMoveItem ? { index: idx, total: items.length, onMove: (from: number, to: number) => onMoveItem(from, to > from ? 1 : -1) } : undefined}
+                deleteTitle={L.deleteProject}
+                onDelete={() => onRemoveItem(idx)}
+              />
             )}
           </article>
         );

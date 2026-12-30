@@ -6,6 +6,7 @@ import { InlineIcon } from "@/components/inline-edit";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings } from "./benefits-strings";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { listActions, withActions } from "../item-toolbar";
 
 interface BenefitsVariantProps {
   benefits: TemplateProps["content"]["benefits"];
@@ -222,7 +223,7 @@ export default function BenefitsIconRow({
                 <div className="absolute top-2.5 right-2.5">
                   <InlineDeleteButton
                     compact
-                    onDelete={() => handleDeleteItem(idx)}
+                    onDelete={withActions(() => handleDeleteItem(idx), listActions(items, idx, (next) => onUpdateField?.("benefits", "items", next)))}
                     title={L.deleteItemTitle}
                   />
                 </div>

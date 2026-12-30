@@ -6,6 +6,7 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { SectionHeader } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
 import { productKindStrings, productStrings } from "./product-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 export default function ProductMasonryFlow({
   section, kind, data, design_token, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
@@ -126,7 +127,7 @@ export default function ProductMasonryFlow({
               {isEditorMode && onDeleteCategory && (
                 <InlineDeleteButton
                   compact
-                  onDelete={() => onDeleteCategory(catIdx)}
+                  onDelete={withActions(() => onDeleteCategory(catIdx), listActions(productCategories(data), catIdx, (next) => onUpdateField?.(section, "categories", next)))}
                   title={s.deleteCategory}
                 />
               )}
@@ -180,7 +181,7 @@ export default function ProductMasonryFlow({
                       isSelected={isSelected}
                       collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                       onEditingStateChange={onEditingStateChange}
-                      onDelete={isEditorMode && onDeleteItem ? () => onDeleteItem(catIdx, index) : undefined}
+                      onDelete={isEditorMode && onDeleteItem ? withActions(() => onDeleteItem(catIdx, index), categoryItemActions(productCategories(data), catIdx, index, (next) => onUpdateField?.(section, "categories", next))) : undefined}
                     />
                   </div>
                 );

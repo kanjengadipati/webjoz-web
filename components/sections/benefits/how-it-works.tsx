@@ -4,6 +4,7 @@ import { InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings } from "./benefits-strings";
 import type { DesignToken, TemplateProps } from "../../templates/types";
+import { listActions, withActions } from "../item-toolbar";
 
 interface BenefitsVariantProps {
   benefits: TemplateProps["content"]["benefits"];
@@ -214,14 +215,13 @@ export default function BenefitsHowItWorks({
                   <div className="absolute top-0 right-0">
                     <InlineDeleteButton
                       compact
-                      onDelete={() => {
-                        if (onDeleteItem) {
-                          onDeleteItem(idx);
-                        } else if (onUpdateField) {
-                          const newItems = items.filter((_, i) => i !== idx);
-                          onUpdateField("benefits", "items", newItems);
-                        }
-                      }}
+                      onDelete={withActions(
+                        () => {
+                          if (onDeleteItem) onDeleteItem(idx);
+                          else onUpdateField?.("benefits", "items", items.filter((_, i) => i !== idx));
+                        },
+                        listActions(items, idx, (next) => onUpdateField?.("benefits", "items", next)),
+                      )}
                       title={L.deleteStepTitle}
                     />
                   </div>

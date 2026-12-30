@@ -24,6 +24,7 @@ import { useEditorChromeEnabled } from "../sections/editor-chrome-context";
 import type { TestimonialItem, FaqItem, ImageCredit, BenefitItem, CatalogItem, MenuItem } from "./types";
 import PhotoCredit from "../sections/PhotoCredit";
 import { InlineAddTile, InlineDeleteButton } from "../sections/inline-add";
+import { listActions, withActions } from "../sections/item-toolbar";
 import { useI18n } from "@/lib/i18n/context";
 import {
   InlineText,
@@ -1369,19 +1370,15 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
               "?";
 
             const deleteButton = isEditorMode && (editorChrome ?? true) && onUpdateField && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const updated = testimonials.items.filter((_, i) => i !== idx);
-                  onUpdateField("testimonials", "items", updated);
-                }}
-                className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center opacity-0 pointer-events-none group-hover/item:opacity-100 group-hover/item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-70 pointer-coarse:pointer-events-auto transition-all cursor-pointer z-20 shadow-sm border border-red-500/20"
+              <InlineDeleteButton
+                groupName="item"
+                className="absolute top-2.5 right-2.5 z-20"
                 title={locale === "en" ? "Delete testimonial" : "Hapus testimoni"}
-                aria-label={locale === "en" ? "Delete testimonial" : "Hapus testimoni"}
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+                onDelete={withActions(
+                  () => onUpdateField("testimonials", "items", testimonials.items.filter((_, i) => i !== idx)),
+                  listActions(testimonials.items, idx, (next) => onUpdateField("testimonials", "items", next)),
+                )}
+              />
             );
 
             // ─── 1. NEOBRUTALIST VARIANT ───
@@ -1700,7 +1697,7 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
             <InlineAddTile
               label={isEN ? "Add Testimonial" : "Tambah Testimoni"}
               variant="card"
-              className={`rounded-2xl min-h-[200px] ${variant === "carousel" ? "min-w-[280px] shrink-0 snap-start" : "w-full h-full"
+              className={`rounded-2xl min-h-[200px] ${variant === "carousel" ? "w-[280px]! shrink-0 snap-start" : "w-full h-full"
                 }`}
               style={{ borderRadius: "var(--dt-radius-lg)" }}
               onClick={onAddItem}

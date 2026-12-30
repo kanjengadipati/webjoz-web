@@ -6,6 +6,7 @@ import { InlineIcon } from "@/components/inline-edit";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings, type BenefitsStaticStrings } from "./benefits-strings";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { listActions, withActions } from "../item-toolbar";
 
 interface BenefitsVariantProps {
   benefits: TemplateProps["content"]["benefits"];
@@ -31,6 +32,7 @@ function BentoCard({
   onEditingStateChange,
   L,
   onDeleteItem,
+  items,
 }: {
   item: NonNullable<TemplateProps["content"]["benefits"]>["items"][number];
   itemIndex: number;
@@ -42,6 +44,7 @@ function BentoCard({
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
   L: BenefitsStaticStrings;
+  items: NonNullable<TemplateProps["content"]["benefits"]>["items"];
   onDeleteItem?: (idx: number) => void;
 }) {
   return (
@@ -203,7 +206,7 @@ function BentoCard({
         <div className="absolute top-3 right-3">
           <InlineDeleteButton
             compact
-            onDelete={() => onDeleteItem(itemIndex)}
+            onDelete={withActions(() => onDeleteItem(itemIndex), listActions(items, itemIndex, (next) => onUpdateField?.("benefits", "items", next)))}
             title={L.deleteItemTitle}
           />
         </div>
@@ -356,6 +359,7 @@ export default function BenefitsBentoGrid({
             <BentoCard
               key={idx}
               item={item}
+              items={items}
               itemIndex={idx}
               className={getBentoSpanClass(idx, count)}
               highlight={idx === 0}

@@ -5,6 +5,7 @@ import { testimonialsStrings } from "./testimonials-strings";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { avatarTextColor } from "../../templates/helpers";
 import { InlineAddTile } from "../inline-add";
+import TestimonialTools from "./item-tools";
 
 interface Props {
   testimonials: TemplateProps["content"]["testimonials"];
@@ -163,6 +164,7 @@ export default function TestimonialsGoogleReviews({
             return (
               <div
                 key={idx}
+                className="group relative"
                 style={{
                   background: "var(--dt-surface)",
                   border: `1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)`,
@@ -174,6 +176,7 @@ export default function TestimonialsGoogleReviews({
                   boxShadow: "0 2px 12px rgba(0,0,0,0.12)",
                 }}
               >
+                {isEditorMode && onUpdateField && <TestimonialTools items={items} index={idx} onUpdateField={onUpdateField} language={language} />}
                 {/* Top row: avatar + name + Google badge */}
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "0.5rem" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>

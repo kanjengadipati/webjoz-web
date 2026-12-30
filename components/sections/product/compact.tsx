@@ -8,6 +8,7 @@ import { SectionHeader, pillEyebrowStyle, headerTitleStyle } from "../section-he
 import { productCategories, type ProductVariantProps } from "./types";
 import { useProductKind } from "./kind-config";
 import { productKindStrings, productStrings } from "./product-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 export default function ProductCompact({
   section, kind: _kind, data, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
@@ -51,7 +52,7 @@ export default function ProductCompact({
               {isEditorMode && onDeleteCategory && (
                 <InlineDeleteButton
                   compact
-                  onDelete={() => onDeleteCategory(catIdx)}
+                  onDelete={withActions(() => onDeleteCategory(catIdx), listActions(productCategories(data), catIdx, (next) => onUpdateField?.(section, "categories", next)))}
                   title={s.deleteCategory}
                 />
               )}
@@ -198,7 +199,7 @@ export default function ProductCompact({
                     {isEditorMode && onDeleteItem && (
                       <InlineDeleteButton
                         compact
-                        onDelete={() => onDeleteItem(catIdx, itemIdx)}
+                        onDelete={withActions(() => onDeleteItem(catIdx, itemIdx), categoryItemActions(productCategories(data), catIdx, itemIdx, (next) => onUpdateField?.(section, "categories", next)))}
                         className="absolute -top-1.5 -right-1.5 z-30"
                       />
                     )}

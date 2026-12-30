@@ -7,6 +7,7 @@ import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
 import { productKindStrings, productStrings } from "./product-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 /**
  * Tabs by Category — each category becomes a clickable tab.
@@ -166,7 +167,7 @@ export default function ProductTabsByCategory({
                   <InlineDeleteButton
                     compact
                     className="absolute -top-1.5 -right-1.5 z-40"
-                    onDelete={() => onDeleteCategory(i)}
+                    onDelete={withActions(() => onDeleteCategory(i), listActions(productCategories(data), i, (next) => onUpdateField?.(section, "categories", next)))}
                     title={s.deleteCategory}
                   />
                 )}
@@ -236,7 +237,7 @@ export default function ProductTabsByCategory({
                   isSelected={isSelected}
                   collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                   onEditingStateChange={onEditingStateChange}
-                  onDelete={isEditorMode && onDeleteItem ? () => onDeleteItem(safeActiveIdx, originalItemIdx) : undefined}
+                  onDelete={isEditorMode && onDeleteItem ? withActions(() => onDeleteItem(safeActiveIdx, originalItemIdx), categoryItemActions(productCategories(data), safeActiveIdx, originalItemIdx, (next) => onUpdateField?.(section, "categories", next))) : undefined}
                 />
               ))}
               {isEditorMode && onAddItem && (

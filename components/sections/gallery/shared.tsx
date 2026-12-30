@@ -1,7 +1,7 @@
 "use client";
 import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { X, ChevronLeft, ChevronRight, Play, Camera, Link2, Loader2, Plus, Trash2, Check } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Play, Camera, Link2, Loader2, Plus, Check } from "lucide-react";
 import type { GalleryItem, DesignToken } from "@/components/templates/types";
 import PhotoCredit from "../PhotoCredit";
 import { InlineText } from "../../templates/shared";
@@ -14,6 +14,7 @@ import { useToast } from "@/components/toast-provider";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import { useEditorChromeEnabled } from "../editor-chrome-context";
 import { galleryStrings } from "./gallery-strings";
+import { ItemToolbar } from "../item-toolbar";
 
 export interface GalleryVariantProps {
   gallery: {
@@ -319,43 +320,11 @@ export function GalleryTileOverlay({
         </div>
       )}
       {(onRemove || onMove) && total > 1 && chromeEnabled && (
-        <div className="flex items-center gap-1.5 p-1 bg-black/50 rounded-full backdrop-blur-sm">
-          <button
-            type="button"
-            disabled={idx === 0}
-            onClick={(e) => { stop(e); onMove?.(idx, -1); }}
-            onPointerDown={stop}
-            onTouchStart={stop}
-            title={L.prev}
-            aria-label={L.prev}
-            className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-colors cursor-pointer disabled:opacity-30"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => { stop(e); onRemove?.(idx); }}
-            onPointerDown={stop}
-            onTouchStart={stop}
-            title={L.prev}
-            aria-label={L.prev}
-            className="flex items-center justify-center w-6 h-6 rounded-full bg-rose-500/80 text-white hover:bg-rose-500 transition-colors cursor-pointer"
-          >
-            <Trash2 className="w-3 h-3" />
-          </button>
-          <button
-            type="button"
-            disabled={idx === total - 1}
-            onClick={(e) => { stop(e); onMove?.(idx, 1); }}
-            onPointerDown={stop}
-            onTouchStart={stop}
-            title={L.next}
-            aria-label={L.next}
-            className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-colors cursor-pointer disabled:opacity-30"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <ItemToolbar
+          className="!opacity-100 !pointer-events-auto"
+          actions={onMove ? { index: idx, total, onMove: (from: number, to: number) => onMove(from, to > from ? 1 : -1) } : undefined}
+          onDelete={onRemove ? () => onRemove(idx) : undefined}
+        />
       )}
     </div>
   );

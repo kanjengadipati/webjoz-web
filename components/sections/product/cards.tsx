@@ -8,6 +8,7 @@ import { useCatalogFilter } from "../use-catalog-filter";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
 import { productKindStrings, productStrings } from "./product-strings";
+import { listActions, withActions } from "../item-toolbar";
 
 export default function ProductCards({
   section, kind, data, design_token, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
@@ -116,7 +117,7 @@ export default function ProductCards({
                 {isEditorMode && onDeleteCategory && (
                   <InlineDeleteButton
                     compact
-                    onDelete={() => onDeleteCategory(cat.originalCatIdx)}
+                    onDelete={withActions(() => onDeleteCategory(cat.originalCatIdx), listActions(productCategories(data), cat.originalCatIdx, (next) => onUpdateField?.(section, "categories", next)))}
                     title={s.deleteCategory}
                   />
                 )}

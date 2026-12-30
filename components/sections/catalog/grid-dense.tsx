@@ -8,6 +8,7 @@ import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle }
 import { useProductKind } from "../product/kind-config";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { catalogStrings } from "./catalog-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -106,7 +107,7 @@ export default function CatalogGridDense({
                 {isEditorMode && onDeleteCategory && (
                   <InlineDeleteButton
                     compact
-                    onDelete={() => onDeleteCategory(cat.originalCatIdx)}
+                    onDelete={withActions(() => onDeleteCategory(cat.originalCatIdx), listActions((catalog?.categories ?? []), cat.originalCatIdx, (next) => onUpdateField?.("catalog", "categories", next)))}
                     title={L.deleteCategory}
                   />
                 )}
@@ -160,7 +161,7 @@ export default function CatalogGridDense({
                     isSelected={isSelected}
                     collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                     onEditingStateChange={onEditingStateChange}
-                    onDelete={isEditorMode && onDeleteItem ? () => onDeleteItem(originalCatIdx, originalItemIdx) : undefined}
+                    onDelete={isEditorMode && onDeleteItem ? withActions(() => onDeleteItem(originalCatIdx, originalItemIdx), categoryItemActions((catalog?.categories ?? []), originalCatIdx, originalItemIdx, (next) => onUpdateField?.("catalog", "categories", next))) : undefined}
                   />
                 ))}
                 {isEditorMode && onAddItem && (

@@ -4,6 +4,7 @@ import { InlineText, InlineImage } from "../../templates/shared";
 import { testimonialsStrings } from "./testimonials-strings";
 import { InlineAddTile } from "../inline-add";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import TestimonialTools from "./item-tools";
 
 interface TestimonialsVariantProps {
   testimonials: TemplateProps["content"]["testimonials"];
@@ -90,7 +91,8 @@ export default function TestimonialsLogoWall({
         {items.length > 0 && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "2rem", marginTop: "3rem", alignItems: "center" }}>
           {items.map((item, idx) => (
-            <div key={idx} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", padding: "1.5rem", background: "var(--dt-surface)", borderRadius: "var(--dt-radius-lg)", border: `1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)` }}>
+            <div key={idx} className="group relative" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", padding: "1.5rem", background: "var(--dt-surface)", borderRadius: "var(--dt-radius-lg)", border: `1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)` }}>
+              {isEditorMode && onUpdateField && <TestimonialTools items={items} index={idx} onUpdateField={onUpdateField} language={language} />}
               {item.logo_url || isEditorMode ? (
                 <InlineImage
                   section="testimonials"

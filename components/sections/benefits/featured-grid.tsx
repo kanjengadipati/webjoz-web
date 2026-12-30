@@ -5,6 +5,7 @@ import { DynamicIcon, InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings } from "./benefits-strings";
 import type { TemplateProps, DesignToken } from "../../templates/types";
+import { listActions, withActions } from "../item-toolbar";
 
 interface BenefitsVariantProps {
   benefits: TemplateProps["content"]["benefits"];
@@ -285,7 +286,7 @@ export default function BenefitsFeaturedGrid({
               <div className="absolute top-3 right-3">
                 <InlineDeleteButton
                   compact
-                  onDelete={() => handleDeleteItem(0)}
+                  onDelete={withActions(() => handleDeleteItem(0), listActions(items, 0, (next) => onUpdateField?.("benefits", "items", next)))}
                   title={L.deleteItemTitle}
                 />
               </div>
@@ -416,7 +417,7 @@ export default function BenefitsFeaturedGrid({
                   <div className="absolute top-3 right-3">
                     <InlineDeleteButton
                       compact
-                      onDelete={() => handleDeleteItem(realIdx)}
+                      onDelete={withActions(() => handleDeleteItem(realIdx), listActions(items, realIdx, (next) => onUpdateField?.("benefits", "items", next)))}
                       title={L.deleteItemTitle}
                     />
                   </div>

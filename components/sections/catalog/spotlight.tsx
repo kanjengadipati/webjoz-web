@@ -9,6 +9,7 @@ import { useProductKind } from "../product/kind-config";
 import PhotoCredit from "../PhotoCredit";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { catalogStrings } from "./catalog-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 interface CatalogVariantProps {
   catalog: TemplateProps["content"]["catalog"];
@@ -90,7 +91,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
         style={{ color: "var(--dt-accent)", fontFamily: "var(--dt-heading-font)" }}
       />
       {isEditorMode && onDeleteCategory && (
-        <InlineDeleteButton compact onDelete={() => onDeleteCategory(catIdx)} title={L.deleteCategory} />
+        <InlineDeleteButton compact onDelete={withActions(() => onDeleteCategory(catIdx), listActions((catalog?.categories ?? []), catIdx, (next) => onUpdateField?.("catalog", "categories", next)))} title={L.deleteCategory} />
       )}
     </>
   );
@@ -147,7 +148,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
           isSelected={isSelected}
           collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           onEditingStateChange={onEditingStateChange}
-          onDelete={isEditorMode && onDeleteItem ? () => onDeleteItem(catIdx, itemIdx) : undefined}
+          onDelete={isEditorMode && onDeleteItem ? withActions(() => onDeleteItem(catIdx, itemIdx), categoryItemActions((catalog?.categories ?? []), catIdx, itemIdx, (next) => onUpdateField?.("catalog", "categories", next))) : undefined}
         />
   );
 
@@ -351,7 +352,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
           </div>
 
           {isEditorMode && onDeleteItem && (
-            <InlineDeleteButton onDelete={() => onDeleteItem(heroCatIdx, heroItemIdx)} className="absolute top-3 right-3 z-40" />
+            <InlineDeleteButton onDelete={withActions(() => onDeleteItem(heroCatIdx, heroItemIdx), categoryItemActions((catalog?.categories ?? []), heroCatIdx, heroItemIdx, (next) => onUpdateField?.("catalog", "categories", next)))} className="absolute top-3 right-3 z-40" />
           )}
         </div>
       )}

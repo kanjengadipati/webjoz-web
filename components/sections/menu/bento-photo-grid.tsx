@@ -7,6 +7,7 @@ import { AddToCartButton } from "@/components/cart";
 import { SectionHeader } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { menuStrings } from "./menu-strings";
+import { categoryItemActions, listActions, withActions } from "../item-toolbar";
 
 interface MenuVariantProps {
   menu: TemplateProps["content"]["menu"];
@@ -88,7 +89,7 @@ export default function BentoPhotoGrid({ menu, onUpdateField, isEditorMode, isSe
               {isEditorMode && onDeleteCategory && (
                 <InlineDeleteButton
                   compact
-                  onDelete={() => onDeleteCategory(catIndex)}
+                  onDelete={withActions(() => onDeleteCategory(catIndex), listActions((menu?.categories ?? []), catIndex, (next) => onUpdateField?.("menu", "categories", next)))}
                   title={L.deleteCategory}
                 />
               )}
@@ -137,7 +138,7 @@ export default function BentoPhotoGrid({ menu, onUpdateField, isEditorMode, isSe
 
                     {isEditorMode && onDeleteItem && (
                       <InlineDeleteButton
-                        onDelete={() => onDeleteItem(catIndex, itemIndex)}
+                        onDelete={withActions(() => onDeleteItem(catIndex, itemIndex), categoryItemActions((menu?.categories ?? []), catIndex, itemIndex, (next) => onUpdateField?.("menu", "categories", next)))}
                         className="absolute top-4 right-4 z-20"
                       />
                     )}

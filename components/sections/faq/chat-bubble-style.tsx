@@ -6,6 +6,7 @@ import type { TemplateProps, DesignToken } from "../../templates/types";
 import { InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { faqStrings } from "./faq-strings";
+import { listActions, withActions } from "../item-toolbar";
 
 interface FaqVariantProps {
   faq: TemplateProps["content"]["faq"];
@@ -70,7 +71,7 @@ export default function FaqChatBubbleStyle({
                 {/* Question bubble — right-aligned with User Avatar */}
                 <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "flex-end", gap: "0.5rem" }}>
                   {isEditorMode && onDeleteItem && (
-                    <InlineDeleteButton onDelete={() => onDeleteItem(idx)} compact className="mb-1 flex-shrink-0" />
+                    <InlineDeleteButton onDelete={withActions(() => onDeleteItem(idx), listActions(faq.items ?? [], idx, (next) => onUpdateField?.("faq", "items", next)))} compact className="mb-1 flex-shrink-0" />
                   )}
                   <div
                     style={{

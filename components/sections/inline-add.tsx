@@ -1,9 +1,10 @@
 "use client";
 import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useEditorChromeEnabled } from "./editor-chrome-context";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
+import { ItemToolbar, type DeleteHandler } from "./item-toolbar";
 
 const NANOID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
@@ -266,7 +267,6 @@ export function InlineDeleteButton({
   undoLabel,
   title,
   className = "",
-  compact = false,
   style,
   groupName,
 }: {
@@ -285,30 +285,20 @@ export function InlineDeleteButton({
   const resolvedTitle = title ?? (locale === "en" ? "Delete item" : "Hapus item");
   const resolvedUndoLabel = undoLabel ?? (locale === "en" ? "Undo" : "Urungkan");
   if (!chromeEnabled) return null;
+  const handleClick = () => {
+    onDelete();
+    if (onUndo) {
+      pushToast(resolvedTitle, "info", { actionLabel: resolvedUndoLabel, onAction: onUndo, durationMs: 5000 });
+    }
+  };
   return (
-    <button
-      type="button"
-      onClick={(e) => {
-        stop(e);
-        e.preventDefault();
-        onDelete();
-        if (onUndo) {
-          pushToast(resolvedTitle, "info", {
-            actionLabel: resolvedUndoLabel,
-            onAction: onUndo,
-            durationMs: 5000,
-          });
-        }
-      }}
-      onPointerDown={stop}
-      onTouchStart={stop}
-      title={title}
-      aria-label={resolvedTitle}
-      className={`z-40 flex items-center justify-center rounded-full bg-rose-500/85 hover:bg-rose-600 text-white shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30 opacity-0 pointer-events-none ${groupName === "item" ? "group-hover/item:opacity-100 group-hover/item:pointer-events-auto" : "group-hover:opacity-100 group-hover:pointer-events-auto"} [:hover>&]:opacity-100 [:hover>&]:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-70 pointer-coarse:pointer-events-auto ${compact ? "w-5 h-5" : "w-7 h-7"
-        } ${className}`}
+    <ItemToolbar
+      onDelete={handleClick}
+      actions={onDelete as DeleteHandler}
+      deleteTitle={resolvedTitle}
+      groupName={groupName === "item" ? "item" : "default"}
+      className={`z-40 ${className}`}
       style={style}
-    >
-      <Trash2 className={compact ? "w-2.5 h-2.5" : "w-3.5 h-3.5"} />
-    </button>
+    />
   );
 }

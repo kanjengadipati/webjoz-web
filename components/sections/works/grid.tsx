@@ -47,8 +47,6 @@ export default function WorksGrid({
           isEN={isEN}
           onUpdateItem={onUpdateItem}
           onReplaceImage={onReplaceImage}
-          onRemoveItem={onRemoveItem}
-          onMoveItem={onMoveItem}
           collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           onEditingStateChange={onEditingStateChange}
         />

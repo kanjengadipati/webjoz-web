@@ -6,6 +6,7 @@ import type { FaqItem, TemplateProps, DesignToken } from "../../templates/types"
 import { InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { faqStrings } from "./faq-strings";
+import { listActions, withActions } from "../item-toolbar";
 
 const DynamicFaqAccordionItem: React.FC<{
   item: FaqItem;
@@ -37,7 +38,8 @@ const DynamicFaqAccordionItem: React.FC<{
   const effectiveOpen = isEditorMode ? true : isOpen;
   const reactId = useId();
   const answerId = `dtfaq-searchable-answer-${reactId}`;
-  const Header = isEditorMode ? "div" : "button";
+  // Saat teks bisa diedit, InlineText punya tombol sendiri: header tidak boleh <button>.
+  const Header = isEditorMode || previewEditing ? "div" : "button";
 
   return (
     <div
@@ -55,7 +57,7 @@ const DynamicFaqAccordionItem: React.FC<{
       }}
     >
       <Header
-        {...(isEditorMode
+        {...(isEditorMode || previewEditing
           ? {
               role: "button",
               tabIndex: 0,
@@ -292,7 +294,7 @@ export default function FaqSearchable({
               index={originalIndex}
               defaultOpen={searchTerm.trim().length > 0}
               onUpdateItem={handleUpdateItem}
-              onDelete={onDeleteItem ? () => onDeleteItem(originalIndex) : undefined}
+              onDelete={onDeleteItem ? withActions(() => onDeleteItem(originalIndex), listActions(faq.items ?? [], originalIndex, (next) => onUpdateField?.("faq", "items", next))) : undefined}
               section="faq"
               isEditorMode={isEditorMode}
               isSelected={isSelected}

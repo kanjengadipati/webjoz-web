@@ -6,6 +6,7 @@ import { DynamicIcon, InlineImage, InlineText } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { benefitsStrings } from "./benefits-strings";
 import type { DesignToken, TemplateProps } from "../../templates/types";
+import { listActions, withActions } from "../item-toolbar";
 
 interface BenefitsVariantProps {
   benefits: TemplateProps["content"]["benefits"];
@@ -58,7 +59,14 @@ export default function BenefitsSplitFeature({
       <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
           {/* Visual Column (5 cols on lg) */}
-          <div className="lg:col-span-5 relative">
+          <div className="group lg:col-span-5 relative">
+            {/* item pertama "dipakai" panel visual, jadi toolbarnya ada di sini */}
+            {isEditorMode && onUpdateField && listOffset === 1 && primaryItem && (
+              <InlineDeleteButton
+                className="absolute top-3 right-3"
+                onDelete={withActions(() => handleDeleteItem(0), listActions(items, 0, (next) => onUpdateField?.("benefits", "items", next)))}
+              />
+            )}
             <div
               className="relative w-full aspect-[4/3] sm:aspect-square rounded-[var(--dt-radius-lg)] border overflow-hidden flex items-center justify-center transition-all duration-300"
               style={{
@@ -348,7 +356,7 @@ export default function BenefitsSplitFeature({
                         <div className="absolute top-2 right-2">
                           <InlineDeleteButton
                             compact
-                            onDelete={() => handleDeleteItem(realIdx)}
+                            onDelete={withActions(() => handleDeleteItem(realIdx), listActions(items, realIdx, (next) => onUpdateField?.("benefits", "items", next)))}
                             title={L.deletePointTitle}
                           />
                         </div>

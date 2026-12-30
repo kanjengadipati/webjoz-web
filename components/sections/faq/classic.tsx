@@ -27,7 +27,8 @@ const DynamicFaqAccordion: React.FC<{
   const effectiveOpen = isEditorMode ? true : isOpen;
   const reactId = useId();
   const answerId = `dtfaq-answer-${reactId}`;
-  const Header = isEditorMode ? "div" : "button";
+  // Saat teks bisa diedit, InlineText punya tombol sendiri: header tidak boleh <button>.
+  const Header = isEditorMode || previewEditing ? "div" : "button";
   return (
     <div
       className="dt-faq-item"
@@ -42,7 +43,7 @@ const DynamicFaqAccordion: React.FC<{
       }}
     >
       <Header
-        {...(isEditorMode
+        {...(isEditorMode || previewEditing
           ? { role: "button", tabIndex: 0, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") setIsOpen(!isOpen); } }
           : { type: "button" as const, "aria-expanded": effectiveOpen, "aria-controls": answerId }
         )}
