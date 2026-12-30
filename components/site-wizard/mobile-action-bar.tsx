@@ -13,6 +13,7 @@ interface MobileActionBarProps {
   onGoToEditor: () => void;
   onOpenTheme: () => void;
   showEditPublishHint?: boolean;
+  successModalOpen?: boolean;
   isInlineEditing?: boolean;
 }
 
@@ -38,6 +39,7 @@ export function MobileActionBar({
   onGoToEditor,
   onOpenTheme,
   showEditPublishHint = false,
+  successModalOpen = false,
   isInlineEditing = false,
 }: MobileActionBarProps) {
   const { t, locale } = useI18n();
@@ -47,20 +49,27 @@ export function MobileActionBar({
   const [showTemaHint, setShowTemaHint] = useState(false);
   useEffect(() => {
     if (!device.isMobile || device.mobileScreen !== "preview" || preview.previewState !== "result") return;
+    // Wait until the success toast and the Edit & Publish hint are gone.
+    if (successModalOpen || showEditPublishHint) return;
+    let dismiss: ReturnType<typeof setTimeout> | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       if (!localStorage.getItem("wiz_tema_hint_seen")) {
-        const timer = setTimeout(() => {
+        timer = setTimeout(() => {
           setShowTemaHint(true);
-          const dismiss = setTimeout(() => {
+          dismiss = setTimeout(() => {
             setShowTemaHint(false);
             try { localStorage.setItem("wiz_tema_hint_seen", "1"); } catch { /* noop */ }
           }, 5000);
-          return () => clearTimeout(dismiss);
         }, 1000);
-        return () => clearTimeout(timer);
       }
     } catch { /* localStorage unavailable */ }
-  }, [device.isMobile, device.mobileScreen, preview.previewState]);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(dismiss);
+      setShowTemaHint(false);
+    };
+  }, [device.isMobile, device.mobileScreen, preview.previewState, successModalOpen, showEditPublishHint]);
 
   if (!device.isMobile || device.mobileScreen !== "preview" || preview.previewState !== "result") {
     return null;

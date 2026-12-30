@@ -1098,6 +1098,7 @@ export function SiteWizard({
         themeSheetOpen={themeSheetOpen}
         setThemeSheetOpen={setThemeSheetOpen}
         showEditPublishHint={showEditPublishHint && !successModalOpen}
+        successModalOpen={successModalOpen}
         setShowEditPublishHint={setShowEditPublishHint}
         isInlineEditing={isInlineEditing}
         sheetOpen={sheetOpen}
