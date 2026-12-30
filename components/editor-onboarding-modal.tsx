@@ -146,7 +146,7 @@ export default function EditorOnboardingModal({ isOpen, onClose }: Props) {
       }
     } else if (tipIdx === 2) {
       // 3. Publish area
-      el = findVisible('[data-edu="autosave"]');
+      el = findVisible('[data-edu="publish-btn"]') ?? findVisible('[data-edu="autosave"]');
     }
 
     if (!el) {

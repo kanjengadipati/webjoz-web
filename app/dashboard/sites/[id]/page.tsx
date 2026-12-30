@@ -3243,6 +3243,7 @@ export default function SiteEditorPage() {
               {siteDetails?.status === "published" ? (
                 <button
                   type="button"
+                  data-edu="publish-btn"
                   onClick={() => {
                     if (!siteDetails?.subdomain) return;
                     const host = typeof window !== "undefined" ? window.location.host : "webjoz.com";
@@ -3261,6 +3262,7 @@ export default function SiteEditorPage() {
               ) : (
                 <button
                   type="button"
+                  data-edu="publish-btn"
                   onClick={() => {
                     setPublishModalOpen(true);
                     resetModeration();
