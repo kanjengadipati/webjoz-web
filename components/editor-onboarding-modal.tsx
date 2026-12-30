@@ -58,6 +58,14 @@ const TIPS = [
   },
 ] as const;
 
+// Desktop and mobile layouts both stay in the DOM, so skip the hidden copy.
+function findVisible(selector: string): HTMLElement | null {
+  return Array.from(document.querySelectorAll<HTMLElement>(selector)).find((node) => {
+    const r = node.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }) ?? null;
+}
+
 interface TooltipPos {
   top: number;
   left: number;
@@ -157,7 +165,7 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
       }
     } else if (tipIdx === 3) {
       // 4. Autosave indicator
-      el = document.querySelector<HTMLElement>('[data-edu="autosave"]');
+      el = findVisible('[data-edu="autosave"]');
     }
 
     if (!el) {

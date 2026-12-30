@@ -2978,7 +2978,7 @@ export default function SiteEditorPage() {
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-[13px] font-bold tracking-tight text-foreground">{siteDetails?.name}</h1>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div data-edu="autosave" className="flex items-center gap-1.5">
               {globalUndo.length > 0 && (
                 <button
                   type="button"
@@ -3000,7 +3000,6 @@ export default function SiteEditorPage() {
                         ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                         : "border-red-500/30 bg-red-500/10 text-red-800 dark:border-red-400/25 dark:text-red-300"
                     }`}
-                  data-edu="autosave"
                 >
                   {autosaveStatus === "saving" && <Loader2 className="h-3 w-3 animate-spin" />}
                   {autosaveStatus === "saved" && <Check className="h-3 w-3" />}
@@ -3192,7 +3191,7 @@ export default function SiteEditorPage() {
             </div>
 
             {/* RIGHT GROUP: Autosave + Preview + Save + Publish */}
-            <div className="flex items-center gap-1.5 flex-shrink-0">
+            <div data-edu="autosave" className="flex items-center gap-1.5 flex-shrink-0">
               {/* Autosave status */}
               {autosaveStatus !== "idle" && (
                 <span className={`text-[10px] font-medium flex items-center gap-1 transition-all ${autosaveStatus === "saving" ? "text-muted-foreground" :
