@@ -844,6 +844,7 @@ export interface Translations {
     paymentGateway: {
       title: string;
       locked: string;
+      adminTestOnly: string;
       desc: string;
       environment: string;
       sandbox: string;
@@ -5365,6 +5366,7 @@ export const translations: Record<Locale, Translations> = {
       paymentGateway: {
         title: "Pembayaran Online (Midtrans)",
         locked: "Pembayaran online tersedia untuk paket berbayar. Upgrade paket untuk menghubungkan akun Midtrans Anda.",
+        adminTestOnly: "Mode uji superadmin: paket situs ini free, jadi pembeli tetap tidak bisa membayar online. Untuk uji alur pembayaran penuh, beri tenant ini paket berbayar.",
         desc: "Hubungkan akun Midtrans milik Anda. Pembeli membayar langsung ke akun Anda; Webjoz tidak menyimpan dana. Biaya transaksi mengikuti tarif Midtrans Anda.",
         environment: "Environment",
         sandbox: "Sandbox (uji coba)",
@@ -10459,6 +10461,7 @@ export const translations: Record<Locale, Translations> = {
       paymentGateway: {
         title: "Online Payments (Midtrans)",
         locked: "Online payments are available on paid plans. Upgrade to connect your Midtrans account.",
+        adminTestOnly: "Superadmin test mode: this site is on the free plan, so buyers still cannot pay online. To test the full payment flow, assign this tenant a paid plan.",
         desc: "Connect your own Midtrans account. Customers pay directly to you; Webjoz never holds funds. Transaction fees follow your Midtrans rates.",
         environment: "Environment",
         sandbox: "Sandbox (testing)",

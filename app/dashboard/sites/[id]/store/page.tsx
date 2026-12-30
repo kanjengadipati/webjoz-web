@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Loader2, Save } from "lucide-react";
-import { Button, Card, CardContent, Input, Label, Switch } from "webjoz-ui";
+import { Button, Card, CardContent, Input, Label, Switch, Textarea } from "webjoz-ui";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { request } from "@/lib/api/client";
@@ -195,8 +195,8 @@ export default function StoreSettingsPage() {
               <Label className="text-xs font-semibold">
                 {tr("Pesan saat toko tutup", "Message while closed")}
               </Label>
-              <textarea
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
+              <Textarea
+                className="w-full resize-none"
                 rows={2}
                 maxLength={300}
                 value={form.closed_message}
