@@ -72,11 +72,21 @@ export function useEditorOnboarding() {
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem(STORAGE_KEY)) {
-        const t = setTimeout(() => setIsOpen(true), 900);
-        return () => clearTimeout(t);
-      }
-    } catch { /* ignore */ }
+      if (localStorage.getItem(STORAGE_KEY)) return;
+    } catch { return; }
+
+    // Open only once the canvas has something to point at; give up after 30s.
+    let open: ReturnType<typeof setTimeout> | undefined;
+    let tries = 0;
+    const poll = setInterval(() => {
+      const ready = findVisible("#preview-scroll-container :is(h1, h2, h3, img)");
+      if (ready || ++tries >= 150) clearInterval(poll);
+      if (ready) open = setTimeout(() => setIsOpen(true), 500);
+    }, 200);
+    return () => {
+      clearInterval(poll);
+      clearTimeout(open);
+    };
   }, []);
 
   const openGuide = () => setIsOpen(true);
