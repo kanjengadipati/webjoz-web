@@ -2979,6 +2979,15 @@ export default function SiteEditorPage() {
               <h1 className="truncate text-[13px] font-bold tracking-tight text-foreground">{siteDetails?.name}</h1>
             </div>
             <div data-edu="autosave" className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={openGuide}
+                aria-label={t("dashboard.sitesEditor.openGuideTitle")}
+                title={t("dashboard.sitesEditor.openGuideTitle")}
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-card/70 dark:bg-muted/50 text-muted-foreground active:scale-95"
+              >
+                <HelpCircle className="h-3.5 w-3.5" />
+              </button>
               {globalUndo.length > 0 && (
                 <button
                   type="button"
