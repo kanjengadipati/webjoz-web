@@ -285,12 +285,14 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
   const goTo = useCallback((idx: number) => {
     setVisible(false);
     onStepChange?.(idx);
+    // From the design step on, the drawer may still be sliding open (300ms transition).
+    const delay = idx >= 2 ? 340 : 180;
     setTimeout(() => {
       setStep(idx);
       const newPos = calcPos(idx);
       setPos(newPos);
       setTimeout(() => setVisible(true), 30);
-    }, 180);
+    }, delay);
   }, [calcPos, onStepChange]);
 
   const dismiss = useCallback(() => {
