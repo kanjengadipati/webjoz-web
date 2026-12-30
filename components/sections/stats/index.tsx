@@ -8,6 +8,7 @@ import { ExampleBadgeWrap } from "../example-badge";
 import PreviewExampleLabel from "../preview-example-label";
 import { useShowEditorOnly } from "../editor-chrome-context";
 import { InlineAddTile } from "../inline-add";
+import { stampSample } from "@/lib/sample-content";
 
 export interface StatsVariantProps {
   stats: NonNullable<TemplateProps["content"]["stats"]>;
@@ -36,11 +37,12 @@ export default function StatsSection(props: {
     const isEN = props.language === "en";
     props.onUpdateField?.("stats", "items", [
       ...items,
-      {
+      // Angka bawaan bukan klaim pemilik: tidak tayang sebelum diganti.
+      stampSample("stats", {
         value: "100+",
         label: isEN ? "New metric" : "Metrik baru",
         description: isEN ? "Short description" : "Deskripsi singkat",
-      },
+      }),
     ]);
   }, [props.stats?.items, props.language, props.onUpdateField]);
 
