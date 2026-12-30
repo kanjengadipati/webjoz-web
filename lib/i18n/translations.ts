@@ -3220,10 +3220,6 @@ export interface Translations {
       tourPhotoBadge: string;
       tourPhotoTitle: string;
       tourPhotoDesc: string;
-      tourDesignBadge: string;
-      tourDesignTitle: string;
-      tourDesignDesc: string;
-      tourDesignDescMobile: string;
       tourSaveBadge: string;
       tourSaveTitle: string;
       tourSaveDesc: string;
@@ -7926,13 +7922,9 @@ export const translations: Record<Locale, Translations> = {
         tourPhotoBadge: "Ganti Foto",
         tourPhotoTitle: "Ganti foto lewat tombol Ganti Foto",
         tourPhotoDesc: "Arahkan kursor ke gambar (di HP: ketuk gambarnya), lalu pilih tombol 'Ganti Foto' yang muncul untuk upload foto baru.",
-        tourDesignBadge: "Variasi & Warna",
-        tourDesignTitle: "Ubah tampilan dan warna di sini",
-        tourDesignDesc: "Ganti susunan tampilan (Grid, Kartu, dll) dan warna website kamu dari panel desain di sebelah kiri.",
-        tourDesignDescMobile: "Ganti susunan tampilan dan warna website kamu dari tab Desain di panel bawah.",
-        tourSaveBadge: "Tersimpan Otomatis",
-        tourSaveTitle: "Tidak perlu klik simpan",
-        tourSaveDesc: "Setiap perubahan langsung tersimpan sendiri. Kalau sudah puas, tinggal klik 'Publish' untuk tampilkan ke pengunjung.",
+        tourSaveBadge: "Publish",
+        tourSaveTitle: "Sudah pas? Klik Publish",
+        tourSaveDesc: "Perubahan tersimpan otomatis. Klik Publish untuk menampilkannya ke pengunjung.",
         tourNext: "Selanjutnya",
         tourStart: "Mulai Edit",
         tourClose: "Tutup panduan",
@@ -13006,13 +12998,9 @@ export const translations: Record<Locale, Translations> = {
         tourPhotoBadge: "Photos",
         tourPhotoTitle: "Use Change Photo to swap images",
         tourPhotoDesc: "Hover over an image (on a phone, tap it), then choose Change Photo to upload a new one.",
-        tourDesignBadge: "Layout & Color",
-        tourDesignTitle: "Change layout and colors here",
-        tourDesignDesc: "Switch layouts (grid, cards and more) and colors from the design panel on the left.",
-        tourDesignDescMobile: "Switch layouts and colors from the Design tab in the bottom panel.",
-        tourSaveBadge: "Autosave",
-        tourSaveTitle: "No need to press save",
-        tourSaveDesc: "Every change is saved for you. When you are happy, press Publish to show it to visitors.",
+        tourSaveBadge: "Publish",
+        tourSaveTitle: "Happy with it? Publish",
+        tourSaveDesc: "Changes save automatically. Press Publish to show them to visitors.",
         tourNext: "Next",
         tourStart: "Start editing",
         tourClose: "Close guide",

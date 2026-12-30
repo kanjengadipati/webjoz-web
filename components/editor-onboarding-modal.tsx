@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import {
   MousePointerClick,
   Image as ImageIcon,
-  SlidersHorizontal,
   CheckCircle2,
   X,
   ChevronRight,
@@ -36,16 +35,6 @@ const TIPS = [
     badge: "tourPhotoBadge",
     title: "tourPhotoTitle",
     desc: "tourPhotoDesc",
-  },
-  {
-    icon: SlidersHorizontal,
-    color: "text-slate-100",
-    iconBg: "bg-white/5 border-white/10",
-    cardBorder: "border-white/10",
-    arrowColor: "bg-[#0e1420] border-white/10",
-    badge: "tourDesignBadge",
-    title: "tourDesignTitle",
-    desc: "tourDesignDesc",
   },
   {
     icon: CheckCircle2,
@@ -104,20 +93,16 @@ export function useEditorOnboarding() {
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  onStepChange?: (step: number) => void;
 }
 
-export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }: Props) {
+export default function EditorOnboardingModal({ isOpen, onClose }: Props) {
   const [step, setStep] = useState(0);
   const [pos, setPos] = useState<TooltipPos | null>(null);
   const [visible, setVisible] = useState(false);
   const { t } = useI18n();
   const tr = (key: string) => t(`dashboard.sitesEditor.${key}`);
 
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-  const tip = step === 2 && isMobile
-    ? { ...TIPS[2], desc: "tourDesignDescMobile" }
-    : TIPS[step];
+  const tip = TIPS[step];
   const TipIcon = tip.icon;
   const isLast = step === TIPS.length - 1;
 
@@ -159,23 +144,8 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
         // Aim at the button itself: it sits centered, or top-right on background photos.
         el = el?.querySelector<HTMLElement>('[data-edu="change-photo"]') ?? el;
       }
-    } else if (tipIdx === 2 && vw < 768) {
-      // 3. Mobile: the design panel lives in the bottom sheet
-      el = findVisible("[data-mobile-sheet]");
     } else if (tipIdx === 2) {
-      // 3. Variant picker in drawer
-      const vp = document.querySelector<HTMLElement>('[data-edu="variant-picker"]');
-      if (vp) {
-        const r = vp.getBoundingClientRect();
-        if (r.width > 0 && r.left >= 0 && r.right <= vw) {
-          el = vp;
-        }
-      }
-      if (!el) {
-        el = document.querySelector<HTMLElement>('[data-desktop-drawer]') || null;
-      }
-    } else if (tipIdx === 3) {
-      // 4. Autosave indicator
+      // 3. Publish area
       el = findVisible('[data-edu="autosave"]');
     }
 
@@ -246,31 +216,8 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
         arrowOffset = 24;
       }
 
-    } else if (tipIdx === 2 && vw < 768) {
-      top = Math.max(50, rect.top - H - GAP);
-      left = Math.max(16, (vw - W) / 2);
-      arrowSide = "bottom";
-      arrowOffset = W / 2 - 6;
-
     } else if (tipIdx === 2) {
-      // Tip 2: Variant picker
-      // If variant picker is open in drawer: place to the RIGHT of drawer, arrow on LEFT pointing LEFT at picker
-      if (rect.left >= 0 && rect.width > 0) {
-        left = rect.right + GAP;
-        top = rect.top + rect.height / 2 - H / 2;
-        top = Math.max(50, Math.min(top, vh - H - 20));
-        arrowSide = "left"; // Arrow on left of tooltip points LEFT at the variant picker
-        arrowOffset = Math.min(Math.max(rect.top + rect.height / 2 - top - 6, 16), H - 28);
-      } else {
-        // Drawer handle on left edge
-        left = 48;
-        top = vh / 2 - H / 2;
-        arrowSide = "left";
-        arrowOffset = H / 2 - 6;
-      }
-
-    } else if (tipIdx === 3) {
-      // Tip 3: Autosave indicator in topbar
+      // Tip 2: publish area in topbar
       top = rect.bottom + GAP;
       left = rect.left + rect.width / 2 - W / 2;
       left = Math.max(16, Math.min(left, vw - W - 16));
@@ -284,16 +231,13 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
   // Fade out → advance → recalc → fade in
   const goTo = useCallback((idx: number) => {
     setVisible(false);
-    onStepChange?.(idx);
-    // From the design step on, the drawer may still be sliding open (300ms transition).
-    const delay = idx >= 2 ? 340 : 180;
     setTimeout(() => {
       setStep(idx);
       const newPos = calcPos(idx);
       setPos(newPos);
       setTimeout(() => setVisible(true), 30);
-    }, delay);
-  }, [calcPos, onStepChange]);
+    }, 180);
+  }, [calcPos]);
 
   const dismiss = useCallback(() => {
     setVisible(false);
@@ -306,12 +250,11 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
   useEffect(() => {
     if (!isOpen) { setVisible(false); return; }
     setStep(0);
-    onStepChange?.(0);
     const newPos = calcPos(0);
     setPos(newPos);
     const t = setTimeout(() => setVisible(true), 60);
     return () => clearTimeout(t);
-  }, [isOpen, calcPos, onStepChange]);
+  }, [isOpen, calcPos]);
 
   // Close on Escape
   useEffect(() => {

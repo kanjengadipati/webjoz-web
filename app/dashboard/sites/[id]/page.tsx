@@ -4354,11 +4354,6 @@ export default function SiteEditorPage() {
         <EditorOnboardingModal
           isOpen={onboardingOpen}
           onClose={closeOnboarding}
-          onStepChange={(s) => {
-            if (s >= 2) {
-              setDesktopSidebarOpen(true);
-            }
-          }}
         />
       </div>
     </div>
