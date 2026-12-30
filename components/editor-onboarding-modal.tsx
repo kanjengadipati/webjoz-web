@@ -313,6 +313,14 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
     return () => clearTimeout(t);
   }, [isOpen, calcPos, onStepChange]);
 
+  // Close on Escape
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") dismiss(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, dismiss]);
+
   // Recalc on resize
   useEffect(() => {
     if (!isOpen) return;
@@ -326,12 +334,11 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
   const arrowBase = "absolute w-3.5 h-3.5 border rotate-45 pointer-events-none";
 
   return (
-    <div
-      className="fixed inset-0 z-[300] pointer-events-none"
-      aria-hidden="true"
-    >
+    <div className="fixed inset-0 z-[300] pointer-events-none">
       {/* Tooltip card */}
       <div
+        role="dialog"
+        aria-label={tr(tip.title)}
         className={`absolute pointer-events-auto transition-all duration-200 ${visible ? "opacity-100 scale-100" : "opacity-0 scale-95"}`}
         style={{ top: pos.top, left: pos.left, width: pos.maxWidth }}
       >
@@ -373,6 +380,7 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
           <button
             type="button"
             onClick={dismiss}
+            aria-label={tr("tourClose")}
             className="absolute top-2.5 right-2.5 p-0.5 rounded text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
@@ -400,6 +408,8 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
                   key={i}
                   type="button"
                   onClick={() => goTo(i)}
+                  aria-label={t("dashboard.sitesEditor.tourStep", undefined, { step: String(i + 1) })}
+                  aria-current={i === step ? "step" : undefined}
                   className={`h-1.5 rounded-full transition-all cursor-pointer ${
                     i === step
                       ? `w-4 ${tip.color.replace("text-", "bg-")}`

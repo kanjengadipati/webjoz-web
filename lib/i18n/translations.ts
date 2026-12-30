@@ -3229,6 +3229,8 @@ export interface Translations {
       tourSaveDesc: string;
       tourNext: string;
       tourStart: string;
+      tourClose: string;
+      tourStep: string;
       heroCarouselMainSlide: string;
       heroCarouselPrimary: string;
       heroImageLabel: string;
@@ -7933,6 +7935,8 @@ export const translations: Record<Locale, Translations> = {
         tourSaveDesc: "Setiap perubahan langsung tersimpan sendiri. Kalau sudah puas, tinggal klik 'Publish' untuk tampilkan ke pengunjung.",
         tourNext: "Selanjutnya",
         tourStart: "Mulai Edit",
+        tourClose: "Tutup panduan",
+        tourStep: "Langkah {step}",
         heroCarouselMainSlide: "Gambar Utama (slide 1)",
         heroCarouselPrimary: "utama",
         heroImageLabel: "Gambar Hero",
@@ -13011,6 +13015,8 @@ export const translations: Record<Locale, Translations> = {
         tourSaveDesc: "Every change is saved for you. When you are happy, press Publish to show it to visitors.",
         tourNext: "Next",
         tourStart: "Start editing",
+        tourClose: "Close guide",
+        tourStep: "Step {step}",
         heroCarouselMainSlide: "Main Image (slide 1)",
         heroCarouselPrimary: "primary",
         heroImageLabel: "Hero Image",
