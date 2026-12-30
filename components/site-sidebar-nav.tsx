@@ -65,24 +65,36 @@ export function SiteSidebarNav({ siteId, current, onNavigate }: { siteId: number
         <ChevronLeft className="size-4" /> {tr("Semua website", "All websites")}
       </Link>
 
-      <div className="rounded-2xl border border-border/60 bg-muted/30 p-3">
-        <p className="truncate text-sm font-bold text-foreground">{site?.name ?? "…"}</p>
-        {site?.subdomain && <p className="truncate text-[11px] text-muted-foreground">{tenantHost(site.subdomain)}</p>}
-        {site && (
-          <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
-            <span className="flex items-center gap-1.5 text-muted-foreground">
-              <span className={cn("size-2 rounded-full", site.status === "published" ? "bg-emerald-500" : "bg-amber-500")} aria-hidden="true" />
+      <div className="rounded-2xl border border-border/60 bg-muted/30 p-3.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-foreground">{site?.name ?? "…"}</p>
+            {site?.subdomain && <p className="truncate text-[11px] text-muted-foreground">{tenantHost(site.subdomain)}</p>}
+          </div>
+          {site && (
+            <span
+              className={cn(
+                "shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                site.status === "published"
+                  ? "bg-emerald-500/15 text-emerald-500"
+                  : "bg-amber-500/15 text-amber-500"
+              )}
+            >
+              <span className={cn("size-1.5 rounded-full", site.status === "published" ? "bg-emerald-500" : "bg-amber-500")} aria-hidden="true" />
               {site.status === "published" ? tr("Terbit", "Published") : tr("Draf", "Draft")}
             </span>
-            {site.status === "published" && site.subdomain && (
-              <a href={tenantSiteUrl(site.subdomain)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 font-semibold text-primary">
-                {tr("Lihat", "View")} <ExternalLink className="size-3" />
-              </a>
-            )}
-          </div>
+          )}
+        </div>
+        {site?.status === "published" && site.subdomain && (
+          <a
+            href={tenantSiteUrl(site.subdomain)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+          >
+            {tr("Lihat website", "View site")} <ExternalLink className="size-3" />
+          </a>
         )}
-        {site && <SitePortfolioToggle key={site.id} siteId={site.id} initial={commerce?.portfolio ?? !!site.has_portfolio} />}
-        {site && <SiteSalesSelect key={`sales-${site.id}`} siteId={site.id} initial={commerce?.salesMode || site.sales_mode || ""} />}
       </div>
 
       {GROUPS.map((group) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CustomSelect } from "webjoz-ui";
 import { request } from "@/lib/api/client";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
@@ -44,21 +45,21 @@ export function SiteSalesSelect({ siteId, initial }: { siteId: number; initial: 
   };
 
   return (
-    <label className="mt-2 block text-[11px] text-muted-foreground">
-      {en ? "Online orders" : "Pesanan online"}
-      <select
+    <div className="space-y-1">
+      <span className="block text-[11px] font-medium text-muted-foreground">
+        {en ? "Online orders" : "Pesanan online"}
+      </span>
+      <CustomSelect
         value={value}
         disabled={saving}
-        onChange={(e) => void change(e.target.value)}
-        className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground"
-      >
-        {!value && <option value="">{en ? "Not set" : "Belum dipilih"}</option>}
-        {OPTIONS.map((o) => (
-          <option key={o.value} value={o.value}>
-            {en ? o.en : o.id}
-          </option>
-        ))}
-      </select>
-    </label>
+        onChange={(next) => void change(next)}
+        placeholder={en ? "Not set" : "Belum dipilih"}
+        options={OPTIONS.map((o) => ({
+          value: o.value,
+          label: en ? o.en : o.id,
+        }))}
+        className="w-full"
+      />
+    </div>
   );
 }

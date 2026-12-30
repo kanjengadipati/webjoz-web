@@ -800,6 +800,7 @@ export interface Translations {
       linkOrders: string;
       linkSeo: string;
       linkIntegrations: string;
+      linkSettings: string;
       linkTestimonials: string;
       linkPortfolio: string;
       linkCustomDomain: string;
@@ -5317,6 +5318,7 @@ export const translations: Record<Locale, Translations> = {
         linkOrders: "Pesanan",
         linkSeo: "SEO",
         linkIntegrations: "Integrasi",
+        linkSettings: "Pengaturan",
         linkTestimonials: "Testimoni",
         linkPortfolio: "Portofolio",
         linkCustomDomain: "Custom Domain",
@@ -10410,6 +10412,7 @@ export const translations: Record<Locale, Translations> = {
         linkOrders: "Orders",
         linkSeo: "SEO",
         linkIntegrations: "Integrations",
+        linkSettings: "Settings",
         linkTestimonials: "Testimonials",
         linkPortfolio: "Portfolio",
         linkCustomDomain: "Custom Domain",

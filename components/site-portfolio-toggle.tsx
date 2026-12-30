@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Switch } from "webjoz-ui";
 import { request } from "@/lib/api/client";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
@@ -40,9 +41,16 @@ export function SitePortfolioToggle({ siteId, initial }: { siteId: number; initi
   };
 
   return (
-    <label className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
-      <input type="checkbox" checked={value} disabled={saving} onChange={(e) => void change(e.target.checked)} />
-      {en ? "Portfolio" : "Portofolio"}
-    </label>
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-[11px] font-medium text-muted-foreground">
+        {en ? "Portfolio" : "Portofolio"}
+      </span>
+      <Switch
+        checked={value}
+        disabled={saving}
+        onCheckedChange={(checked) => void change(checked)}
+        aria-label={en ? "Portfolio" : "Portofolio"}
+      />
+    </div>
   );
 }

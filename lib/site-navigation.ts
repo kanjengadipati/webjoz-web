@@ -1,10 +1,10 @@
-import { Briefcase, Code, FileText, Globe, Inbox, LayoutDashboard, SearchIcon, ShoppingBag, Star, Store, Utensils, Receipt, User, type LucideIcon } from "lucide-react";
+import { Briefcase, Code, FileText, Globe, Inbox, LayoutDashboard, SearchIcon, Settings, ShoppingBag, Star, Store, Utensils, Receipt, User, type LucideIcon } from "lucide-react";
 import type { SiteFeatures } from "@/lib/use-site-commerce";
 
 export type SiteNavGroup = "website" | "store" | "content";
 
 export interface SiteNavItem {
-  href: "" | "/katalog" | "/orders" | "/leads" | "/store" | "/blog" | "/portfolio" | "/integrations" | "/testimonials" | "/seo" | "/domain";
+  href: "" | "/katalog" | "/orders" | "/leads" | "/store" | "/blog" | "/portfolio" | "/integrations" | "/testimonials" | "/seo" | "/domain" | "/settings";
   labelKey: string;
   icon: LucideIcon;
   group: SiteNavGroup;
@@ -31,6 +31,7 @@ export function siteNavItems(features: SiteFeatures | null, current: string): Si
     { href: "/seo", labelKey: "dashboard.sites.linkSeo", icon: SearchIcon, group: "website" },
     { href: "/domain", labelKey: "dashboard.sites.linkDomain", icon: Globe, group: "website" },
     { href: "/integrations", labelKey: "dashboard.sites.linkIntegrations", icon: Code, group: "website" },
+    { href: "/settings", labelKey: "dashboard.sites.linkSettings", icon: Settings, group: "website" },
   ];
   const isPortfolio = features?.portfolio || current === "/portfolio";
   return items.filter((item) => (item.group !== "store" || (item.href === "/katalog" ? hasList : sells)) && (item.href !== "/portfolio" || isPortfolio));
