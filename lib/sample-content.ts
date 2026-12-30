@@ -332,7 +332,7 @@ function changedLeaves(before: any, after: any): unknown[] {
  * berubah karena isi otomatis ditandai contoh lagi.
  */
 export function carryAutoSample(section: string, prev: Obj, next: Obj): Obj {
-  let out = next;
+  let out = keepUntitledWorks(section, prev, next);
   for (const entry of listSamples({ [section]: prev })) {
     const rule = ruleFor(entry);
     if (rule.kind === "field") {
@@ -356,6 +356,40 @@ export function carryAutoSample(section: string, prev: Obj, next: Obj): Obj {
       : { ...out, [SAMPLE_KEY]: mark };
   }
   return markStockPhotos(section, prev, out);
+}
+
+/**
+ * Karya contoh baru menjadi milik pemilik setelah judulnya diganti: mengubah
+ * deskripsi atau foto saja tidak boleh ikut menerbitkan judul karangan.
+ * Item dicocokkan lewat tanda lamanya, jadi aman saat urutan berubah.
+ */
+function keepUntitledWorks(section: string, prev: Obj, next: Obj): Obj {
+  if (section !== "works" || !Array.isArray(next.items) || !Array.isArray(prev.items)) return next;
+  const samples = prev.items.filter((item: unknown) => isSampleItem("works", item)) as Obj[];
+  if (!samples.length) return next;
+  let changed = false;
+  const items = next.items.map((item: unknown) => {
+    if (!isObj(item) || !item[SAMPLE_KEY] || isSampleItem("works", item)) return item;
+    const untouched = samples.some(
+      (s) => s[SAMPLE_KEY] === item[SAMPLE_KEY] && canonical(s.title) === canonical(item.title),
+    );
+    if (!untouched) return item;
+    changed = true;
+    return stampSample("works", item);
+  });
+  return changed ? { ...next, items } : next;
+}
+
+/**
+ * Format lama `works._is_example` (seluruh section contoh) menjadi tanda per
+ * item, sama seperti NormalizeSampleMarkers di API. Dipakai preview wizard agar
+ * satu karya yang diedit tidak ikut membebaskan atau menahan yang lain.
+ */
+export function itemizeExampleWorks<T extends Obj>(section: T): T {
+  if (section._is_example !== true || !Array.isArray(section.items) || !section.items.length) return section;
+  const { _is_example, ...rest } = section;
+  void _is_example;
+  return { ...rest, items: section.items.map((item: Obj) => stampSample("works", item)) } as unknown as T;
 }
 
 /** Foto yang baru berubah menjadi foto stok ditandai, di item baru maupun lama. */

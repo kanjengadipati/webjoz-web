@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { previewSetByPath } from "@/lib/preview-set-by-path";
-import { carryAutoSample } from "@/lib/sample-content";
+import { carryAutoSample, itemizeExampleWorks } from "@/lib/sample-content";
 import { emptyEditHistory, pushEdit, popEdit, type EditHistory } from "@/lib/edit-history";
 import { DEFAULT_LOADING_PLAN, type LoadingChecklistPlan, TEMPLATE_NAMES } from "./constants";
 import { getTemplatePool } from "./helpers";
@@ -591,7 +591,9 @@ export function useWizardPreview() {
     setPreviewData((prev) => {
       if (!prev) return prev;
       const segs = key.includes(".") ? key.split(".") : [key];
-      const before = (prev.content?.[section] ?? {}) as Record<string, unknown>;
+      const stored = (prev.content?.[section] ?? {}) as Record<string, unknown>;
+      // Edit pertama pada karya contoh: pindahkan ke tanda per item dulu.
+      const before = section === "works" ? itemizeExampleWorks(stored) : stored;
       const root = previewSetByPath(before, segs, val);
       // Jaga label "sampel" tetap menempel saat nilai buatan sistem diedit sebagian.
       const carried = carryAutoSample(section, before, root as Record<string, unknown>);

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   listSamples, sampleKeys, confirmSample, removeSamples, stampSample, isSampleItem,
-  rememberAutoValue, carryAutoSample, fingerprint, SAMPLE_KEY,
+  rememberAutoValue, carryAutoSample, fingerprint, SAMPLE_KEY, itemizeExampleWorks,
 } from "../lib/sample-content.ts";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/sample_fixtures.json", import.meta.url), "utf8"));
@@ -106,4 +106,19 @@ test("stock team photo hides only the photo", () => {
   const removed = removeSamples(next, entries).team_members[0];
   assert.equal(removed.name, "Rina");
   assert.equal(removed.photo_url, undefined);
+});
+
+test("karya contoh baru milik pemilik setelah judulnya diganti", () => {
+  const section = itemizeExampleWorks({ _is_example: true, items: [
+    { title: "Kedai Senja", description: "d1", image_url: "https://x/1.jpg" },
+    { title: "Toko Pagi", description: "d2", image_url: "https://x/2.jpg" },
+  ] });
+  assert.equal(section._is_example, undefined);
+  assert.equal(listSamples({ works: section }).length, 2);
+  const edit = (patch) => carryAutoSample("works", section, { ...section, items: [{ ...section.items[0], ...patch }, section.items[1]] });
+  assert.equal(listSamples({ works: edit({ description: "ceritaku" }) }).length, 2);
+  assert.equal(listSamples({ works: edit({ image_url: "https://x/milikku.jpg" }) }).length, 2);
+  assert.equal(listSamples({ works: edit({ title: "Proyek saya" }) }).length, 1);
+  const moved = carryAutoSample("works", section, { ...section, items: [section.items[1], section.items[0]] });
+  assert.equal(listSamples({ works: moved }).length, 2);
 });

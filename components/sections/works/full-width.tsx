@@ -3,7 +3,7 @@ import React from "react";
 import { ArrowUpRight, Image as ImageIcon, } from "lucide-react";
 import { InlineText, InlineImage } from "../../templates/shared";
 import { safeHref, isExternalHref } from "@/lib/safe-url";
-import { WorksAddTile } from "./shared";
+import { WorksAddTile, WorksSampleBadge } from "./shared";
 import type { WorksRackProps } from "./shared";
 import { worksStrings } from "./works-strings";
 import { ItemToolbar } from "../item-toolbar";
@@ -68,6 +68,8 @@ export default function WorksFullWidth({
                 }}
               />
             </div>
+
+            <WorksSampleBadge item={item} isEN={isEN} isEditorMode={isEditorMode} className="absolute top-3 left-3 right-24 z-20 flex justify-start" />
 
             {/* Floating Info Card */}
             <div

@@ -11,6 +11,7 @@ import { safeHref, isExternalHref } from "@/lib/safe-url";
 import { useI18n } from "@/lib/i18n/context";
 import { useEditCapabilities } from "../editor-chrome-context";
 import { ItemToolbar } from "../item-toolbar";
+import { isSampleItem } from "@/lib/sample-content";
 
 export interface WorksVariantProps {
   works: {
@@ -626,6 +627,32 @@ function WorksVideoModal({ url, title, isEN, onClose }: { url: string; title: st
   );
 }
 
+/** Penanda karya contoh: apa yang masih perlu diganti agar ikut terbit. */
+export function WorksSampleBadge({ item, isEN, isEditorMode, className = "absolute bottom-3 left-3 right-3 z-30 flex justify-start" }: {
+  item: WorksItem;
+  isEN?: boolean;
+  isEditorMode?: boolean;
+  className?: string;
+}) {
+  const previewEditing = !!usePreviewEdit();
+  if (!isEditorMode && !previewEditing) return null;
+  const title = isSampleItem("works", item);
+  const photo = isSampleItem("works.photos", item);
+  if (!title && !photo) return null;
+  const label = title && photo
+    ? isEN ? "Sample: change title and photo to publish" : "Contoh: ganti judul dan foto agar tayang"
+    : title
+      ? isEN ? "Sample: change title to publish" : "Contoh: ganti judul agar tayang"
+      : isEN ? "Sample photo: replace to publish" : "Foto contoh: ganti agar tayang";
+  return (
+    <span className={`pointer-events-none ${className}`}>
+      <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold leading-tight text-amber-900 shadow">
+        {label}
+      </span>
+    </span>
+  );
+}
+
 export function WorksCard({
   item,
   idx,
@@ -705,7 +732,7 @@ export function WorksCard({
         style={{ aspectRatio: aspect || (featured ? "16 / 10" : "4 / 3"), background: "var(--dt-surface, #f1f5f9)" }}
       >
         {item.image_url ? (
-          isEditorMode ? (
+          isEditorMode || previewEditing ? (
             <InlineImage
               section="works"
               fieldKey={`items.${idx}.image_url`}
@@ -778,6 +805,7 @@ export function WorksCard({
               </span>
             </button>
           ))}
+        <WorksSampleBadge item={item} isEN={isEN} isEditorMode={isEditorMode} />
         {item.year ? (
           <span
             className={`absolute top-3 left-3 px-2.5 py-1 text-[11px] font-bold rounded-full text-white bg-black/55 backdrop-blur-sm ${isEditorMode ? "z-30 pointer-events-auto" : "z-10"}`}
