@@ -6,6 +6,7 @@ import { SparkleIcon } from "@/components/sparkle-icon";
 import { InlineText } from "../../templates/shared";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { PricingVariantProps } from "./index";
+import { ItemControls } from "../item-controls";
 
 export default function PricingCards({
   pricing,
@@ -150,7 +151,8 @@ export default function PricingCards({
             return (
               <div
                 key={idx}
-                className={`relative flex flex-col p-6 lg:p-8 rounded-3xl transition-all duration-300 ${
+                tabIndex={isEditorMode ? -1 : undefined}
+                className={`group/item outline-none relative flex flex-col p-6 lg:p-8 rounded-3xl transition-all duration-300 ${
                   isFeatured ? "md:-translate-y-2 shadow-xl ring-2" : "hover:-translate-y-1 shadow-md"
                 }`}
                 style={{
@@ -163,6 +165,7 @@ export default function PricingCards({
                   borderStyle: "solid",
                 }}
               >
+                {isEditorMode && <ItemControls section="pricing" listKey="plans" items={pricing.plans} index={idx} onUpdateField={onUpdateField} language={language} />}
                 {/* Popular Badge */}
                 {(plan.badge || isFeatured || isEditorMode) && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">

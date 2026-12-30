@@ -7,6 +7,7 @@ import { InlineIcon } from "@/components/inline-edit";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { StatsVariantProps } from "./index";
 import { statsStrings } from "./stats-strings";
+import { ItemControls } from "../item-controls";
 
 export default function StatsMinimalSplit({
   stats,
@@ -137,13 +138,15 @@ export default function StatsMinimalSplit({
             {stats.items.map((item, idx) => (
               <div
                 key={idx}
-                className="p-6 rounded-2xl transition-all duration-300 hover:border-primary/40"
+                tabIndex={isEditorMode ? -1 : undefined}
+                className="group/item relative outline-none p-6 rounded-2xl transition-all duration-300 hover:border-primary/40"
                 style={{
                   background: "var(--dt-surface)",
                   border: `1px solid color-mix(in srgb, ${brandPrimary} 15%, transparent)`,
                   boxShadow: "0 4px 16px rgba(0,0,0,0.03)",
                 }}
               >
+                {isEditorMode && <ItemControls section="stats" listKey="items" items={stats.items} index={idx} onUpdateField={onUpdateField} language={language} />}
                 {item.icon && (
                   <div
                     className="w-10 h-10 rounded-xl flex items-center justify-center mb-3"

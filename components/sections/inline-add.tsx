@@ -78,8 +78,12 @@ export function InlineAddTile({
     };
     const check = () => {
       const item = rowItem();
+      // reset dulu supaya posisi diukur seperti tanpa bentangan
+      item.style.gridColumn = "";
       const prev = item.previousElementSibling as HTMLElement | null;
-      setOwnRow(!!prev && item.offsetTop >= prev.offsetTop + prev.offsetHeight / 2);
+      const alone = !!prev && item.offsetTop >= prev.offsetTop + prev.offsetHeight / 2;
+      if (alone) item.style.gridColumn = "1 / -1";
+      setOwnRow(alone);
     };
     check();
     const observer = new ResizeObserver(check);
@@ -299,8 +303,8 @@ export function InlineDeleteButton({
       onPointerDown={stop}
       onTouchStart={stop}
       title={title}
-      aria-label={title}
-      className={`z-40 flex items-center justify-center rounded-full bg-rose-500/85 hover:bg-rose-600 text-white shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30 opacity-0 pointer-events-none ${groupName === "item" ? "group-hover/item:opacity-100 group-hover/item:pointer-events-auto" : "group-hover:opacity-100 group-hover:pointer-events-auto"} [:hover>&]:opacity-100 [:hover>&]:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto ${compact ? "w-5 h-5" : "w-7 h-7"
+      aria-label={resolvedTitle}
+      className={`z-40 flex items-center justify-center rounded-full bg-rose-500/85 hover:bg-rose-600 text-white shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30 opacity-0 pointer-events-none ${groupName === "item" ? "group-hover/item:opacity-100 group-hover/item:pointer-events-auto" : "group-hover:opacity-100 group-hover:pointer-events-auto"} [:hover>&]:opacity-100 [:hover>&]:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-70 pointer-coarse:pointer-events-auto ${compact ? "w-5 h-5" : "w-7 h-7"
         } ${className}`}
       style={style}
     >

@@ -145,12 +145,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed left-1/2 top-4 z-50 flex w-[min(calc(100%_-_2rem),30rem)] -translate-x-1/2 flex-col gap-2 sm:top-6">
+      <div className="pointer-events-none fixed left-1/2 top-4 z-50 flex w-[min(calc(100%_-_2rem),30rem)] -translate-x-1/2 flex-col gap-2 sm:top-6 [&>*]:pointer-events-auto">
         {toasts.filter((toast) => toast.position === "top-center").map((toast) => (
           <ToastNotice key={toast.id} toast={toast} dismissToast={dismissToast} labels={toastLabels} />
         ))}
       </div>
-      <div className="pointer-events-none fixed right-4 top-4 z-50 flex w-[min(calc(100%_-_2rem),24rem)] flex-col gap-2 sm:right-6 sm:top-6">
+      <div className="pointer-events-none fixed right-4 top-4 z-50 flex w-[min(calc(100%_-_2rem),24rem)] flex-col gap-2 sm:right-6 sm:top-6 [&>*]:pointer-events-auto">
         {toasts.filter((toast) => toast.position === "top-right").map((toast) => (
           <ToastNotice key={toast.id} toast={toast} dismissToast={dismissToast} labels={toastLabels} />
         ))}

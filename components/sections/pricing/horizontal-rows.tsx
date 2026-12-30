@@ -5,6 +5,7 @@ import { Check, ArrowRight, Star } from "lucide-react";
 import { InlineText } from "../../templates/shared";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { PricingVariantProps } from "./index";
+import { ItemControls } from "../item-controls";
 
 export default function PricingHorizontalRows({
   pricing,
@@ -142,7 +143,8 @@ export default function PricingHorizontalRows({
             return (
               <div
                 key={idx}
-                className="group p-6 md:p-8 rounded-2xl transition-all duration-300 hover:shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-6"
+                tabIndex={isEditorMode ? -1 : undefined}
+                className="group group/item relative outline-none p-6 md:p-8 rounded-2xl transition-all duration-300 hover:shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-6"
                 style={{
                   background: isFeatured
                     ? `color-mix(in srgb, ${brandPrimary} 6%, var(--dt-surface))`
@@ -155,6 +157,7 @@ export default function PricingHorizontalRows({
                     : "0 2px 10px rgba(0,0,0,0.02)",
                 }}
               >
+                {isEditorMode && <ItemControls section="pricing" listKey="plans" items={pricing.plans} index={idx} onUpdateField={onUpdateField} language={language} />}
                 {/* Left side: Info & Features */}
                 <div className="flex-1 space-y-3">
                   <div className="flex items-center gap-3">

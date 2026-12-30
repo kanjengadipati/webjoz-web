@@ -109,14 +109,15 @@ export function InlineSortableItem({
   };
 
   return (
-    <div ref={setNodeRef} style={style} className={`group/item relative ${className}`}>
+    // tabIndex: di layar sentuh, tap pada item memberi fokus sehingga toolbarnya muncul.
+    <div ref={setNodeRef} style={style} tabIndex={-1} className={`group/item relative outline-none ${className}`}>
       {children}
 
       {/* Floating mini toolbar */}
       <div
         onClick={stop}
         onPointerDown={stop}
-        className="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-full bg-slate-900/90 text-slate-200 border border-white/15 px-1.5 py-0.5 shadow-lg backdrop-blur-md opacity-0 pointer-events-none group-hover/item:opacity-100 group-hover/item:pointer-events-auto has-[:focus-visible]:opacity-100 has-[:focus-visible]:pointer-events-auto transition-opacity"
+        className="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-full bg-slate-900/90 text-slate-200 border border-white/15 px-1.5 py-0.5 shadow-lg backdrop-blur-md opacity-0 pointer-events-none group-hover/item:opacity-100 group-hover/item:pointer-events-auto has-[:focus-visible]:opacity-100 has-[:focus-visible]:pointer-events-auto pointer-coarse:group-focus-within/item:opacity-100 pointer-coarse:group-focus-within/item:pointer-events-auto transition-opacity"
       >
         <button
           type="button"
@@ -124,7 +125,7 @@ export function InlineSortableItem({
           {...listeners}
           title={s("dragToReorder")}
           aria-label={s("dragToReorder")}
-          className="p-1 rounded-full hover:bg-white/15 cursor-grab active:cursor-grabbing"
+          className="p-1 pointer-coarse:p-2 rounded-full hover:bg-white/15 cursor-grab active:cursor-grabbing"
         >
           <GripVertical className="w-3 h-3" />
         </button>
@@ -137,7 +138,7 @@ export function InlineSortableItem({
               onClick={() => onMove(index, index - 1)}
               title={s("moveUp")}
               aria-label={s("moveUp")}
-              className="p-1 rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
+              className="p-1 pointer-coarse:p-2 rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
             >
               <ChevronUp className="w-3 h-3" />
             </button>
@@ -147,7 +148,7 @@ export function InlineSortableItem({
               onClick={() => onMove(index, index + 1)}
               title={s("moveDown")}
               aria-label={s("moveDown")}
-              className="p-1 rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
+              className="p-1 pointer-coarse:p-2 rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
             >
               <ChevronDown className="w-3 h-3" />
             </button>
@@ -160,7 +161,7 @@ export function InlineSortableItem({
             onClick={() => onDuplicate(index)}
             title={s("duplicateItem")}
             aria-label={s("duplicateItem")}
-            className="p-1 rounded-full hover:bg-white/15 cursor-pointer"
+            className="p-1 pointer-coarse:p-2 rounded-full hover:bg-white/15 cursor-pointer"
           >
             <Copy className="w-3 h-3" />
           </button>
@@ -172,7 +173,7 @@ export function InlineSortableItem({
             onClick={() => onDelete(index)}
             title={s("deleteItem")}
             aria-label={s("deleteItem")}
-            className="p-1 rounded-full hover:bg-red-500/80 hover:text-white cursor-pointer"
+            className="p-1 pointer-coarse:p-2 rounded-full hover:bg-red-500/80 hover:text-white cursor-pointer"
           >
             <Trash2 className="w-3 h-3" />
           </button>

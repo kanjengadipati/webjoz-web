@@ -108,6 +108,13 @@ const SectionVariantPicker = SectionVariantBridge;
 // numeric segments index into arrays (e.g. ["categories", "0", "name"]).
 // previewSetByPath imported from @/lib/preview-set-by-path (single source of truth)
 
+/** Jumlah item (objek di dalam list), termasuk list bersarang seperti kategori menu. */
+function countListItems(value: unknown): number {
+  if (!value || typeof value !== "object") return 0;
+  const own = Array.isArray(value) ? value.filter((v) => v && typeof v === "object").length : 0;
+  return Object.values(value).reduce<number>((sum, child) => sum + countListItems(child), own);
+}
+
 export default function SiteEditorPage() {
   const params = useParams();
   const router = useRouter();
@@ -1332,11 +1339,35 @@ export default function SiteEditorPage() {
       }
     }
 
+    const removed = typeof val !== "string" && countListItems(val) < countListItems(prevVal);
+    let sectionBefore: unknown;
+    let sectionAfter: unknown;
+
     setContent((prev: any) => {
       const before = prev?.[section] ?? {};
       const next = segs.length > 1 ? previewSetByPath(before, segs, val) : { ...before, [key]: val };
-      return { ...prev, [section]: carryAutoSample(section, before, next) };
+      sectionBefore = prev?.[section];
+      sectionAfter = carryAutoSample(section, before, next);
+      return { ...prev, [section]: sectionAfter };
     });
+
+    // Hapus item dari canvas/sidebar tanpa dialog konfirmasi: selalu tawarkan batal.
+    if (removed) {
+      pushToast(locale === "en" ? "Item removed" : "Item dihapus", "info", {
+        durationMs: 6000,
+        actionLabel: locale === "en" ? "Undo" : "Urungkan",
+        onAction: () => {
+          if (contentRef.current?.[section] !== sectionAfter) {
+            pushToast(
+              locale === "en" ? "This section has changed since. Use the undo button at the top." : "Section ini sudah berubah lagi. Pakai tombol undo di bagian atas.",
+              "info",
+            );
+            return;
+          }
+          setContent((prev: typeof content) => ({ ...prev, [section]: sectionBefore }));
+        },
+      });
+    }
   };
 
   // Opens the Contact form in the sidebar and brings the maps field into view.
@@ -2948,6 +2979,17 @@ export default function SiteEditorPage() {
               <h1 className="truncate text-[13px] font-bold tracking-tight text-foreground">{siteDetails?.name}</h1>
             </div>
             <div className="flex items-center gap-1.5">
+              {globalUndo.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleGlobalUndo}
+                  aria-label={t("dashboard.sitesEditor.undo")}
+                  title={t("dashboard.sitesEditor.undoAllTitle")}
+                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-card/70 dark:bg-muted/50 text-muted-foreground active:scale-95"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+              )}
               {autosaveStatus !== "idle" && (
                 <span
                   title={autosaveStatus === "saving" ? t("dashboard.sitesEditor.saving") : autosaveStatus === "saved" ? t("dashboard.sitesEditor.saved") : t("dashboard.sitesEditor.autosaveFailed")}

@@ -7,6 +7,7 @@ import { InlineIcon } from "@/components/inline-edit";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { StatsVariantProps } from "./index";
 import { statsStrings } from "./stats-strings";
+import { ItemControls } from "../item-controls";
 
 export default function StatsCardGrid({
   stats,
@@ -150,7 +151,8 @@ export default function StatsCardGrid({
           {stats.items.map((item, idx) => (
             <div
               key={idx}
-              className="group relative overflow-hidden transition-all duration-300 hover:-translate-y-1 p-6 md:p-8 flex flex-col justify-between"
+              tabIndex={isEditorMode ? -1 : undefined}
+              className="group group/item outline-none relative overflow-hidden transition-all duration-300 hover:-translate-y-1 p-6 md:p-8 flex flex-col justify-between"
               style={{
                 background: "var(--dt-surface)",
                 border: `1px solid color-mix(in srgb, ${brandPrimary} 16%, transparent)`,
@@ -158,6 +160,7 @@ export default function StatsCardGrid({
                 boxShadow: "0 6px 24px rgba(0,0,0,0.04)",
               }}
             >
+              {isEditorMode && <ItemControls section="stats" listKey="items" items={stats.items} index={idx} onUpdateField={onUpdateField} language={language} />}
               <div className="flex items-start justify-between mb-4">
                 <div
                   className="w-12 h-12 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110"

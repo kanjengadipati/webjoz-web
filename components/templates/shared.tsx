@@ -1378,6 +1378,7 @@ const SharedTestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                 }}
                 className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center opacity-0 pointer-events-none group-hover/item:opacity-100 group-hover/item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-70 pointer-coarse:pointer-events-auto transition-all cursor-pointer z-20 shadow-sm border border-red-500/20"
                 title={locale === "en" ? "Delete testimonial" : "Hapus testimoni"}
+                aria-label={locale === "en" ? "Delete testimonial" : "Hapus testimoni"}
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

@@ -7,6 +7,7 @@ import { InlineIcon } from "@/components/inline-edit";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { StatsVariantProps } from "./index";
 import { statsStrings } from "./stats-strings";
+import { ItemControls } from "../item-controls";
 
 export default function StatsCounterRow({
   stats,
@@ -161,8 +162,10 @@ export default function StatsCounterRow({
           {stats.items.map((item, idx) => (
             <div
               key={idx}
-              className="flex flex-col items-center text-center p-4 h-full"
+              tabIndex={isEditorMode ? -1 : undefined}
+              className="group/item relative outline-none flex flex-col items-center text-center p-4 h-full"
             >
+              {isEditorMode && <ItemControls section="stats" listKey="items" items={stats.items} index={idx} onUpdateField={onUpdateField} language={language} />}
               {item.icon && (
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center mb-3"

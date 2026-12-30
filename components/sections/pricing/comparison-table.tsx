@@ -6,6 +6,7 @@ import { SparkleIcon } from "@/components/sparkle-icon";
 import { InlineText } from "../../templates/shared";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { PricingVariantProps } from "./index";
+import { ItemControls } from "../item-controls";
 
 export default function PricingComparisonTable({
   pricing,
@@ -171,13 +172,15 @@ export default function PricingComparisonTable({
                   return (
                     <th
                       key={idx}
-                      className="p-6 text-center"
+                      tabIndex={isEditorMode ? -1 : undefined}
+                      className={`group/item relative outline-none p-6 text-center ${isEditorMode ? "pt-12" : ""}`}
                       style={{
                         background: isFeatured
                           ? `color-mix(in srgb, ${brandPrimary} 8%, transparent)`
                           : "transparent",
                       }}
                     >
+                      {isEditorMode && <ItemControls section="pricing" listKey="plans" items={pricing.plans} index={idx} onUpdateField={onUpdateField} language={language} />}
                       {Boolean(plan.badge?.trim()) && (
                         <span
                           className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-2"

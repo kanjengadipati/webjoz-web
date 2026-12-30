@@ -698,12 +698,10 @@ export const PreviewSectionWrapper: React.FC<{
             section === "hero" && hasHeaderOverlay
               ? "top-24 left-2.5"
               : section === "header"
-              ? currentVariant === "split-utility"
-                // di bawah top bar, supaya tidak ikut tergulung saat menempel
-                ? "top-12 left-1/2 -translate-x-1/2"
-                : currentVariant === "centered-logo"
-                  ? "top-2 left-2.5"
-                  : "top-2 left-1/2 -translate-x-1/2"
+              // di bawah header, supaya tidak menutupi menu dan tombol kontak
+              ? currentVariant === "centered-logo"
+                ? "top-full pt-1 left-2.5"
+                : "top-full pt-1 left-1/2 -translate-x-1/2"
               : "top-2 left-2.5"
           } ${isGalleryOpen ? "z-[90]" : "z-[70]"} transition-all duration-150 ${
             isGalleryOpen ? "opacity-100 pointer-events-auto" : `opacity-0 pointer-events-none group-hover/section:opacity-100 group-hover/section:pointer-events-auto has-[:focus-visible]:opacity-100 has-[:focus-visible]:pointer-events-auto${isSelected ? " pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto" : ""}`
@@ -738,7 +736,7 @@ export const PreviewSectionWrapper: React.FC<{
                       }
                       setIsGalleryOpen((prev) => !prev);
                     }}
-                    className={`h-full inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:pl-2 sm:pr-2.5 ${canEditSection ? "rounded-2xl sm:rounded-none" : "rounded-2xl sm:rounded-none sm:rounded-r-2xl"} text-[9px] sm:text-[9.5px] font-semibold cursor-pointer transition-colors outline-none focus:outline-none focus-visible:outline-none select-none ${
+                    className={`h-full inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:pl-2 sm:pr-2.5 ${canEditSection || !isHidden ? "rounded-2xl sm:rounded-none" : "rounded-2xl sm:rounded-none sm:rounded-r-2xl"} text-[9px] sm:text-[9.5px] font-semibold cursor-pointer transition-colors outline-none focus:outline-none focus-visible:outline-none select-none ${
                       isGalleryOpen ? "text-sky-300 bg-sky-500/10" : "text-white hover:text-white hover:bg-white/5"
                     }`}
                   >
@@ -765,12 +763,32 @@ export const PreviewSectionWrapper: React.FC<{
                     }}
                     title={t("dashboard.sitesEditor.editSectionContent")}
                     aria-label={t("dashboard.sitesEditor.editSectionContent")}
-                    className="h-full inline-flex items-center gap-1 sm:gap-1.5 pl-1.5 sm:pl-2 pr-2 sm:pr-2.5 rounded-r-2xl text-[9px] sm:text-[9.5px] font-medium cursor-pointer text-slate-200 hover:text-white hover:bg-white/5 transition-colors outline-none focus:outline-none focus-visible:outline-none select-none"
+                    className={`h-full inline-flex items-center gap-1 sm:gap-1.5 pl-1.5 sm:pl-2 pr-2 sm:pr-2.5 ${isHidden ? "rounded-r-2xl" : ""} text-[9px] sm:text-[9.5px] font-medium cursor-pointer text-slate-200 hover:text-white hover:bg-white/5 transition-colors outline-none focus:outline-none focus-visible:outline-none select-none`}
                   >
                     <Pencil className="w-2.5 h-2.5 shrink-0" />
                     <span className="hidden sm:inline leading-none">
                       {t("dashboard.sitesEditor.editShortcut")}
                     </span>
+                  </button>
+                </>
+              )}
+
+              {!isHidden && (
+                <>
+                  <div className="w-px h-3 bg-white/15 shrink-0" />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsGalleryOpen(false);
+                      onRegenSection?.(section);
+                    }}
+                    title="Regen"
+                    aria-label="Regen"
+                    className="h-full inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 rounded-r-2xl text-[9px] sm:text-[9.5px] font-bold cursor-pointer text-slate-200 hover:text-white hover:bg-white/10 transition-colors select-none"
+                  >
+                    <SparkleGenAI className="w-3 h-3 shrink-0" />
+                    <span className="hidden sm:inline leading-none">Regen</span>
                   </button>
                 </>
               )}
@@ -836,25 +854,6 @@ export const PreviewSectionWrapper: React.FC<{
         </div>
         )}
 
-        {/* Section Action (Top Right) — Regen */}
-        {chromeEnabled && !!onSelectSection && !isHidden && (
-        <button
-          data-section-ui
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onRegenSection?.(section);
-          }}
-          className={`absolute ${
-            section === "hero" && hasHeaderOverlay ? "top-24 right-2.5" : "top-2 right-2.5"
-          } z-[70] h-6 inline-flex items-center gap-1.5 bg-slate-900/90 backdrop-blur-md text-slate-200 border border-white/20 hover:bg-white hover:text-slate-950 hover:border-white text-[9px] font-bold px-2.5 rounded-full cursor-pointer transition-all active:scale-95 duration-150 focus:outline-none focus:ring-1 focus:ring-white shadow-sm ${
-            `opacity-0 pointer-events-none group-hover/section:opacity-100 group-hover/section:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto${isSelected ? " pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto" : ""}`
-          }`}
-        >
-          <SparkleGenAI className="w-3 h-3 shrink-0" />
-          Regen
-        </button>
-        )}
         {indicator && (
           <div
             aria-hidden

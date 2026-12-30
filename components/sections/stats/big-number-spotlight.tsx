@@ -6,6 +6,7 @@ import { DynamicIcon, InlineText } from "../../templates/shared";
 import { InlineIcon } from "@/components/inline-edit";
 import type { StatsVariantProps } from "./index";
 import { statsStrings } from "./stats-strings";
+import { ItemControls } from "../item-controls";
 
 export default function StatsBigNumberSpotlight({
   stats,
@@ -89,7 +90,8 @@ export default function StatsBigNumberSpotlight({
           </p>
         )}
 
-        <div style={{ marginBottom: "2.5rem" }}>
+        <div tabIndex={isEditorMode ? -1 : undefined} className="group/item relative outline-none" style={{ marginBottom: "2.5rem" }}>
+          {isEditorMode && <ItemControls section="stats" listKey="items" items={stats.items} index={0} onUpdateField={onUpdateField} language={language} />}
           {hero.icon && (
             <div style={{ display: "flex", justifyContent: "center", marginBottom: "1rem" }}>
               <span style={{ color: "var(--dt-primary)" }}>
@@ -141,7 +143,8 @@ export default function StatsBigNumberSpotlight({
             {rest.map((item, i) => {
               const idx = i + 1;
               return (
-                <div key={idx} style={{ textAlign: "center" }}>
+                <div key={idx} tabIndex={isEditorMode ? -1 : undefined} className="group/item relative outline-none" style={{ textAlign: "center", paddingTop: isEditorMode ? "2rem" : undefined }}>
+                  {isEditorMode && <ItemControls section="stats" listKey="items" items={stats.items} index={idx} onUpdateField={onUpdateField} language={language} />}
                   <div style={{ fontFamily: "var(--dt-heading-font)", fontWeight: 800, fontSize: "1.5rem", color: "var(--dt-text)" }}>
                     {isEditorMode || previewEditing ? (
                       <InlineText
