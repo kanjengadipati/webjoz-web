@@ -719,4 +719,13 @@ body:has(.wj-header-overlay) .wj-hero-photo-tools { padding-top: 8rem !important
   #hero .wj-hero-photo-tools { opacity: 0; }
   #hero:hover .wj-hero-photo-tools,
   #hero:focus-within .wj-hero-photo-tools { opacity: 1; }
+  /* Sembunyikan tombol tambah di section portofolio sampai di-hover / fokus (desktop). */
+  #works .wj-works-add-control { opacity: 0; }
+  #works:hover .wj-works-add-control,
+  #works:focus-within .wj-works-add-control { opacity: 1; }
+  /* Tampilkan tombol InlineAddTile di section mana pun saat section di-hover / fokus. */
+  section:hover .wj-inline-add,
+  section:focus-within .wj-inline-add { opacity: 0.7; }
+  section .wj-inline-add:hover,
+  section .wj-inline-add:focus-visible { opacity: 1; }
 }

@@ -127,7 +127,7 @@ export function InlineAddTile({
         onPointerDown={stop}
         onTouchStart={stop}
         onKeyDown={handleKey}
-        className={`group flex flex-col items-center justify-center gap-2.5 border border-dashed transition-all duration-200 cursor-pointer p-5 select-none opacity-0 [:hover>&]:opacity-65 hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-65 h-full min-h-[160px] rounded-2xl w-full ${className ?? ""}`}
+        className={`wj-inline-add group flex flex-col items-center justify-center gap-2.5 border border-dashed transition-all duration-200 cursor-pointer p-5 select-none opacity-0 hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-65 h-full min-h-[160px] rounded-2xl w-full ${className ?? ""}`}
         style={{
           borderColor: "color-mix(in srgb, var(--dt-text, #64748b) 22%, transparent)",
           background: "transparent",
@@ -172,7 +172,7 @@ export function InlineAddTile({
       onPointerDown={stop}
       onTouchStart={stop}
       onKeyDown={handleKey}
-      className={`group flex items-center justify-center gap-2 border border-dashed rounded-xl cursor-pointer transition-all duration-200 select-none opacity-0 [:hover>&]:opacity-65 hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-65 ${compact ? "" : "min-h-[2.75rem]"
+      className={`wj-inline-add group flex items-center justify-center gap-2 border border-dashed rounded-xl cursor-pointer transition-all duration-200 select-none opacity-0 hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-65 ${compact ? "" : "min-h-[2.75rem]"
         } ${className ?? ""}`}
       style={{
         padding: compact ? "0.4rem 0.75rem" : "0.6rem 1rem",
