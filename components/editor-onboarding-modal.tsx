@@ -111,7 +111,10 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
   const [pos, setPos] = useState<TooltipPos | null>(null);
   const [visible, setVisible] = useState(false);
 
-  const tip = TIPS[step];
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+  const tip = step === 2 && isMobile
+    ? { ...TIPS[2], desc: "Ganti susunan tampilan dan warna website kamu dari tab Desain di panel bawah." }
+    : TIPS[step];
   const TipIcon = tip.icon;
   const isLast = step === TIPS.length - 1;
 
@@ -151,6 +154,9 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
           return r.width > 40 && r.height > 40 && r.top >= 50 && r.bottom <= vh - 50;
         }) || imgs[0] || null;
       }
+    } else if (tipIdx === 2 && vw < 768) {
+      // 3. Mobile: the design panel lives in the bottom sheet
+      el = findVisible("[data-mobile-sheet]");
     } else if (tipIdx === 2) {
       // 3. Variant picker in drawer
       const vp = document.querySelector<HTMLElement>('[data-edu="variant-picker"]');
@@ -235,6 +241,12 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
         arrowSide = "right"; // Arrow on right pointing RIGHT at image
         arrowOffset = 24;
       }
+
+    } else if (tipIdx === 2 && vw < 768) {
+      top = Math.max(50, rect.top - H - GAP);
+      left = Math.max(16, (vw - W) / 2);
+      arrowSide = "bottom";
+      arrowOffset = W / 2 - 6;
 
     } else if (tipIdx === 2) {
       // Tip 2: Variant picker
