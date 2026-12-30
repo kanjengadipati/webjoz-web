@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   MousePointerClick,
   Image as ImageIcon,
@@ -99,6 +99,9 @@ export default function EditorOnboardingModal({ isOpen, onClose }: Props) {
   const [step, setStep] = useState(0);
   const [pos, setPos] = useState<TooltipPos | null>(null);
   const [visible, setVisible] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  // Real card height; copy length changes it per step and per language.
+  const heightRef = useRef(200);
   const { t } = useI18n();
   const tr = (key: string) => t(`dashboard.sitesEditor.${key}`);
 
@@ -116,7 +119,7 @@ export default function EditorOnboardingModal({ isOpen, onClose }: Props) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const W = 280;
-    const H = 145; // estimated tooltip height
+    const H = heightRef.current;
     const GAP = 12;
 
     let el: HTMLElement | null = null;
@@ -259,6 +262,19 @@ export default function EditorOnboardingModal({ isOpen, onClose }: Props) {
     return () => clearTimeout(t);
   }, [isOpen, calcPos]);
 
+  // Re-place once the card has rendered and its height is known
+  const mounted = isOpen && pos !== null;
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!mounted || !card) return;
+    const observer = new ResizeObserver(() => {
+      heightRef.current = card.offsetHeight;
+      setPos(calcPos(step));
+    });
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [mounted, step, calcPos]);
+
   // Close on Escape
   useEffect(() => {
     if (!isOpen) return;
@@ -283,6 +299,7 @@ export default function EditorOnboardingModal({ isOpen, onClose }: Props) {
     <div className="fixed inset-0 z-[300] pointer-events-none">
       {/* Tooltip card */}
       <div
+        ref={cardRef}
         role="dialog"
         aria-label={tr(tip.title)}
         className={`absolute pointer-events-auto transition-all duration-200 ${visible ? "opacity-100 scale-100" : "opacity-0 scale-95"}`}
