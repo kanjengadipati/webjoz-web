@@ -4165,6 +4165,7 @@ export interface Translations {
       editPublishHintDesc: string;
       mobileEditPublishHintTitle: string;
       mobileEditPublishHintDesc: string;
+      guestSaveNote: string;
       mobileHintTitle: string;
       mobileHintDesc: string;
       tooFastTitle: string;
@@ -9083,6 +9084,7 @@ export const translations: Record<Locale, Translations> = {
         mobileEditPublishHintTitle: "✏️ Mau ubah isi website?",
         mobileEditPublishHintDesc:
           "Tap teks atau foto untuk mengubahnya",
+        guestSaveNote: "Daftar gratis untuk menyimpan & mengedit.",
         mobileHintTitle: "📋 Tambah nomor WA & area",
         mobileHintDesc: "Supaya tombol kontak aktif",
         tooFastTitle: "Terlalu cepat!",
@@ -14162,6 +14164,7 @@ export const translations: Record<Locale, Translations> = {
           "Hover over text or a photo to change it here. Sections are arranged in the Editor.",
         mobileEditPublishHintTitle: "✏️ Customize your site",
         mobileEditPublishHintDesc: "Tap text or a photo to change it",
+        guestSaveNote: "Sign up free to save and edit.",
         mobileHintTitle: "📋 Add WhatsApp & service area",
         mobileHintDesc: "To activate contact buttons",
         tooFastTitle: "Too fast!",

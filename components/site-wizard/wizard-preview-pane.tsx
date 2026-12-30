@@ -1,4 +1,6 @@
 "use client";
+
+import { useAuthToken } from "@/lib/auth-store";
 /* eslint-disable react-hooks/refs */
 
 import React from "react";
@@ -81,6 +83,7 @@ export function WizardPreviewPane({
   onBack,
   t,
 }: WizardPreviewPaneProps) {
+  const token = useAuthToken();
   return (
       <div
         className={`flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-background transition-all duration-300 ease-out absolute inset-0 z-30 md:relative md:inset-auto md:z-0 md:translate-x-0 ${device.isMobile
@@ -290,6 +293,11 @@ export function WizardPreviewPane({
                           <p className="text-[11px] text-slate-400 leading-snug">
                             {t("dashboard.wizard.editPublishHintDesc", "Bisa full edit, ubah tampilan, atau hapus section di Editor.")}
                           </p>
+                          {!token && (
+                            <p className="text-[11px] font-semibold text-slate-200 leading-snug">
+                              {t("dashboard.wizard.guestSaveNote", "Daftar gratis untuk menyimpan & mengedit.")}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <div className="absolute -bottom-1.5 right-[28px] w-3 h-3 bg-[#1a1d24] border-r border-b border-white/10 transform rotate-45" />

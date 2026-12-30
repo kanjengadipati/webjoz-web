@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuthToken } from "@/lib/auth-store";
+
 import React, { useEffect, useState } from "react";
 import { Palette, Pencil } from "lucide-react";
 import { useWizardPreview } from "./use-wizard-preview";
@@ -18,12 +20,13 @@ interface MobileActionBarProps {
 }
 
 /** Tooltip bubble — reused for both edu tooltip and hints */
-function TooltipBubble({ title, desc }: { title: string; desc: string }) {
+function TooltipBubble({ title, desc, note }: { title: string; desc: string; note?: string }) {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-1 duration-300">
       <div className="relative bg-[#1a2236] border border-white/20 rounded-xl px-3 py-2 shadow-lg whitespace-nowrap text-center">
         <p className="text-[11px] font-semibold text-white leading-snug">{title}</p>
         <p className="text-[10px] text-slate-400 mt-0.5 leading-snug">{desc}</p>
+        {note && <p className="text-[10px] font-semibold text-white mt-0.5 leading-snug">{note}</p>}
         <div
           className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0"
           style={{ borderLeft: "6px solid transparent", borderRight: "6px solid transparent", borderTop: "6px solid rgba(255,255,255,0.2)" }}
@@ -42,6 +45,7 @@ export function MobileActionBar({
   successModalOpen = false,
   isInlineEditing = false,
 }: MobileActionBarProps) {
+  const token = useAuthToken();
   const { t, locale } = useI18n();
   const isEN = locale === "en";
 
@@ -95,6 +99,7 @@ export function MobileActionBar({
     <TooltipBubble
       title={t("dashboard.wizard.mobileEditPublishHintTitle", "✏️ Bebas atur & sesuaikan!")}
       desc={t("dashboard.wizard.mobileEditPublishHintDesc", "Full edit, ubah, atau hapus section")}
+      note={token ? undefined : t("dashboard.wizard.guestSaveNote", "Daftar gratis untuk menyimpan & mengedit.")}
     />
   ) : undefined;
 
