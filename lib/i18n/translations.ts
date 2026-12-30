@@ -4100,6 +4100,7 @@ export interface Translations {
       sttConnecting: string;
       micHintTitle: string;
       micHintDesc: string;
+      micHintPrivacy: string;
       sttPromptGuide: string;
       sttBtnDone: string;
       sttBtnCancel: string;
@@ -8986,6 +8987,7 @@ export const translations: Record<Locale, Translations> = {
         sttConnecting: "Menyiapkan mic...",
         micHintTitle: "Bicara lebih cepat dengan AI",
         micHintDesc: "Tekan tombol mic untuk menjelaskan bisnis Anda.",
+        micHintPrivacy: "Suaramu diubah jadi teks oleh layanan browser, yang bisa memproses audio di server penyedianya.",
         sttPromptGuide: "Ceritakan bisnis Anda...",
         sttBtnDone: "Selesai",
         sttBtnCancel: "Batal",
@@ -14044,6 +14046,7 @@ export const translations: Record<Locale, Translations> = {
         sttConnecting: "Connecting mic...",
         micHintTitle: "Speak faster with AI",
         micHintDesc: "Press the mic button to describe your business.",
+        micHintPrivacy: "Your browser's speech service turns your voice into text and may process the audio on its provider's servers.",
         sttPromptGuide: "Tell us about your business...",
         sttBtnDone: "Done",
         sttBtnCancel: "Cancel",

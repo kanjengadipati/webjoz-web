@@ -59,9 +59,7 @@ export function MicOnboardingHint({ onDismiss, visible }: MicOnboardingHintProps
               {t("dashboard.wizard.micHintDesc", "Tekan tombol mic untuk menjelaskan bisnis Anda.")}
             </p>
             <p className="text-[10px] text-slate-500 leading-snug">
-              {locale === "en"
-                ? "Audio is processed in your browser and not stored on our servers."
-                : "Audio diproses di browser dan tidak disimpan di server."}
+              {t("dashboard.wizard.micHintPrivacy")}
             </p>
           </div>
         </div>
