@@ -9078,7 +9078,7 @@ export const translations: Record<Locale, Translations> = {
           "Arahkan ke teks atau foto untuk mengubahnya di sini. Susunan bagian website diatur di Editor.",
         mobileEditPublishHintTitle: "✏️ Mau ubah isi website?",
         mobileEditPublishHintDesc:
-          "Ketuk teks atau foto untuk mengubahnya",
+          "Tap teks atau foto untuk mengubahnya",
         mobileHintTitle: "📋 Tambah nomor WA & area",
         mobileHintDesc: "Supaya tombol kontak aktif",
         tooFastTitle: "Terlalu cepat!",
