@@ -102,7 +102,10 @@ export default function EditorOnboardingModal({ isOpen, onClose }: Props) {
   const { t } = useI18n();
   const tr = (key: string) => t(`dashboard.sitesEditor.${key}`);
 
-  const tip = TIPS[step];
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+  const tip = step === 0 && isMobile
+    ? { ...TIPS[0], title: "tourTextTitleMobile", desc: "tourTextDescMobile" }
+    : TIPS[step];
   const TipIcon = tip.icon;
   const isLast = step === TIPS.length - 1;
 

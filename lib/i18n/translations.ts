@@ -3217,6 +3217,8 @@ export interface Translations {
       tourTextBadge: string;
       tourTextTitle: string;
       tourTextDesc: string;
+      tourTextTitleMobile: string;
+      tourTextDescMobile: string;
       tourPhotoBadge: string;
       tourPhotoTitle: string;
       tourPhotoDesc: string;
@@ -7919,11 +7921,13 @@ export const translations: Record<Locale, Translations> = {
         guideBtn: "Panduan",
         openGuideTitle: "Buka Panduan Editor",
         tourTextBadge: "Edit Langsung",
-        tourTextTitle: "Ketuk teks untuk langsung mengedit",
-        tourTextDesc: "Ketuk teks apa saja — judul, deskripsi, harga — lalu langsung ketik. Tidak perlu cari tombol edit.",
+        tourTextTitle: "Klik teks untuk langsung mengedit",
+        tourTextDesc: "Klik teks apa saja — judul, deskripsi, harga — lalu langsung ketik. Tidak perlu cari tombol edit.",
+        tourTextTitleMobile: "Tap teks untuk langsung mengedit",
+        tourTextDescMobile: "Tap teks apa saja — judul, deskripsi, harga — lalu langsung ketik. Tidak perlu cari tombol edit.",
         tourPhotoBadge: "Ganti Foto",
         tourPhotoTitle: "Ganti foto lewat tombol Ganti Foto",
-        tourPhotoDesc: "Arahkan kursor ke gambar (di HP: ketuk gambarnya), lalu pilih tombol 'Ganti Foto' yang muncul untuk upload foto baru.",
+        tourPhotoDesc: "Arahkan kursor ke gambar (di HP: tap gambarnya), lalu pilih tombol 'Ganti Foto' yang muncul untuk upload foto baru.",
         tourSaveBadge: "Publish",
         tourSaveTitle: "Sudah pas? Klik Publish",
         tourSaveDesc: "Perubahan tersimpan otomatis. Klik Publish untuk menampilkannya ke pengunjung.",
@@ -12997,8 +13001,10 @@ export const translations: Record<Locale, Translations> = {
         guideBtn: "Guide",
         openGuideTitle: "Open Editor Guide",
         tourTextBadge: "Inline editing",
-        tourTextTitle: "Tap any text to edit it",
-        tourTextDesc: "Tap a heading, description or price and start typing. No edit button to look for.",
+        tourTextTitle: "Click any text to edit it",
+        tourTextDesc: "Click a heading, description or price and start typing. No edit button to look for.",
+        tourTextTitleMobile: "Tap any text to edit it",
+        tourTextDescMobile: "Tap a heading, description or price and start typing. No edit button to look for.",
         tourPhotoBadge: "Photos",
         tourPhotoTitle: "Use Change Photo to swap images",
         tourPhotoDesc: "Hover over an image (on a phone, tap it), then choose Change Photo to upload a new one.",
