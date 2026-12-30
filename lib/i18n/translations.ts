@@ -3214,6 +3214,21 @@ export interface Translations {
       panelEditor: string;
       guideBtn: string;
       openGuideTitle: string;
+      tourTextBadge: string;
+      tourTextTitle: string;
+      tourTextDesc: string;
+      tourPhotoBadge: string;
+      tourPhotoTitle: string;
+      tourPhotoDesc: string;
+      tourDesignBadge: string;
+      tourDesignTitle: string;
+      tourDesignDesc: string;
+      tourDesignDescMobile: string;
+      tourSaveBadge: string;
+      tourSaveTitle: string;
+      tourSaveDesc: string;
+      tourNext: string;
+      tourStart: string;
       heroCarouselMainSlide: string;
       heroCarouselPrimary: string;
       heroImageLabel: string;
@@ -7901,6 +7916,21 @@ export const translations: Record<Locale, Translations> = {
         panelEditor: "Panel Editor",
         guideBtn: "Panduan",
         openGuideTitle: "Buka Panduan Editor",
+        tourTextBadge: "Edit Langsung",
+        tourTextTitle: "Ketuk teks untuk langsung mengedit",
+        tourTextDesc: "Ketuk teks apa saja — judul, deskripsi, harga — lalu langsung ketik. Tidak perlu cari tombol edit.",
+        tourPhotoBadge: "Ganti Foto",
+        tourPhotoTitle: "Ketuk gambar → pilih Ganti Foto",
+        tourPhotoDesc: "Ketuk gambar mana saja, lalu pilih tombol 'Ganti Foto' yang muncul di pojok gambar untuk upload foto baru dari galeri.",
+        tourDesignBadge: "Variasi & Warna",
+        tourDesignTitle: "Ubah tampilan dan warna di sini",
+        tourDesignDesc: "Ganti susunan tampilan (Grid, Kartu, dll) dan warna website kamu dari panel desain di sebelah kiri.",
+        tourDesignDescMobile: "Ganti susunan tampilan dan warna website kamu dari tab Desain di panel bawah.",
+        tourSaveBadge: "Tersimpan Otomatis",
+        tourSaveTitle: "Tidak perlu klik simpan",
+        tourSaveDesc: "Setiap perubahan langsung tersimpan sendiri. Kalau sudah puas, tinggal klik 'Publish' untuk tampilkan ke pengunjung.",
+        tourNext: "Selanjutnya",
+        tourStart: "Mulai Edit",
         heroCarouselMainSlide: "Gambar Utama (slide 1)",
         heroCarouselPrimary: "utama",
         heroImageLabel: "Gambar Hero",
@@ -12962,6 +12992,21 @@ export const translations: Record<Locale, Translations> = {
         panelEditor: "Editor Panel",
         guideBtn: "Guide",
         openGuideTitle: "Open Editor Guide",
+        tourTextBadge: "Inline editing",
+        tourTextTitle: "Tap any text to edit it",
+        tourTextDesc: "Tap a heading, description or price and start typing. No edit button to look for.",
+        tourPhotoBadge: "Photos",
+        tourPhotoTitle: "Tap an image → Change Photo",
+        tourPhotoDesc: "Tap any image, then choose the Change Photo button in its corner to upload a new one from your gallery.",
+        tourDesignBadge: "Layout & Color",
+        tourDesignTitle: "Change layout and colors here",
+        tourDesignDesc: "Switch layouts (grid, cards and more) and colors from the design panel on the left.",
+        tourDesignDescMobile: "Switch layouts and colors from the Design tab in the bottom panel.",
+        tourSaveBadge: "Autosave",
+        tourSaveTitle: "No need to press save",
+        tourSaveDesc: "Every change is saved for you. When you are happy, press Publish to show it to visitors.",
+        tourNext: "Next",
+        tourStart: "Start editing",
         heroCarouselMainSlide: "Main Image (slide 1)",
         heroCarouselPrimary: "primary",
         heroImageLabel: "Hero Image",

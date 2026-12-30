@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { SparkleGenAI } from "./sparkle-icon";
+import { useI18n } from "@/lib/i18n/context";
 
 const STORAGE_KEY = "webjoz_editor_onboarding_v4";
 
@@ -22,9 +23,9 @@ const TIPS = [
     iconBg: "bg-white/5 border-white/10",
     cardBorder: "border-white/10",
     arrowColor: "bg-[#0e1420] border-white/10",
-    badge: "Edit Langsung",
-    title: "Ketuk teks untuk langsung mengedit",
-    desc: "Ketuk teks apa saja — judul, deskripsi, harga — lalu langsung ketik. Tidak perlu cari tombol edit.",
+    badge: "tourTextBadge",
+    title: "tourTextTitle",
+    desc: "tourTextDesc",
   },
   {
     icon: ImageIcon,
@@ -32,9 +33,9 @@ const TIPS = [
     iconBg: "bg-white/5 border-white/10",
     cardBorder: "border-white/10",
     arrowColor: "bg-[#0e1420] border-white/10",
-    badge: "Ganti Foto",
-    title: "Ketuk gambar → pilih Ganti Foto",
-    desc: "Ketuk gambar mana saja, lalu pilih tombol 'Ganti Foto' yang muncul di pojok gambar untuk upload foto baru dari galeri.",
+    badge: "tourPhotoBadge",
+    title: "tourPhotoTitle",
+    desc: "tourPhotoDesc",
   },
   {
     icon: SlidersHorizontal,
@@ -42,9 +43,9 @@ const TIPS = [
     iconBg: "bg-white/5 border-white/10",
     cardBorder: "border-white/10",
     arrowColor: "bg-[#0e1420] border-white/10",
-    badge: "Variasi & Warna",
-    title: "Ubah tampilan dan warna di sini",
-    desc: "Ganti susunan tampilan (Grid, Kartu, dll) dan warna website kamu dari panel desain di sebelah kiri.",
+    badge: "tourDesignBadge",
+    title: "tourDesignTitle",
+    desc: "tourDesignDesc",
   },
   {
     icon: CheckCircle2,
@@ -52,9 +53,9 @@ const TIPS = [
     iconBg: "bg-white/5 border-white/10",
     cardBorder: "border-white/10",
     arrowColor: "bg-[#0e1420] border-white/10",
-    badge: "Tersimpan Otomatis",
-    title: "Tidak perlu klik simpan",
-    desc: "Setiap perubahan langsung tersimpan sendiri. Kalau sudah puas, tinggal klik 'Publish' untuk tampilkan ke pengunjung.",
+    badge: "tourSaveBadge",
+    title: "tourSaveTitle",
+    desc: "tourSaveDesc",
   },
 ] as const;
 
@@ -110,10 +111,12 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
   const [step, setStep] = useState(0);
   const [pos, setPos] = useState<TooltipPos | null>(null);
   const [visible, setVisible] = useState(false);
+  const { t } = useI18n();
+  const tr = (key: string) => t(`dashboard.sitesEditor.${key}`);
 
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
   const tip = step === 2 && isMobile
-    ? { ...TIPS[2], desc: "Ganti susunan tampilan dan warna website kamu dari tab Desain di panel bawah." }
+    ? { ...TIPS[2], desc: "tourDesignDescMobile" }
     : TIPS[step];
   const TipIcon = tip.icon;
   const isLast = step === TIPS.length - 1;
@@ -379,10 +382,10 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
             </div>
             <div className="min-w-0">
               <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-500 block">
-                {tip.badge} · {step + 1}/{TIPS.length}
+                {tr(tip.badge)} · {step + 1}/{TIPS.length}
               </span>
-              <p className="text-[13px] font-bold text-slate-100 leading-snug mt-0.5">{tip.title}</p>
-              <p className="text-[11px] text-slate-400 leading-snug mt-1">{tip.desc}</p>
+              <p className="text-[13px] font-bold text-slate-100 leading-snug mt-0.5">{tr(tip.title)}</p>
+              <p className="text-[11px] text-slate-400 leading-snug mt-1">{tr(tip.desc)}</p>
             </div>
           </div>
 
@@ -412,9 +415,9 @@ export default function EditorOnboardingModal({ isOpen, onClose, onStepChange }:
               }`}
             >
               {isLast ? (
-                <><SparkleGenAI className="w-3.5 h-3.5" /> Mulai Edit</>
+                <><SparkleGenAI className="w-3.5 h-3.5" /> {tr("tourStart")}</>
               ) : (
-                <>Selanjutnya <ChevronRight className="w-3.5 h-3.5" /></>
+                <>{tr("tourNext")} <ChevronRight className="w-3.5 h-3.5" /></>
               )}
             </button>
           </div>
