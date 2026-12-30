@@ -34,6 +34,7 @@ export interface WizardModalsProps {
   setThemeSheetOpen: (open: boolean) => void;
   showEditPublishHint: boolean;
   successModalOpen: boolean;
+  rekomendasiHintOpen: boolean;
   setShowEditPublishHint: (val: boolean) => void;
   isInlineEditing: boolean;
   sheetOpen: boolean;
@@ -77,6 +78,7 @@ export function WizardModals({
   setThemeSheetOpen,
   showEditPublishHint,
   successModalOpen,
+  rekomendasiHintOpen,
   setShowEditPublishHint,
   isInlineEditing,
   sheetOpen,
@@ -130,6 +132,8 @@ export function WizardModals({
           onOpenTheme={() => setThemeSheetOpen(true)}
           showEditPublishHint={showEditPublishHint}
           successModalOpen={successModalOpen}
+          rekomendasiHintOpen={rekomendasiHintOpen}
+          onDismissEditHint={() => setShowEditPublishHint(false)}
           isInlineEditing={isInlineEditing}
         />
       )}

@@ -264,7 +264,14 @@ export function SiteWizard({
   const [isInlineEditing, setIsInlineEditing] = useState(false);
 
   // One-time onboarding hint for "Coba rekomendasi lain" button
-  const [showRekomendasiHint, setShowRekomendasiHint] = useState(false);
+  const [showRekomendasiHint, setRekomendasiHintOpen] = useState(false);
+  // Hints stay until closed or used; closing one is what marks it as seen.
+  const setShowRekomendasiHint = React.useCallback((open: boolean) => {
+    setRekomendasiHintOpen(open);
+    if (!open) {
+      try { localStorage.setItem("wiz_rekomendasi_hint_seen", "1"); } catch { /* noop */ }
+    }
+  }, []);
 
   // Ctrl/Cmd+Z: undo edit inline terakhir. Diabaikan saat user sedang mengetik
   // di input/textarea/contentEditable agar undo bawaan browser tetap bekerja.
@@ -318,7 +325,13 @@ export function SiteWizard({
 
   // One-time edu tooltip for the "Edit & Publikasikan" button.
   // (Tombol "Lengkapi Data" tidak ada di preview pasca-generate: edit data dilakukan di sidebar Editor.)
-  const [showEditPublishHint, setShowEditPublishHint] = useState(false);
+  const [showEditPublishHint, setEditPublishHintOpen] = useState(false);
+  const setShowEditPublishHint = React.useCallback((open: boolean) => {
+    setEditPublishHintOpen(open);
+    if (!open) {
+      try { localStorage.setItem("wiz_action_hints_seen", "1"); } catch { /* noop */ }
+    }
+  }, []);
   const actionHintsShownRef = React.useRef(false);
 
   // Client-only clock to avoid hydration mismatch with new Date()
@@ -805,15 +818,8 @@ export function SiteWizard({
     if (!successShownRef.current || actionHintsShownRef.current) return;
     actionHintsShownRef.current = true;
     try {
-      if (!localStorage.getItem("wiz_action_hints_seen")) {
-        setTimeout(() => {
-          setShowEditPublishHint(true);
-          setTimeout(() => {
-            setShowEditPublishHint(false);
-            try { localStorage.setItem("wiz_action_hints_seen", "1"); } catch { /* noop */ }
-          }, 10000);
-        }, 500);
-      }
+      // Next tick, so the recommendation hint cannot slip in first.
+      if (!localStorage.getItem("wiz_action_hints_seen")) setTimeout(() => setEditPublishHintOpen(true), 0);
     } catch { /* localStorage unavailable */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preview.previewState, successModalOpen]);
@@ -827,13 +833,7 @@ export function SiteWizard({
     if (device.isMobile && device.mobileScreen !== "preview") return;
     try {
       if (!localStorage.getItem("wiz_rekomendasi_hint_seen")) {
-        const hintTimer = setTimeout(() => {
-          setShowRekomendasiHint(true);
-          setTimeout(() => {
-            setShowRekomendasiHint(false);
-            try { localStorage.setItem("wiz_rekomendasi_hint_seen", "1"); } catch { /* noop */ }
-          }, 6000);
-        }, 1200);
+        const hintTimer = setTimeout(() => setRekomendasiHintOpen(true), 1200);
         return () => clearTimeout(hintTimer);
       }
     } catch { /* localStorage unavailable */ }
@@ -1071,7 +1071,7 @@ export function SiteWizard({
         showEditPublishHint={showEditPublishHint && !successModalOpen}
         setShowEditPublishHint={setShowEditPublishHint}
         isIndonesian={isIndonesian}
-        showRekomendasiHint={showRekomendasiHint && !successModalOpen}
+        showRekomendasiHint={showRekomendasiHint && !successModalOpen && !showEditPublishHint}
         setShowRekomendasiHint={setShowRekomendasiHint}
         setRegenModalOpen={setRegenModalOpen}
         isInlineEditing={isInlineEditing}
@@ -1099,6 +1099,7 @@ export function SiteWizard({
         setThemeSheetOpen={setThemeSheetOpen}
         showEditPublishHint={showEditPublishHint && !successModalOpen}
         successModalOpen={successModalOpen}
+        rekomendasiHintOpen={showRekomendasiHint}
         setShowEditPublishHint={setShowEditPublishHint}
         isInlineEditing={isInlineEditing}
         sheetOpen={sheetOpen}

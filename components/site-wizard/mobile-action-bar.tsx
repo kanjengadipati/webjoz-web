@@ -16,14 +16,29 @@ interface MobileActionBarProps {
   onOpenTheme: () => void;
   showEditPublishHint?: boolean;
   successModalOpen?: boolean;
+  rekomendasiHintOpen?: boolean;
+  onDismissEditHint?: () => void;
   isInlineEditing?: boolean;
 }
 
 /** Tooltip bubble — reused for both edu tooltip and hints */
-function TooltipBubble({ title, desc, note }: { title: string; desc: string; note?: string }) {
+// A span, not a button: the bubble is rendered inside the action bar's buttons.
+function TooltipBubble({ title, desc, note, onClose }: { title: string; desc: string; note?: string; onClose?: () => void }) {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-1 duration-300">
-      <div className="relative bg-[#1a2236] border border-white/20 rounded-xl px-3 py-2 shadow-lg whitespace-nowrap text-center">
+      <div className="relative bg-[#1a2236] border border-white/20 rounded-xl px-3 py-2 shadow-lg whitespace-nowrap text-center pointer-events-auto">
+        {onClose && (
+          <span
+            role="button"
+            tabIndex={0}
+            aria-label="OK"
+            onClick={(e) => { e.stopPropagation(); e.preventDefault(); onClose(); }}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); e.preventDefault(); onClose(); } }}
+            className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full border border-white/20 bg-[#1a2236] text-[11px] text-slate-300 cursor-pointer"
+          >
+            ×
+          </span>
+        )}
         <p className="text-[11px] font-semibold text-white leading-snug">{title}</p>
         <p className="text-[10px] text-slate-400 mt-0.5 leading-snug">{desc}</p>
         {note && <p className="text-[10px] font-semibold text-white mt-0.5 leading-snug">{note}</p>}
@@ -43,6 +58,8 @@ export function MobileActionBar({
   onOpenTheme,
   showEditPublishHint = false,
   successModalOpen = false,
+  rekomendasiHintOpen = false,
+  onDismissEditHint,
   isInlineEditing = false,
 }: MobileActionBarProps) {
   const token = useAuthToken();
@@ -54,26 +71,18 @@ export function MobileActionBar({
   useEffect(() => {
     if (!device.isMobile || device.mobileScreen !== "preview" || preview.previewState !== "result") return;
     // Wait until the success toast and the Edit & Publish hint are gone.
-    if (successModalOpen || showEditPublishHint) return;
-    let dismiss: ReturnType<typeof setTimeout> | undefined;
+    if (successModalOpen || showEditPublishHint || rekomendasiHintOpen) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       if (!localStorage.getItem("wiz_tema_hint_seen")) {
-        timer = setTimeout(() => {
-          setShowTemaHint(true);
-          dismiss = setTimeout(() => {
-            setShowTemaHint(false);
-            try { localStorage.setItem("wiz_tema_hint_seen", "1"); } catch { /* noop */ }
-          }, 5000);
-        }, 1000);
+        timer = setTimeout(() => setShowTemaHint(true), 1000);
       }
     } catch { /* localStorage unavailable */ }
     return () => {
       clearTimeout(timer);
-      clearTimeout(dismiss);
       setShowTemaHint(false);
     };
-  }, [device.isMobile, device.mobileScreen, preview.previewState, successModalOpen, showEditPublishHint]);
+  }, [device.isMobile, device.mobileScreen, preview.previewState, successModalOpen, showEditPublishHint, rekomendasiHintOpen]);
 
   if (!device.isMobile || device.mobileScreen !== "preview" || preview.previewState !== "result") {
     return null;
@@ -97,6 +106,7 @@ export function MobileActionBar({
   // Hint tooltips above center and right items
   const editPublishHintNode = showEditPublishHint ? (
     <TooltipBubble
+      onClose={onDismissEditHint}
       title={t("dashboard.wizard.mobileEditPublishHintTitle", "✏️ Bebas atur & sesuaikan!")}
       desc={t("dashboard.wizard.mobileEditPublishHintDesc", "Full edit, ubah, atau hapus section")}
       note={token ? undefined : t("dashboard.wizard.guestSaveNote", "Daftar gratis untuk menyimpan & mengedit.")}
@@ -106,6 +116,10 @@ export function MobileActionBar({
   // Edu tooltip for Branding (first visit)
   const temaTooltipNode = showTemaHint ? (
     <TooltipBubble
+      onClose={() => {
+        setShowTemaHint(false);
+        try { localStorage.setItem("wiz_tema_hint_seen", "1"); } catch { /* noop */ }
+      }}
       title={t("dashboard.wizard.temaHintTitle", "🎨 Branding Website")}
       desc={t("dashboard.wizard.temaHintDesc", "Atur warna & font sesuai brand kamu")}
     />
