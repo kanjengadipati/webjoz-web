@@ -1,4 +1,5 @@
 "use client";
+import { useOwnRow, FLOAT_ADD_CLASS, FLOAT_ADD_SLOT_CLASS, ADD_PILL_CLASS } from "../inline-add";
 import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -296,6 +297,7 @@ export function WorksAddTile({
   style?: React.CSSProperties;
   isEN?: boolean;
 }) {
+  const { ref: rowRef, ownRow } = useOwnRow();
   const {
     fileInputRef,
     uploading,
@@ -315,14 +317,38 @@ export function WorksAddTile({
     collapseSheetForInlineEdit,
   });
 
-  const label = isEN ? "Add project image" : "Tambah gambar proyek";
+  const label = isEN ? "Add project" : "Tambah proyek";
+
+  if (ownRow) {
+    return (
+      <div ref={rowRef} className={FLOAT_ADD_CLASS}>
+        <div className={FLOAT_ADD_SLOT_CLASS}>
+          <button
+            type="button"
+            title={label}
+            aria-label={label}
+            onClick={(e) => { stop(e); openPicker(); }}
+            onPointerDown={stop}
+            onTouchStart={stop}
+            className={ADD_PILL_CLASS}
+          >
+            {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
+            <span>{label}</span>
+          </button>
+          <input type="file" ref={fileInputRef} accept="image/*" onChange={handleFile} className="hidden" />
+          
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
-      className="wj-works-add-control group flex flex-col items-center justify-center gap-3 border-2 border-dashed transition-all duration-200 cursor-pointer p-5 select-none hover:shadow-md min-h-[180px]"
+      ref={rowRef}
+      className="wj-works-add-control group flex flex-col items-center justify-center gap-3 border border-dashed transition-all duration-200 cursor-pointer p-5 select-none min-h-[180px]"
       style={{
-        borderColor: "color-mix(in srgb, var(--dt-primary, #6366f1) 45%, rgba(100, 116, 139, 0.4))",
-        background: "color-mix(in srgb, var(--dt-primary, #6366f1) 6%, rgba(100, 116, 139, 0.04))",
+        borderColor: "color-mix(in srgb, var(--dt-text, #64748b) 22%, transparent)",
+        background: "transparent",
         ...style,
       }}
       onClick={(e) => { stop(e); openPicker(); }}
@@ -332,7 +358,7 @@ export function WorksAddTile({
       <input type="file" ref={fileInputRef} accept="image/*" onChange={handleFile} className="hidden" />
 
       <div
-        className="flex items-center justify-center w-12 h-12 rounded-full transition-transform duration-200 group-hover:scale-110 shadow-sm"
+        className="flex items-center justify-center w-9 h-9 rounded-full transition-transform duration-200 group-hover:scale-110"
         style={{
           background: "color-mix(in srgb, var(--dt-primary, #6366f1) 18%, rgba(100, 116, 139, 0.12))",
           color: "var(--dt-primary, #6366f1)",
@@ -340,9 +366,9 @@ export function WorksAddTile({
         }}
       >
         {uploading ? (
-          <Loader2 className="w-6 h-6 animate-spin" />
+          <Loader2 className="w-4 h-4 animate-spin" />
         ) : (
-          <Plus className="w-6 h-6 stroke-[2.5]" />
+          <Plus className="w-4 h-4 stroke-[2]" />
         )}
       </div>
 

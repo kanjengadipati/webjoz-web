@@ -21,6 +21,58 @@ const stop = (e: React.SyntheticEvent) => {
 };
 
 /**
+ * Apakah tombol tambah jatuh ke barisnya sendiri (daftar, atau baris grid sudah
+ * penuh)? Bila ya, pembungkusnya dibuat setinggi nol supaya tinggi preview sama
+ * dengan hasil publish; tombolnya lalu melayang sebagai pil.
+ */
+export function useOwnRow() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [ownRow, setOwnRow] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !el.parentElement) return;
+    // Tile sering dibungkus <div> sendiri: naik lewat pembungkus yang hanya berisi tile ini.
+    const rowItem = (): HTMLElement => {
+      let node: HTMLElement = el;
+      for (let i = 0; i < 3; i++) {
+        const parent = node.parentElement;
+        if (!parent || node.previousElementSibling || parent.childElementCount > 1 || parent.tagName === "SECTION") break;
+        node = parent;
+      }
+      return node;
+    };
+    const reset = (item: HTMLElement) => {
+      Object.assign(item.style, { gridColumn: "", height: "", minHeight: "", padding: "", marginTop: "", marginBottom: "", overflow: "", alignSelf: "" });
+    };
+    const check = () => {
+      const item = rowItem();
+      // reset dulu supaya posisi diukur seperti tanpa perubahan
+      reset(item);
+      const prev = item.previousElementSibling as HTMLElement | null;
+      const alone = !!prev && item.offsetTop >= prev.offsetTop + prev.offsetHeight / 2;
+      if (alone) {
+        const gap = item.parentElement ? parseFloat(getComputedStyle(item.parentElement).rowGap) || 0 : 0;
+        Object.assign(item.style, { gridColumn: "1 / -1", height: "0px", minHeight: "0px", padding: "0px", marginTop: `${-gap}px`, marginBottom: "0px", overflow: "visible", alignSelf: "stretch" });
+      }
+      setOwnRow(alone);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    const host = rowItem().parentElement ?? el.parentElement;
+    if (host) observer.observe(host);
+    return () => observer.disconnect();
+  });
+  return { ref, ownRow };
+}
+
+/** Pembungkus tombol melayang: tidak memakan ruang, muncul saat section di-hover. */
+export const FLOAT_ADD_CLASS =
+  "wj-add-float relative h-0 w-full overflow-visible z-30 opacity-0 [section:hover_&]:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity";
+export const FLOAT_ADD_SLOT_CLASS = "absolute left-1/2 top-1 -translate-x-1/2 whitespace-nowrap";
+export const ADD_PILL_CLASS =
+  "inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-3 py-1.5 text-xs font-semibold shadow-md border border-white/20 hover:bg-slate-800 active:scale-95 cursor-pointer select-none";
+
+/**
  * Inline "add item" tile rendered on the editor canvas (mirrors gallery's
  * GalleryAddTile). Only shown while isEditorMode is true.
  * Stops propagation on click/pointer/touch so it never triggers section
@@ -51,47 +103,7 @@ export function InlineAddTile({
     [onClick]
   );
 
-  // Tile kartu yang jatuh ke barisnya sendiri hanya tombol tambah yang
-  // tersembunyi: jangan sisakan ruang 160px+. Tile sering dibungkus <div> sendiri
-  // (mis. <div class="flex justify-center">, timeline/tim/milestone), jadi naik
-  // lewat pembungkus yang hanya berisi tile ini sebelum membandingkan posisinya
-  // dengan saudara sebelumnya.
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [ownRow, setOwnRow] = useState(false);
-  useLayoutEffect(() => {
-    const el = cardRef.current;
-    if (!el || !el.parentElement) return;
-    const rowItem = (): HTMLElement => {
-      let node: HTMLElement = el;
-      for (let i = 0; i < 3; i++) {
-        const parent = node.parentElement;
-        if (
-          !parent ||
-          node.previousElementSibling ||
-          parent.childElementCount > 1 ||
-          parent.tagName === "SECTION"
-        ) {
-          break;
-        }
-        node = parent;
-      }
-      return node;
-    };
-    const check = () => {
-      const item = rowItem();
-      // reset dulu supaya posisi diukur seperti tanpa bentangan
-      item.style.gridColumn = "";
-      const prev = item.previousElementSibling as HTMLElement | null;
-      const alone = !!prev && item.offsetTop >= prev.offsetTop + prev.offsetHeight / 2;
-      if (alone) item.style.gridColumn = "1 / -1";
-      setOwnRow(alone);
-    };
-    check();
-    const observer = new ResizeObserver(check);
-    const host = rowItem().parentElement ?? el.parentElement;
-    if (host) observer.observe(host);
-    return () => observer.disconnect();
-  });
+  const { ref: cardRef, ownRow } = useOwnRow();
 
   // Structural "add item" chrome is not part of the wizard's inline-edit scope.
   const chromeEnabled = useEditorChromeEnabled();
@@ -117,6 +129,31 @@ export function InlineAddTile({
     );
   }
 
+  if (ownRow) {
+    return (
+      <div ref={cardRef} className={FLOAT_ADD_CLASS}>
+        <div className={FLOAT_ADD_SLOT_CLASS}>
+          <button
+            type="button"
+            title={label}
+            aria-label={label}
+            onClick={(e) => {
+              stop(e);
+              e.preventDefault();
+              onClick();
+            }}
+            onPointerDown={stop}
+            onTouchStart={stop}
+            className={ADD_PILL_CLASS}
+          >
+            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            <span>{label}</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (variant === "card" && !compact) {
     return (
       <div
@@ -138,7 +175,6 @@ export function InlineAddTile({
           background: "transparent",
           color: "var(--dt-text, currentColor)",
           ...style,
-          ...(ownRow ? { minHeight: 0, height: "2.75rem", padding: "0 1rem", flexDirection: "row" as const } : null),
         }}
       >
         {/* Subtle Ghost Plus Icon Circle */}
@@ -166,6 +202,7 @@ export function InlineAddTile({
 
   return (
     <div
+      ref={cardRef}
       role="button"
       tabIndex={0}
       title={label}

@@ -1,4 +1,5 @@
 "use client";
+import { useOwnRow, FLOAT_ADD_CLASS, FLOAT_ADD_SLOT_CLASS, ADD_PILL_CLASS } from "../inline-add";
 import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { X, ChevronLeft, ChevronRight, Play, Camera, Link2, Loader2, Plus, Check } from "lucide-react";
@@ -342,6 +343,7 @@ export function GalleryAddTile({
   language?: "id" | "en";
 }) {
   const L = galleryStrings(language);
+  const { ref: rowRef, ownRow } = useOwnRow();
   const {
     fileInputRef,
     cropModal,
@@ -366,13 +368,38 @@ export function GalleryAddTile({
   const chromeEnabled = useEditorChromeEnabled();
   if (!chromeEnabled) return null;
 
+  const label = L.addImage;
+  if (ownRow) {
+    return (
+      <div ref={rowRef} className={FLOAT_ADD_CLASS}>
+        <div className={FLOAT_ADD_SLOT_CLASS}>
+          <button
+            type="button"
+            title={label}
+            aria-label={label}
+            onClick={(e) => { stop(e); openPicker(); }}
+            onPointerDown={stop}
+            onTouchStart={stop}
+            className={ADD_PILL_CLASS}
+          >
+            {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
+            <span>{label}</span>
+          </button>
+          <input type="file" ref={fileInputRef} accept="image/*" onChange={handleFile} className="hidden" />
+          {cropModal}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
+      ref={rowRef}
       className="group flex flex-col items-center justify-center gap-2.5 border border-dashed rounded-xl transition-all duration-200 cursor-pointer px-4 py-4 select-none w-full md:opacity-0 md:[section:hover_&]:opacity-100 md:focus-within:opacity-100"
       style={{
         ...style,
-        borderColor: "color-mix(in srgb, var(--dt-primary, #6366f1) 30%, rgba(100, 116, 139, 0.3))",
-        background: "color-mix(in srgb, var(--dt-primary, #6366f1) 3%, rgba(100, 116, 139, 0.02))",
+        borderColor: "color-mix(in srgb, var(--dt-text, #64748b) 22%, transparent)",
+        background: "transparent",
       }}
       onClick={(e) => { stop(e); openPicker(); }}
       onPointerDown={stop}
