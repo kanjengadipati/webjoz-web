@@ -439,6 +439,7 @@ export default function KatalogManagerPage() {
       <LayoutVariantCard
         siteId={siteId}
         sectionKey={sectionKey}
+        data={sectionData}
         designToken={designToken}
         onChange={(variant) => void changeVariant(variant)}
         saving={savingVariant}

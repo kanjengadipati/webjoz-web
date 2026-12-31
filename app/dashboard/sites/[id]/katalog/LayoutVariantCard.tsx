@@ -8,11 +8,13 @@ import { VariantEligibilityProvider, type VariantEligibilityContextValue } from 
 import { useI18n } from "@/lib/i18n/context";
 import { getEnabledVariants } from "@/lib/design-assets-config";
 import { SectionVariantBridge } from "../components/SectionVariantBridge";
+import { LayoutPreview } from "./LayoutPreview";
 
 /** Pilihan tampilan katalog/menu untuk seller, tanpa perlu membuka Editor. */
 export function LayoutVariantCard({
   siteId,
   sectionKey,
+  data,
   designToken,
   onChange,
   saving,
@@ -20,6 +22,7 @@ export function LayoutVariantCard({
 }: {
   siteId: number;
   sectionKey: "catalog" | "menu";
+  data: any;
   designToken: Record<string, any> | null;
   onChange: (variant: string) => void;
   saving: boolean;
@@ -29,6 +32,14 @@ export function LayoutVariantCard({
   const tr = (idText: string, enText: string) => (locale === "en" ? enText : idText);
   const isMenu = sectionKey === "menu";
   const locked = saving || disabled;
+  // Tanpa pilihan tersimpan, situs menampilkan "grid".
+  const shownToken: any = {
+    ...designToken,
+    layout: {
+      ...designToken?.layout,
+      section_variants: { [sectionKey]: "grid", ...designToken?.layout?.section_variants },
+    },
+  };
 
   // Jenis bisnis situs menentukan rekomendasi, sama seperti di Editor.
   const token = useAuthToken();
@@ -56,18 +67,21 @@ export function LayoutVariantCard({
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="space-y-0.5">
-        <h2 className="text-sm font-semibold text-foreground">
-          {isMenu ? tr("Tampilan menu", "Menu layout") : tr("Tampilan katalog", "Catalog layout")}
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          {saving
-            ? tr("Menyimpan tampilan...", "Saving layout...")
-            : tr(
-                "Atur cara pembeli melihat daftar produk Anda. Cek hasilnya lewat Preview.",
-                "Choose how buyers see your product list. Check the result with Preview.",
-              )}
-        </p>
+      <div className="min-w-0 flex-1 space-y-3">
+        <div className="space-y-0.5">
+          <h2 className="text-sm font-semibold text-foreground">
+            {isMenu ? tr("Tampilan menu", "Menu layout") : tr("Tampilan katalog", "Catalog layout")}
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            {saving
+              ? tr("Menyimpan tampilan...", "Saving layout...")
+              : tr(
+                  "Atur cara pembeli melihat daftar produk Anda. Cek hasilnya lewat Preview.",
+                  "Choose how buyers see your product list. Check the result with Preview.",
+                )}
+          </p>
+        </div>
+        <LayoutPreview sectionKey={sectionKey} data={data} designToken={shownToken} />
       </div>
       <div
         className={`w-full sm:w-72 shrink-0 [&>div]:mb-0 ${locked ? "pointer-events-none opacity-60" : ""}`}
@@ -76,14 +90,7 @@ export function LayoutVariantCard({
         <VariantEligibilityProvider value={business}>
           <SectionVariantBridge
             sectionKey={sectionKey}
-            // Tanpa pilihan tersimpan, situs menampilkan "grid".
-            designToken={{
-              ...designToken,
-              layout: {
-                ...designToken?.layout,
-                section_variants: { [sectionKey]: "grid", ...designToken?.layout?.section_variants },
-              },
-            }}
+            designToken={shownToken}
             updateSectionVariant={(_section, value) => {
               if (!locked) onChange(value);
             }}
