@@ -8,12 +8,14 @@ import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { StatsVariantProps } from "./index";
 import { statsStrings } from "./stats-strings";
 import { ItemControls } from "../item-controls";
+import { InlineAddTile } from "../inline-add";
 
 export default function StatsMinimalSplit({
   stats,
   design_token,
   language,
   onUpdateField,
+  onAddItem,
   isEditorMode = false,
   isSelected = false,
   collapseSheetForInlineEdit,
@@ -239,6 +241,15 @@ export default function StatsMinimalSplit({
                 )}
               </div>
             ))}
+            {isEditorMode && onAddItem && (
+              <div className="h-full">
+                <InlineAddTile
+                  label={language === "en" ? "Add stat" : "Tambah statistik"}
+                  onClick={onAddItem}
+                  style={{ height: "100%", minHeight: "7rem", borderRadius: "var(--dt-radius-lg, 1rem)" }}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -7,7 +7,6 @@ import { STATS_VARIANTS } from "./variants";
 import { ExampleBadgeWrap } from "../example-badge";
 import PreviewExampleLabel from "../preview-example-label";
 import { useShowEditorOnly } from "../editor-chrome-context";
-import { InlineAddTile } from "../inline-add";
 import { stampSample } from "@/lib/sample-content";
 
 export interface StatsVariantProps {
@@ -15,6 +14,7 @@ export interface StatsVariantProps {
   design_token?: DesignToken | null;
   language?: "id" | "en";
   onUpdateField?: (section: string, key: string, value: any) => void;
+  onAddItem?: () => void;
   isEditorMode?: boolean;
   isSelected?: boolean;
   collapseSheetForInlineEdit?: () => void;
@@ -51,22 +51,14 @@ export default function StatsSection(props: {
   const Renderer = resolveVariant<StatsVariantProps>(STATS_VARIANTS, variant, "counter-row");
   const isExample = props.stats._is_example === true;
   if (isExample && !showEditorOnly) return null; // sample numbers never show publicly
-  const isEN = props.language === "en";
   return (
     <PreviewExampleLabel content={props.stats} language={props.language}>
     <ExampleBadgeWrap show={isExample} language={props.language}>
-      <section className="relative">
-        <Renderer {...props} stats={props.stats} />
-        {props.isEditorMode && props.onUpdateField && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
-            <InlineAddTile
-              label={isEN ? "Add stat" : "Tambah statistik"}
-              onClick={onAddItem}
-              compact
-            />
-          </div>
-        )}
-      </section>
+      <Renderer
+        {...props}
+        stats={props.stats}
+        onAddItem={props.isEditorMode && props.onUpdateField ? onAddItem : undefined}
+      />
     </ExampleBadgeWrap>
     </PreviewExampleLabel>
   );
