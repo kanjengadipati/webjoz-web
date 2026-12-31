@@ -188,6 +188,7 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
         if (!open && !loading) onCancel();
       }}
       title={t("dashboard.sites.publishTitle")}
+      className={hasModerationBlock ? "sm:!max-w-lg" : "sm:!max-w-3xl"}
     >
       <form onSubmit={handleSubmit} className="space-y-6">
         {loading && (
@@ -240,6 +241,9 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
           </div>
         </div>
 
+        {/* Desktop: dua kolom (alamat di kiri, pemeriksaan di kanan) agar tidak perlu scroll panjang. */}
+        <div className="grid gap-6 md:grid-cols-2 md:items-start">
+        <div className="min-w-0 space-y-5">
         {/* Subdomain Input Field */}
         <div className="space-y-2">
           <label className="text-[12px] font-bold text-foreground/80 tracking-wide block">
@@ -309,6 +313,8 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
           </div>
         )}
 
+        </div>
+        <div className="min-w-0 space-y-5">
         {exampleSections.length > 0 && (
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-3.5 space-y-1.5">
             <p className="text-[12px] font-semibold text-foreground/90 leading-snug">
@@ -404,12 +410,15 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
           )}
         </div>
 
+        </div>
+        </div>
+
         {/* Actions */}
-        <div className="flex gap-3 pt-1">
+        <div className="flex gap-3 pt-1 sm:justify-end">
           <Button
             type="button"
             variant="outline"
-            className="flex-1 rounded-full h-11 text-sm border-border hover:bg-muted/50"
+            className="flex-1 sm:flex-none sm:min-w-36 rounded-full h-11 text-sm border-border hover:bg-muted/50"
             onClick={onCancel}
             disabled={loading}
           >
@@ -417,7 +426,7 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
           </Button>
           <Button
             type="submit"
-            className="flex-1 rounded-full h-11 text-[13.5px] font-bold bg-foreground text-background hover:opacity-90 border-0 transition-all flex items-center justify-center gap-2"
+            className="flex-1 sm:flex-none sm:min-w-52 rounded-full h-11 text-[13.5px] font-bold bg-foreground text-background hover:opacity-90 border-0 transition-all flex items-center justify-center gap-2"
             disabled={loading || !isInputValid || !agreed || !contentVerified}
           >
             {loading ? (
