@@ -52,6 +52,7 @@ export default function WorksFullWidth({
                   onUpdateField={(_, __, val) => onUpdateItem(idx, "image_url", val)}
                   isEditorMode={isEditorMode}
                   isSelected={isSelected}
+                  overlayPosition="top-right"
                   className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
                   collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                 />
