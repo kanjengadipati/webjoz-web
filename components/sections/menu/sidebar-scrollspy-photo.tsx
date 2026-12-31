@@ -4,6 +4,7 @@ import { Utensils, ChevronRight } from "lucide-react";
 import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { AddToCartButton } from "@/components/cart";
+import { ItemPrice } from "../item-price";
 import { SectionHeader } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { menuStrings } from "./menu-strings";
@@ -303,18 +304,17 @@ export default function SidebarScrollspyPhoto({ menu, onUpdateField, isEditorMod
                               </div>
                               {item.price && (
                                 <div className="shrink-0 whitespace-nowrap">
-                                  <InlineText
-                                    section="menu"
-                                    fieldKey={"categories." + index + ".items." + itemIndex + ".price"}
-                                    value={item.price ?? ""}
-                                    onUpdateField={onUpdateField}
-                                    isEditorMode={isEditorMode}
-                                    isSelected={isSelected}
-                                    collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                                    onEditingStateChange={onEditingStateChange}
-                                    as="span"
-                                    className="text-sm sm:text-base font-bold text-dt-primary font-dt-heading whitespace-nowrap inline-block"
-                                  />
+                                  <ItemPrice
+                            item={item}
+                            pathBase={"categories." + index + ".items." + itemIndex}
+                            section="menu"
+                            onUpdateField={onUpdateField}
+                            isEditorMode={isEditorMode}
+                            isSelected={isSelected}
+                            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                            onEditingStateChange={onEditingStateChange}
+                            className="text-sm sm:text-base font-bold text-dt-primary font-dt-heading whitespace-nowrap inline-block"
+                          />
                                 </div>
                               )}
                             </div>

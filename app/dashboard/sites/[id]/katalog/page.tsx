@@ -20,6 +20,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, paymentMethodDetailPlaceholder, paymentMethodImageField, paymentMethodTypeLabel } from "@/lib/payment-methods";
 import { decodeSiteId } from "@/lib/sqids";
 import { useContentSave } from "@/lib/use-content-save";
+import { LayoutVariantCard } from "./LayoutVariantCard";
 import { ContentLoadError, SaveStatusControls } from "@/components/save-status";
 import { SitePreviewButton } from "@/components/site-preview-button";
 import { PortfolioPublishButton as SitePublishButton } from "../portfolio/PortfolioPublishButton";
@@ -55,6 +56,9 @@ export default function KatalogManagerPage() {
   const paymentsRef = useRef<PaymentConfig>({});
 
   const sectionDataRef = useRef<any>({});
+
+  const [designToken, setDesignToken] = useState<Record<string, any> | null>(null);
+  const [savingVariant, setSavingVariant] = useState(false);
 
   // AI description state
   const [aiLoadingDesc, setAiLoadingDesc] = useState<string | null>(null);
@@ -107,11 +111,12 @@ export default function KatalogManagerPage() {
   );
   const stockCtxValue = useMemo(() => ({ stock, setItemStock }), [stock, setItemStock]);
 
-  const { queue, status, loadState, reload, saveNow, hasUnpublished, markPublished } = useContentSave(
+  const { queue, status, loadState, reload, saveNow, setSectionVariant, hasUnpublished, markPublished } = useContentSave(
     siteId,
     token,
     activeTenantId,
-    (content) => {
+    (content, data) => {
+      setDesignToken(data.design_token ?? null);
       const paymentsData = (content.payments && typeof content.payments === "object" ? content.payments : {}) as PaymentConfig;
       setPayments(paymentsData);
       paymentsRef.current = paymentsData;
@@ -122,6 +127,33 @@ export default function KatalogManagerPage() {
     },
     (err) => pushToast((err instanceof Error && err.message) || t("dashboard.sitesKatalog.saveFailed", "Gagal menyimpan perubahan."), "error"),
   );
+
+  const changeVariant = async (variant: string) => {
+    const previous = designToken;
+    if (variant === (previous?.layout?.section_variants?.[sectionKey] ?? "grid")) return;
+    setSavingVariant(true);
+    setDesignToken({
+      ...previous,
+      layout: {
+        ...previous?.layout,
+        section_variants: { ...previous?.layout?.section_variants, [sectionKey]: variant },
+      },
+    });
+    try {
+      setDesignToken(await setSectionVariant(sectionKey, variant));
+      pushToast(tr("Tampilan disimpan ke draf.", "Layout saved to draft."), "success");
+    } catch (err: any) {
+      setDesignToken(previous);
+      pushToast(
+        err?.code === "ERR_CONTENT_CONFLICT"
+          ? tr("Situs diubah di tempat lain. Muat ulang lalu pilih lagi.", "The site was changed elsewhere. Reload and choose again.")
+          : tr("Tampilan belum tersimpan. Coba pilih lagi.", "Layout was not saved. Choose it again."),
+        "error",
+      );
+    } finally {
+      setSavingVariant(false);
+    }
+  };
 
   const updateField = useCallback((_section: string, key: string, val: any) => {
     const next = { ...sectionDataRef.current, [key]: val };
@@ -385,8 +417,8 @@ export default function KatalogManagerPage() {
       <div className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">
           {tr(
-            "Perubahan produk, harga, dan pembayaran baru dilihat pembeli setelah diterapkan. Stok berlaku langsung.",
-            "Buyers see product, price, and payment changes only after you apply them. Stock takes effect immediately.",
+            "Perubahan produk, harga, tampilan, dan pembayaran baru dilihat pembeli setelah diterapkan. Stok berlaku langsung.",
+            "Buyers see product, price, layout, and payment changes only after you apply them. Stock takes effect immediately.",
           )}
         </p>
         <div className="flex flex-wrap items-center justify-end gap-3 shrink-0">
@@ -403,6 +435,14 @@ export default function KatalogManagerPage() {
           />
         </div>
       </div>
+
+      <LayoutVariantCard
+        sectionKey={sectionKey}
+        designToken={designToken}
+        onChange={(variant) => void changeVariant(variant)}
+        saving={savingVariant}
+        disabled={status === "conflict"}
+      />
 
       {/* Quick Summary Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">

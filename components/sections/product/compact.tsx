@@ -4,6 +4,7 @@ import { Image as ImageIcon } from "lucide-react";
 import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { AddToCartButton } from "@/components/cart";
+import { ItemPrice } from "../item-price";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
 import { useProductKind } from "./kind-config";
@@ -144,16 +145,15 @@ export default function ProductCompact({
                       {/* Price display */}
                       {(item.price_display || item.price || isEditorMode) && (
                         <div className="mt-1 flex items-baseline gap-1.5">
-                          <InlineText
+                          <ItemPrice
+                            item={item}
+                            pathBase={"categories." + catIdx + ".items." + itemIdx}
                             section={section}
-                            fieldKey={"categories." + catIdx + ".items." + itemIdx + ".price"}
-                            value={item.price_display || item.price || ""}
                             onUpdateField={onUpdateField}
                             isEditorMode={isEditorMode}
                             isSelected={isSelected}
                             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                             onEditingStateChange={onEditingStateChange}
-                            as="span"
                             className="font-bold text-xs sm:text-sm whitespace-nowrap"
                             style={{ color: brandPrimary }}
                           />

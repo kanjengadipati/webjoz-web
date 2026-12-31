@@ -4,6 +4,7 @@ import { Utensils } from "lucide-react";
 import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { AddToCartButton } from "@/components/cart";
+import { ItemPrice } from "../item-price";
 import { SectionHeader } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { menuStrings } from "./menu-strings";
@@ -177,7 +178,17 @@ export default function BentoPhotoGrid({ menu, onUpdateField, isEditorMode, isSe
                           className="text-lg md:text-xl font-bold tracking-tight font-dt-heading"
                         />
                         {item.price && (
-                          <InlineText section="menu" fieldKey={"categories." + catIndex + ".items." + itemIndex + ".price"} value={item.price ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" className="text-base md:text-lg font-bold font-dt-heading text-dt-primary shrink-0" />
+                          <ItemPrice
+                            item={item}
+                            pathBase={"categories." + catIndex + ".items." + itemIndex}
+                            section="menu"
+                            onUpdateField={onUpdateField}
+                            isEditorMode={isEditorMode}
+                            isSelected={isSelected}
+                            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                            onEditingStateChange={onEditingStateChange}
+                            className="text-base md:text-lg font-bold font-dt-heading text-dt-primary"
+                          />
                         )}
                       </div>
 

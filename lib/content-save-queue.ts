@@ -78,7 +78,32 @@ export function createContentSaveQueue({ load, put, onStatus, delayMs = 2000 }: 
     return chain;
   }
 
+  /** Penulisan di luar PUT konten (mis. varian tampilan) yang ikut menaikkan
+   *  versi draf. Berjalan bergiliran dengan antrean supaya tidak saling konflik;
+   *  ketikan yang masuk selama request tetap menunggu gilirannya. */
+  function external(write: (baseVersion: number) => Promise<ContentSnapshot>): Promise<void> {
+    stopTimer();
+    const job = chain.then(async () => {
+      if (!(await run()) || !base) throw new Error("unsaved changes");
+      onStatus?.("saving");
+      try {
+        base = await write(base.version);
+        onStatus?.(pending.size ? "pending" : "saved");
+      } catch (err) {
+        conflicted = isConflict(err);
+        onStatus?.(conflicted ? "conflict" : pending.size ? "pending" : "saved", err);
+        throw err;
+      }
+    });
+    chain = job.then(
+      () => true,
+      () => false,
+    );
+    return job;
+  }
+
   return {
+    external,
     /** Muat (ulang) dari server. Perubahan yang belum tersimpan dibuang. */
     async reload(): Promise<ContentSnapshot> {
       stopTimer();

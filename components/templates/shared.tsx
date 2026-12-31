@@ -2158,6 +2158,22 @@ function MenuCatalogCard({
     />
   );
 
+  // Deskripsi ringkas untuk kartu Overlay & Minimal. Placeholder "+ Deskripsi" hanya di editor penuh.
+  const canEditDescription = Boolean(isEditorMode && editSection && pathBase);
+  const compactDescription = (textStyle: React.CSSProperties) => {
+    if (!itemDescription && !(canEditDescription && chromeEnabled)) return null;
+    const textClassName = "text-xs leading-snug line-clamp-2 [&[contenteditable=true]]:line-clamp-none";
+    return (
+      <ClampedDescription onMore={() => setQuickViewOpen(true)} moreLabel={isEN ? "More" : "Selengkapnya"} style={{ color: textStyle.color }}>
+        {canEditDescription ? (
+          <InlineText section={editSection!} fieldKey={pathBase + ".description"} value={itemDescription ?? ""} placeholder="+ Deskripsi" onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="p" wrapperClassName="w-full" className={textClassName} style={textStyle} multiline collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+        ) : (
+          <p className={textClassName} style={textStyle}>{itemDescription}</p>
+        )}
+      </ClampedDescription>
+    );
+  };
+
   const moreFeatures = (shown: number) => {
     const extra = isEditorMode ? 0 : (features?.length ?? 0) - shown;
     return extra > 0 ? (
@@ -2269,7 +2285,7 @@ function MenuCatalogCard({
           {imageNode}
         </div>
         <div className="flex-grow flex flex-col pt-3 min-w-0">
-          <div className="flex items-end gap-2 mt-auto">
+          <div className="flex items-end gap-2">
             <div className="flex-1 min-w-0">{header}</div>
             <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
             <AddToCartButton
@@ -2289,6 +2305,9 @@ function MenuCatalogCard({
               disabled={isOutOfStock}
             />
             </div>
+          </div>
+          <div className="mt-1.5 empty:hidden">
+            {compactDescription({ color: "color-mix(in srgb, var(--dt-text) 65%, transparent)" })}
           </div>
           {tagsAndPlatforms}
         </div>
@@ -2331,6 +2350,10 @@ function MenuCatalogCard({
                 collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                 onEditingStateChange={onEditingStateChange}
               />
+            </div>
+
+            <div className="pointer-events-auto text-white empty:hidden" onClick={(e) => { if (isEditorMode) e.stopPropagation(); }}>
+              {compactDescription({ color: "rgba(255,255,255,0.82)" })}
             </div>
 
             {showPrice && (
@@ -2765,6 +2788,42 @@ export interface ProductQuickViewProps {
   language?: "id" | "en";
   /** Gaya marker icon untuk item features */
   featureMarker?: FeatureMarkerStyle;
+}
+
+/** Deskripsi kartu ringkas: dibatasi 2 baris; "Selengkapnya" (hanya kalau terpotong) membuka popup. */
+function ClampedDescription({ onMore, moreLabel, className, style, children }: {
+  onMore: () => void;
+  moreLabel: string;
+  className?: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [clipped, setClipped] = useState(false);
+  useEffect(() => {
+    const box = boxRef.current;
+    const text = box?.querySelector("p");
+    if (!box || !text) return;
+    const measure = () => setClipped(text.scrollHeight > text.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(text);
+    return () => observer.disconnect();
+  });
+  return (
+    <div className={className} style={style}>
+      <div ref={boxRef}>{children}</div>
+      {clipped && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onMore(); }}
+          className="pointer-events-auto relative z-[35] mb-1 block text-[11px] font-bold underline underline-offset-2 cursor-pointer"
+        >
+          {moreLabel}
+        </button>
+      )}
+    </div>
+  );
 }
 
 export function ProductQuickView(props: ProductQuickViewProps) {

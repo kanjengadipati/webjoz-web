@@ -96,3 +96,58 @@ test("sinkronisasi harga", () => {
   assert.equal(priceMismatch("Rp 25.000 / 2 jam", 25000), false);
   assert.equal(priceMismatch("Hubungi kami", null), false);
 });
+
+// ─── Penulisan di luar PUT konten (varian tampilan) ─────────────────────────
+{
+
+  const make = () => {
+    const puts = [];
+    let version = 1;
+    const queue = createContentSaveQueue({
+      load: async () => ({ content: { catalog: {} }, version }),
+      put: async (content, base) => {
+        puts.push(base);
+        return { content, version: ++version };
+      },
+    });
+    return { queue, puts, bump: () => ++version };
+  };
+
+  test("external: simpan ketikan dulu, lalu pakai versi terbaru", async () => {
+    const { queue, puts, bump } = make();
+    await queue.reload();
+    queue.set("catalog", { a: 1 });
+    let used;
+    await queue.external(async (base) => {
+      used = base;
+      return { content: { catalog: { a: 1 } }, version: bump() };
+    });
+    assert.deepEqual(puts, [1]);
+    assert.equal(used, 2);
+    assert.equal(queue.version(), 3);
+  });
+
+  test("external: ketikan selama request tersimpan dengan versi baru", async () => {
+    const { queue, puts, bump } = make();
+    await queue.reload();
+    await queue.external(async () => {
+      queue.set("payments", { b: 2 });
+      return { content: { catalog: {} }, version: bump() };
+    });
+    assert.equal(await queue.flush(), true);
+    assert.deepEqual(puts, [2]);
+  });
+
+  test("external: konflik menghentikan antrean, error lain tidak", async () => {
+    const { queue } = make();
+    await queue.reload();
+    await assert.rejects(queue.external(async () => Promise.reject(new Error("offline"))));
+    queue.set("catalog", { a: 1 });
+    assert.equal(await queue.flush(), true);
+    await assert.rejects(
+      queue.external(async () => Promise.reject(Object.assign(new Error("x"), { code: "ERR_CONTENT_CONFLICT" }))),
+    );
+    queue.set("catalog", { a: 2 });
+    assert.equal(await queue.flush(), false);
+  });
+}

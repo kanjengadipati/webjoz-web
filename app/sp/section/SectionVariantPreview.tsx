@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo } from "react";
 import { useParams } from "next/navigation";
+import { CartProvider } from "@/components/cart";
 import { buildCssVars, loadGoogleFont } from "@/components/templates/helpers";
 import type { DesignToken } from "@/components/templates/types";
 import { SHOWCASE_PRESETS } from "@/app/dashboard/admin/section-showcase/mock-data";
@@ -61,11 +62,14 @@ export default function SectionVariantPreviewClient({
           overflow: "hidden",
         }}
       >
-        <SectionRenderer
-          sectionKey={section}
-          variantKey={variant}
-          designToken={designToken}
-        />
+        {/* Varian katalog/menu memakai tombol keranjang, yang butuh provider ini. */}
+        <CartProvider waPhone="" previewMode primaryColor={designToken.palette?.primary} language="id">
+          <SectionRenderer
+            sectionKey={section}
+            variantKey={variant}
+            designToken={designToken}
+          />
+        </CartProvider>
       </div>
     </main>
   );

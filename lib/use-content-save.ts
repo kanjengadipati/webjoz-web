@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { request } from "@/lib/api/client";
 import { createContentSaveQueue, type SaveStatus } from "@/lib/content-save-queue";
 
-type ContentData = { content?: Record<string, unknown>; content_version?: number; tracking_codes?: Record<string, string>; has_unpublished_changes?: boolean };
+type ContentData = { content?: Record<string, unknown>; content_version?: number; tracking_codes?: Record<string, string>; has_unpublished_changes?: boolean; design_token?: Record<string, any> | null };
 
 /** Muat dan autosave konten satu situs. `onLoaded` dipanggil setiap kali data server dipakai ulang. */
 export function useContentSave(
@@ -25,7 +25,7 @@ export function useContentSave(
   });
   const lastData = useRef<ContentData>({});
 
-  const queue = useMemo(() => {
+  const { queue, setSectionVariant } = useMemo(() => {
     const path = `/sites/${siteId}/content`;
     const headers = { "X-Tenant-ID": String(tenantId ?? "") };
     const snapshot = (data: ContentData) => {
@@ -33,7 +33,7 @@ export function useContentSave(
       setUnpublished(data.has_unpublished_changes ?? null);
       return { content: data.content ?? {}, version: data.content_version ?? 0 };
     };
-    return createContentSaveQueue({
+    const queue = createContentSaveQueue({
       load: async () => {
         const res = await request<ContentData>(path, { headers }, latest.current.token ?? undefined);
         return snapshot(res.data ?? {});
@@ -51,6 +51,19 @@ export function useContentSave(
         if (next === "error") latest.current.onError(error);
       },
     });
+    /** Ganti varian tampilan satu section di draf; mengembalikan design token baru. */
+    const setSectionVariant = async (section: "catalog" | "menu", variant: string) => {
+      await queue.external(async (base_version) => {
+        const res = await request<ContentData>(
+          `/sites/${siteId}/section-variant`,
+          { method: "PATCH", headers, body: JSON.stringify({ section, variant, base_version }) },
+          latest.current.token ?? undefined,
+        );
+        return snapshot(res.data ?? {});
+      });
+      return lastData.current.design_token ?? null;
+    };
+    return { queue, setSectionVariant };
   }, [siteId, tenantId]);
 
   const reload = useCallback(async () => {
@@ -93,5 +106,5 @@ export function useContentSave(
   // Isian yang belum tersimpan juga belum terbit.
   const hasUnpublished = unpublished !== null && (unpublished || (status !== "idle" && status !== "saved"));
 
-  return { queue, status, loadState, reload, saveNow, hasUnpublished, markPublished };
+  return { queue, status, loadState, reload, saveNow, setSectionVariant, hasUnpublished, markPublished };
 }

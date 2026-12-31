@@ -4,6 +4,7 @@ import { Utensils } from "lucide-react";
 import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { AddToCartButton } from "@/components/cart";
+import { ItemPrice } from "../item-price";
 import { SectionHeader } from "../section-header";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { menuStrings } from "./menu-strings";
@@ -180,7 +181,17 @@ export default function VisualShowcaseHero({ menu, onUpdateField, isEditorMode, 
                       <div className="flex items-start justify-between gap-4">
                         <InlineText section="menu" fieldKey={"categories." + catIndex + ".items." + itemIndex + ".name"} value={item.name ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="h4" className="min-w-0 flex-1 text-lg font-medium tracking-tight font-dt-heading text-dt-text leading-snug group-hover:text-dt-primary transition-colors duration-300" />
                         {item.price && (
-                          <InlineText section="menu" fieldKey={"categories." + catIndex + ".items." + itemIndex + ".price"} value={item.price ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" className="shrink-0 whitespace-nowrap text-base font-semibold font-dt-heading text-dt-primary" />
+                          <ItemPrice
+                            item={item}
+                            pathBase={"categories." + catIndex + ".items." + itemIndex}
+                            section="menu"
+                            onUpdateField={onUpdateField}
+                            isEditorMode={isEditorMode}
+                            isSelected={isSelected}
+                            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                            onEditingStateChange={onEditingStateChange}
+                            className="whitespace-nowrap text-base font-semibold font-dt-heading text-dt-primary"
+                          />
                         )}
                       </div>
 

@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { AddToCartButton, isPlaceholderPrice } from "@/components/cart";
+import { ItemPrice } from "../item-price";
 import { InlineText, InlineImage } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
@@ -154,7 +155,17 @@ export default function MenuAccordionByCategory({ menu, onUpdateField, isEditorM
                                 )}
                               </div>
                               {showPrice && (
-                                <InlineText section="menu" fieldKey={"categories." + ci + ".items." + ii + ".price"} value={item.price_display || item.price || ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" style={{ fontWeight: 700, fontSize: "0.8rem", color: p, flexShrink: 0 }} />
+                                <ItemPrice
+                            item={item}
+                            pathBase={"categories." + ci + ".items." + ii}
+                            section="menu"
+                            onUpdateField={onUpdateField}
+                            isEditorMode={isEditorMode}
+                            isSelected={isSelected}
+                            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                            onEditingStateChange={onEditingStateChange}
+                            style={{ fontWeight: 700, fontSize: "0.8rem", color: p }}
+                          />
                               )}
                             </div>
                             {item.description && (

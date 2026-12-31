@@ -22,6 +22,8 @@ interface SectionVariantBridgeProps {
   updateSectionVariant: (section: string, value: string) => void;
   getEnabledVariants: (section: string, variants: string[]) => string[];
   t: (key: string, fallback?: string) => string;
+  /** Di luar Editor tidak ada kanvas, jadi petunjuk bawaannya perlu diganti. */
+  hintText?: string;
 }
 
 export function SectionVariantBridge({
@@ -30,6 +32,7 @@ export function SectionVariantBridge({
   updateSectionVariant,
   getEnabledVariants,
   t,
+  hintText,
 }: SectionVariantBridgeProps) {
   const { locale } = useI18n();
 
@@ -81,7 +84,7 @@ export function SectionVariantBridge({
         onChange={(val) => updateSectionVariant(sectionKey, val)}
         options={options}
         allLabel={t("dashboard.sitesEditor.allVariants", "Semua")}
-        hintText={t("dashboard.sitesEditor.variantPickerHint", "Klik varian untuk pratinjau langsung di kanvas.")}
+        hintText={hintText ?? t("dashboard.sitesEditor.variantPickerHint", "Klik varian untuk pratinjau langsung di kanvas.")}
         doneLabel={t("dashboard.sitesEditor.variantPickerDone", "Selesai")}
       />
     </div>

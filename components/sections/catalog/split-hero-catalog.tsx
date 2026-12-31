@@ -5,6 +5,7 @@ import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../.
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { SectionHeader } from "../section-header";
 import { AddToCartButton } from "@/components/cart";
+import { ItemPrice } from "../item-price";
 import { useProductKind } from "../product/kind-config";
 import type { TemplateProps, DesignToken } from "../../templates/types";
 import { catalogStrings } from "./catalog-strings";
@@ -213,17 +214,16 @@ export default function CatalogSplitHeroCatalog({ catalog, onUpdateField, isEdit
                             className="text-lg font-normal tracking-tight"
                             style={{ color: "var(--dt-text)" }}
                           />
-                          {item.price && (
-                            <InlineText
+                          {(item.price_display || item.price) && (
+                            <ItemPrice
+                              item={item}
+                              pathBase={"categories." + catIdx + ".items." + index}
                               section="catalog"
-                              fieldKey={"categories." + catIdx + ".items." + index + ".price"}
-                              value={item.price ?? ""}
                               onUpdateField={onUpdateField}
                               isEditorMode={isEditorMode}
                               isSelected={isSelected}
                               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                               onEditingStateChange={onEditingStateChange}
-                              as="span"
                               className="text-base font-semibold tracking-tight self-start"
                               style={{ color: "var(--dt-text)" }}
                             />
