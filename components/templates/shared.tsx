@@ -2313,9 +2313,10 @@ function MenuCatalogCard({
         <div className="relative grow shrink-0 aspect-[4/5] overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full">
           {imageNode}
           <div
-            className="absolute inset-x-0 bottom-0 z-10 pl-4 pr-16 pt-12 pb-3.5 flex flex-col gap-1 pointer-events-none"
+            className="absolute inset-x-0 bottom-0 z-10 px-3 pt-12 pb-3 flex flex-wrap items-end gap-2 pointer-events-none"
             style={{ background: "linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.36) 58%, transparent 100%)" }}
           >
+            <div className="flex-1 min-w-[8rem] flex flex-col gap-1">
             <div className="pointer-events-auto" onClick={(e) => { if (isEditorMode) e.stopPropagation(); }}>
               <InlineText
                 section={editSection ?? ""}
@@ -2367,8 +2368,8 @@ function MenuCatalogCard({
                 )}
               </div>
             )}
-          </div>
-          <div className="absolute bottom-3 right-3 z-20" onClick={(e) => e.stopPropagation()}>
+            </div>
+            <div className="ml-auto shrink-0 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
             <AddToCartButton
               icon="only"
               itemId={itemId}
@@ -2385,6 +2386,7 @@ function MenuCatalogCard({
               style={{ background: "#fff", color: "#111827", border: "none" }}
               disabled={isOutOfStock}
             />
+          </div>
           </div>
         </div>
 
