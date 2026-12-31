@@ -283,17 +283,17 @@ export default function BenefitsAlternatingFeature({
                     onEditingStateChange={onEditingStateChange}
                   />
 
-                  {/* Inline Delete Button for Editor Mode */}
-                  {isEditorMode && (
-                    <div className="absolute top-2 right-2">
-                      <InlineDeleteButton
-                        compact
-                        onDelete={withActions(() => handleDeleteItem(idx), listActions(items, idx, (next) => onUpdateField?.("benefits", "items", next)))}
-                        title={L.deleteStepTitle}
-                      />
-                    </div>
-                  )}
                 </div>
+
+                {/* Inline Delete Button for Editor Mode */}
+                {isEditorMode && (
+                  <InlineDeleteButton
+                    className="absolute top-2 right-2"
+                    compact
+                    onDelete={withActions(() => handleDeleteItem(idx), listActions(items, idx, (next) => onUpdateField?.("benefits", "items", next)))}
+                    title={L.deleteStepTitle}
+                  />
+                )}
               </div>
             );
           })}

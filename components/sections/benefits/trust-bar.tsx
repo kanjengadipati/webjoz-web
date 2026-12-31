@@ -139,13 +139,12 @@ export default function BenefitsTrustBar({
             >
               {/* Delete button (only in editor mode) */}
               {isEditorMode && onUpdateField && items.length > 1 && (
-                <div className="absolute top-2 right-2">
-                  <InlineDeleteButton
-                    compact
-                    onDelete={withActions(() => handleDeleteItem(idx), listActions(items, idx, (next) => onUpdateField?.("benefits", "items", next)))}
-                    title={L.deleteItemTitle}
-                  />
-                </div>
+                <InlineDeleteButton
+                  className="absolute top-2 right-2"
+                  compact
+                  onDelete={withActions(() => handleDeleteItem(idx), listActions(items, idx, (next) => onUpdateField?.("benefits", "items", next)))}
+                  title={L.deleteItemTitle}
+                />
               )}
 
               {/* Icon Badge */}

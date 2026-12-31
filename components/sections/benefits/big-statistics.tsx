@@ -274,13 +274,12 @@ export default function BenefitsBigStatistics({
 
               {/* Inline Delete Button for Editor Mode */}
               {isEditorMode && (
-                <div className="absolute top-3 right-3">
-                  <InlineDeleteButton
-                    compact
-                    onDelete={withActions(() => handleDeleteItem(idx), listActions(items, idx, (next) => onUpdateField?.("benefits", "items", next)))}
-                    title={L.deleteMetricTitle}
-                  />
-                </div>
+                <InlineDeleteButton
+                  className="absolute top-3 right-3"
+                  compact
+                  onDelete={withActions(() => handleDeleteItem(idx), listActions(items, idx, (next) => onUpdateField?.("benefits", "items", next)))}
+                  title={L.deleteMetricTitle}
+                />
               )}
             </div>
           ))}

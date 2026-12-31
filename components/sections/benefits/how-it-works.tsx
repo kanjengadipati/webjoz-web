@@ -212,19 +212,18 @@ export default function BenefitsHowItWorks({
 
                 {/* Delete button (only in editor mode) */}
                 {isEditorMode && (
-                  <div className="absolute top-0 right-0">
-                    <InlineDeleteButton
-                      compact
-                      onDelete={withActions(
-                        () => {
-                          if (onDeleteItem) onDeleteItem(idx);
-                          else onUpdateField?.("benefits", "items", items.filter((_, i) => i !== idx));
-                        },
-                        listActions(items, idx, (next) => onUpdateField?.("benefits", "items", next)),
-                      )}
-                      title={L.deleteStepTitle}
-                    />
-                  </div>
+                  <InlineDeleteButton
+                    className="absolute top-0 right-0"
+                    compact
+                    onDelete={withActions(
+                    () => {
+                    if (onDeleteItem) onDeleteItem(idx);
+                    else onUpdateField?.("benefits", "items", items.filter((_, i) => i !== idx));
+                    },
+                    listActions(items, idx, (next) => onUpdateField?.("benefits", "items", next)),
+                    )}
+                    title={L.deleteStepTitle}
+                  />
                 )}
               </div>
             ))}

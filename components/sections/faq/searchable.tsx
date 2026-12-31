@@ -154,9 +154,7 @@ const DynamicFaqAccordionItem: React.FC<{
       )}
 
       {isEditorMode && onDelete && (
-        <div style={{ position: "absolute", top: "0.85rem", right: "0.85rem", zIndex: 10 }}>
-          <InlineDeleteButton compact onDelete={onDelete} title={deleteQuestionTitle} />
-        </div>
+        <InlineDeleteButton compact onDelete={onDelete} title={deleteQuestionTitle} style={{ position: "absolute", top: "0.85rem", right: "0.85rem", zIndex: 10 }} />
       )}
     </div>
   );

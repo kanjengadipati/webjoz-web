@@ -353,13 +353,12 @@ export default function BenefitsSplitFeature({
 
                       {/* Inline Delete Button for Editor Mode */}
                       {isEditorMode && (
-                        <div className="absolute top-2 right-2">
-                          <InlineDeleteButton
-                            compact
-                            onDelete={withActions(() => handleDeleteItem(realIdx), listActions(items, realIdx, (next) => onUpdateField?.("benefits", "items", next)))}
-                            title={L.deletePointTitle}
-                          />
-                        </div>
+                        <InlineDeleteButton
+                          className="absolute top-2 right-2"
+                          compact
+                          onDelete={withActions(() => handleDeleteItem(realIdx), listActions(items, realIdx, (next) => onUpdateField?.("benefits", "items", next)))}
+                          title={L.deletePointTitle}
+                        />
                       )}
                     </div>
                   );

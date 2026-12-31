@@ -283,13 +283,12 @@ export default function BenefitsFeaturedGrid({
 
             {/* Inline Delete Button for Editor Mode */}
             {isEditorMode && (
-              <div className="absolute top-3 right-3">
-                <InlineDeleteButton
-                  compact
-                  onDelete={withActions(() => handleDeleteItem(0), listActions(items, 0, (next) => onUpdateField?.("benefits", "items", next)))}
-                  title={L.deleteItemTitle}
-                />
-              </div>
+              <InlineDeleteButton
+                className="absolute top-3 right-3"
+                compact
+                onDelete={withActions(() => handleDeleteItem(0), listActions(items, 0, (next) => onUpdateField?.("benefits", "items", next)))}
+                title={L.deleteItemTitle}
+              />
             )}
           </div>
         )}
@@ -414,13 +413,12 @@ export default function BenefitsFeaturedGrid({
 
                 {/* Inline Delete Button for Editor Mode */}
                 {isEditorMode && (
-                  <div className="absolute top-3 right-3">
-                    <InlineDeleteButton
-                      compact
-                      onDelete={withActions(() => handleDeleteItem(realIdx), listActions(items, realIdx, (next) => onUpdateField?.("benefits", "items", next)))}
-                      title={L.deleteItemTitle}
-                    />
-                  </div>
+                  <InlineDeleteButton
+                    className="absolute top-3 right-3"
+                    compact
+                    onDelete={withActions(() => handleDeleteItem(realIdx), listActions(items, realIdx, (next) => onUpdateField?.("benefits", "items", next)))}
+                    title={L.deleteItemTitle}
+                  />
                 )}
               </div>
             );
