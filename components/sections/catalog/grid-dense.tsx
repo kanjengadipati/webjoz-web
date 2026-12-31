@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Utensils, Image as ImageIcon } from "lucide-react";
-import { MenuCatalogCard, InlineText, CatalogMenuFilterBar } from "../../templates/shared";
+import { MenuCatalogCard, isWideCardStyle, InlineText, CatalogMenuFilterBar } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { useCatalogFilter } from "../use-catalog-filter";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
@@ -113,7 +113,7 @@ export default function CatalogGridDense({
                 )}
                 <span style={{ flex: 1, height: 1, background: `color-mix(in srgb, ${p} 18%, transparent)` }} />
               </div>
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 items-stretch">
+              <div className={isWideCardStyle(design_token?.layout?.card_style) ? "grid grid-cols-1 gap-3.5 lg:grid-cols-2 items-stretch" : "grid grid-cols-2 gap-2.5 sm:gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 items-stretch"}>
                 {cat.filteredItems.map(({ item, originalCatIdx, originalItemIdx }) => (
                   <MenuCatalogCard
                     key={item.id || `cat-dense-${originalCatIdx}-${originalItemIdx}`}

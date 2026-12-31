@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Utensils, Image as ImageIcon } from "lucide-react";
-import { MenuCatalogCard, InlineText, CatalogMenuFilterBar, type MenuCatalogCardStyles } from "../../templates/shared";
+import { MenuCatalogCard, isWideCardStyle, InlineText, CatalogMenuFilterBar, type MenuCatalogCardStyles } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { InlineItemList, InlineSortableItem, useRepeaterItemActions } from "@/components/inline-edit";
 import { useCatalogFilter } from "../use-catalog-filter";
@@ -132,7 +132,7 @@ export default function ProductCards({
                 );
                 return (
               <InlineItemList ids={ids} onReorder={onMove} disabled={!isEditorMode}>
-              <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${isMenu ? 320 : 280}px, 1fr))`, gap: "1.5rem", ...(isMenu ? { alignItems: "stretch" } : {}) }}>
+              <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${isWideCardStyle(design_token?.layout?.card_style) ? 420 : isMenu ? 320 : 280}px), 1fr))`, gap: "1.5rem", ...(isMenu ? { alignItems: "stretch" } : {}) }}>
                 {cat.filteredItems.map(({ item, originalCatIdx, originalItemIdx }) => {
                   const cardKey = item.id || `${section}-cards-${originalCatIdx}-${originalItemIdx}`;
                   const itemId = ids[originalItemIdx] ?? cardKey;

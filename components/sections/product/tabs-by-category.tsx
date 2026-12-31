@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Utensils, Image as ImageIcon, X } from "lucide-react";
 import { EditableControlButton } from "../../inline-edit";
-import { MenuCatalogCard, InlineText, type MenuCatalogCardStyles } from "../../templates/shared";
+import { MenuCatalogCard, isWideCardStyle, InlineText, type MenuCatalogCardStyles } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle, headerDividerStyle } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
@@ -203,7 +203,7 @@ export default function ProductTabsByCategory({
               )}
             </div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${isMenu ? 260 : 220}px, 1fr))`, gap: "1.25rem", ...(isMenu ? {} : { alignItems: "stretch" }) }}>
+            <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${isWideCardStyle(design_token?.layout?.card_style) ? 420 : isMenu ? 260 : 220}px), 1fr))`, gap: "1.25rem", ...(isMenu ? {} : { alignItems: "stretch" }) }}>
               {activeItems.map(({ item, originalItemIdx }) => (
                 <MenuCatalogCard
                   key={item.id || `${itemKeyPrefix}-${safeActiveIdx}-${originalItemIdx}`}

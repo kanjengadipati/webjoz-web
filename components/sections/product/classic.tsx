@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Utensils, Image as ImageIcon } from "lucide-react";
-import { MenuCatalogCard, InlineText, CatalogMenuFilterBar, type MenuCatalogCardStyles } from "../../templates/shared";
+import { MenuCatalogCard, isWideCardStyle, InlineText, CatalogMenuFilterBar, type MenuCatalogCardStyles } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { InlineItemList, InlineSortableItem, useRepeaterItemActions } from "@/components/inline-edit";
 import { useCatalogFilter } from "../use-catalog-filter";
@@ -140,8 +140,8 @@ export default function ProductClassic({
                 return (
               <InlineItemList ids={ids} onReorder={onMove} disabled={!isEditorMode}>
               <div
-                className={isMenu ? undefined : "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4"}
-                style={isMenu ? { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1.25rem" } : undefined}
+                className={isWideCardStyle(design_token?.layout?.card_style) ? "grid grid-cols-1 gap-5 lg:grid-cols-2" : isMenu ? undefined : "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4"}
+                style={isMenu && !isWideCardStyle(design_token?.layout?.card_style) ? { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1.25rem" } : undefined}
               >
                 {cat.filteredItems.map(({ item, originalCatIdx, originalItemIdx }) => {
                   const itemId = ids[originalItemIdx] ?? (item.id || `${section}-classic-${originalCatIdx}-${originalItemIdx}`);

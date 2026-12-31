@@ -1769,6 +1769,11 @@ interface MenuCatalogCardProps {
   featureMarker?: FeatureMarkerStyle;
 }
 
+/** Card menyamping butuh lebar lebih: grid pemakainya harus dibatasi kolomnya. */
+export function isWideCardStyle(style?: string | null) {
+  return style === "magazine" || style === "horizontal";
+}
+
 function MenuCatalogCard({
   item, styles: stylesProp, icon, layout = "grid",
   onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, editSection, pathBase, onDelete,
@@ -2153,6 +2158,15 @@ function MenuCatalogCard({
     />
   );
 
+  const moreFeatures = (shown: number) => {
+    const extra = isEditorMode ? 0 : (features?.length ?? 0) - shown;
+    return extra > 0 ? (
+      <span className="text-[11px] font-semibold opacity-60" style={{ color: "var(--dt-text)" }}>
+        +{extra} {isEN ? "more" : "lainnya"}
+      </span>
+    ) : null;
+  };
+
   if (layout === "compact") {
     return (
       <div className={`relative group group/item cursor-pointer ${className || ""}`} style={style} onClick={() => setQuickViewOpen(true)}>
@@ -2291,7 +2305,7 @@ function MenuCatalogCard({
               </div>
             )}
 
-            {/* Features — 1-kolom, max 2, truncate */}
+            {/* Features — 1 kolom, max 2, truncate */}
             {showHorzFeatures && horzFeatures.length > 0 && (
               <>
                 <div style={{ height: 1, background: "color-mix(in srgb, var(--dt-text) 10%, transparent)" }} />
@@ -2317,6 +2331,8 @@ function MenuCatalogCard({
                 </ul>
               </>
             )}
+            {moreFeatures(Math.min(horzFeatures.length, 2))}
+            <div onClick={(e) => e.stopPropagation()}>{tagsAndPlatforms}</div>
           </div>
         </div>
 
@@ -2333,8 +2349,8 @@ function MenuCatalogCard({
             discountLabel={discountLabel}
             category={category}
             variant_groups={variant_groups}
-            className="w-full py-3.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
-            style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
+            className={buttonClassName ?? "w-full py-3.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-[0.98]"}
+            style={buttonStyle ?? { background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
             disabled={isOutOfStock}
           />
         </div>
@@ -2388,7 +2404,7 @@ function MenuCatalogCard({
 
     return (
       <div
-        className={`relative group cursor-pointer flex flex-col overflow-hidden aspect-[3/4] ${className || ""}`}
+        className={`relative group cursor-pointer flex flex-col h-full overflow-hidden ${className || ""}`}
         style={{ borderRadius: "20px", border: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)", background: "var(--dt-bg, #fff)", ...style }}
         onClick={() => setQuickViewOpen(true)}
       >
@@ -2397,13 +2413,13 @@ function MenuCatalogCard({
         )}
 
         {/* Image area — fullbleed with dark gradient & overlaid title + price */}
-        <div className="relative flex-1 min-h-0 overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full">
+        <div className="relative shrink-0 aspect-[4/5] overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full">
           {imageNode}
           <div
             className="absolute inset-x-0 bottom-0 z-10 px-4 pt-12 pb-3.5 flex flex-col gap-1 pointer-events-none"
             style={{ background: "linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.36) 58%, transparent 100%)" }}
           >
-            <div className="pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="pointer-events-auto" onClick={(e) => { if (isEditorMode) e.stopPropagation(); }}>
               <InlineText
                 section={editSection ?? ""}
                 fieldKey={pathBase ? pathBase + ".name" : ""}
@@ -2420,7 +2436,7 @@ function MenuCatalogCard({
             </div>
 
             {showPrice && (
-              <div className="pointer-events-auto flex items-baseline gap-2 flex-wrap" onClick={(e) => e.stopPropagation()}>
+              <div className="pointer-events-auto flex items-baseline gap-2 flex-wrap" onClick={(e) => { if (isEditorMode) e.stopPropagation(); }}>
                 {hasPromo ? (
                   <>
                     <InlineText
@@ -2461,7 +2477,6 @@ function MenuCatalogCard({
         <div
           className="relative z-10 flex flex-col px-4 pt-3 pb-4 gap-2.5"
           style={{ background: "var(--dt-bg, #fff)", borderTop: "1px solid color-mix(in srgb, var(--dt-text) 8%, transparent)" }}
-          onClick={(e) => e.stopPropagation()}
         >
           {overlayFeatures.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
@@ -2478,10 +2493,13 @@ function MenuCatalogCard({
                   <span className="truncate max-w-[140px]">{feat}</span>
                 </span>
               ))}
+              {moreFeatures(Math.min(overlayFeatures.length, 3))}
             </div>
           )}
+          <div onClick={(e) => e.stopPropagation()}>{tagsAndPlatforms}</div>
 
           {/* CTA Button */}
+          <div onClick={(e) => e.stopPropagation()}>
           <AddToCartButton
             itemId={itemId}
             itemName={itemName}
@@ -2493,10 +2511,11 @@ function MenuCatalogCard({
             discountLabel={discountLabel}
             category={category}
             variant_groups={variant_groups}
-            className="w-full py-2.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
-            style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
+            className={buttonClassName ?? "w-full py-2.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-[0.98]"}
+            style={buttonStyle ?? { background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
             disabled={isOutOfStock}
           />
+          </div>
         </div>
         {quickViewModal}
       </div>
@@ -2613,7 +2632,7 @@ function MenuCatalogCard({
             )}
 
             {/* Divider */}
-            <div style={{ height: 1, background: "color-mix(in srgb, var(--dt-text) 10%, transparent)" }} />
+            {magFeatures.length > 0 && <div style={{ height: 1, background: "color-mix(in srgb, var(--dt-text) 10%, transparent)" }} />}
 
             {/* Features list — max 2, compact */}
             {showMagFeatures && (
@@ -2638,6 +2657,8 @@ function MenuCatalogCard({
                 ))}
               </ul>
             )}
+            {moreFeatures(Math.min(magFeatures.length, 2))}
+            <div onClick={(e) => e.stopPropagation()}>{tagsAndPlatforms}</div>
           </div>
         </div>
 
@@ -2654,8 +2675,8 @@ function MenuCatalogCard({
             discountLabel={discountLabel}
             category={category}
             variant_groups={variant_groups}
-            className="w-full py-3.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
-            style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
+            className={buttonClassName ?? "w-full py-3.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-[0.98]"}
+            style={buttonStyle ?? { background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
             disabled={isOutOfStock}
           />
         </div>
@@ -2773,6 +2794,9 @@ function MenuCatalogCard({
             itemPrice={displayPrice ?? null}
             itemPriceAmount={itemPriceAmount}
             itemPriceDisplay={displayPrice}
+            itemPromoPriceAmount={itemPromoPriceAmount}
+            itemPromoPriceDisplay={itemPromoPriceDisplay}
+            discountLabel={discountLabel}
             category={category}
             variant_groups={variant_groups}
             className={buttonClassName}
