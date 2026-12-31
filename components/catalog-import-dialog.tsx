@@ -152,7 +152,7 @@ export function CatalogImportDialog({
       open={open}
       onOpenChange={handleClose}
       title={t("dashboard.sitesKatalog.importTitle", "Impor Produk (CSV / Excel)")}
-      className="max-w-3xl"
+      className="sm:!max-w-3xl"
     >
       <div className="space-y-4">
         <p className="text-xs text-muted-foreground -mt-1">

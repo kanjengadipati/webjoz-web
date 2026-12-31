@@ -10,8 +10,10 @@ import { useAuthToken } from "@/lib/auth-store";
 import type { DesignToken } from "@/components/templates/types";
 
 import { scoreDesignToken, scoreColorClass } from "@/lib/design-token-score";
+import { useConfirm } from "@/components/confirm-dialog";
 
 export default function TemplatePreviewPage() {
+  const confirm = useConfirm();
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -23,7 +25,7 @@ export default function TemplatePreviewPage() {
 
   const handleDelete = async () => {
     if (!seedId || !authToken) return;
-    if (!window.confirm("Hapus design token seed ini?")) return;
+    if (!(await confirm({ title: "Hapus design token seed ini?" }))) return;
     setDeleting(true);
     try {
       await request(`/ai/templates/${seedId}`, { method: "DELETE" }, authToken);

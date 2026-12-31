@@ -9,6 +9,7 @@ import { useActiveTenant } from "@/lib/tenant-store";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useConfirm } from "@/components/confirm-dialog";
 
 interface GatewayState {
   configured: boolean;
@@ -30,6 +31,7 @@ const INPUT = "w-full rounded-lg border border-border bg-background px-2.5 py-1.
  * only ever returns a masked hint.
  */
 export function PaymentGatewayCard({ siteId }: { siteId: number }) {
+  const confirm = useConfirm();
   const { t } = useI18n();
   const token = useAuthToken();
   const { activeTenantId, activeTenant } = useActiveTenant();
@@ -117,8 +119,8 @@ export function PaymentGatewayCard({ siteId }: { siteId: number }) {
       enabled ? t("dashboard.paymentGateway.enabled", "Pembayaran online diaktifkan") : t("dashboard.paymentGateway.disabled", "Pembayaran online dinonaktifkan"),
     );
 
-  const remove = () => {
-    if (typeof window !== "undefined" && !window.confirm(t("dashboard.paymentGateway.disconnectConfirm", "Putuskan Midtrans dan hapus server key tersimpan?"))) return;
+  const remove = async () => {
+    if (!(await confirm({ title: t("dashboard.paymentGateway.disconnectConfirm", "Putuskan Midtrans dan hapus server key tersimpan?"), confirmLabel: t("dashboard.paymentGateway.disconnect", "Putuskan") }))) return;
     call("delete", async () => {
       await request(`/sites/${siteId}/payment-gateway`, { method: "DELETE", headers }, token);
       const res = await request<GatewayState>(`/sites/${siteId}/payment-gateway`, { headers }, token);

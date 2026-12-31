@@ -32,6 +32,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { reorderCategories, reorderItems, ensureCatId, ensureItemId } from "@/lib/catalog-reorder";
+import { useConfirm } from "@/components/confirm-dialog";
 
 // ─── nanoid (inline, tiny — avoids extra dep) ────────────────────────────────────────────
 const NANOID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -218,6 +219,7 @@ export function MenuCatalogForm({
   data, updateField, onAiDescription, aiLoadingDesc, isPremium, onUpgradeRequired,
   fieldUndoStacks, undoField, mode = "sidebar",
 }: MenuCatalogFormProps) {
+  const confirm = useConfirm();
   const { t, locale } = useI18n();
   const { pushToast } = useToast();
   const [newItemId, setNewItemId] = useState<string | null>(null);
@@ -241,9 +243,9 @@ export function MenuCatalogForm({
     setExpandedCat(next.length - 1);
   };
 
-  const removeCategory = (catIdx: number) => {
+  const removeCategory = async (catIdx: number) => {
     if (isPageMode) {
-      if (typeof window !== "undefined" && !window.confirm(t("dashboard.sitesKatalog.deleteCategoryConfirm", "Hapus kategori ini beserta seluruh isinya?"))) {
+      if (!(await confirm({ title: t("dashboard.sitesKatalog.deleteCategoryConfirm", "Hapus kategori ini beserta seluruh isinya?") }))) {
         return;
       }
     }

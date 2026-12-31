@@ -12,8 +12,7 @@ import { useActiveTenant } from "@/lib/tenant-store";
 import { request, ApiError } from "@/lib/api/client";
 import {
   Globe, Loader2, RefreshCw, Edit3, Trash2,
-  Check, Copy, Info, CheckCircle2, AlertCircle,
-  Search, TriangleAlert, X, MoreVertical, EyeOff, Rocket,
+  Check, Copy, Info, CheckCircle2, Search, X, MoreVertical, EyeOff, Rocket,
   FileText, ShoppingBag, Utensils, Star, Code, Link2, ShieldOff, SlidersHorizontal, Settings
 } from "lucide-react";
 import { Button, Dialog } from "webjoz-ui";
@@ -22,6 +21,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { encodeSiteId } from "@/lib/sqids";
 import { BASE_DOMAIN } from "@/lib/site-config";
 import ModerationBlock from "@/components/moderation-block";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 /* ── Delete Confirmation Modal ─────────────────────────────────────── */
 interface DeleteModalProps {
@@ -35,94 +35,24 @@ interface DeleteModalProps {
 function DeleteConfirmModal({ siteName, onConfirm, onCancel, loading, isFreePlan }: DeleteModalProps) {
   const { t } = useI18n();
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="delete-modal-title"
+    <ConfirmDialog
+      open
+      title={t("dashboard.sites.deleteTitle")}
+      description={t("dashboard.sites.deleteBody", undefined, { name: siteName })}
+      confirmLabel={loading ? t("dashboard.sites.deleting") : t("dashboard.sites.deleteConfirm")}
+      loading={loading}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
     >
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-        onClick={!loading ? onCancel : undefined}
-      />
-
-      {/* Panel */}
-      <div className="relative z-10 w-full max-w-md bg-card border border-red-500/20 rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 p-6 space-y-5">
-        {!loading && (
-          <button
-            onClick={onCancel}
-            className="absolute top-4 right-4 text-muted-foreground hover:text-white transition-colors cursor-pointer"
-            aria-label={t("dashboard.sites.close")}
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
-
-        {/* Icon */}
-        <div className="flex items-center justify-center">
-          <div className="w-14 h-14 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center">
-            <TriangleAlert className="w-7 h-7 text-red-400" />
-          </div>
-        </div>
-
-        {/* Text */}
-        <div className="text-center space-y-2">
-          <h2 id="delete-modal-title" className="text-lg font-bold text-foreground">
-            {t("dashboard.sites.deleteTitle")}
-          </h2>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {t("dashboard.sites.deleteBody", undefined, { name: siteName })}
-          </p>
-        </div>
-
-        {/* Warning notice */}
-        <div className="flex items-start gap-2.5 bg-red-950/20 border border-red-500/20 rounded-xl px-4 py-3">
-          <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
-          <p className="text-xs text-red-300 leading-relaxed">
-            {t("dashboard.sites.deleteWarning")}
-          </p>
-        </div>
-
-        {isFreePlan && (
-          <div className="flex items-start gap-2.5 bg-amber-950/20 border border-amber-500/20 rounded-xl px-4 py-3">
-            <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-amber-300 leading-relaxed">
-              {t("dashboard.sites.deleteFreeNotice")}
-            </p>
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="flex gap-3 pt-1">
-          <Button
-            variant="outline"
-            className="flex-1 rounded-xl h-10 text-sm border-border hover:bg-muted/50"
-            onClick={onCancel}
-            disabled={loading}
-          >
-            {t("dashboard.sites.cancel")}
-          </Button>
-          <Button
-            className="flex-1 rounded-xl h-10 text-sm bg-red-600 hover:bg-red-700 text-foreground border-0 gap-2 cursor-pointer"
-            onClick={onConfirm}
-            disabled={loading}
-          >
-            {loading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                {t("dashboard.sites.deleting")}
-              </>
-            ) : (
-              <>
-                <Trash2 className="w-4 h-4" />
-                {t("dashboard.sites.deleteConfirm")}
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
-    </div>
+      <p className="mt-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs leading-relaxed text-foreground">
+        {t("dashboard.sites.deleteWarning")}
+      </p>
+      {isFreePlan && (
+        <p className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-foreground">
+          {t("dashboard.sites.deleteFreeNotice")}
+        </p>
+      )}
+    </ConfirmDialog>
   );
 }
 

@@ -8,6 +8,7 @@ import { Loader2, Plus, Pencil, Trash2, CreditCard, Zap, Users, Globe, HardDrive
 import { Button, Card, CardContent, CardHeader, CardTitle, Dialog, FormField, Input, Textarea, Label } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
+import { useConfirm } from "@/components/confirm-dialog";
 
 interface PlanItem {
   id: number;
@@ -59,6 +60,7 @@ const emptyForm: PlanForm = {
 };
 
 export default function AdminPlansPage() {
+  const confirm = useConfirm();
   const token = useAuthToken();
   const { pushToast } = useToast();
   const { t } = useI18n();
@@ -146,7 +148,7 @@ export default function AdminPlansPage() {
   }
 
   async function handleDelete(id: number) {
-    if (!token || !confirm(t("dashboard.adminPlans.deleteConfirm"))) return;
+    if (!token || !(await confirm({ title: t("dashboard.adminPlans.deleteConfirm") }))) return;
     try {
       await request(`/admin/plans/${id}`, { method: "DELETE" }, token);
       pushToast(t("dashboard.adminPlans.planDeleted"), "success");
@@ -341,7 +343,7 @@ export default function AdminPlansPage() {
         onOpenChange={setDialogOpen}
         title={editingId ? t("dashboard.adminPlans.editPlan") : t("dashboard.adminPlans.createPlan")}
         size="xl"
-        className="max-w-2xl"
+        className="sm:!max-w-2xl"
       >
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">

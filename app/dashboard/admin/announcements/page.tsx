@@ -8,6 +8,7 @@ import { Loader2, Plus, Trash2, Megaphone, Info, AlertTriangle, AlertCircle } fr
 import { Button, Card, CardContent, CardHeader, CardTitle, Dialog, FormField, Input, Textarea, CustomSelect } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
+import { useConfirm } from "@/components/confirm-dialog";
 
 interface AnnouncementItem {
   id: number;
@@ -21,6 +22,7 @@ interface AnnouncementItem {
 }
 
 export default function AdminAnnouncementsPage() {
+  const confirm = useConfirm();
   const token = useAuthToken();
   const { pushToast } = useToast();
   const { t } = useI18n();
@@ -78,7 +80,7 @@ export default function AdminAnnouncementsPage() {
   }
 
   async function handleDelete(id: number) {
-    if (!token || !confirm(t("dashboard.adminAnnouncements.deleteConfirm"))) return;
+    if (!token || !(await confirm({ title: t("dashboard.adminAnnouncements.deleteConfirm") }))) return;
     try {
       await request(`/admin/announcements/${id}`, { method: "DELETE" }, token);
       pushToast(t("dashboard.adminAnnouncements.deleted"), "success");

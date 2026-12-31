@@ -21,6 +21,7 @@ import { SectionState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
 import type { AuditLog, InvestigationHistory, InvestigationResult, Profile, Session, User } from "@/lib/types";
+import { useConfirm } from "@/components/confirm-dialog";
 
 // ─── Tab definitions ──────────────────────────────────────────────────────────
 
@@ -563,6 +564,7 @@ function DevicesTab() {
 // ─── Tab: Pengguna ───────────────────────────────────────────────────────────
 
 function UsersTab() {
+  const confirm = useConfirm();
   const token = useAuthToken();
   const { pushToast } = useToast();
   const { t, locale } = useI18n();
@@ -611,7 +613,7 @@ function UsersTab() {
 
   async function handleDeleteUser(user: User) {
     if (!token) return;
-    if (!confirm(t("dashboard.settings.userDeleteConfirm", undefined, { name: user.name }))) return;
+    if (!(await confirm({ title: t("dashboard.settings.userDeleteConfirm", undefined, { name: user.name }) }))) return;
     try {
       await deleteUser(token, user.id);
       pushToast(t("dashboard.settings.userDeleted", undefined, { name: user.name }), "success");

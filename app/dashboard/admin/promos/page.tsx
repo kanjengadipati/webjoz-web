@@ -8,6 +8,7 @@ import { Loader2, Plus, Pencil, Trash2, Percent, Tag, Calendar, Hash, Shield, Ba
 import { Button, Card, CardContent, CardHeader, CardTitle, Dialog, FormField, Input, Textarea, Label, CustomSelect, Pagination } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
+import { useConfirm } from "@/components/confirm-dialog";
 
 interface PromoCode {
   id: number;
@@ -63,6 +64,7 @@ const emptyForm: PromoForm = {
 };
 
 export default function AdminPromosPage() {
+  const confirm = useConfirm();
   const token = useAuthToken();
   const { pushToast } = useToast();
   const { t, locale } = useI18n();
@@ -165,7 +167,7 @@ export default function AdminPromosPage() {
   }
 
   async function handleDelete(id: number) {
-    if (!token || !confirm(locale === "en" ? "Delete this promo code?" : "Hapus kode promo ini?")) return;
+    if (!token || !(await confirm({ title: locale === "en" ? "Delete this promo code?" : "Hapus kode promo ini?" }))) return;
     try {
       await request(`/admin/promos/${id}`, { method: "DELETE" }, token);
       pushToast(t("dashboard.toast.promoDeleted"), "success");
@@ -390,7 +392,7 @@ export default function AdminPromosPage() {
         onOpenChange={setDialogOpen}
         title={editingId ? "Edit Kode Promo" : "Buat Kode Promo"}
         size="xl"
-        className="max-w-2xl"
+        className="sm:!max-w-2xl"
       >
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">

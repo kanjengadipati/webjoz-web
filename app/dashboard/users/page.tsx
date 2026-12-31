@@ -17,8 +17,10 @@ import type { RegistrationInvitation } from "@/lib/api/registration-invitations"
 import { useAuthToken } from "@/lib/auth-store";
 import { SectionState } from "@/lib/types";
 import type { User } from "@/lib/types";
+import { useConfirm } from "@/components/confirm-dialog";
 
 export default function UsersPage() {
+  const confirm = useConfirm();
   const token = useAuthToken();
   const { pushToast } = useToast();
   const { t, locale } = useI18n();
@@ -116,7 +118,7 @@ export default function UsersPage() {
 
   async function handleDeleteUser(user: User) {
     if (!token) return;
-    if (!confirm(t("dashboard.users.deleteConfirm", undefined, { name: user.name }))) return;
+    if (!(await confirm({ title: t("dashboard.users.deleteConfirm", undefined, { name: user.name }) }))) return;
     try {
       await deleteUser(token, user.id);
       pushToast(t("dashboard.users.deleted", undefined, { name: user.name }), "success");

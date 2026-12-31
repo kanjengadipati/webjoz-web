@@ -6,6 +6,7 @@ import { isSiteRoutePath } from "@/lib/site-routes";
 import { useAccentPreference, useThemePreference, persistAuthSession, resolveEffectiveTheme } from "@/lib/auth-store";
 import { ToastProvider } from "@/components/toast-provider";
 import { NotificationProvider } from "webjoz-ui";
+import { ConfirmProvider } from "@/components/confirm-dialog";
 import type { Locale } from "@/lib/i18n/translations";
 import { I18nProvider, useI18n } from "@/lib/i18n/context";
 import { socialLogin, linkGoogle } from "@/lib/api/auth";
@@ -139,8 +140,10 @@ export function Providers({ children, defaultLocale = "id", forcedLocale }: { ch
     <I18nProvider defaultLocale={defaultLocale} forcedLocale={forcedLocale}>
       <LocalizedNotificationProvider>
         <ToastProvider>
-          <GoogleOAuthHandler />
-          {children}
+          <ConfirmProvider>
+            <GoogleOAuthHandler />
+            {children}
+          </ConfirmProvider>
         </ToastProvider>
       </LocalizedNotificationProvider>
     </I18nProvider>

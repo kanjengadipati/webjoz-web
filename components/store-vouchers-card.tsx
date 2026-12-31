@@ -248,7 +248,7 @@ export function StoreVouchersCard({ siteId, tenantId, token }: StoreVouchersCard
               : isEN ? "Create Store Voucher" : "Buat Voucher Toko"
           }
           size="xl"
-          className="max-w-2xl"
+          className="sm:!max-w-2xl"
           footer={
             <>
               <Button variant="outline" size="sm" onClick={() => setDialogOpen(false)} disabled={saving}>

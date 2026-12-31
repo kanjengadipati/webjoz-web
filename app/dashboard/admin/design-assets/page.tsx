@@ -26,6 +26,7 @@ import { scoreDesignToken, scoreBadgeClass } from "@/lib/design-token-score";
 import { SECTION_META, BODY_SECTION_KEYS, OPTIONAL_SECTION_KEYS } from "@/app/dashboard/sites/[id]/editor-utils";
 import { loadGoogleFont } from "@/components/templates/helpers";
 import { SECTION_VARIANT_OPTIONS } from "@/components/sections/variant-registry";
+import { useConfirm } from "@/components/confirm-dialog";
 
 const GOOGLE_FONTS_WHITELIST = [
   "Inter", "Roboto", "Open Sans", "Montserrat", "Lato",
@@ -1931,6 +1932,7 @@ function PresetsTab({
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function DesignAssetsPage() {
+  const confirm = useConfirm();
   const { role: userRole } = usePermissions();
   const { pushToast } = useToast();
   const { t } = useI18n();
@@ -2045,7 +2047,7 @@ export default function DesignAssetsPage() {
           size="sm"
           className="gap-2 border-destructive/30 text-destructive hover:bg-destructive/10 shrink-0"
           onClick={async () => {
-            if (!window.confirm(t("dashboard.adminDesignAssets.resetAllConfirm"))) return;
+            if (!(await confirm({ title: t("dashboard.adminDesignAssets.resetAllConfirm"), confirmLabel: "Reset" }))) return;
             setSaving(true);
             try {
               const cfg = authToken
@@ -2169,8 +2171,8 @@ export default function DesignAssetsPage() {
             syncAndPersist((cfg) => ({ ...cfg, custom_pairings: [...(cfg.custom_pairings ?? []), p] }));
             pushToast(t("dashboard.adminDesignAssets.pairingAdded", undefined, { name: p.name }), "success");
           }}
-          onDelete={(id) => {
-            if (!window.confirm(t("dashboard.adminDesignAssets.deletePairingConfirm"))) return;
+          onDelete={async (id) => {
+            if (!(await confirm({ title: t("dashboard.adminDesignAssets.deletePairingConfirm") }))) return;
             syncAndPersist((cfg) => ({ ...cfg, custom_pairings: (cfg.custom_pairings ?? []).filter((p) => p.id !== id) }));
             pushToast(t("dashboard.adminDesignAssets.pairingDeleted"), "success");
           }}
@@ -2193,8 +2195,8 @@ export default function DesignAssetsPage() {
             syncAndPersist((cfg) => ({ ...cfg, custom_patterns: [...(cfg.custom_patterns ?? []), p] }));
             pushToast(t("dashboard.adminDesignAssets.patternAdded", undefined, { name: p.name }), "success");
           }}
-          onDelete={(id) => {
-            if (!window.confirm(t("dashboard.adminDesignAssets.deletePatternConfirm"))) return;
+          onDelete={async (id) => {
+            if (!(await confirm({ title: t("dashboard.adminDesignAssets.deletePatternConfirm") }))) return;
             syncAndPersist((cfg) => ({ ...cfg, custom_patterns: (cfg.custom_patterns ?? []).filter((p) => p.id !== id) }));
             pushToast(t("dashboard.adminDesignAssets.patternDeleted"), "success");
           }}
@@ -2221,8 +2223,8 @@ export default function DesignAssetsPage() {
             syncAndPersist((cfg) => ({ ...cfg, custom_presets: [...(cfg.custom_presets ?? []), p] }));
             pushToast(t("dashboard.adminDesignAssets.presetAdded", undefined, { name: p.name }), "success");
           }}
-          onDelete={(id) => {
-            if (!window.confirm(t("dashboard.adminDesignAssets.deletePresetConfirm"))) return;
+          onDelete={async (id) => {
+            if (!(await confirm({ title: t("dashboard.adminDesignAssets.deletePresetConfirm") }))) return;
             syncAndPersist((cfg) => ({ ...cfg, custom_presets: (cfg.custom_presets ?? []).filter((p) => p.id !== id) }));
             pushToast(t("dashboard.adminDesignAssets.presetDeleted"), "success");
           }}

@@ -72,6 +72,7 @@ type ScoreFilter = "all" | "excellent" | "good" | "weak";
 type AestheticFilter = "all" | "reviewed" | "unreviewed" | "high" | "mid" | "low";
 
 import { scoreDesignToken, scoreBadgeClass } from "@/lib/design-token-score";
+import { useConfirm } from "@/components/confirm-dialog";
 
 // ---------------------------------------------------------------------------
 // MiniWebPreview — renders a tiny website wireframe from design token data
@@ -201,6 +202,7 @@ function MiniWebPreview({ palette, typography, layout }: {
 }
 
 export default function TemplateGalleryPage() {
+  const confirm = useConfirm();
   const [tab, setTab] = useState<Tab>("components");
   const [seeds, setSeeds] = useState<SeedEntry[]>([]);
   const [loading, setLoading] = useState(false);
@@ -248,7 +250,7 @@ export default function TemplateGalleryPage() {
   }, [tab, isSuperAdmin, authToken]);
 
   const handleBackfill = async () => {
-    if (!window.confirm(t("dashboard.adminTemplates.backfillConfirm"))) {
+    if (!(await confirm({ title: t("dashboard.adminTemplates.backfillConfirm"), danger: false }))) {
       return;
     }
     try {
@@ -262,7 +264,7 @@ export default function TemplateGalleryPage() {
 
   const handleBulkAestheticCritique = async () => {
     if (bulkCritiquing) return;
-    if (!window.confirm(t("dashboard.adminTemplates.bulkAestheticConfirm"))) return;
+    if (!(await confirm({ title: t("dashboard.adminTemplates.bulkAestheticConfirm"), danger: false }))) return;
     setBulkCritiquing(true);
     try {
       const res = await request<any>(
@@ -296,7 +298,7 @@ export default function TemplateGalleryPage() {
   };
 
   const handleDeleteSeed = async (id: number) => {
-    if (!window.confirm(t("dashboard.adminTemplates.seedDeleteConfirm"))) {
+    if (!(await confirm({ title: t("dashboard.adminTemplates.seedDeleteConfirm") }))) {
       return;
     }
     try {
@@ -350,7 +352,7 @@ export default function TemplateGalleryPage() {
   const handleBulkDelete = async () => {
     const ids = Array.from(selectedIds);
     if (ids.length === 0) return;
-    if (!window.confirm(t("dashboard.adminTemplates.bulkDeleteConfirm", undefined, { count: String(ids.length) }))) {
+    if (!(await confirm({ title: t("dashboard.adminTemplates.bulkDeleteConfirm", undefined, { count: String(ids.length) }) }))) {
       return;
     }
     setBulkDeleting(true);

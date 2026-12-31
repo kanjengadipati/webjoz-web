@@ -23,6 +23,7 @@ import { lookupIndonesianPostalCode } from "@/lib/indonesia-regions";
 import { MIDTRANS_CLIENT_KEY, MIDTRANS_SNAP_BASE_URL, PAYPAL_ENABLED, PAYPAL_CLIENT_ID } from "@/lib/config";
 import type { Profile } from "@/lib/types";
 import { encodeSiteId } from "@/lib/sqids";
+import { useConfirm } from "@/components/confirm-dialog";
 
 function loadSnapScript(isEN = false): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -129,6 +130,7 @@ function identityDocType(tld: string): string {
 }
 
 export default function DomainsPage() {
+  const confirm = useConfirm();
   const token         = useAuthToken();
   const router        = useRouter();
   const { pushToast } = useToast();
@@ -696,7 +698,7 @@ export default function DomainsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm(t("dashboard.domains.confirmDelete")) || !token || !activeTenantId) return;
+    if (!(await confirm({ title: t("dashboard.domains.confirmDelete") })) || !token || !activeTenantId) return;
     try {
       setActionLoading(id);
       await request(`/domains/${id}`, {

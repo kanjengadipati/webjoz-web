@@ -35,6 +35,7 @@ import {
   previewEmailTemplate,
   type EmailTemplate,
 } from "@/lib/api/email-templates";
+import { useConfirm } from "@/components/confirm-dialog";
 
 const LANGUAGES = [
   { value: "id", label: "Bahasa Indonesia" },
@@ -80,6 +81,7 @@ const emptyForm: TemplateForm = {
 };
 
 export default function AdminEmailTemplatesPage() {
+  const confirm = useConfirm();
   const token = useAuthToken();
   const { pushToast } = useToast();
   const { locale } = useI18n();
@@ -180,7 +182,7 @@ export default function AdminEmailTemplatesPage() {
 
   const handleDelete = async (id: number) => {
     if (!token) return;
-    if (!confirm(isEN ? "Delete this template?" : "Hapus template ini?")) return;
+    if (!(await confirm({ title: isEN ? "Delete this template?" : "Hapus template ini?" }))) return;
     try {
       await deleteEmailTemplate(token, id);
       pushToast(isEN ? "Template deleted" : "Template dihapus", "success");
