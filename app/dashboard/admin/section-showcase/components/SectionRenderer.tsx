@@ -143,9 +143,9 @@ export function SectionRenderer({
       const CARD_STYLES: { key: "grid" | "overlay" | "magazine" | "horizontal" | "minimal"; label: string; desc: string; wide?: boolean }[] = [
         { key: "grid",       label: "Standard",   desc: "Foto atas, teks di bawah — grid default" },
         { key: "overlay",    label: "Overlay",    desc: "Panel info di bawah foto, badge 🔥" },
-        { key: "minimal",    label: "Minimal",    desc: "Clean, tanpa feature pills" },
+        { key: "minimal",    label: "Minimal",    desc: "Tanpa kotak, foto tinggi, info seperlunya" },
         { key: "magazine",   label: "Magazine",   desc: "Foto portrait kiri, info kanan", wide: true },
-        { key: "horizontal", label: "Horizontal", desc: "Landscape, foto kiri, features 1-col", wide: true },
+        { key: "horizontal", label: "Horizontal", desc: "Baris ringkas, foto kecil, tombol kecil", wide: true },
       ];
       // Use first catalog item for preview
       const previewItem = d.catalog.categories[0]?.items[0];

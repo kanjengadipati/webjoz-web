@@ -31,7 +31,7 @@ export default function ProductClassic({
   const headingWeight = "var(--dt-heading-weight)";
 
   const cardStyle = design_token?.layout?.card_style ?? "grid";
-  const useLargeBadge = cardStyle === "overlay" || cardStyle === "magazine" || cardStyle === "horizontal";
+  const useLargeBadge = cardStyle === "overlay" || cardStyle === "magazine";
 
   const cardStyles: MenuCatalogCardStyles = isMenu
     ? {

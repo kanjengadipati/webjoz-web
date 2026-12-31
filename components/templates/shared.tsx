@@ -1801,7 +1801,7 @@ function MenuCatalogCard({
   const placeholderIconStyle = styles.placeholder?.iconStyle;
   const contentClassName = styles.content?.className;
   const contentStyle = styles.content?.style;
-  const headerClassName = styles.header?.className;
+  const headerClassName = layout === "horizontal" || layout === "minimal" ? "flex flex-col gap-1 min-w-0" : styles.header?.className;
   const headerStyle = styles.header?.style;
   const titleClassName = styles.title?.className;
   const titleStyle = styles.title?.style;
@@ -2211,168 +2211,26 @@ function MenuCatalogCard({
     );
   }
 
-  // ── Horizontal: image left square thumbnail, content right, full-width CTA bottom ──
-  // ── Horizontal: landscape card, foto kiri tall + badge, info kanan, features 2-col, CTA pill ──
+  // ── Horizontal: baris ringkas — foto 1:1 kecil, nama, harga, tombol kecil ──
   if (layout === "horizontal") {
-    const horzFeatures = (() => {
-      const hasMaxFeatures = typeof maxFeatures === "number";
-      return hasMaxFeatures && !isEditorMode
-        ? (features ?? []).slice(0, maxFeatures)
-        : (features ?? []);
-    })();
-    const showHorzFeatures = horzFeatures.length > 0 ||
-      (isEditorMode && editSection === "catalog" && onUpdateField && pathBase);
-
     return (
       <div
-        className={`relative group group/item cursor-pointer flex flex-col overflow-hidden ${className || ""}`}
-        style={{ borderRadius: "20px", border: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)", background: "var(--dt-bg, #fff)", ...style }}
+        className={`relative group group/item cursor-pointer flex gap-3 p-3 ${className || ""}`}
+        style={{ borderRadius: "16px", border: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)", background: "var(--dt-bg, #fff)", ...style, flexDirection: "row", justifyContent: "flex-start" }}
         onClick={() => setQuickViewOpen(true)}
       >
         {isEditorMode && onDelete && (
-          <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-3 right-3 z-40" />
+          <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2 right-2 z-40" />
         )}
-
-        {/* Main row: image left + info right */}
-        <div className="flex flex-row gap-0 p-3 pb-3">
-          {/* Image — square/tall, ~40% width, rounded-xl */}
-          <div
-            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full"
-            style={{ width: "42%", borderRadius: "14px", aspectRatio: "3/4", alignSelf: "stretch" }}
-          >
-            {imageNode}
-          </div>
-
-          {/* Info col */}
-          <div className="flex-1 min-w-0 flex flex-col gap-2 pl-4 justify-center">
-            {/* Product name */}
-            <InlineText
-              section={editSection ?? ""}
-              fieldKey={pathBase ? pathBase + ".name" : ""}
-              value={itemName ?? ""}
-              onUpdateField={onUpdateField}
-              isEditorMode={isEditorMode}
-              isSelected={isSelected}
-              as="h4"
-              className="font-black leading-tight line-clamp-3"
-              style={{ color: "var(--dt-text)", fontSize: "1rem", fontFamily: "var(--dt-heading-font, inherit)" }}
-              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-              onEditingStateChange={onEditingStateChange}
-            />
-
-            {/* Price block */}
-            {showPrice && (
-              <div className="flex flex-col gap-0.5">
-                {hasPromo ? (
-                  <>
-                    <span
-                      className="self-start text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full mb-0.5"
-                      style={{ background: "color-mix(in srgb, var(--dt-primary) 15%, transparent)", color: "var(--dt-primary)" }}
-                    >
-                      <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".discount_label" : ""} value={discountLabel || "Promo"} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
-                    </span>
-                    <InlineText
-                      section={editSection ?? ""}
-                      fieldKey={pathBase ? pathBase + ".promo_price_display" : ""}
-                      value={promoPriceValue}
-                      onUpdateField={onUpdateField}
-                      isEditorMode={isEditorMode}
-                      isSelected={isSelected}
-                      as="span"
-                      className="font-black leading-tight whitespace-nowrap"
-                      style={{ color: "var(--dt-primary)", fontSize: "1.1rem" }}
-                      collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                      onEditingStateChange={onEditingStateChange}
-                    />
-                    <span className="text-xs font-medium line-through whitespace-nowrap" style={{ color: "color-mix(in srgb, var(--dt-text) 40%, transparent)" }}>{displayPrice}</span>
-                  </>
-                ) : (
-                  <InlineText
-                    section={editSection ?? ""}
-                    fieldKey={pathBase ? pathBase + ".price" : ""}
-                    value={priceValue}
-                    placeholder="+ Harga"
-                    onUpdateField={onUpdateField}
-                    isEditorMode={isEditorMode}
-                    isSelected={isSelected}
-                    as="span"
-                    className="font-black leading-tight whitespace-nowrap"
-                    style={{ color: "var(--dt-primary)", fontSize: "1.1rem" }}
-                    collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                    onEditingStateChange={onEditingStateChange}
-                  />
-                )}
-              </div>
-            )}
-
-            {/* Features — 1 kolom, max 2, truncate */}
-            {showHorzFeatures && horzFeatures.length > 0 && (
-              <>
-                <div style={{ height: 1, background: "color-mix(in srgb, var(--dt-text) 10%, transparent)" }} />
-                <ul className="flex flex-col gap-1.5">
-                  {horzFeatures.slice(0, 2).map((f, fi) => (
-                    <li key={fi} className="flex items-center gap-1.5 min-w-0">
-                      <FeatureMarkerIcon style={featureMarker} className="w-3 h-3 shrink-0 opacity-70" />
-                      <InlineText
-                        section={editSection ?? ""}
-                        fieldKey={pathBase ? pathBase + ".features." + fi : ""}
-                        value={f ?? ""}
-                        onUpdateField={onUpdateField}
-                        isEditorMode={isEditorMode}
-                        isSelected={isSelected}
-                        as="span"
-                        className="text-xs font-medium leading-tight truncate"
-                        style={{ color: "var(--dt-text)" }}
-                        collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                        onEditingStateChange={onEditingStateChange}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {moreFeatures(Math.min(horzFeatures.length, 2))}
-            <div onClick={(e) => e.stopPropagation()}>{tagsAndPlatforms}</div>
-          </div>
+        <div className="shrink-0 self-start w-28 h-28 overflow-hidden rounded-xl [&>div]:!h-full [&>div]:!w-full [&_.relative.overflow-hidden]:!h-full [&_img]:!h-full [&_img]:!w-full [&_img]:!aspect-square [&_img]:!object-cover">
+          {imageNode}
         </div>
-
-        {/* CTA full-width at bottom */}
-        <div className="px-3 pb-3" onClick={(e) => e.stopPropagation()}>
-          <AddToCartButton
-            itemId={itemId}
-            itemName={itemName}
-            itemPrice={displayPrice ?? null}
-            itemPriceAmount={itemPriceAmount}
-            itemPriceDisplay={displayPrice}
-            itemPromoPriceAmount={itemPromoPriceAmount}
-            itemPromoPriceDisplay={itemPromoPriceDisplay}
-            discountLabel={discountLabel}
-            category={category}
-            variant_groups={variant_groups}
-            className={buttonClassName ?? "w-full py-3.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-[0.98]"}
-            style={buttonStyle ?? { background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
-            disabled={isOutOfStock}
-          />
-        </div>
-        {quickViewModal}
-      </div>
-    );
-  }
-
-  // ── Minimal: clean, no feature pills, prominent price — fashion/lifestyle ──
-  if (layout === "minimal") {
-    return (
-      <div className={`relative group cursor-pointer ${className || ""} flex flex-col h-full`} style={style} onClick={() => setQuickViewOpen(true)}>
-        {isEditorMode && onDelete && (
-          <InlineDeleteButton onDelete={onDelete} className="absolute top-2.5 right-2.5 z-40" />
-        )}
-        {imageNode}
-        <div className={`${contentClassName || ""} flex-grow flex flex-col`} style={contentStyle}>
-          {header}
-          {descriptionElement}
+        <div className="flex-1 min-w-0 flex flex-col gap-1">
+          <div className="[&>div]:!flex-col [&>div]:!items-start [&>div]:!gap-1 [&>div]:!mb-0 [&_h4]:!min-h-0 min-w-0">
+            {header}
+          </div>
           {tagsAndPlatforms}
-          {/* feature pills intentionally hidden in minimal layout */}
-          <div className="mt-auto pt-3" onClick={(e) => e.stopPropagation()}>
+          <div className="mt-auto pt-1 self-end" onClick={(e) => e.stopPropagation()}>
             <AddToCartButton
               itemId={itemId}
               itemName={itemName}
@@ -2384,8 +2242,48 @@ function MenuCatalogCard({
               discountLabel={discountLabel}
               category={category}
               variant_groups={variant_groups}
-              className={buttonClassName}
-              style={buttonStyle}
+              className="min-w-24 py-2 px-4 rounded-full text-xs font-bold cursor-pointer transition-all hover:brightness-110 active:scale-[0.98]"
+              style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
+              disabled={isOutOfStock}
+            />
+          </div>
+        </div>
+        {quickViewModal}
+      </div>
+    );
+  }
+
+  // ── Minimal: tanpa kotak, foto tinggi, hanya nama, harga, tombol kecil ──
+  if (layout === "minimal") {
+    return (
+      <div
+        className={`relative group group/item cursor-pointer ${className || ""} flex flex-col h-full`}
+        style={{ ...style, background: "transparent", border: "none", boxShadow: "none", borderRadius: 0 }}
+        onClick={() => setQuickViewOpen(true)}
+      >
+        {isEditorMode && onDelete && (
+          <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2.5 right-2.5 z-40" />
+        )}
+        <div className="overflow-hidden rounded-xl [&_img]:!h-auto [&_img]:!aspect-[3/4] [&>div.flex]:!h-auto [&>div.flex]:!aspect-[3/4]">
+          {imageNode}
+        </div>
+        <div className="flex-grow flex flex-col pt-3 min-w-0">
+          {header}
+          {tagsAndPlatforms}
+          <div className="mt-auto pt-2 self-start" onClick={(e) => e.stopPropagation()}>
+            <AddToCartButton
+              itemId={itemId}
+              itemName={itemName}
+              itemPrice={displayPrice ?? null}
+              itemPriceAmount={itemPriceAmount}
+              itemPriceDisplay={displayPrice}
+              itemPromoPriceAmount={itemPromoPriceAmount}
+              itemPromoPriceDisplay={itemPromoPriceDisplay}
+              discountLabel={discountLabel}
+              category={category}
+              variant_groups={variant_groups}
+              className="min-w-24 py-2 px-4 rounded-full text-xs font-bold cursor-pointer transition-all hover:brightness-110 active:scale-[0.98]"
+              style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
               disabled={isOutOfStock}
             />
           </div>
