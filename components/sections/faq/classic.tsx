@@ -36,7 +36,7 @@ const DynamicFaqAccordion: React.FC<{
         border: "1px solid color-mix(in srgb, var(--dt-primary) 20%, transparent)",
         borderRadius: "var(--dt-radius)",
         background: "color-mix(in srgb, var(--dt-primary) 3%, var(--dt-bg))",
-        overflow: "hidden",
+        overflow: effectiveOpen ? "visible" : "hidden",
         position: "relative",
         transition: "box-shadow 0.2s ease",
         boxShadow: effectiveOpen ? "0 2px 12px color-mix(in srgb, var(--dt-primary) 8%, transparent)" : "none",
@@ -99,9 +99,9 @@ const DynamicFaqAccordion: React.FC<{
           transition: "grid-template-rows 0.28s ease",
         }}
       >
-        <div style={{ overflow: "hidden" }}>
+        <div style={{ overflow: effectiveOpen ? "visible" : "hidden" }}>
           <div style={{
-            padding: "0 1.25rem 1.25rem",
+            padding: "0.75rem 1.25rem 1.25rem",
             fontSize: "0.875rem",
             lineHeight: 1.7,
             color: "var(--dt-text-muted)",
