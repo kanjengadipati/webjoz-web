@@ -110,7 +110,7 @@ export default function HeroImageCarousel({
     const prevIdx = safeIndex;
     writeHeroPatch(onUpdateField, removeHeroSlide(h, slide.index));
     setCurrentIndex((prev) => (prev >= slides.length - 1 ? slides.length - 2 : prev));
-    pushToast(s.deleteSlide, "info", {
+    pushToast(s.slideDeleted, "info", {
       actionLabel: isEN ? "Undo" : "Urungkan",
       durationMs: 5000,
       onAction: () => {
@@ -434,7 +434,7 @@ export default function HeroImageCarousel({
               <InlineAddTile variant="pill" label={s.addSlide} onClick={handleAddSlide} className="!px-2.5 !py-1 !text-[11px] !border-0 !bg-transparent !shadow-none hover:!bg-white/20" />
             )}
             {slideCount > 1 && (
-              <InlineDeleteButton compact groupName="item" title={s.deleteSlide} onDelete={() => handleDeleteCurrentSlide()} className="static !text-red-300" />
+              <InlineDeleteButton compact groupName="item" title={s.deleteSlide} onDelete={() => handleDeleteCurrentSlide()} className="static !text-red-300 !opacity-100 !pointer-events-auto" />
             )}
           </div>
         )}

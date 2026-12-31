@@ -15,8 +15,9 @@ import { useWizardPreview } from "./use-wizard-preview";
 import { useWizardDevice } from "./use-wizard-device";
 import { useI18n } from "@/lib/i18n/context";
 import type { useThemeDraft } from "./use-theme-draft";
-import { sampleTextMarks } from "@/lib/sample-content";
-import { EditorChromeProvider, PreviewEditProvider, SampleMarksProvider } from "@/components/sections/editor-chrome-context";
+import { sampleTextMarks, withRealTestimonial } from "@/lib/sample-content";
+import AddTestimonialDialog from "./add-testimonial-dialog";
+import { EditorChromeProvider, PreviewEditProvider, SampleMarksProvider, AddTestimonialProvider } from "@/components/sections/editor-chrome-context";
 
 interface PreviewCanvasProps {
   chat: ReturnType<typeof useWizardChat>;
@@ -123,6 +124,15 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenReques
     [canEdit, handleInlineUpdate, onEditingStateChange],
   );
 
+  const [addingTestimonial, setAddingTestimonial] = React.useState(false);
+  const openAddTestimonial = React.useCallback(() => setAddingTestimonial(true), []);
+  const saveTestimonial = (input: { name: string; quote: string; role: string }) => {
+    setAddingTestimonial(false);
+    const stored = (previewData?.content as Record<string, unknown> | undefined)?.testimonials;
+    preview.updateField("testimonials", "items", withRealTestimonial(stored, input));
+    preview.updateField("testimonials", "_is_example", false);
+  };
+
   const siteLang: "id" | "en" = (chat.siteLanguage || (locale === "en" ? "en" : "id")) as "id" | "en";
   const previewBusinessName = resolveBusinessName(
     chat.businessName,
@@ -174,6 +184,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenReques
     {/* Tampil seperti website jadi; teks dan foto bisa diedit, struktur di Editor. */}
     <EditorChromeProvider value={false}>
     <PreviewEditProvider value={previewEdit}>
+    <AddTestimonialProvider value={canEdit ? openAddTestimonial : null}>
     <SampleMarksProvider value={sampleTextMarks(shownContent)}>
     {/* eslint-disable-next-line react-hooks/static-components */}
     <TemplateComponent
@@ -191,6 +202,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenReques
       onSubmitLead={async () => { }}
     />
     </SampleMarksProvider>
+    </AddTestimonialProvider>
     </PreviewEditProvider>
     </EditorChromeProvider>
     </PreviewErrorBoundary>
@@ -274,6 +286,9 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenReques
             logoUrl={chat.brandLogoUrl}
           />
         </div>
+      )}
+      {addingTestimonial && canEdit && (
+        <AddTestimonialDialog isEN={locale === "en"} onClose={() => setAddingTestimonial(false)} onSubmit={saveTestimonial} />
       )}
     </div>
   );

@@ -471,7 +471,7 @@ export default function HeroCarouselSplit({
                   groupName="item"
                   title={s.deleteSlide}
                   onDelete={() => handleDeleteCurrentSlide()}
-                  className="static !text-red-300"
+                  className="static !text-red-300 !opacity-100 !pointer-events-auto"
                 />
               )}
             </div>
