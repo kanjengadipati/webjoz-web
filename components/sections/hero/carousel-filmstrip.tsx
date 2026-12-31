@@ -2,8 +2,10 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { Sparkles, Pause, Play } from "lucide-react";
-import { InlineAddTile, InlineDeleteButton } from "../inline-add";
+import { InlineAddTile } from "../inline-add";
 import { heroStrings } from "./hero-strings";
+import { ItemToolbar } from "../item-toolbar";
+import { heroSlideActions } from "./slide-actions";
 import type { HeroVariantProps } from "./types";
 import { InlineText, InlineImage, HeroAccessory } from "../../templates/shared";
 import { HERO_HEADING_SIZE, HeroCta } from "./primitives";
@@ -344,13 +346,12 @@ export default function HeroCarouselFilmstrip({
                 {/* Card Number Tag removed */}
 
                 {/* Editor Delete Slide Button */}
-                {isEditorMode && idx < slides.length && slides.length > 1 && (
-                  <InlineDeleteButton
-                    compact
-                    groupName="item"
-                    title={s.deleteSlide}
-                    onDelete={() => handleDeleteSlide(originalIndex)}
+                {isEditorMode && idx < slides.length && (
+                  <ItemToolbar
                     className="absolute top-2 right-2 z-30"
+                    deleteTitle={s.deleteSlide}
+                    actions={heroSlideActions(h, slideList, originalIndex, onUpdateField)}
+                    onDelete={slides.length > 1 ? () => handleDeleteSlide(originalIndex) : undefined}
                   />
                 )}
               </div>

@@ -158,6 +158,18 @@ export function moveHeroSlide(h: HeroImagesInput, from: number, to: number): Her
   return toPatch(r);
 }
 
+/** Salin slot `index` (indeks mentah) berikut kredit, caption, dan status sembunyinya, tepat di sebelahnya. */
+export function duplicateHeroSlide(h: HeroImagesInput, index: number): HeroImagesPatch {
+  const r = rawLists(h);
+  if (index < 0 || index >= r.urls.length) return toPatch(r);
+  const copy = <T,>(arr: T[]) => { arr.splice(index + 1, 0, arr[index]); };
+  copy(r.urls);
+  copy(r.credits);
+  copy(r.captions);
+  copy(r.hidden);
+  return toPatch(r);
+}
+
 /** Ubah caption slot `index` (indeks mentah). */
 export function setHeroCaption(h: HeroImagesInput, index: number, text: string): HeroImagesPatch {
   const r = rawLists(h);

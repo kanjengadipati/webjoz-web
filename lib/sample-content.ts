@@ -372,7 +372,7 @@ export function carryAutoSample(section: string, prev: Obj, next: Obj): Obj {
         })
       : { ...out, [SAMPLE_KEY]: mark };
   }
-  return markStockPhotos(section, prev, out);
+  return markStockPhotos(section, prev, claimLogoPartners(section, prev, out));
 }
 
 /**
@@ -423,6 +423,27 @@ function itemizeSkillGroups(before: Obj, section: Obj): Obj {
       };
     }),
   };
+}
+
+const PARTNER_PLACEHOLDERS = new Set(["nama partner", "partner name"]);
+
+/**
+ * Partner contoh menjadi milik pemilik setelah ia mengunggah logonya. Nama
+ * karangan "Nama partner" dikosongkan agar tidak ikut terbit.
+ */
+function claimLogoPartners(section: string, prev: Obj, next: Obj): Obj {
+  if (section !== "partners" || !Array.isArray(next.items)) return next;
+  const known = new Set((Array.isArray(prev.items) ? prev.items : []).map((i: Obj) => i?.logo_url));
+  let changed = false;
+  const items = next.items.map((item: unknown) => {
+    if (!isObj(item) || !item[SAMPLE_KEY] || !trimmed(item.logo_url)) return item;
+    if (known.has(item.logo_url) || isAutoValue(item.logo_url)) return item;
+    changed = true;
+    const rest: Obj = { ...item };
+    delete rest[SAMPLE_KEY];
+    return PARTNER_PLACEHOLDERS.has(trimmed(rest.name).toLowerCase()) ? { ...rest, name: "" } : rest;
+  });
+  return changed ? { ...next, items } : next;
 }
 
 /**

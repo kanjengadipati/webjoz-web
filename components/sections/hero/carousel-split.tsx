@@ -2,8 +2,10 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight, Clock, Pause, Play, Sparkles } from "lucide-react";
-import { InlineAddTile, InlineDeleteButton } from "../inline-add";
+import { InlineAddTile } from "../inline-add";
 import { heroStrings } from "./hero-strings";
+import { ItemToolbar } from "../item-toolbar";
+import { heroSlideActions } from "./slide-actions";
 import type { HeroVariantProps } from "./types";
 import { InlineText, InlineImage, HeroAccessory } from "../../templates/shared";
 import PhotoCredit from "../PhotoCredit";
@@ -465,15 +467,15 @@ export default function HeroCarouselSplit({
                 className="!px-2.5 !py-1 !text-[11px] !border-0 !bg-transparent !shadow-none hover:!bg-white/20"
               />
             )}
-              {slideCount > 1 && (
-                <InlineDeleteButton
-                  compact
-                  groupName="item"
-                  title={s.deleteSlide}
-                  onDelete={() => handleDeleteCurrentSlide()}
-                  className="static !text-red-300 !opacity-100 !pointer-events-auto"
+              {/* Pembungkus: toolbar mengukur induknya untuk menentukan arah panah. */}
+              <span className="inline-flex">
+                <ItemToolbar
+                  className="!opacity-100 !pointer-events-auto !border-0 !bg-transparent !shadow-none"
+                  deleteTitle={s.deleteSlide}
+                  actions={heroSlideActions(h, slideList, safeIndex, onUpdateField, setCurrentIndex)}
+                  onDelete={slideCount > 1 ? () => handleDeleteCurrentSlide() : undefined}
                 />
-              )}
+              </span>
             </div>
           )}
         </div>

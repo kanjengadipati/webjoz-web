@@ -21,6 +21,9 @@ export default function PartnersPillGrid({
 }: PartnersVariantProps) {
   const previewEditing = !!usePreviewEdit();
   if (!partners?.items?.length) return null;
+  // Varian ini hanya menampilkan nama: partner berlogo tanpa nama disembunyikan di web.
+  const hideNameless = !isEditorMode && partners.items.some((p) => !p.name?.trim());
+  const shown = hideNameless ? partners.items.filter((p) => p.name?.trim()) : partners.items;
   const L = partnersStrings(language);
   const brandPrimary = "var(--dt-primary)";
   const brandBg = "var(--dt-bg)";
@@ -135,7 +138,7 @@ export default function PartnersPillGrid({
         </div>
 
         <div className="flex flex-wrap justify-center gap-3 md:gap-4 max-w-4xl mx-auto">
-          {partners.items.map((partner, idx) => {
+          {shown.map((partner, idx) => {
             const ItemTag = (!isEditorMode && partner.url) ? "a" : "div";
             return (
               <ItemTag
@@ -148,7 +151,7 @@ export default function PartnersPillGrid({
                   cursor: (!isEditorMode && partner.url) ? "pointer" : "default",
                 }}
               >
-                <ItemControls section="partners" listKey="items" items={partners.items} index={idx} onUpdateField={onUpdateField} />
+                <ItemControls section="partners" listKey="items" items={shown} index={idx} onUpdateField={onUpdateField} />
                 <div
                   className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
                   style={{

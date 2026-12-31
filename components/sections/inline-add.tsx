@@ -282,12 +282,7 @@ export function CategoryAddButton({
         onTouchStart={stop}
         title={label}
         aria-label={label}
-        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-sm transition-all active:scale-95 cursor-pointer"
-        style={{
-          background: "color-mix(in srgb, var(--dt-primary, #6366f1) 10%, transparent)",
-          color: "var(--dt-primary, #6366f1)",
-          border: "1px solid color-mix(in srgb, var(--dt-primary, #6366f1) 30%, transparent)",
-        }}
+        className={ADD_PILL_CLASS}
       >
         <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
         {label}

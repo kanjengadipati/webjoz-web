@@ -153,3 +153,10 @@ test("menambah, menghapus, atau menggeser keahlian tidak membebaskan contoh lain
   assert.deepEqual(removeSamples(next, listSamples({ skills: next })).groups[0].items, [{ label: "Go" }]);
   assert.deepEqual(removeSamples(edit(group.items), listSamples({ skills: edit(group.items) })).groups, []);
 });
+
+test("mengunggah logo menjadikan partner contoh milik pemilik", () => {
+  const item = stampSample("partners", { name: "Nama partner", category: "" });
+  const next = carryAutoSample("partners", { items: [item] }, { items: [{ ...item, logo_url: "https://x/logo.png" }] });
+  assert.equal(listSamples({ partners: next }).length, 0);
+  assert.equal(next.items[0].name, "");
+});

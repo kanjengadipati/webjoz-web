@@ -20,6 +20,9 @@ export default function PartnersMarquee({
 }: PartnersVariantProps) {
   const previewEditing = !!usePreviewEdit();
   if (!partners?.items?.length) return null;
+  // Varian ini hanya menampilkan nama: partner berlogo tanpa nama disembunyikan di web.
+  const hideNameless = !isEditorMode && partners.items.some((p) => !p.name?.trim());
+  const shown = hideNameless ? partners.items.filter((p) => p.name?.trim()) : partners.items;
   const L = partnersStrings(language);
   const brandPrimary = "var(--dt-primary)";
   const brandBg = "var(--dt-bg)";
@@ -34,7 +37,7 @@ export default function PartnersMarquee({
   };
 
   // In editor mode, avoid duplicate keys and infinite animation jumps during editing
-  const displayItems = isEditorMode ? partners.items : [...partners.items, ...partners.items, ...partners.items];
+  const displayItems = isEditorMode ? shown : [...shown, ...shown, ...shown];
 
   return (
     <section
@@ -132,7 +135,7 @@ export default function PartnersMarquee({
         {/* Moving track */}
         <div className={`flex gap-4 md:gap-6 ${isEditorMode ? "flex-wrap justify-center px-4" : "animate-[marquee_25s_linear_infinite] hover:[animation-play-state:paused] w-max py-2"}`}>
           {displayItems.map((partner, idx) => {
-            const realIdx = idx % partners.items.length;
+            const realIdx = idx % shown.length;
             return (
               <div
                 key={idx}
@@ -143,7 +146,7 @@ export default function PartnersMarquee({
                   boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
                 }}
               >
-                <ItemControls section="partners" listKey="items" items={partners.items} index={realIdx} onUpdateField={onUpdateField} />
+                <ItemControls section="partners" listKey="items" items={shown} index={realIdx} onUpdateField={onUpdateField} />
                 <div
                   className="w-2 h-2 rounded-full shrink-0"
                   style={{ background: brandPrimary }}

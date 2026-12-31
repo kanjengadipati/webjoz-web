@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  getHeroSlides, setHeroSlide, removeHeroSlide, addHeroSlide,
+  getHeroSlides, setHeroSlide, removeHeroSlide, duplicateHeroSlide, addHeroSlide,
   setPrimaryHeroImage, countDistinctHeroImages, distinctHeroCredits, commitHeroSlide, isUnsplashUrl, countUncreditedUnsplash, setHeroCaption, toggleHeroSlideHidden, moveHeroSlide,
 } from "../components/sections/hero/images.ts";
 
@@ -136,4 +136,11 @@ test("pindah melewati slot kosong menjaga posisi mentah", () => {
   const p = moveHeroSlide({ images: ["A", "", "C"] }, 0, 2);
   assert.deepEqual(p.images, ["", "C", "A"]);
   assert.equal(p.image_url, "C");
+});
+
+test("duplikat slide menyalin semua array sejajar di sebelahnya", () => {
+  const p = duplicateHeroSlide({ images: ["a", "b"], image_captions: ["A", "B"], image_hidden: [false, true] }, 0);
+  assert.deepEqual(p.images, ["a", "a", "b"]);
+  assert.deepEqual(p.image_captions, ["A", "A", "B"]);
+  assert.deepEqual(p.image_hidden, [false, false, true]);
 });
