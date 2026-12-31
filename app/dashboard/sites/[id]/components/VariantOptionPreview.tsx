@@ -21,7 +21,7 @@ export function VariantOptionPreview({
   return (
     <div className="relative">
       <VariantWireframe section={section} variant={variant} />
-      <div className="absolute top-1 right-1 flex flex-col items-end gap-0.5">
+      <div className="absolute top-1 left-1 flex flex-col items-start gap-0.5">
         {badges.map((b, i) => (
           <span
             key={b}

@@ -96,7 +96,7 @@ export function SectionVariantBridge({
         options={options}
         allLabel={t("dashboard.sitesEditor.allVariants", "Semua")}
         hintText={hintText ?? t("dashboard.sitesEditor.variantPickerHint", "Klik varian untuk pratinjau langsung di kanvas.")}
-        doneLabel={t("dashboard.sitesEditor.variantPickerDone", "Selesai")}
+        doneLabel={t("dashboard.sitesEditor.done", "Selesai")}
       />
     </div>
   );

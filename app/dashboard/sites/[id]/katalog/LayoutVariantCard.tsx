@@ -55,7 +55,7 @@ export function LayoutVariantCard({
   }, [token, activeTenantId, siteId]);
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="space-y-0.5">
         <h2 className="text-sm font-semibold text-foreground">
           {isMenu ? tr("Tampilan menu", "Menu layout") : tr("Tampilan katalog", "Catalog layout")}
