@@ -1,4 +1,5 @@
 "use client";
+import { ItemControls } from "../item-controls";
 import React from "react";
 import { Flag, Award, Users, Rocket, Sparkles, Plus, Trash2 } from "lucide-react";
 import { InlineText, DynamicIcon } from "../../templates/shared";
@@ -162,6 +163,7 @@ export default function AboutMilestoneShowcase({
                           border: "1px solid var(--dt-card-border, rgba(0,0,0,0.06))",
                         }}
                       >
+                        {a.milestones?.length ? <ItemControls section="about" listKey="milestones" items={a.milestones} index={idx} onUpdateField={onUpdateField} /> : null}
                         {/* Node icon & year */}
                         <div className="flex items-center gap-3">
                           <div

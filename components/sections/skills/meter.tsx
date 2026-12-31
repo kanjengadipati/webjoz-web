@@ -1,5 +1,6 @@
 "use client";
 
+import { ItemControls, ChipControls, AddSkillButton } from "../item-controls";
 import React from "react";
 import { Wrench } from "lucide-react";
 import { InlineText, DynamicIcon } from "@/components/templates/shared";
@@ -139,6 +140,7 @@ export default function SkillsMeter({
             {groups.map((group, gIdx) => (
               <div
                 key={gIdx}
+                className="group/item relative"
                 style={{
                   padding: "1.75rem",
                   borderRadius: radius,
@@ -146,6 +148,7 @@ export default function SkillsMeter({
                   border: `1px solid color-mix(in srgb, ${brandPrimary} 12%, transparent)`,
                 }}
               >
+                <ItemControls section="skills" listKey="groups" items={groups} index={gIdx} onUpdateField={onUpdateField} />
                 {(Boolean(group.name?.trim()) || isEditorMode) && (
                   <h3
                     style={{
@@ -180,7 +183,8 @@ export default function SkillsMeter({
                     const pct = getLevelPercent(item.level);
                     const levelLabel = getLevelLabel(item.level, language);
                     return (
-                      <div key={iIdx} style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+                      <div key={iIdx} className="relative" style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+                      <ChipControls groups={groups} groupIndex={gIdx} index={iIdx} onUpdateField={onUpdateField} />
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                           <span style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.875rem", fontWeight: 600, color: brandText }}>
                             {item.icon && (
@@ -229,6 +233,7 @@ export default function SkillsMeter({
                       </div>
                     );
                   })}
+                  <AddSkillButton groups={groups} groupIndex={gIdx} language={language} onUpdateField={onUpdateField} />
                 </div>
               </div>
             ))}

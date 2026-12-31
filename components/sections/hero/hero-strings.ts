@@ -58,6 +58,7 @@ export interface HeroStaticStrings {
   prevSlide: string;
   nextSlide: string;
   addSlide: string;
+  deleteSlide: string;
   resumeAutoplay: string;
   pauseAutoplay: string;
 }
@@ -94,6 +95,7 @@ const ID: HeroStaticStrings = {
   prevSlide: "Slide sebelumnya",
   nextSlide: "Slide berikutnya",
   addSlide: "Tambah slide",
+  deleteSlide: "Hapus slide",
   resumeAutoplay: "Lanjutkan putar otomatis",
   pauseAutoplay: "Jeda putar otomatis",
 };
@@ -130,6 +132,7 @@ const EN: HeroStaticStrings = {
   prevSlide: "Previous slide",
   nextSlide: "Next slide",
   addSlide: "Add slide",
+  deleteSlide: "Delete slide",
   resumeAutoplay: "Resume autoplay",
   pauseAutoplay: "Pause autoplay",
 };

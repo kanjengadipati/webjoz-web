@@ -1,9 +1,9 @@
 "use client";
-import { InlineAddTile } from "../inline-add";
-
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronLeft, ChevronRight, Plus, Trash2, Clock, Pause, Play, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Pause, Play, Sparkles } from "lucide-react";
+import { InlineAddTile, InlineDeleteButton } from "../inline-add";
+import { heroStrings } from "./hero-strings";
 import type { HeroVariantProps } from "./types";
 import { InlineText, InlineImage, HeroAccessory } from "../../templates/shared";
 import PhotoCredit from "../PhotoCredit";
@@ -87,8 +87,8 @@ export default function HeroCarouselSplit({
     setCurrentIndex(slides.length);
   };
 
-  const handleDeleteCurrentSlide = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDeleteCurrentSlide = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (slides.length <= 1) return;
     const slide = slideList[safeIndex];
     if (!slide) return;
@@ -98,6 +98,7 @@ export default function HeroCarouselSplit({
   };
 
   const isEN = language === "en";
+  const s = heroStrings(language);
   const hasSecondary = Boolean(h.cta_secondary_text?.trim() && h.cta_secondary_url?.trim());
   const defaultCta = isEN ? "Explore Now" : "Jelajahi Sekarang";
   const activeImage = slides[safeIndex] || "";
@@ -459,20 +460,19 @@ export default function HeroCarouselSplit({
             {slideCount < 8 && (
               <InlineAddTile
                 variant="pill"
-                label={isEN ? "Add slide" : "Tambah slide"}
+                label={s.addSlide}
                 onClick={() => (handleAddSlide as () => void)()}
                 className="!px-2.5 !py-1 !text-[11px] !border-0 !bg-transparent !shadow-none hover:!bg-white/20"
               />
             )}
               {slideCount > 1 && (
-                <button
-                  type="button"
-                  onClick={handleDeleteCurrentSlide}
-                  title={isEN ? "Delete Current Slide" : "Hapus Slide Ini"}
-                  className="p-1.5 rounded hover:bg-red-500/30 text-red-300 transition-colors"
-                >
-                  <Trash2 style={{ width: 14, height: 14 }} />
-                </button>
+                <InlineDeleteButton
+                  compact
+                  groupName="item"
+                  title={s.deleteSlide}
+                  onDelete={() => handleDeleteCurrentSlide()}
+                  className="static !text-red-300"
+                />
               )}
             </div>
           )}

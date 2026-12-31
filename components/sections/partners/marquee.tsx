@@ -1,4 +1,5 @@
 "use client";
+import { ItemControls } from "../item-controls";
 import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Handshake } from "lucide-react";
@@ -135,13 +136,14 @@ export default function PartnersMarquee({
             return (
               <div
                 key={idx}
-                className="flex items-center gap-2 px-6 py-3 rounded-full transition-all duration-200 hover:scale-105 select-none"
+                className="group/item relative flex items-center gap-2 px-6 py-3 rounded-full transition-all duration-200 hover:scale-105 select-none"
                 style={{
                   background: "var(--dt-surface)",
                   border: `1px solid color-mix(in srgb, ${brandPrimary} 15%, transparent)`,
                   boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
                 }}
               >
+                <ItemControls section="partners" listKey="items" items={partners.items} index={realIdx} onUpdateField={onUpdateField} />
                 <div
                   className="w-2 h-2 rounded-full shrink-0"
                   style={{ background: brandPrimary }}

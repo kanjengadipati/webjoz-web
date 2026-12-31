@@ -1,4 +1,5 @@
 "use client";
+import { ItemControls } from "../item-controls";
 import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Handshake } from "lucide-react";
@@ -72,8 +73,9 @@ export default function PartnersFeaturedCollabGrid({
                 textAlign: "center",
                 transition: "transform 0.2s",
               }}
-              className="hover:-translate-y-1"
+              className="group/item relative hover:-translate-y-1"
             >
+                <ItemControls section="partners" listKey="items" items={partners.items} index={idx} onUpdateField={onUpdateField} />
               <div style={{ width: "3.5rem", height: "3.5rem", margin: "0 auto 0.75rem", borderRadius: "9999px", overflow: "hidden", background: "color-mix(in srgb, var(--dt-primary) 8%, transparent)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 {item.logo_url || isEditorMode ? (
                   <InlineImage

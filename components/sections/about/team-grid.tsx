@@ -1,4 +1,5 @@
 import React from "react";
+import { ItemControls } from "../item-controls";
 import { Users } from "lucide-react";
 import { InlineText, InlineImage } from "../../templates/shared";
 import { InlineAddTile } from "../inline-add";
@@ -57,10 +58,11 @@ export default function AboutTeamGrid({
       {(members.length > 0 || isEditorMode) && (
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1.5rem" }}>
         {members.map((m, ti) => (
-          <div key={ti} style={{ textAlign: "center", background: "var(--dt-surface)", border: `1px solid color-mix(in srgb, var(--dt-primary) 12%, transparent)`, borderRadius: "var(--dt-radius-lg)", padding: "2rem 1.25rem", transition: "transform 0.2s" }}
+          <div key={ti} className="group/item relative" style={{ textAlign: "center", background: "var(--dt-surface)", border: `1px solid color-mix(in srgb, var(--dt-primary) 12%, transparent)`, borderRadius: "var(--dt-radius-lg)", padding: "2rem 1.25rem", transition: "transform 0.2s" }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.transform = "translateY(-3px)"; }}
             onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.transform = "none"; }}
           >
+            <ItemControls section="about" listKey="team_members" items={members} index={ti} onUpdateField={onUpdateField} />
             {m.photo_url || isEditorMode ? (
               <InlineImage
                 section="about"

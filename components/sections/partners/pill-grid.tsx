@@ -1,4 +1,5 @@
 "use client";
+import { ItemControls } from "../item-controls";
 import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Handshake, ArrowUpRight } from "lucide-react";
@@ -140,13 +141,14 @@ export default function PartnersPillGrid({
               <ItemTag
                 key={idx}
                 {...((!isEditorMode && partner.url) ? { href: partner.url, target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-default"
+                className="group/item relative group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-default"
                 style={{
                   background: "var(--dt-surface)",
                   border: `1px solid color-mix(in srgb, ${brandPrimary} 18%, transparent)`,
                   cursor: (!isEditorMode && partner.url) ? "pointer" : "default",
                 }}
               >
+                <ItemControls section="partners" listKey="items" items={partners.items} index={idx} onUpdateField={onUpdateField} />
                 <div
                   className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
                   style={{

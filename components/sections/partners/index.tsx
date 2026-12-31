@@ -1,4 +1,6 @@
 "use client";
+import { InlineAddTile } from "../inline-add";
+import { stampSample } from "@/lib/sample-content";
 import React from "react";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 
@@ -39,6 +41,17 @@ export default function PartnersSection(props: {
     <PreviewExampleLabel content={props.partners} language={props.language}>
     <ExampleBadgeWrap show={isExample} language={props.language}>
       <Renderer {...props} partners={props.partners} />
+      {showEditorOnly && props.onUpdateField && (
+        <div className="flex justify-center">
+          <InlineAddTile
+            label={props.language === "en" ? "Add partner" : "Tambah partner"}
+            onClick={() => props.onUpdateField?.("partners", "items", [
+              ...(props.partners?.items ?? []),
+              stampSample("partners", { name: props.language === "en" ? "Partner name" : "Nama partner", category: "" }),
+            ])}
+          />
+        </div>
+      )}
     </ExampleBadgeWrap>
     </PreviewExampleLabel>
   );

@@ -1,9 +1,9 @@
 "use client";
-import { InlineAddTile } from "../inline-add";
-
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { Plus, Trash2, Sparkles, Pause, Play } from "lucide-react";
+import { Sparkles, Pause, Play } from "lucide-react";
+import { InlineAddTile, InlineDeleteButton } from "../inline-add";
+import { heroStrings } from "./hero-strings";
 import type { HeroVariantProps } from "./types";
 import { InlineText, InlineImage, HeroAccessory } from "../../templates/shared";
 import { HERO_HEADING_SIZE, HeroCta } from "./primitives";
@@ -46,6 +46,7 @@ export default function HeroCarouselFilmstrip({
   }, []);
 
   const isEN = language === "en";
+  const s = heroStrings(language);
   const hasSecondary = Boolean(h.cta_secondary_text?.trim() && h.cta_secondary_url?.trim());
   const defaultCta = isEN ? "Get Started" : "Mulai Sekarang";
 
@@ -58,8 +59,8 @@ export default function HeroCarouselFilmstrip({
     writeHeroPatch(onUpdateField, addHeroSlide(h, fallbackImage, fallbackCredit));
   };
 
-  const handleDeleteSlide = (idx: number, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDeleteSlide = (idx: number, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (slides.length <= 1) return;
     const slide = slideList[idx];
     if (!slide) return;
@@ -344,14 +345,13 @@ export default function HeroCarouselFilmstrip({
 
                 {/* Editor Delete Slide Button */}
                 {isEditorMode && idx < slides.length && slides.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={(e) => handleDeleteSlide(originalIndex, e)}
-                    title={isEN ? "Delete slide" : "Hapus slide"}
-                    className="absolute top-2 right-2 p-1.5 rounded-full bg-red-600/80 text-white hover:bg-red-600 transition-all z-30 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"
-                  >
-                    <Trash2 style={{ width: 13, height: 13 }} />
-                  </button>
+                  <InlineDeleteButton
+                    compact
+                    groupName="item"
+                    title={s.deleteSlide}
+                    onDelete={() => handleDeleteSlide(originalIndex)}
+                    className="absolute top-2 right-2 z-30"
+                  />
                 )}
               </div>
             );
@@ -363,7 +363,7 @@ export default function HeroCarouselFilmstrip({
           <div className="flex justify-center items-center gap-3 mt-4 md:opacity-0 md:[.group\/filmstrip:hover_&]:opacity-100 md:focus-within:opacity-100 transition-opacity">
             <InlineAddTile
               variant="bar"
-              label={isEN ? "Add slide" : "Tambah slide"}
+              label={s.addSlide}
               onClick={() => (handleAddSlide as () => void)()}
               className="max-w-xs"
             />

@@ -1,5 +1,6 @@
 "use client";
 
+import { ItemControls, ChipControls, AddSkillButton } from "../item-controls";
 import React from "react";
 import { CheckCircle2, Wrench } from "lucide-react";
 import { InlineText, DynamicIcon } from "@/components/templates/shared";
@@ -139,6 +140,7 @@ export default function SkillsGroupedList({
             {groups.map((group, gIdx) => (
               <div
                 key={gIdx}
+                className="group/item relative"
                 style={{
                   padding: "1.75rem",
                   borderRadius: radius,
@@ -150,6 +152,7 @@ export default function SkillsGroupedList({
                   gap: "1rem",
                 }}
               >
+                <ItemControls section="skills" listKey="groups" items={groups} index={gIdx} onUpdateField={onUpdateField} />
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: `1px solid color-mix(in srgb, ${brandPrimary} 10%, transparent)`, paddingBottom: "0.75rem" }}>
                   <h3
                     style={{
@@ -192,7 +195,7 @@ export default function SkillsGroupedList({
                     const levelLabel = getLevelLabel(item.level, language);
                     return (
                       <div
-                        key={iIdx}
+                        key={iIdx} className="relative"
                         style={{
                           display: "flex",
                           alignItems: "center",
@@ -202,6 +205,7 @@ export default function SkillsGroupedList({
                           background: `color-mix(in srgb, ${brandPrimary} 4%, transparent)`,
                         }}
                       >
+                      <ChipControls groups={groups} groupIndex={gIdx} index={iIdx} onUpdateField={onUpdateField} />
                         <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
                           {item.icon ? (
                             <DynamicIcon name={item.icon} defaultIcon={Wrench} className="w-4 h-4" style={{ color: brandPrimary }} />
@@ -242,6 +246,7 @@ export default function SkillsGroupedList({
                       </div>
                     );
                   })}
+                  <AddSkillButton groups={groups} groupIndex={gIdx} language={language} onUpdateField={onUpdateField} />
                 </div>
               </div>
             ))}

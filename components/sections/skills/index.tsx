@@ -1,5 +1,8 @@
 "use client";
 
+import { InlineAddTile } from "../inline-add";
+import { newSkill } from "../item-controls";
+import { stampSample } from "@/lib/sample-content";
 import React from "react";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { SkillsVariantProps } from "./shared";
@@ -30,6 +33,17 @@ export default function SkillsSection(props: {
     <PreviewExampleLabel content={props.skills} language={props.language}>
     <ExampleBadgeWrap show={isExample} language={props.language}>
       <Renderer {...props} skills={props.skills ?? { groups: [] }} />
+      {showEditorOnly && props.onUpdateField && (
+        <div className="flex justify-center">
+          <InlineAddTile
+            label={props.language === "en" ? "Add skill group" : "Tambah grup keahlian"}
+            onClick={() => props.onUpdateField?.("skills", "groups", [
+              ...(props.skills?.groups ?? []),
+              stampSample("skills", { name: props.language === "en" ? "New group" : "Kategori baru", items: [newSkill(props.language === "en")] }),
+            ])}
+          />
+        </div>
+      )}
     </ExampleBadgeWrap>
     </PreviewExampleLabel>
   );

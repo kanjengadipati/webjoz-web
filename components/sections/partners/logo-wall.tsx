@@ -1,4 +1,5 @@
 "use client";
+import { ItemControls } from "../item-controls";
 import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import { Handshake, ExternalLink } from "lucide-react";
@@ -143,14 +144,15 @@ export default function PartnersLogoWall({
               <ItemTag
                 key={idx}
                 {...((!isEditorMode && partner.url) ? { href: partner.url, target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="group flex flex-col items-center justify-center p-4 rounded-xl transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md text-center"
+                className="group/item relative group flex flex-col items-center justify-center p-4 rounded-xl transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md text-center"
                 style={{
                   background: "var(--dt-surface)",
                   border: `1px solid color-mix(in srgb, ${brandPrimary} 12%, transparent)`,
                   minHeight: "80px",
                 }}
               >
-                {partner.logo_url || isEditorMode ? (
+                <ItemControls section="partners" listKey="items" items={partners.items} index={idx} onUpdateField={onUpdateField} />
+                {(partner.logo_url || isEditorMode) && (
                   <InlineImage
                     section="partners"
                     fieldKey={`items.${idx}.logo_url`}
@@ -163,7 +165,9 @@ export default function PartnersLogoWall({
                     style={{ maxHeight: "2rem" }}
                     collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                   />
-                ) : (
+                )}
+                {/* Di editor nama tetap tampil selama belum ada logo, supaya bisa diganti. */}
+                {!partner.logo_url && (
                   <div className="flex items-center gap-1.5">
                     <span
                       style={{

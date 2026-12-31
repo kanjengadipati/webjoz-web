@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowRight, ChevronLeft, ChevronRight, Plus, Trash2, Clock, Pause, Play } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Clock, Pause, Play } from "lucide-react";
+import { InlineAddTile, InlineDeleteButton } from "../inline-add";
 import { useToast } from "@/components/toast-provider";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import type { HeroVariantProps } from "./types";
@@ -83,8 +84,8 @@ export default function HeroImageCarousel({
     commitHeroSlide(onUpdateField, h, slide.index, newUrl);
   };
 
-  const handleAddSlide = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleAddSlide = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (slides.length >= 8) return;
     const fallbackImage = slides[0] ?? "";
     const fallbackCredit = slideList[0]?.credit ?? null;
@@ -94,8 +95,8 @@ export default function HeroImageCarousel({
   };
 
   const { pushToast } = useToast();
-  const handleDeleteCurrentSlide = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDeleteCurrentSlide = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (slides.length <= 1) return;
     const slide = slideList[safeIndex];
     if (!slide) return;
@@ -109,7 +110,7 @@ export default function HeroImageCarousel({
     const prevIdx = safeIndex;
     writeHeroPatch(onUpdateField, removeHeroSlide(h, slide.index));
     setCurrentIndex((prev) => (prev >= slides.length - 1 ? slides.length - 2 : prev));
-    pushToast(isEN ? "Slide deleted" : "Slide dihapus", "info", {
+    pushToast(s.deleteSlide, "info", {
       actionLabel: isEN ? "Undo" : "Urungkan",
       durationMs: 5000,
       onAction: () => {
@@ -427,30 +428,13 @@ export default function HeroImageCarousel({
       <div className="absolute z-20 bottom-8 sm:bottom-12 right-6 sm:right-12 flex flex-col sm:flex-row items-end sm:items-center gap-4">
         {/* Editor controls: Add Slide & Delete Slide */}
         {isEditorMode && (
-          <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20 text-xs text-white">
-            <span>
-              {s.slideCounter(safeIndex + 1, slideCount)}
-            </span>
+          <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md px-2 py-1.5 rounded-full border border-white/20 text-xs text-white opacity-0 pointer-events-none group-hover/hero:opacity-100 group-hover/hero:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto transition-all">
+            <span className="px-1">{s.slideCounter(safeIndex + 1, slideCount)}</span>
             {slideCount < 8 && (
-              <button
-                type="button"
-                onClick={handleAddSlide}
-                title={s.addSlide}
-                aria-label={s.addSlide}
-                className="p-1 hover:bg-white/20 rounded-full transition-all opacity-0 pointer-events-none group-hover/hero:opacity-100 group-hover/hero:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"
-              >
-                <Plus className="size-3.5" />
-              </button>
+              <InlineAddTile variant="pill" label={s.addSlide} onClick={handleAddSlide} className="!px-2.5 !py-1 !text-[11px] !border-0 !bg-transparent !shadow-none hover:!bg-white/20" />
             )}
             {slideCount > 1 && (
-              <button
-                type="button"
-                onClick={handleDeleteCurrentSlide}
-                title={isEN ? "Delete This Slide" : "Hapus Slide Ini"}
-                className="p-1 hover:bg-red-500/40 text-red-300 rounded-full transition-all opacity-0 pointer-events-none group-hover/hero:opacity-100 group-hover/hero:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"
-              >
-                <Trash2 className="size-3.5" />
-              </button>
+              <InlineDeleteButton compact groupName="item" title={s.deleteSlide} onDelete={() => handleDeleteCurrentSlide()} className="static !text-red-300" />
             )}
           </div>
         )}
