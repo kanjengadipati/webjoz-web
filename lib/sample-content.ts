@@ -52,7 +52,8 @@ export const SAMPLE_RULES: SampleRule[] = [
   list("partners", "partners", ["items"], ["name", "category"]),
   list("pricing", "pricing", ["plans"], ["name", "price", "description", "features"]),
   list("works", "works", ["items"], ["title", "description", "image_url"]),
-  list("skills", "skills", ["groups"], ["name", "items"]),
+  // Per keahlian; tandanya `_example_label` (label asli, bukan sidik jari).
+  { ...list("skills", "skills", ["groups", "*", "items"], ["label"]), mark: "_example_label" },
   list("gallery", "gallery", ["items"], ["image_url", "caption"]),
   object("payments", "payments", [], ["title", "methods", "shipping_note", "return_policy"]),
   list("about.milestones", "about", ["milestones"], ["year", "title", "description"]),
@@ -119,12 +120,18 @@ export function fingerprint(value: unknown, hashed?: string[]): string {
 
 const markKey = (rule: SampleRule) => (rule.photo ? SAMPLE_PHOTO_KEY : (rule.mark ?? SAMPLE_KEY));
 
+const SKILL_KEY = "_example_label";
+const trimmed = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
 const unitPrint = (rule: SampleRule, unit: Obj) =>
-  rule.photo ? fingerprint(unit[rule.hashed![0]]) : fingerprint(unit, rule.hashed);
+  rule.mark === SKILL_KEY ? trimmed(unit.label) : rule.photo ? fingerprint(unit[rule.hashed![0]]) : fingerprint(unit, rule.hashed);
 
 const isSampleUnit = (rule: SampleRule, unit: unknown): boolean => {
   if (!isObj(unit)) return false;
   if (rule.value && rule.claim && !rule.claim(canonical(unit[rule.value]))) return false;
+  if (rule.mark === SKILL_KEY) {
+    return !!trimmed(unit[SKILL_KEY]) && trimmed(unit[SKILL_KEY]).toLowerCase() === trimmed(unit.label).toLowerCase();
+  }
   return !!unit[markKey(rule)] && unit[markKey(rule)] === unitPrint(rule, unit);
 };
 
@@ -169,8 +176,9 @@ function previewOf(rule: SampleRule, unit: unknown): string {
 export function listSamples(content: Obj | null | undefined): SampleEntry[] {
   const out: SampleEntry[] = [];
   for (const rule of SAMPLE_RULES) {
-    const sec = content?.[rule.section];
+    let sec = content?.[rule.section];
     if (!isObj(sec)) continue;
+    if (rule.mark === SKILL_KEY) sec = itemizeSkillGroups(sec, sec);
     const add = (path: (string | number)[], unit: unknown) =>
       out.push({
         id: `${rule.key}:${path.join(".")}`,
@@ -218,6 +226,7 @@ const ruleFor = (entry: SampleEntry) =>
 
 /** "Sudah benar": lepas tanda, isi tidak berubah. Mengembalikan section baru. */
 export function confirmSample(section: Obj, entry: SampleEntry): Obj {
+  if (entry.key === "skills") section = itemizeSkillGroups(section, section);
   if (ruleFor(entry).kind === "field") {
     const marks = { ...section[SAMPLE_FIELDS_KEY] };
     delete marks[entry.path[0]];
@@ -262,7 +271,11 @@ function removeSample(section: Obj, entry: SampleEntry): Obj {
 
 export function removeSamples(section: Obj, entries: SampleEntry[]): Obj {
   // Dari belakang: menghapus indeks besar dulu tidak menggeser indeks lain.
-  return [...entries].reverse().reduce(removeSample, section);
+  if (entries.some((e) => e.key === "skills")) section = itemizeSkillGroups(section, section);
+  const out = [...entries].reverse().reduce(removeSample, section);
+  if (!entries.some((e) => e.key === "skills")) return out;
+  // Grup keahlian yang jadi kosong ikut dibuang.
+  return { ...out, groups: (out.groups ?? []).filter((g: Obj) => g?.items?.length) };
 }
 
 /** Kunci terjemahan nama tiap jenis contoh (dipakai panel editor & modal publish). */
@@ -332,6 +345,10 @@ function changedLeaves(before: any, after: any): unknown[] {
  * berubah karena isi otomatis ditandai contoh lagi.
  */
 export function carryAutoSample(section: string, prev: Obj, next: Obj): Obj {
+  if (section === "skills") {
+    next = itemizeSkillGroups(prev, next);
+    prev = itemizeSkillGroups(prev, prev);
+  }
   let out = keepExamplePrices(section, prev, keepUntitledWorks(section, prev, next));
   for (const entry of listSamples({ [section]: prev })) {
     const rule = ruleFor(entry);
@@ -378,6 +395,34 @@ function keepUntitledWorks(section: string, prev: Obj, next: Obj): Obj {
     return stampSample("works", item);
   });
   return changed ? { ...next, items } : next;
+}
+
+/**
+ * Tanda lama "seluruh grup keahlian contoh" menjadi tanda per keahlian, sama
+ * seperti di API. `before` adalah isi sebelum diedit: keahlian yang sudah ada di
+ * grup contoh tetap contoh walau grupnya baru ditambah, dikurangi, atau digeser.
+ */
+function itemizeSkillGroups(before: Obj, section: Obj): Obj {
+  if (!Array.isArray(section.groups)) return section;
+  const marked = new Map<string, Set<string>>();
+  for (const g of Array.isArray(before.groups) ? before.groups : []) {
+    if (g?.[SAMPLE_KEY] && g[SAMPLE_KEY] === fingerprint(g, ["name", "items"])) {
+      marked.set(g[SAMPLE_KEY], new Set((g.items ?? []).map((i: Obj) => trimmed(i?.label))));
+    }
+  }
+  if (!section.groups.some((g: Obj) => g?.[SAMPLE_KEY])) return section;
+  return {
+    ...section,
+    groups: section.groups.map((g: Obj) => {
+      if (!g?.[SAMPLE_KEY]) return g;
+      const { [SAMPLE_KEY]: mark, ...rest } = g;
+      const labels = marked.get(mark as string);
+      return {
+        ...rest,
+        items: (g.items ?? []).map((i: Obj) => (labels?.has(trimmed(i.label)) ? { ...i, [SKILL_KEY]: trimmed(i.label) } : i)),
+      };
+    }),
+  };
 }
 
 /**

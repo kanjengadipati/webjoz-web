@@ -139,3 +139,17 @@ test("testimoni asli menggantikan semua contoh", () => {
   assert.deepEqual(items.map((i) => i.name), ["Budi", "Ani"]);
   assert.equal(listSamples({ testimonials: { items } }).length, 0);
 });
+
+test("menambah, menghapus, atau menggeser keahlian tidak membebaskan contoh lain", () => {
+  const group = { name: "Desain", items: [{ label: "Figma" }, { label: "UI" }] };
+  const prev = { groups: [{ ...group, _sample: fingerprint(group, ["name", "items"]) }] };
+  const edit = (items) => carryAutoSample("skills", prev, { groups: [{ ...prev.groups[0], items }] });
+  const count = (skills) => listSamples({ skills }).length;
+  assert.equal(count(edit([...group.items, { label: "Go" }])), 2);
+  assert.equal(count(edit([group.items[1]])), 1);
+  assert.equal(count(edit([group.items[1], group.items[0]])), 2);
+  assert.equal(count(edit([{ label: "Sketch" }, group.items[1]])), 1);
+  const next = edit([...group.items, { label: "Go" }]);
+  assert.deepEqual(removeSamples(next, listSamples({ skills: next })).groups[0].items, [{ label: "Go" }]);
+  assert.deepEqual(removeSamples(edit(group.items), listSamples({ skills: edit(group.items) })).groups, []);
+});

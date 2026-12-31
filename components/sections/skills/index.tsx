@@ -2,7 +2,6 @@
 
 import { InlineAddTile } from "../inline-add";
 import { newSkill } from "../item-controls";
-import { stampSample } from "@/lib/sample-content";
 import React from "react";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import type { SkillsVariantProps } from "./shared";
@@ -39,7 +38,7 @@ export default function SkillsSection(props: {
             label={props.language === "en" ? "Add skill group" : "Tambah grup keahlian"}
             onClick={() => props.onUpdateField?.("skills", "groups", [
               ...(props.skills?.groups ?? []),
-              stampSample("skills", { name: props.language === "en" ? "New group" : "Kategori baru", items: [newSkill(props.language === "en")] }),
+              { name: props.language === "en" ? "New group" : "Kategori baru", items: [newSkill(props.language === "en")] },
             ])}
           />
         </div>
