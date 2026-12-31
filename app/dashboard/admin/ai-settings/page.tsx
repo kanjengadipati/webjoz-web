@@ -898,7 +898,7 @@ export default function AdminAiSettingsPage() {
                                 {hasQuotaBar && (
                                   <div className="mt-1.5 flex items-center gap-2">
                                     <Progress
-                                      aria-label="Quota"
+                                      aria-label={t("dashboard.adminAiStatus.colRequests")}
                                       value={barPct ?? 0}
                                       className="h-1.5! flex-1"
                                       indicatorClassName={barColor}

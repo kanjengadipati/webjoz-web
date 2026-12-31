@@ -5,7 +5,7 @@ import { useAuthToken } from "@/lib/auth-store";
 import { request } from "@/lib/api/client";
 import { usePermissions } from "@/hooks/use-permissions";
 import { Loader2, Plus, Pencil, Trash2, CreditCard, Zap, Users, Globe, HardDrive, DollarSign } from "lucide-react";
-import { Button, Card, CardContent, CardHeader, CardTitle, Dialog, FormField, Input, Textarea, Label } from "webjoz-ui";
+import { Button, Card, CardContent, CardHeader, CardTitle, Dialog, FormField, Input, Textarea, Label, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { useConfirm } from "@/components/confirm-dialog";
@@ -248,27 +248,27 @@ export default function AdminPlansPage() {
 
               {/* Desktop: Table layout */}
               <div className="hidden sm:block overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border/20 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
-                      <th className="px-6 py-4">{t("dashboard.adminPlans.tablePlan")}</th>
-                      <th className="px-6 py-4">{t("dashboard.adminPlans.tablePrice")}</th>
-                      <th className="px-6 py-4 text-center">{t("dashboard.adminPlans.tableSites")}</th>
-                      <th className="px-6 py-4 text-center hidden lg:table-cell">{t("dashboard.adminPlans.tableAiGen")}</th>
-                      <th className="px-6 py-4 text-center hidden md:table-cell">{t("dashboard.adminPlans.tableMembers")}</th>
-                      <th className="px-6 py-4 text-center hidden lg:table-cell">{t("dashboard.adminPlans.tableDomains")}</th>
-                      <th className="px-6 py-4">{t("dashboard.adminPlans.tableStatus")}</th>
-                      <th className="px-6 py-4"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("dashboard.adminPlans.tablePlan")}</TableHead>
+                      <TableHead>{t("dashboard.adminPlans.tablePrice")}</TableHead>
+                      <TableHead align="center">{t("dashboard.adminPlans.tableSites")}</TableHead>
+                      <TableHead className="hidden lg:table-cell" align="center">{t("dashboard.adminPlans.tableAiGen")}</TableHead>
+                      <TableHead className="hidden md:table-cell" align="center">{t("dashboard.adminPlans.tableMembers")}</TableHead>
+                      <TableHead className="hidden lg:table-cell" align="center">{t("dashboard.adminPlans.tableDomains")}</TableHead>
+                      <TableHead>{t("dashboard.adminPlans.tableStatus")}</TableHead>
+                      <TableHead></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {plans.map((p) => (
-                      <tr key={p.id} className="border-b border-border/10 hover:bg-muted/30 transition-colors">
-                        <td className="px-6 py-4">
+                      <TableRow key={p.id} interactive>
+                        <TableCell>
                           <div className="font-semibold">{p.name}</div>
                           <div className="text-xs text-muted-foreground">{p.slug}</div>
-                        </td>
-                        <td className="px-6 py-4">
+                        </TableCell>
+                        <TableCell>
                           <span className="inline-flex items-center gap-1 font-medium">
                             <DollarSign className="size-3 text-muted-foreground" />
                             {p.price_monthly.toLocaleString("id-ID")}{t("dashboard.adminPlans.perMonth")}
@@ -289,36 +289,36 @@ export default function AdminPlansPage() {
                               {t("dashboard.adminPlans.promoYearly", undefined, { price: p.promo_price_yearly.toLocaleString("id-ID") })}
                             </div>
                           )}
-                        </td>
-                        <td className="px-6 py-4 text-center">
+                        </TableCell>
+                        <TableCell align="center">
                           <span className="inline-flex items-center gap-1 text-muted-foreground">
                             <Globe className="size-3.5" />
                             {p.max_sites}
                           </span>
-                        </td>
-                        <td className="px-6 py-4 text-center hidden lg:table-cell">
+                        </TableCell>
+                        <TableCell className="hidden lg:table-cell" align="center">
                           <span className="inline-flex items-center gap-1 text-muted-foreground">
                             <Zap className="size-3.5" />
                             {p.max_ai_generates}
                           </span>
-                        </td>
-                        <td className="px-6 py-4 text-center hidden md:table-cell">
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell" align="center">
                           <span className="inline-flex items-center gap-1 text-muted-foreground">
                             <Users className="size-3.5" />
                             {p.max_members}
                           </span>
-                        </td>
-                        <td className="px-6 py-4 text-center hidden lg:table-cell">
+                        </TableCell>
+                        <TableCell className="hidden lg:table-cell" align="center">
                           <span className="text-muted-foreground">{p.max_custom_domain}</span>
-                        </td>
-                        <td className="px-6 py-4">
+                        </TableCell>
+                        <TableCell>
                           <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
                             p.active ? "border-green-500/30 text-green-600" : "border-red-500/30 text-red-500"
                           }`}>
                             {p.active ? t("dashboard.adminPlans.active") : t("dashboard.adminPlans.inactive")}
                           </span>
-                        </td>
-                        <td className="px-6 py-4 text-right">
+                        </TableCell>
+                        <TableCell align="right">
                           <div className="flex items-center justify-end gap-1">
                             <Button variant="ghost" size="icon" className="size-8" onClick={() => openEdit(p)}>
                               <Pencil className="size-3.5" />
@@ -327,11 +327,11 @@ export default function AdminPlansPage() {
                               <Trash2 className="size-3.5" />
                             </Button>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </>
           )}

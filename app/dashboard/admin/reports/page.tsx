@@ -1,6 +1,6 @@
 "use client";
 
-import { Progress } from "webjoz-ui";
+import { Progress, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "webjoz-ui";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Loader2, TrendingUp, TrendingDown, DollarSign, CreditCard, RefreshCw, Users, BarChart2, ArrowUpRight, AlertCircle } from "lucide-react";
 import { cn, formatIdNumber } from "@/lib/utils";
@@ -513,28 +513,28 @@ export default function AdminReportsPage() {
             <BarChart bars={monthlyBars} color="#10b981" height={140} showLabels={true} />
             {/* Monthly table underneath */}
             <div className="overflow-x-auto mt-2">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border/40">
+              <Table density="compact" className="text-xs">
+                <TableHeader>
+                  <TableRow>
                     {(isEN ? ["Month", "Revenue IDR", "Revenue USD", "Transactions", "New Tenants"] : ["Bulan", "Revenue IDR", "Revenue USD", "Transaksi", "Tenant Baru"]).map((h) => (
-                      <th key={h} className="text-left px-3 py-2 text-muted-foreground font-semibold whitespace-nowrap">{h}</th>
+                      <TableHead key={h}>{h}</TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {[...report.monthly_last_12_months].reverse().map((m) => (
-                    <tr key={m.month} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
-                      <td className="px-3 py-2 font-medium">{m.month}</td>
-                      <td className="px-3 py-2 tabular-nums font-semibold">{fmtIDRFull(m.revenue_idr)}</td>
-                      <td className="px-3 py-2 tabular-nums text-muted-foreground">
+                    <TableRow key={m.month} interactive>
+                      <TableCell className="font-medium">{m.month}</TableCell>
+                      <TableCell className="tabular-nums font-semibold">{fmtIDRFull(m.revenue_idr)}</TableCell>
+                      <TableCell className="tabular-nums text-muted-foreground">
                         {m.revenue_usd > 0 ? "$" + m.revenue_usd.toFixed(2) : "—"}
-                      </td>
-                      <td className="px-3 py-2 tabular-nums">{m.tx_count}</td>
-                      <td className="px-3 py-2 tabular-nums">{m.new_paying_tenants}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="tabular-nums">{m.tx_count}</TableCell>
+                      <TableCell className="tabular-nums">{m.new_paying_tenants}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         )}
@@ -617,27 +617,26 @@ export default function AdminReportsPage() {
         {report.top_tenants.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">{isEN ? "No data yet." : "Belum ada data."}</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border/40">
+          <Table density="compact">
+              <TableHeader>
+                <TableRow>
                   {(isEN ? ["#", "Tenant", "Plan", "Revenue IDR", "Transactions"] : ["#", "Tenant", "Plan", "Revenue IDR", "Transaksi"]).map((h) => (
-                    <th key={h} className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground whitespace-nowrap">{h}</th>
+                    <TableHead key={h}>{h}</TableHead>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {report.top_tenants.map((t, i) => {
                   const maxRev = report.top_tenants[0].revenue_idr || 1;
                   const barW = (t.revenue_idr / maxRev) * 100;
                   return (
-                    <tr key={t.tenant_id} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
-                      <td className="px-3 py-2.5 text-muted-foreground font-mono text-xs">{i + 1}</td>
-                      <td className="px-3 py-2.5">
+                    <TableRow key={t.tenant_id} interactive>
+                      <TableCell className="text-muted-foreground font-mono text-xs">{i + 1}</TableCell>
+                      <TableCell>
                         <div className="font-medium truncate max-w-[160px]">{t.tenant_name}</div>
                         <div className="text-[10px] text-muted-foreground">ID #{t.tenant_id}</div>
-                      </td>
-                      <td className="px-3 py-2.5">
+                      </TableCell>
+                      <TableCell>
                         <span
                           className="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize"
                           style={{
@@ -647,23 +646,22 @@ export default function AdminReportsPage() {
                         >
                           {t.plan}
                         </span>
-                      </td>
-                      <td className="px-3 py-2.5">
+                      </TableCell>
+                      <TableCell>
                         <div className="font-semibold tabular-nums">{fmtIDRFull(t.revenue_idr)}</div>
                         <Progress
-                          aria-label="Revenue"
+                          aria-label={`Revenue ${t.tenant_name}`}
                           value={barW}
                           className="mt-1 h-1.5! w-32!"
                           indicatorClassName="bg-violet-500"
                         />
-                      </td>
-                      <td className="px-3 py-2.5 tabular-nums text-muted-foreground">{t.tx_count}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="tabular-nums text-muted-foreground">{t.tx_count}</TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
         )}
       </Section>
 

@@ -5,7 +5,7 @@ import { useAuthToken } from "@/lib/auth-store";
 import { request } from "@/lib/api/client";
 import { usePermissions } from "@/hooks/use-permissions";
 import { Building2, Loader2, Users, Globe, ArrowLeft, Mail, Calendar, Zap, CreditCard } from "lucide-react";
-import { Button, Card, CardContent, CardHeader, CardTitle, CustomSelect } from "webjoz-ui";
+import { Button, Card, CardContent, CardHeader, CardTitle, CustomSelect, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { formatIdNumber } from "@/lib/utils";
@@ -285,44 +285,42 @@ export default function AdminTenantDetailPage() {
               <p className="text-sm">{t("dashboard.tenantDetail.noMembers")}</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border/20 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
-                    <th className="px-6 py-4">{t("dashboard.tenantDetail.thName")}</th>
-                    <th className="px-6 py-4">{t("dashboard.tenantDetail.thEmail")}</th>
-                    <th className="px-6 py-4">{t("dashboard.tenantDetail.thRole")}</th>
-                    <th className="px-6 py-4">{t("dashboard.tenantDetail.thJoined")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("dashboard.tenantDetail.thName")}</TableHead>
+                    <TableHead>{t("dashboard.tenantDetail.thEmail")}</TableHead>
+                    <TableHead>{t("dashboard.tenantDetail.thRole")}</TableHead>
+                    <TableHead>{t("dashboard.tenantDetail.thJoined")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {tenant.members.map((m) => (
-                    <tr key={m.user_id} className="border-b border-border/10 hover:bg-muted/30 transition-colors">
-                      <td className="px-6 py-4 font-medium">{m.name}</td>
-                      <td className="px-6 py-4 text-muted-foreground">
+                    <TableRow key={m.user_id} interactive>
+                      <TableCell className="font-medium">{m.name}</TableCell>
+                      <TableCell className="text-muted-foreground">
                         <span className="inline-flex items-center gap-1.5">
                           <Mail className="size-3" />
                           {m.email}
                         </span>
-                      </td>
-                      <td className="px-6 py-4">
+                      </TableCell>
+                      <TableCell>
                         <span className="inline-flex items-center rounded-full border border-border/40 px-2.5 py-0.5 text-xs font-medium capitalize">
                           {m.role}
                         </span>
-                      </td>
-                      <td className="px-6 py-4 text-xs text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1.5">
                           <Calendar className="size-3" />
                           {new Date(m.created_at).toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
                             year: "numeric", month: "short", day: "numeric"
                           })}
                         </span>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           )}
         </CardContent>
       </Card>

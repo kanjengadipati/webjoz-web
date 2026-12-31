@@ -12,7 +12,7 @@ import {
   type IndustryCustomGroup,
   type IndustryCustomStatus,
 } from "@/lib/api/industry-custom";
-import { Badge, Button, Card, CardContent, CustomSelect, Dialog, EmptyState, Spinner, Pagination } from "webjoz-ui";
+import { Badge, Button, Card, CardContent, CustomSelect, Dialog, EmptyState, Spinner, Pagination, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "webjoz-ui";
 
 const PAGE_SIZE = 50;
 
@@ -231,41 +231,39 @@ export default function AdminIndustryCustomPage() {
               text={tr("Belum ada spesialisasi teks bebas dengan filter ini.", "No free-text specializations for this filter yet.")}
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-xs text-muted-foreground">
-                    <th className="px-4 py-3 font-medium">{tr("Label", "Label")}</th>
-                    <th className="px-4 py-3 font-medium">{tr("Jumlah", "Count")}</th>
-                    <th className="px-4 py-3 font-medium">{tr("Diedit", "Edited")}</th>
-                    <th className="px-4 py-3 font-medium">{tr("Terakhir", "Last seen")}</th>
-                    <th className="px-4 py-3 font-medium">{tr("Contoh deskripsi", "Sample description")}</th>
-                    <th className="px-4 py-3 font-medium">{tr("Status", "Status")}</th>
-                    <th className="px-4 py-3 font-medium">{tr("Aksi", "Actions")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <Table density="compact">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{tr("Label", "Label")}</TableHead>
+                    <TableHead>{tr("Jumlah", "Count")}</TableHead>
+                    <TableHead>{tr("Diedit", "Edited")}</TableHead>
+                    <TableHead>{tr("Terakhir", "Last seen")}</TableHead>
+                    <TableHead>{tr("Contoh deskripsi", "Sample description")}</TableHead>
+                    <TableHead>{tr("Status", "Status")}</TableHead>
+                    <TableHead>{tr("Aksi", "Actions")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {items.map((row) => (
-                    <tr
-                      key={`${row.label_normalized}|${row.status}|${row.mapped_industry_id}`}
-                      className="border-b align-top last:border-0"
-                    >
-                      <td className="px-4 py-3 font-medium">{row.sample_label}</td>
-                      <td className="px-4 py-3 tabular-nums">{row.total}</td>
-                      <td className="px-4 py-3 tabular-nums">
+                    <TableRow
+                      key={`${row.label_normalized}|${row.status}|${row.mapped_industry_id}`} className="align-top last:border-0"
+>
+                      <TableCell className="font-medium">{row.sample_label}</TableCell>
+                      <TableCell className="tabular-nums">{row.total}</TableCell>
+                      <TableCell className="tabular-nums">
                         {row.edited_count}/{row.total}
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap">{fmtDate(row.last_seen)}</td>
-                      <td className="max-w-xs px-4 py-3 text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">{fmtDate(row.last_seen)}</TableCell>
+                      <TableCell className="max-w-xs text-muted-foreground">
                         <span className="line-clamp-2">{row.sample_text || "-"}</span>
-                      </td>
-                      <td className="px-4 py-3">
+                      </TableCell>
+                      <TableCell>
                         <Badge variant="secondary">{statusLabel(row.status)}</Badge>
                         {row.mapped_industry_id ? (
                           <div className="mt-1 text-xs text-muted-foreground">{industryLabel(row.mapped_industry_id)}</div>
                         ) : null}
-                      </td>
-                      <td className="px-4 py-3">
+                      </TableCell>
+                      <TableCell>
                         <div className="flex flex-wrap gap-2">
                           {row.status === "new" ? (
                             <>
@@ -308,12 +306,11 @@ export default function AdminIndustryCustomPage() {
                             </Button>
                           )}
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           )}
         </CardContent>
       </Card>

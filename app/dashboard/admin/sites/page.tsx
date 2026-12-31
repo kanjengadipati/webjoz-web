@@ -17,7 +17,7 @@ import {
   ExternalLink,
   ArrowRightLeft,
 } from "lucide-react";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, CustomSelect, Dialog, Input, Textarea, Pagination } from "webjoz-ui";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, CustomSelect, Dialog, Input, Textarea, Pagination, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "webjoz-ui";
 
 interface AdminSiteItem {
   id: number;
@@ -323,19 +323,19 @@ export default function AdminSitesPage() {
 
               {/* Desktop: table layout */}
               <div className="hidden sm:block overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border/20 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
-                      <th className="px-6 py-4">{t("dashboard.adminSites.thSite")}</th>
-                      <th className="px-6 py-4">{t("dashboard.adminSites.thTenant")}</th>
-                      <th className="px-6 py-4">{t("dashboard.adminSites.thStatus")}</th>
-                      <th className="px-6 py-4 text-right">{t("dashboard.adminSites.thActions")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("dashboard.adminSites.thSite")}</TableHead>
+                      <TableHead>{t("dashboard.adminSites.thTenant")}</TableHead>
+                      <TableHead>{t("dashboard.adminSites.thStatus")}</TableHead>
+                      <TableHead align="right">{t("dashboard.adminSites.thActions")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {sites.map((site) => (
-                      <tr key={site.id} className="border-b border-border/10 hover:bg-muted/30 transition-colors">
-                        <td className="px-6 py-4">
+                      <TableRow key={site.id} interactive>
+                        <TableCell>
                           <div className="flex items-center gap-2 font-semibold">
                             {site.name}
                             {site.admin_locked && (
@@ -361,15 +361,15 @@ export default function AdminSitesPage() {
                               {t("dashboard.adminSites.lockedReason")}: {site.admin_lock_reason}
                             </div>
                           )}
-                        </td>
-                        <td className="px-6 py-4">
+                        </TableCell>
+                        <TableCell>
                           <div className="text-sm">{site.tenant_name}</div>
                           <div className="text-xs text-muted-foreground">{formatDate(site.updated_at)}</div>
-                        </td>
-                        <td className="px-6 py-4">
+                        </TableCell>
+                        <TableCell>
                           <StatusBadge status={site.status} />
-                        </td>
-                        <td className="px-6 py-4 text-right">
+                        </TableCell>
+                        <TableCell align="right">
                           {site.admin_locked ? (
                             <Button variant="secondary" size="sm" className="text-xs" onClick={() => setUnlockTarget(site)}>
                               <Unlock className="size-3.5 mr-1.5" />
@@ -385,11 +385,11 @@ export default function AdminSitesPage() {
                             <ArrowRightLeft className="size-3.5 mr-1.5" />
                             {t("dashboard.adminSites.move")}
                           </Button>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
 
               {/* Pagination */}

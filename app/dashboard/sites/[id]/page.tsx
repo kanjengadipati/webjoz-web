@@ -2854,7 +2854,7 @@ export default function SiteEditorPage() {
                             </span>
                           </div>
                           <Progress
-                            aria-label="section regenerate"
+                            aria-label={t("dashboard.sitesEditor.sectionRegen")}
                             value={(tenantUsage.max_section_regens ?? 0) <= 0 ? 100 : tenantUsage.usage.section_regen_count ?? 0}
                             max={(tenantUsage.max_section_regens ?? 0) <= 0 ? 100 : tenantUsage.max_section_regens}
                             className="mt-1 h-1.5! bg-sidebar-muted!"
@@ -2868,7 +2868,7 @@ export default function SiteEditorPage() {
                             </span>
                           </div>
                           <Progress
-                            aria-label="design regenerate"
+                            aria-label={t("dashboard.sitesEditor.designRegen")}
                             value={tenantUsage.max_design_regens <= 0 ? 100 : tenantUsage.usage.design_regen_count ?? 0}
                             max={tenantUsage.max_design_regens <= 0 ? 100 : tenantUsage.max_design_regens}
                             className="mt-1 h-1.5! bg-sidebar-muted!"

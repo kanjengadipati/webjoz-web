@@ -1,6 +1,6 @@
 "use client";
 
-import { Pagination } from "webjoz-ui";
+import { Pagination, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "webjoz-ui";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
@@ -256,46 +256,45 @@ export default function BillingPage() {
           ) : txs.length === 0 ? (
             <div className="text-center py-20 text-muted-foreground text-sm">{t("empty")}</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border/40 text-left">
+            <Table density="compact">
+                <TableHeader>
+                  <TableRow>
                     {[t("orderID"), t("type"), t("amount"), t("status"), t("method"), t("date"), t("actions")].map(h => (
-                      <th key={h} className="px-4 py-3 text-xs font-semibold text-muted-foreground whitespace-nowrap">{h}</th>
+                      <TableHead key={h}>{h}</TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {txs.map((tx) => {
                     const isPaid = tx.status === "settlement" || tx.status === "success";
                     const isRefundable = isPaid;
                     return (
-                      <tr key={tx.id} className="border-b border-border/30 hover:bg-muted/20 transition-colors">
-                        <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{tx.order_id}</td>
-                        <td className="px-4 py-3">
+                      <TableRow key={tx.id} interactive>
+                        <TableCell className="font-mono text-xs text-muted-foreground">{tx.order_id}</TableCell>
+                        <TableCell>
                           {tx.reference_type === "domain" ? t("domain") : t("subscription")}
                           {tx.billing_cycle && tx.reference_type !== "domain" && (
                             <span className="ml-1.5 text-[10px] text-muted-foreground/60">
                               ({tx.billing_cycle === "yearly" ? (lang === "id" ? "Tahunan" : "Yearly") : (lang === "id" ? "Bulanan" : "Monthly")})
                             </span>
                           )}
-                        </td>
-                        <td className="px-4 py-3 font-semibold whitespace-nowrap">
+                        </TableCell>
+                        <TableCell className="font-semibold whitespace-nowrap">
                           {formatAmount(tx.gross_amount ?? tx.amount, tx.currency)}
                           {tx.discount_amount > 0 && (
                             <div className="text-[10px] text-emerald-400">
                               -{formatAmount(tx.discount_amount, tx.currency)} {lang === "id" ? "diskon" : "discount"}
                             </div>
                           )}
-                        </td>
-                        <td className="px-4 py-3">
+                        </TableCell>
+                        <TableCell>
                           <span className={cn("px-2 py-0.5 rounded-full text-xs font-semibold", STATUS_STYLE[tx.status] ?? "bg-muted/40 text-muted-foreground")}>
                             {statusLabel(tx.status, lang)}
                           </span>
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground capitalize">{tx.payment_method || tx.gateway}</td>
-                        <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{formatDate(tx.created_at, lang)}</td>
-                        <td className="px-4 py-3">
+                        </TableCell>
+                        <TableCell className="text-muted-foreground capitalize">{tx.payment_method || tx.gateway}</TableCell>
+                        <TableCell className="text-muted-foreground whitespace-nowrap">{formatDate(tx.created_at, lang)}</TableCell>
+                        <TableCell>
                           <div className="flex items-center gap-2">
                             {isPaid && (
                               <a
@@ -319,13 +318,12 @@ export default function BillingPage() {
                               </button>
                             )}
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           )}
           {/* Pagination */}
           <Pagination
@@ -350,22 +348,21 @@ export default function BillingPage() {
           ) : invoices.length === 0 ? (
             <div className="text-center py-20 text-muted-foreground text-sm">{t("invEmpty")}</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border/40 text-left">
+            <Table density="compact">
+                <TableHeader>
+                  <TableRow>
                     {[t("invID"), t("desc"), t("amount"), t("status"), t("date"), t("actions")].map(h => (
-                      <th key={h} className="px-4 py-3 text-xs font-semibold text-muted-foreground whitespace-nowrap">{h}</th>
+                      <TableHead key={h}>{h}</TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {invoices.map((inv) => (
-                    <tr key={inv.id} className="border-b border-border/30 hover:bg-muted/20 transition-colors">
-                      <td className="px-4 py-3 font-mono text-xs">{inv.invoice_id}</td>
-                      <td className="px-4 py-3 text-muted-foreground max-w-[240px] truncate">{inv.description}</td>
-                      <td className="px-4 py-3 font-semibold whitespace-nowrap">{formatAmount(inv.amount, inv.currency)}</td>
-                      <td className="px-4 py-3">
+                    <TableRow key={inv.id} interactive>
+                      <TableCell className="font-mono text-xs">{inv.invoice_id}</TableCell>
+                      <TableCell className="text-muted-foreground max-w-[240px] truncate">{inv.description}</TableCell>
+                      <TableCell className="font-semibold whitespace-nowrap">{formatAmount(inv.amount, inv.currency)}</TableCell>
+                      <TableCell>
                         <span className={cn("px-2 py-0.5 rounded-full text-xs font-semibold",
                           inv.status === "paid" ? "bg-emerald-500/15 text-emerald-400"
                           : inv.status === "cancelled" ? "bg-red-500/15 text-red-400"
@@ -373,11 +370,11 @@ export default function BillingPage() {
                         )}>
                           {inv.status}
                         </span>
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
+                      </TableCell>
+                      <TableCell className="text-muted-foreground whitespace-nowrap">
                         {inv.paid_at ? formatDate(inv.paid_at, lang) : formatDate(inv.created_at, lang)}
-                      </td>
-                      <td className="px-4 py-3">
+                      </TableCell>
+                      <TableCell>
                         <div className="flex items-center gap-2">
                           {inv.pdf_url && (
                             <a
@@ -401,12 +398,11 @@ export default function BillingPage() {
                             {t("resend")}
                           </button>
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           )}
           <Pagination
             page={invPage}

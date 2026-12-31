@@ -366,9 +366,12 @@ nextjs-portal, [data-nextjs-toast], [data-nextjs-dev-overlay], #__next-build-wat
   animation: mic-pulse 2s ease-in-out infinite;
 }
 
-* {
-  box-sizing: border-box;
-  border-color: var(--border);
+/* Di dalam @layer base supaya class warna border (termasuk dari webjoz-ui) bisa menimpanya. */
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
 }
 
 html {
