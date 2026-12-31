@@ -49,7 +49,9 @@ export function useOwnRow() {
       // reset dulu supaya posisi diukur seperti tanpa perubahan
       reset(item);
       const prev = item.previousElementSibling as HTMLElement | null;
-      const alone = !!prev && item.offsetTop >= prev.offsetTop + prev.offsetHeight / 2;
+      // Rect, bukan offsetTop: offsetTop <tr> memakai acuan yang tidak sebanding.
+      const before = prev?.getBoundingClientRect();
+      const alone = !!before && item.getBoundingClientRect().top >= before.top + before.height / 2;
       if (alone) {
         const gap = item.parentElement ? parseFloat(getComputedStyle(item.parentElement).rowGap) || 0 : 0;
         Object.assign(item.style, { gridColumn: "1 / -1", height: "0px", minHeight: "0px", padding: "0px", marginTop: `${-gap}px`, marginBottom: "0px", overflow: "visible", alignSelf: "stretch" });

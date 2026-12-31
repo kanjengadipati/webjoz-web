@@ -363,7 +363,7 @@ export default function HeroCarouselFilmstrip({
           <div className="flex justify-center items-center gap-3 mt-4 md:opacity-0 md:[.group\/filmstrip:hover_&]:opacity-100 md:focus-within:opacity-100 transition-opacity">
             <InlineAddTile
               variant="bar"
-              label={isEN ? "Add Filmstrip Slide" : "Tambah Foto Slide"}
+              label={isEN ? "Add slide" : "Tambah slide"}
               onClick={() => (handleAddSlide as () => void)()}
               className="max-w-xs"
             />

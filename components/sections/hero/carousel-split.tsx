@@ -459,7 +459,7 @@ export default function HeroCarouselSplit({
             {slideCount < 8 && (
               <InlineAddTile
                 variant="pill"
-                label={isEN ? "Add Slide" : "Tambah"}
+                label={isEN ? "Add slide" : "Tambah slide"}
                 onClick={() => (handleAddSlide as () => void)()}
                 className="!px-2.5 !py-1 !text-[11px] !border-0 !bg-transparent !shadow-none hover:!bg-white/20"
               />

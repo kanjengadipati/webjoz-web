@@ -23,7 +23,7 @@ import { useEditorChromeEnabled } from "../sections/editor-chrome-context";
 
 import type { TestimonialItem, FaqItem, ImageCredit, BenefitItem, CatalogItem, MenuItem } from "./types";
 import PhotoCredit from "../sections/PhotoCredit";
-import { InlineAddTile, InlineDeleteButton } from "../sections/inline-add";
+import { InlineAddTile, InlineDeleteButton, ADD_PILL_CLASS } from "../sections/inline-add";
 import { listActions, withActions } from "../sections/item-toolbar";
 import { useI18n } from "@/lib/i18n/context";
 import {
@@ -2754,16 +2754,11 @@ function MenuCatalogCard({
                       const nextFeatures = [...(features || []), `Fitur ${(features?.length ?? 0) + 1}`];
                       onUpdateField(editSection, `${pathBase}.features`, nextFeatures);
                     }}
-                    className="flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-dashed transition-all hover:brightness-110 cursor-pointer"
-                    style={{
-                      borderColor: "color-mix(in srgb, var(--dt-primary) 35%, transparent)",
-                      color: "var(--dt-primary)",
-                      background: "color-mix(in srgb, var(--dt-primary) 5%, transparent)",
-                    }}
-                    title="Tambah fitur produk"
+                    className={`${ADD_PILL_CLASS} !gap-1 !px-2 !py-0.5 !text-[10px]`}
+                    title="Tambah fitur"
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-2.5 h-2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-                    <span>Fitur</span>
+                    <span>Tambah fitur</span>
                   </button>
                 </li>
               )}

@@ -435,7 +435,8 @@ export default function HeroImageCarousel({
               <button
                 type="button"
                 onClick={handleAddSlide}
-                title={isEN ? "Add New Slide" : "Tambah Slide Baru"}
+                title={s.addSlide}
+                aria-label={s.addSlide}
                 className="p-1 hover:bg-white/20 rounded-full transition-all opacity-0 pointer-events-none group-hover/hero:opacity-100 group-hover/hero:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto"
               >
                 <Plus className="size-3.5" />

@@ -278,7 +278,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
 
                     {isEditorMode && onAddItem && (
                       <tr>
-                        <td colSpan={6} className="px-3 py-3">
+                        <td colSpan={6} className="p-0">
                           <InlineAddTile label={L.addItem} variant="bar" compact onClick={() => onAddItem(catIdx)} />
                         </td>
                       </tr>
