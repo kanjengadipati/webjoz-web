@@ -832,9 +832,9 @@ export function computeSubtotal(items: CartItem[]): SubtotalResult {
 // ─── Panel shells (section_variants.cart) ──────────────────────────────────
 
 const CART_SHELLS = {
-  popover: { className: "top-20 right-4 w-80 max-h-[85vh]", radius: "var(--dt-radius, 0.75rem)", maxWidth: "calc(100vw - 2rem)", backdrop: false },
-  drawer: { className: "inset-y-0 right-0 w-96", radius: "0", maxWidth: "100vw", backdrop: true },
-  "bottom-sheet": { className: "inset-x-0 bottom-0 mx-auto w-full max-h-[85dvh] pb-[env(safe-area-inset-bottom)]", radius: "1.25rem 1.25rem 0 0", maxWidth: "32rem", backdrop: true },
+  popover: { className: "top-20 right-4 w-80 max-h-[85vh] animate-in fade-in zoom-in-95 duration-200", radius: "var(--dt-radius, 0.75rem)", maxWidth: "calc(100vw - 2rem)", backdrop: false },
+  drawer: { className: "inset-y-0 right-0 w-96 animate-in slide-in-from-right duration-300", radius: "0", maxWidth: "100vw", backdrop: true },
+  "bottom-sheet": { className: "inset-x-0 bottom-0 mx-auto w-full max-h-[85dvh] pb-[env(safe-area-inset-bottom)] animate-in slide-in-from-bottom duration-300", radius: "1.25rem 1.25rem 0 0", maxWidth: "32rem", backdrop: true },
 } as const;
 
 // ─── Cart Popover ─────────────────────────────────────────────────────────────
@@ -1115,14 +1115,28 @@ function CartPopover({ variant, waPhone, brandName, onSubmitLead, language, paym
     }
   };
 
-  if (!open) return null;
-
   const shell = CART_SHELLS[variant as keyof typeof CART_SHELLS] ?? CART_SHELLS.popover;
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    const prevOverflow = shell.backdrop ? document.body.style.overflow : "";
+    if (shell.backdrop) document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (shell.backdrop) document.body.style.overflow = prevOverflow;
+    };
+  }, [open, shell.backdrop, setOpen]);
+
+  if (!open) return null;
 
   return (
     <>
     {shell.backdrop && (
-      <div className="fixed inset-0 z-[399] bg-black/50" aria-hidden onClick={() => setOpen(false)} />
+      <div className="fixed inset-0 z-[399] bg-black/50 animate-in fade-in duration-200" aria-hidden onClick={() => setOpen(false)} />
     )}
     <div
       ref={panelRef}
