@@ -1654,6 +1654,7 @@ export function ItemPhotoGalleryEditor({
   mode?: "page" | "sidebar";
 }) {
   const { t } = useI18n();
+  const { pushToast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -1675,7 +1676,7 @@ export function ItemPhotoGalleryEditor({
         }
       }
     } catch (err: any) {
-      alert(err.message || "Gagal mengunggah foto.");
+      pushToast(err.message || "Gagal mengunggah foto.", "error");
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

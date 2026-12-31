@@ -11,9 +11,11 @@ import type { DesignToken } from "@/components/templates/types";
 
 import { scoreDesignToken, scoreColorClass } from "@/lib/design-token-score";
 import { useConfirm } from "@/components/confirm-dialog";
+import { useToast } from "@/components/toast-provider";
 
 export default function TemplatePreviewPage() {
   const confirm = useConfirm();
+  const { pushToast } = useToast();
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -33,9 +35,9 @@ export default function TemplatePreviewPage() {
       router.push("/dashboard/admin/templates");
     } catch (e) {
       if (e instanceof ApiError && e.statusCode === 403) {
-        alert("Hanya superadmin yang bisa menghapus design token.");
+        pushToast("Hanya superadmin yang bisa menghapus design token.", "error");
       } else {
-        alert("Gagal menghapus");
+        pushToast("Gagal menghapus", "error");
       }
       setDeleting(false);
     }
