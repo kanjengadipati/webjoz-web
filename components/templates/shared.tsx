@@ -4,7 +4,8 @@ import LeafletMap from "../sections/contact/leaflet-map";
 import type { ProductKind } from "../sections/product/kind-config";
 import { KIND_CONFIG, useProductKind } from "../sections/product/kind-config";
 
-import React, { useId, useState, useEffect, useRef } from "react";
+import React, { useId, useState, useEffect, useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { headingVars, avatarTextColor, minVariantPriceAmount } from "./helpers";
 import { formatPriceWithAmount } from "@/lib/utils";
 import { productSlug } from "@/lib/product-page";
@@ -1883,6 +1884,9 @@ function MenuCatalogCard({
   const currentImg = allImages[activeImgIdx] || allImages[0] || image_url;
 
   const currentImgFailed = Boolean(currentImg) && failedImgs[currentImg as string] === true;
+  const canUploadPhoto = Boolean(chromeEnabled && isEditorMode && onUpdateField && editSection && pathBase);
+  // Kotak foto Horizontal terlalu kecil untuk ikon + kategori + tombol: sisakan tombolnya saja.
+  const tightPlaceholder = layout === "horizontal" && canUploadPhoto;
   const imageNode = currentImg && !currentImgFailed ? (
     <div className="relative overflow-hidden group/img">
       <InlineImage
@@ -1954,7 +1958,7 @@ function MenuCatalogCard({
     </div>
   ) : (
     <div
-      className={`relative overflow-hidden flex flex-col items-center justify-center text-center p-3 ${placeholderClassName || "w-full h-44"} ${isOutOfStock ? "opacity-60 grayscale-[30%]" : ""}`}
+      className={`relative overflow-hidden flex flex-col items-center justify-center text-center p-3 ${placeholderClassName || "w-full h-44"} ${layout === "overlay" && canUploadPhoto ? "!pb-28" : ""} ${isOutOfStock ? "opacity-60 grayscale-[30%]" : ""}`}
       style={{
         background: placeholderStyle?.background || `linear-gradient(135deg, color-mix(in srgb, var(--dt-primary) 14%, var(--dt-surface)) 0%, color-mix(in srgb, var(--dt-surface) 96%, transparent) 100%)`,
         ...placeholderStyle,
@@ -1974,18 +1978,18 @@ function MenuCatalogCard({
           {badge}
         </span>
       ) : null}
-      <div className="w-12 h-12 rounded-2xl flex items-center justify-center border border-white/10 bg-muted/50 shadow-sm shrink-0">
+      {!tightPlaceholder && <div className="w-12 h-12 rounded-2xl flex items-center justify-center border border-white/10 bg-muted/50 shadow-sm shrink-0">
         {React.createElement(icon, {
           className: placeholderIconClassName || "w-6 h-6",
           style: placeholderIconStyle || { color: "var(--dt-primary)", opacity: 0.9 }
         })}
-      </div>
-      {category && (
+      </div>}
+      {category && !tightPlaceholder && (
         <InlineText section={editSection ?? ""} fieldKey={pathBase ? pathBase + ".category" : ""} value={category ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" className="mt-2 text-[10px] font-bold uppercase tracking-wider opacity-60 text-center px-2 max-w-full truncate" style={{ color: "var(--dt-text)" }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
       )}
 
       {/* Inline photo upload button on placeholder in editor mode */}
-      {chromeEnabled && isEditorMode && onUpdateField && editSection && pathBase && (
+      {canUploadPhoto && (
         <>
           <input
             type="file"
@@ -2003,7 +2007,7 @@ function MenuCatalogCard({
             onPointerDown={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
             disabled={uploadingImage}
-            className="mt-2.5 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold shadow-md hover:brightness-110 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+            className={`${tightPlaceholder ? "px-2 py-1.5 gap-1 text-[10px]" : "mt-2.5 px-3 py-1.5 gap-1.5 text-xs"} whitespace-nowrap z-30 flex items-center rounded-lg bg-primary text-primary-foreground font-bold shadow-md hover:brightness-110 active:scale-95 transition-all cursor-pointer disabled:opacity-50`}
           >
             {uploadingImage ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2329,7 +2333,7 @@ function MenuCatalogCard({
         )}
 
         {/* Image area — fullbleed with dark gradient & overlaid title + price */}
-        <div className="relative grow shrink-0 aspect-[4/5] overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full">
+        <div className="relative grow shrink-0 aspect-[4/5] overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_span[class*='group/inline']]:!h-auto">
           {imageNode}
           <div
             className="absolute inset-x-0 bottom-0 z-10 px-3 pt-12 pb-3 flex flex-wrap items-end gap-2 pointer-events-none"
@@ -2445,7 +2449,7 @@ function MenuCatalogCard({
         <div className="flex flex-row flex-1 min-h-0">
           {/* Image col — portrait, rounded-xl, ~45% width */}
           <div
-            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full"
+            className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full [&_span[class*='group/inline']]:!h-auto"
             style={{ width: "44%", aspectRatio: "3/4", alignSelf: "stretch" }}
           >
             {imageNode}
@@ -2826,6 +2830,36 @@ function ClampedDescription({ onMore, moreLabel, className, style, children }: {
   );
 }
 
+/**
+ * Render popup di <body> supaya tidak tertutup toolbar editor (kanvas punya stacking context
+ * sendiri). Variabel tema --dt-* dan font ikut disalin karena di <body> tidak terwarisi.
+ */
+function ThemedPortal({ children }: { children: React.ReactNode }) {
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const [target, setTarget] = useState<{ body: HTMLElement; style: Record<string, string> } | null>(null);
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    const view = anchor?.ownerDocument.defaultView;
+    if (!anchor || !view) return;
+    const computed = view.getComputedStyle(anchor);
+    const names = new Set(Array.from(computed));
+    for (let el: HTMLElement | null = anchor; el; el = el.parentElement) {
+      Array.from(el.style).forEach((name) => names.add(name));
+    }
+    const style: Record<string, string> = { fontFamily: computed.fontFamily };
+    names.forEach((name) => {
+      if (name.startsWith("--dt-")) style[name] = computed.getPropertyValue(name);
+    });
+    setTarget({ body: anchor.ownerDocument.body, style });
+  }, []);
+  return (
+    <>
+      <span ref={anchorRef} hidden />
+      {target && createPortal(<div style={{ display: "contents", ...target.style }}>{children}</div>, target.body)}
+    </>
+  );
+}
+
 export function ProductQuickView(props: ProductQuickViewProps) {
   if (!props.open) return null;
   if (props.standaloneCart) {
@@ -2928,6 +2962,7 @@ function ProductQuickViewInner({
   ) : null;
 
   return (
+    <ThemedPortal>
     <div
       className="fixed inset-0 z-[500] flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-[fadeIn_0.15s_ease]"
       onClick={(e) => { e.stopPropagation(); onClose(); }}
@@ -3217,6 +3252,7 @@ function ProductQuickViewInner({
         </div>
       )}
     </div>
+    </ThemedPortal>
   );
 }
 

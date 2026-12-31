@@ -380,7 +380,9 @@ export function AddToCartButton({
 
   // Ikon keranjang hanya untuk jenis yang memang masuk keranjang
   const LeadIcon = icon && ctaMode === "cart" ? ShoppingCart : Plus;
-  const iconOnly = icon === "only";
+  // Ikon saja hanya untuk keranjang: "Pesan"/"Pilih" tidak terbaca dari ikon "+".
+  const iconOnly = icon === "only" && ctaMode === "cart";
+  if (icon === "only" && !iconOnly) className = `${className ?? ""} px-4`;
 
   const hasVariants = Boolean(variant_groups && variant_groups.length > 0);
 
