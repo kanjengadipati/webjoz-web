@@ -18,14 +18,12 @@ import {
   SalesBonus,
   BonusRule,
 } from "@/lib/api/bonuses";
-import { Button, Card, CardContent, CardHeader, CardTitle } from "webjoz-ui";
+import { Button, Card, CardContent, CardHeader, CardTitle, Pagination } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import {
   DollarSign,
   Loader2,
-  ChevronLeft,
-  ChevronRight,
   ShieldAlert,
   Users,
   Settings,
@@ -399,15 +397,16 @@ export default function AdminCommissionsPage() {
                 </table>
               </div>
             )}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between px-6 py-4 border-t border-border/20">
-                <span className="text-xs text-muted-foreground">{t("dashboard.adminCommissions.pageOf", undefined, { page: String(page), total: String(totalPages) })}</span>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="gap-1"><ChevronLeft className="size-4" />{t("dashboard.adminCommissions.previous")}</Button>
-                  <Button size="sm" variant="outline" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="gap-1">{t("dashboard.adminCommissions.next")}<ChevronRight className="size-4" /></Button>
-                </div>
-              </div>
-            )}
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              summary={t("dashboard.adminCommissions.pageOf", undefined, { page: String(page), total: String(totalPages) })}
+              previousLabel={t("dashboard.adminCommissions.previous")}
+              nextLabel={t("dashboard.adminCommissions.next")}
+              showLabels
+              className="px-6 py-4 border-t border-border/20"
+            />
           </CardContent>
         </Card>
       )}
@@ -491,15 +490,16 @@ export default function AdminCommissionsPage() {
                 </table>
               </div>
             )}
-            {totalBonusPages > 1 && (
-              <div className="flex items-center justify-between px-6 py-4 border-t border-border/20">
-                <span className="text-xs text-muted-foreground">{t("dashboard.adminCommissions.pageOf", undefined, { page: String(bonusPage), total: String(totalBonusPages) })}</span>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" disabled={bonusPage <= 1} onClick={() => setBonusPage((p) => p - 1)} className="gap-1"><ChevronLeft className="size-4" />{t("dashboard.adminCommissions.previous")}</Button>
-                  <Button size="sm" variant="outline" disabled={bonusPage >= totalBonusPages} onClick={() => setBonusPage((p) => p + 1)} className="gap-1">{t("dashboard.adminCommissions.next")}<ChevronRight className="size-4" /></Button>
-                </div>
-              </div>
-            )}
+            <Pagination
+              page={bonusPage}
+              totalPages={totalBonusPages}
+              onPageChange={setBonusPage}
+              summary={t("dashboard.adminCommissions.pageOf", undefined, { page: String(bonusPage), total: String(totalBonusPages) })}
+              previousLabel={t("dashboard.adminCommissions.previous")}
+              nextLabel={t("dashboard.adminCommissions.next")}
+              showLabels
+              className="px-6 py-4 border-t border-border/20"
+            />
           </CardContent>
         </Card>
       )}

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Button, Card, CardContent, CardHeader, EmptyState, Input, Label, SectionTitle, StatusBadge } from "webjoz-ui";
+import { Button, Card, CardContent, CardHeader, EmptyState, Input, Label, SectionTitle, StatusBadge, Pagination } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { fetchInvestigationDetail, fetchInvestigationHistory, investigateLogs } from "@/lib/api";
@@ -267,13 +267,16 @@ export default function InvestigatePage() {
               ))
             )}
           </CardContent>
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between px-6 pb-6">
-              <Button variant="outline" disabled={page === 1} onClick={() => { setPage(p => p - 1); void loadHistory(page - 1); }}>{t("dashboard.investigate.previous")}</Button>
-              <div className="text-sm font-medium text-muted-foreground">{t("dashboard.investigate.pageOf", undefined, { page: String(page), total: String(totalPages) })}</div>
-              <Button variant="outline" disabled={page === totalPages} onClick={() => { setPage(p => p + 1); void loadHistory(page + 1); }}>{t("dashboard.investigate.next")}</Button>
-            </div>
-          )}
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={(next) => { setPage(next); void loadHistory(next); }}
+            summary={t("dashboard.investigate.pageOf", undefined, { page: String(page), total: String(totalPages) })}
+            previousLabel={t("dashboard.investigate.previous")}
+            nextLabel={t("dashboard.investigate.next")}
+            showLabels
+            className="px-6 pb-6"
+          />
         </Card>
       </section>
 

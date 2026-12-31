@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Loader2, Search, ChevronLeft, ChevronRight, RotateCcw, AlertCircle, FileText, ExternalLink } from "lucide-react";
-import { Card, CustomSelect } from "webjoz-ui";
+import { Loader2, Search, RotateCcw, AlertCircle, FileText, ExternalLink } from "lucide-react";
+import { Card, CustomSelect, Pagination } from "webjoz-ui";
 import { cn } from "@/lib/utils";
 import { useAuthToken } from "@/lib/auth-store";
 import { listPayments, forceUpdateStatus, processRefund, type PaymentResponse } from "@/lib/api/payments";
@@ -266,17 +266,14 @@ export default function AdminPaymentsPage() {
         )}
 
         {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Halaman {page} dari {totalPages} ({total} total)</span>
-            <div className="flex gap-1">
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-                className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30 transition"><ChevronLeft className="size-3.5"/></button>
-              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30 transition"><ChevronRight className="size-3.5"/></button>
-            </div>
-          </div>
-        )}
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          summary={`Halaman ${page} dari ${totalPages} (${total} total)`}
+          previousLabel={"Sebelumnya"}
+          nextLabel={"Berikutnya"}
+        />
       </div>
 
       {/* Force Status Modal */}

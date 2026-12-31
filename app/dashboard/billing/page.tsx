@@ -1,10 +1,11 @@
 "use client";
 
+import { Pagination } from "webjoz-ui";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, Receipt, FileText, RotateCcw, ExternalLink,
-  Mail, ChevronLeft, ChevronRight, AlertCircle, Loader2,
+  Mail, AlertCircle, Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthToken } from "@/lib/auth-store";
@@ -327,19 +328,15 @@ export default function BillingPage() {
             </div>
           )}
           {/* Pagination */}
-          {txTotalPages > 1 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t border-border/30 text-xs text-muted-foreground">
-              <span>{t("page")} {txPage} {t("of")} {txTotalPages}</span>
-              <div className="flex gap-1">
-                <button onClick={() => setTxPage(p => Math.max(1, p - 1))} disabled={txPage === 1} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30 transition">
-                  <ChevronLeft className="size-3.5"/>
-                </button>
-                <button onClick={() => setTxPage(p => Math.min(txTotalPages, p + 1))} disabled={txPage === txTotalPages} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30 transition">
-                  <ChevronRight className="size-3.5"/>
-                </button>
-              </div>
-            </div>
-          )}
+          <Pagination
+            page={txPage}
+            totalPages={txTotalPages}
+            onPageChange={setTxPage}
+            summary={`${t("page")} ${txPage} ${t("of")} ${txTotalPages}`}
+            previousLabel={lang === "id" ? "Sebelumnya" : "Previous"}
+            nextLabel={lang === "id" ? "Berikutnya" : "Next"}
+            className="px-4 py-3 border-t border-border/30"
+          />
         </div>
       )}
 
@@ -411,19 +408,15 @@ export default function BillingPage() {
               </table>
             </div>
           )}
-          {invTotalPages > 1 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t border-border/30 text-xs text-muted-foreground">
-              <span>{t("page")} {invPage} {t("of")} {invTotalPages}</span>
-              <div className="flex gap-1">
-                <button onClick={() => setInvPage(p => Math.max(1, p - 1))} disabled={invPage === 1} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30 transition">
-                  <ChevronLeft className="size-3.5"/>
-                </button>
-                <button onClick={() => setInvPage(p => Math.min(invTotalPages, p + 1))} disabled={invPage === invTotalPages} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30 transition">
-                  <ChevronRight className="size-3.5"/>
-                </button>
-              </div>
-            </div>
-          )}
+          <Pagination
+            page={invPage}
+            totalPages={invTotalPages}
+            onPageChange={setInvPage}
+            summary={`${t("page")} ${invPage} ${t("of")} ${invTotalPages}`}
+            previousLabel={lang === "id" ? "Sebelumnya" : "Previous"}
+            nextLabel={lang === "id" ? "Berikutnya" : "Next"}
+            className="px-4 py-3 border-t border-border/30"
+          />
         </div>
       )}
 

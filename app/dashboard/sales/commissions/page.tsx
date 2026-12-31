@@ -5,7 +5,7 @@ import { useAuthToken } from "@/lib/auth-store";
 import { usePermissions } from "@/hooks/use-permissions";
 import { fetchMyCommissions, Commission, CommissionSummary, getCommissionConfig, CommissionConfig } from "@/lib/api/commissions";
 import { fetchMyBonuses, SalesBonus, BonusSummary } from "@/lib/api/bonuses";
-import { Button, Card, CardContent, CardHeader, CardTitle } from "webjoz-ui";
+import { Button, Card, CardContent, CardHeader, CardTitle, Pagination } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import {
   DollarSign,
@@ -13,8 +13,6 @@ import {
   AlertCircle,
   Loader2,
   ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
   ShieldAlert,
   Award,
   Gift,
@@ -306,35 +304,16 @@ export default function MyCommissionsPage() {
               </div>
             )}
 
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between px-6 py-4 border-t border-border/20">
-                <span className="text-xs text-muted-foreground">
-                  {t("dashboard.salesCommissions.pageOf", undefined, { page: String(page), total: String(totalPages) })}
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={page <= 1}
-                    onClick={() => setPage((p) => p - 1)}
-                    className="gap-1"
-                  >
-                    <ChevronLeft className="size-4" />
-                    {t("dashboard.salesCommissions.previous")}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={page >= totalPages}
-                    onClick={() => setPage((p) => p + 1)}
-                    className="gap-1"
-                  >
-                    {t("dashboard.salesCommissions.next")}
-                    <ChevronRight className="size-4" />
-                  </Button>
-                </div>
-              </div>
-            )}
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              summary={t("dashboard.salesCommissions.pageOf", undefined, { page: String(page), total: String(totalPages) })}
+              previousLabel={t("dashboard.salesCommissions.previous")}
+              nextLabel={t("dashboard.salesCommissions.next")}
+              showLabels
+              className="px-6 py-4 border-t border-border/20"
+            />
           </CardContent>
         </Card>
       )}
@@ -407,35 +386,16 @@ export default function MyCommissionsPage() {
               </div>
             )}
 
-            {totalBonusPages > 1 && (
-              <div className="flex items-center justify-between px-6 py-4 border-t border-border/20">
-                <span className="text-xs text-muted-foreground">
-                  {t("dashboard.salesCommissions.pageOf", undefined, { page: String(bonusPage), total: String(totalBonusPages) })}
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={bonusPage <= 1}
-                    onClick={() => setBonusPage((p) => p - 1)}
-                    className="gap-1"
-                  >
-                    <ChevronLeft className="size-4" />
-                    {t("dashboard.salesCommissions.previous")}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={bonusPage >= totalBonusPages}
-                    onClick={() => setBonusPage((p) => p + 1)}
-                    className="gap-1"
-                  >
-                    {t("dashboard.salesCommissions.next")}
-                    <ChevronRight className="size-4" />
-                  </Button>
-                </div>
-              </div>
-            )}
+            <Pagination
+              page={bonusPage}
+              totalPages={totalBonusPages}
+              onPageChange={setBonusPage}
+              summary={t("dashboard.salesCommissions.pageOf", undefined, { page: String(bonusPage), total: String(totalBonusPages) })}
+              previousLabel={t("dashboard.salesCommissions.previous")}
+              nextLabel={t("dashboard.salesCommissions.next")}
+              showLabels
+              className="px-6 py-4 border-t border-border/20"
+            />
           </CardContent>
         </Card>
       )}

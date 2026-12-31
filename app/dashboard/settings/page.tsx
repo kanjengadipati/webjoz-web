@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { PhoneNumberInput, isValidPhoneNumber } from "@/components/phone-number-input";
 import { Can } from "@/components/can";
-import { Badge, Button, Card, CardContent, CardHeader, EmptyState, Input, Label, SectionTitle, SkeletonBlock, StatusBadge, CustomSelect, Switch } from "webjoz-ui";
+import { Badge, Button, Card, CardContent, CardHeader, EmptyState, Input, Label, SectionTitle, SkeletonBlock, StatusBadge, CustomSelect, Switch, Pagination } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { changePassword, fetchProfile, updateProfile } from "@/lib/api";
 import { LinkAccountCard } from "@/components/dashboard/link-account-card";
@@ -1177,13 +1177,16 @@ function InvestigateTab() {
               ))
             )}
           </CardContent>
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between px-6 pb-6">
-              <Button variant="outline" disabled={page === 1} onClick={() => { setPage((p) => p - 1); void loadHistory(page - 1); }}>{t("dashboard.settings.previous")}</Button>
-              <div className="text-sm font-medium text-muted-foreground">{t("dashboard.settings.pageOf", undefined, { page: String(page), total: String(totalPages) })}</div>
-              <Button variant="outline" disabled={page === totalPages} onClick={() => { setPage((p) => p + 1); void loadHistory(page + 1); }}>{t("dashboard.settings.next")}</Button>
-            </div>
-          )}
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={(next) => { setPage(next); void loadHistory(next); }}
+            summary={t("dashboard.settings.pageOf", undefined, { page: String(page), total: String(totalPages) })}
+            previousLabel={t("dashboard.settings.previous")}
+            nextLabel={t("dashboard.settings.next")}
+            showLabels
+            className="px-6 pb-6"
+          />
         </Card>
       </section>
 

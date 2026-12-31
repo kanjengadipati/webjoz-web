@@ -15,7 +15,7 @@ import {
   FormField,
   Input,
   Textarea,
-  CustomSelect,
+  CustomSelect, Pagination
 } from "webjoz-ui";
 import {
   Plus,
@@ -325,15 +325,16 @@ export default function AdminEmailTemplatesPage() {
                   </div>
                 ))}
               </div>
-              {totalPages > 1 && (
-                <div className="flex items-center justify-between px-6 py-3 border-t border-border/20 text-sm">
-                  <span className="text-muted-foreground">{isEN ? `Page ${page} of ${totalPages}` : `Halaman ${page} dari ${totalPages}`}</span>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>{isEN ? "Prev" : "Sebelumnya"}</Button>
-                    <Button variant="outline" size="sm" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page >= totalPages}>{isEN ? "Next" : "Berikutnya"}</Button>
-                  </div>
-                </div>
-              )}
+              <Pagination
+                page={page}
+                totalPages={totalPages}
+                onPageChange={setPage}
+                summary={isEN ? `Page ${page} of ${totalPages}` : `Halaman ${page} dari ${totalPages}`}
+                previousLabel={isEN ? "Prev" : "Sebelumnya"}
+                nextLabel={isEN ? "Next" : "Berikutnya"}
+                showLabels
+                className="px-6 py-3 border-t border-border/20"
+              />
             </>
           )}
         </CardContent>

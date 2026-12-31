@@ -15,11 +15,9 @@ import {
   Lock,
   Unlock,
   ExternalLink,
-  ChevronLeft,
-  ChevronRight,
   ArrowRightLeft,
 } from "lucide-react";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, CustomSelect, Dialog, Input, Textarea } from "webjoz-ui";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, CustomSelect, Dialog, Input, Textarea, Pagination } from "webjoz-ui";
 
 interface AdminSiteItem {
   id: number;
@@ -397,27 +395,14 @@ export default function AdminSitesPage() {
               {/* Pagination */}
               <div className="flex items-center justify-between border-t border-border/20 px-6 py-4">
                 <span className="text-xs text-muted-foreground">{rangeLabel}</span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={page === 0}
-                    onClick={() => setPage((p) => Math.max(0, p - 1))}
-                  >
-                    <ChevronLeft className="size-4" />
-                  </Button>
-                  <span className="text-xs text-muted-foreground">
-                    {page + 1} / {totalPages}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={page + 1 >= totalPages}
-                    onClick={() => setPage((p) => p + 1)}
-                  >
-                    <ChevronRight className="size-4" />
-                  </Button>
-                </div>
+                <Pagination
+                  page={page + 1}
+                  totalPages={totalPages}
+                  onPageChange={(next) => setPage(next - 1)}
+                  summary={`${page + 1} / ${totalPages}`}
+                  previousLabel="Sebelumnya"
+                  nextLabel="Berikutnya"
+                />
               </div>
             </>
           )}

@@ -12,7 +12,7 @@ import {
   type IndustryCustomGroup,
   type IndustryCustomStatus,
 } from "@/lib/api/industry-custom";
-import { Badge, Button, Card, CardContent, CustomSelect, Dialog, EmptyState, Spinner } from "webjoz-ui";
+import { Badge, Button, Card, CardContent, CustomSelect, Dialog, EmptyState, Spinner, Pagination } from "webjoz-ui";
 
 const PAGE_SIZE = 50;
 
@@ -318,19 +318,15 @@ export default function AdminIndustryCustomPage() {
         </CardContent>
       </Card>
 
-      {pageCount > 1 ? (
-        <div className="flex items-center justify-end gap-3">
-          <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            {tr("Sebelumnya", "Previous")}
-          </Button>
-          <span className="text-sm text-muted-foreground">
-            {page} / {pageCount}
-          </span>
-          <Button size="sm" variant="outline" disabled={page >= pageCount} onClick={() => setPage((p) => p + 1)}>
-            {tr("Berikutnya", "Next")}
-          </Button>
-        </div>
-      ) : null}
+      <Pagination
+        page={page}
+        totalPages={pageCount}
+        onPageChange={setPage}
+        summary={`${page} / ${pageCount}`}
+        previousLabel={tr("Sebelumnya", "Previous")}
+        nextLabel={tr("Berikutnya", "Next")}
+        showLabels
+      />
 
       {aliasTarget ? (
         <Dialog
