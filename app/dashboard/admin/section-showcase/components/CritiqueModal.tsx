@@ -1,5 +1,6 @@
 "use client";
 
+import { Progress } from "webjoz-ui";
 import React from "react";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import { Check, X, TrendingUp, EyeOff, Loader2 } from "lucide-react";
@@ -112,12 +113,12 @@ export function CritiqueModal({
                     <span className="font-medium text-foreground">{dim.label}</span>
                     <span className="font-mono font-bold">{dim.score} / 25</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                    <div
-                      className="h-full bg-primary rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(100, (dim.score / 25) * 100)}%` }}
-                    />
-                  </div>
+                  <Progress
+                    aria-label={dim.label}
+                    value={dim.score}
+                    max={25}
+                    className="h-1.5!"
+                  />
                   <p className="text-[10px] text-muted-foreground">{dim.desc}</p>
                 </div>
               ))}

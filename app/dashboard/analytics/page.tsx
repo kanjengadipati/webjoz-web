@@ -10,7 +10,7 @@ import {
   MousePointerClick, TrendingUp, X
 } from "lucide-react";
 import { SparkleIcon } from "@/components/sparkle-icon";
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DatePicker, CustomSelect, Dialog } from "webjoz-ui";
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DatePicker, CustomSelect, Dialog, Progress } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 
@@ -467,12 +467,12 @@ export default function AnalyticsPage() {
                           <span className="font-semibold text-foreground">{r.referrer}</span>
                           <span className="font-bold">{r.count} PVs</span>
                         </div>
-                        <div className="h-1.5 rounded-full bg-muted/40 overflow-hidden">
-                          <div
-                            className="h-full bg-primary rounded-full transition-all"
-                            style={{ width: `${(r.count / maxCount) * 100}%` }}
-                          />
-                        </div>
+                        <Progress
+                          aria-label={r.referrer}
+                          value={r.count}
+                          max={maxCount}
+                          className="h-1.5!"
+                        />
                       </div>
                     ));
                   })()}

@@ -36,7 +36,7 @@ import {
   Badge,
   Input,
   Separator,
-  CustomSelect
+  CustomSelect, Progress
 } from "webjoz-ui";
 import { useI18n } from "@/lib/i18n/context";
 
@@ -575,12 +575,12 @@ export default function TemplateGalleryPage() {
                 {formatIdNumber(unreviewedCount)} {t("dashboard.adminTemplates.pendingAestheticLabel")}
               </p>
               <div className="flex items-center gap-2 mt-1">
-                <div className="flex-1 h-1.5 rounded-full bg-muted/60 overflow-hidden max-w-[160px]">
-                  <div
-                    className="h-full rounded-full bg-amber-500 transition-all duration-500"
-                    style={{ width: `${reviewedPct}%` }}
-                  />
-                </div>
+                <Progress
+                  aria-label={t("dashboard.adminTemplates.pendingAestheticLabel")}
+                  value={reviewedPct}
+                  className="h-1.5! flex-1 max-w-[160px]"
+                  indicatorClassName="bg-amber-500"
+                />
                 <span className="text-[11px] text-muted-foreground shrink-0">
                   {reviewedSeeds}/{totalSeeds} ({reviewedPct}%)
                 </span>

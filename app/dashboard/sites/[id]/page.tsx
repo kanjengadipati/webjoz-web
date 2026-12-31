@@ -18,7 +18,7 @@ import {
   Eye, EyeOff, Pencil, Send, Rocket, Copy, Sun, Moon, SlidersHorizontal, ExternalLink, Plus
 } from "lucide-react";
 import { SparkleIcon, SparkleGenAI } from "@/components/sparkle-icon";
-import { Button, Card, Dialog, CustomSelect, Switch } from "webjoz-ui";
+import { Button, Card, Dialog, CustomSelect, Switch, Progress } from "webjoz-ui";
 import {
   ColorModeFloatingToggle,
   COLOR_MODE_TOGGLE_VARIANTS,
@@ -2852,16 +2852,12 @@ export default function SiteEditorPage() {
                               {(tenantUsage.usage.section_regen_count ?? 0)} / {(tenantUsage.max_section_regens ?? 0) <= 0 ? "∞" : tenantUsage.max_section_regens}
                             </span>
                           </div>
-                          <div className="h-1.5 rounded-full bg-sidebar-muted mt-1 overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-primary transition-all duration-500"
-                              style={{
-                                width: `${(tenantUsage.max_section_regens ?? 0) <= 0
-                                  ? 100
-                                  : Math.min(((tenantUsage.usage.section_regen_count ?? 0) / tenantUsage.max_section_regens) * 100, 100)}%`,
-                              }}
-                            />
-                          </div>
+                          <Progress
+                            aria-label="section regenerate"
+                            value={(tenantUsage.max_section_regens ?? 0) <= 0 ? 100 : tenantUsage.usage.section_regen_count ?? 0}
+                            max={(tenantUsage.max_section_regens ?? 0) <= 0 ? 100 : tenantUsage.max_section_regens}
+                            className="mt-1 h-1.5! bg-sidebar-muted!"
+                          />
                         </div>
                         <div>
                           <div className="flex items-center justify-between text-[11px]">
@@ -2870,16 +2866,12 @@ export default function SiteEditorPage() {
                               {(tenantUsage.usage.design_regen_count ?? 0)} / {(tenantUsage.max_design_regens ?? 0) <= 0 ? "∞" : tenantUsage.max_design_regens}
                             </span>
                           </div>
-                          <div className="h-1.5 rounded-full bg-sidebar-muted mt-1 overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-primary transition-all duration-500"
-                              style={{
-                                width: `${tenantUsage.max_design_regens <= 0
-                                  ? 100
-                                  : Math.min(((tenantUsage.usage.design_regen_count ?? 0) / tenantUsage.max_design_regens) * 100, 100)}%`,
-                              }}
-                            />
-                          </div>
+                          <Progress
+                            aria-label="design regenerate"
+                            value={tenantUsage.max_design_regens <= 0 ? 100 : tenantUsage.usage.design_regen_count ?? 0}
+                            max={tenantUsage.max_design_regens <= 0 ? 100 : tenantUsage.max_design_regens}
+                            className="mt-1 h-1.5! bg-sidebar-muted!"
+                          />
                         </div>
                       </div>
                     )}

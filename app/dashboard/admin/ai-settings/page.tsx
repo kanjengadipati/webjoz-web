@@ -9,7 +9,7 @@ import {
   KeyRound, Server, Zap, Gauge, Settings2, Plus, Trash2,
   Eye, EyeOff, Save, AlertTriangle,
 } from "lucide-react";
-import { Card, CardContent, Button, Switch, Dialog, CustomSelect, Input, Label, type CustomSelectOption } from "webjoz-ui";
+import { Card, CardContent, Button, Switch, Dialog, CustomSelect, Input, Label, type CustomSelectOption, Progress } from "webjoz-ui";
 import { useI18n } from "@/lib/i18n/context";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -897,9 +897,12 @@ export default function AdminAiSettingsPage() {
                                 </div>
                                 {hasQuotaBar && (
                                   <div className="mt-1.5 flex items-center gap-2">
-                                    <div className="flex-1 h-1.5 rounded-full bg-muted/50 overflow-hidden">
-                                      <div className={`h-full rounded-full ${barColor}`} style={{ width: `${barPct}%` }} />
-                                    </div>
+                                    <Progress
+                                      aria-label="Quota"
+                                      value={barPct ?? 0}
+                                      className="h-1.5! flex-1"
+                                      indicatorClassName={barColor}
+                                    />
                                     <span className={`shrink-0 text-[10px] font-semibold tabular-nums ${rlColor}`}>
                                       {quotaPct != null && quotaPct > 0 ? `${quotaPct}%` : (used?.requests ?? 0) > 0 ? "<1%" : "0%"}
                                     </span>

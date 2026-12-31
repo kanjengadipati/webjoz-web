@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Button, Card, CardContent, SkeletonBlock } from "webjoz-ui";
+import { Button, Card, CardContent, SkeletonBlock, Progress } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
@@ -366,12 +366,12 @@ function LimitRow({
     <div className="py-3 flex items-center gap-4">
       <span className="text-sm text-muted-foreground min-w-[140px]">{label}</span>
       <div className="flex-1">
-        <div className="h-1.5 rounded-full bg-muted/30 overflow-hidden max-w-xs">
-          <div
-            className={`h-full rounded-full transition-all duration-500 ${isAtLimit ? "bg-destructive" : "bg-primary"}`}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
+        <Progress
+          aria-label={label}
+          value={pct}
+          className="h-1.5! max-w-xs"
+          indicatorClassName={isAtLimit ? "bg-destructive" : undefined}
+        />
       </div>
       <span className={`text-sm font-semibold tabular-nums min-w-[80px] text-right ${isAtLimit ? "text-destructive" : ""}`}>
         {isUnlimited ? "∞" : `${used} / ${max}`}

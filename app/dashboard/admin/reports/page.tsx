@@ -1,5 +1,6 @@
 "use client";
 
+import { Progress } from "webjoz-ui";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Loader2, TrendingUp, TrendingDown, DollarSign, CreditCard, RefreshCw, Users, BarChart2, ArrowUpRight, AlertCircle } from "lucide-react";
 import { cn, formatIdNumber } from "@/lib/utils";
@@ -649,12 +650,12 @@ export default function AdminReportsPage() {
                       </td>
                       <td className="px-3 py-2.5">
                         <div className="font-semibold tabular-nums">{fmtIDRFull(t.revenue_idr)}</div>
-                        <div className="mt-1 h-1.5 rounded-full bg-muted/30 w-32">
-                          <div
-                            className="h-full rounded-full bg-violet-500 transition-all duration-500"
-                            style={{ width: `${barW}%` }}
-                          />
-                        </div>
+                        <Progress
+                          aria-label="Revenue"
+                          value={barW}
+                          className="mt-1 h-1.5! w-32!"
+                          indicatorClassName="bg-violet-500"
+                        />
                       </td>
                       <td className="px-3 py-2.5 tabular-nums text-muted-foreground">{t.tx_count}</td>
                     </tr>
