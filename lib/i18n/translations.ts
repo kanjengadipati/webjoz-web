@@ -3712,6 +3712,13 @@ export interface Translations {
       variantFooterSocialPillCta: string;
       variantFooterSocialPillCtaDesc: string;
       // blog
+      variantCartPopover: string;
+      variantCartPopoverDesc: string;
+      variantCartDrawer: string;
+      variantCartDrawerDesc: string;
+      variantCartSheet: string;
+      variantCartSheetDesc: string;
+      cartStyle: string;
       variantBlogGrid: string;
       variantBlogGridDesc: string;
       variantBlogList: string;
@@ -8554,6 +8561,13 @@ export const translations: Record<Locale, Translations> = {
         variantFooterSocialPillCtaDesc:
           "Layout horizontal seimbang dengan brand di kiri, pill media sosial di tengah, dan tombol CTA di kanan.",
         // blog
+        variantCartPopover: "Popover",
+        variantCartPopoverDesc: "Panel kecil di pojok kanan atas.",
+        variantCartDrawer: "Drawer",
+        variantCartDrawerDesc: "Panel setinggi layar dari sisi kanan.",
+        variantCartSheet: "Lembar Bawah",
+        variantCartSheetDesc: "Panel yang menempel di bawah layar.",
+        cartStyle: "Tampilan keranjang",
         variantBlogGrid: "Grid",
         variantBlogGridDesc: "Kartu dalam 3 kolom rapi.",
         variantBlogList: "List",
@@ -13632,6 +13646,13 @@ export const translations: Record<Locale, Translations> = {
         variantFooterSocialPillCtaDesc:
           "Balanced horizontal layout with brand on left, social media pills centered, and CTA button on right.",
         // blog
+        variantCartPopover: "Popover",
+        variantCartPopoverDesc: "Small panel in the top-right corner.",
+        variantCartDrawer: "Drawer",
+        variantCartDrawerDesc: "Full-height panel on the right.",
+        variantCartSheet: "Bottom Sheet",
+        variantCartSheetDesc: "Panel attached to the bottom of the screen.",
+        cartStyle: "Cart style",
         variantBlogGrid: "Grid",
         variantBlogGridDesc: "Cards in a 3-column neat layout.",
         variantBlogList: "List",

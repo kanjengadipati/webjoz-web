@@ -277,6 +277,7 @@ export interface DesignToken {
     /** Sections whose variant the user picked by hand; kept on design regenerate. */
     section_variants_manual?: Record<string, boolean>;
     section_variants?: {
+      cart?: "popover" | "drawer" | "bottom-sheet";
       hero?: HeroStyle;
       about?: AboutVariant;
       benefits?: BenefitsVariant;

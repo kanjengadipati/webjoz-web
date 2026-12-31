@@ -62,6 +62,11 @@ export const SECTION_VARIANT_OPTIONS: Record<string, VariantOption[]> = {
   contact: variantOptions(CONTACT_VARIANTS),
   header: variantOptions(HEADER_VARIANTS),
   footer: variantOptions(FOOTER_VARIANTS),
+  cart: [
+    { value: "popover", labelKey: "variantCartPopover", label: "Popover", descriptionKey: "variantCartPopoverDesc", description: "Panel kecil di pojok kanan atas." },
+    { value: "drawer", labelKey: "variantCartDrawer", label: "Drawer", descriptionKey: "variantCartDrawerDesc", description: "Panel setinggi layar dari sisi kanan." },
+    { value: "bottom-sheet", labelKey: "variantCartSheet", label: "Lembar Bawah", descriptionKey: "variantCartSheetDesc", description: "Panel yang menempel di bawah layar." },
+  ],
   blog: [
     { value: "grid",      labelKey: "variantBlogGrid",     label: "Grid",     descriptionKey: "variantBlogGridDesc",     description: "Kartu dalam 3 kolom rapi." },
     { value: "list",      labelKey: "variantBlogList",     label: "List",     descriptionKey: "variantBlogListDesc",     description: "Horizontal dengan gambar di kiri, teks di kanan." },

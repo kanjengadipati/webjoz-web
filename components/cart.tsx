@@ -183,6 +183,8 @@ interface CartProviderProps {
   waPhone: string;
   brandName?: string;
   previewMode?: boolean;
+  /** section_variants.cart; unknown or empty = popover */
+  variant?: string;
   /** Resolved primary color (hex/rgb), used directly in CartPopover buttons to avoid CSS-var scope issues */
   primaryColor?: string;
   /** Foreground color on primaryColor background (defaults to #fff) */
@@ -204,7 +206,7 @@ interface CartProviderProps {
   }) => Promise<string | void>;
 }
 
-export function CartProvider({ children, waPhone, brandName, previewMode, primaryColor, primaryFg, language, payments, onSubmitLead }: CartProviderProps) {
+export function CartProvider({ children, waPhone, brandName, previewMode, primaryColor, primaryFg, language, payments, onSubmitLead, variant }: CartProviderProps) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [open, setOpen] = useState(false);
 
@@ -290,7 +292,7 @@ export function CartProvider({ children, waPhone, brandName, previewMode, primar
       <SitePaymentsContext.Provider value={{ payments, language }}>
         {children}
       </SitePaymentsContext.Provider>
-      {ordering && <CartPopover waPhone={waPhone} brandName={brandName} onSubmitLead={onSubmitLead} language={language} payments={payments} />}
+      {ordering && <CartPopover variant={variant} waPhone={waPhone} brandName={brandName} onSubmitLead={onSubmitLead} language={language} payments={payments} />}
     </CartContext.Provider>
   );
 }
@@ -827,6 +829,14 @@ export function computeSubtotal(items: CartItem[]): SubtotalResult {
   return { total, hasCustomPricing };
 }
 
+// ─── Panel shells (section_variants.cart) ──────────────────────────────────
+
+const CART_SHELLS = {
+  popover: { className: "top-20 right-4 w-80 max-h-[85vh]", radius: "var(--dt-radius, 0.75rem)", maxWidth: "calc(100vw - 2rem)", backdrop: false },
+  drawer: { className: "inset-y-0 right-0 w-96", radius: "0", maxWidth: "100vw", backdrop: true },
+  "bottom-sheet": { className: "inset-x-0 bottom-0 mx-auto w-full max-h-[85dvh] pb-[env(safe-area-inset-bottom)]", radius: "1.25rem 1.25rem 0 0", maxWidth: "32rem", backdrop: true },
+} as const;
+
 // ─── Cart Popover ─────────────────────────────────────────────────────────────
 
 function buildWAMessage(items: CartItem[], brandName?: string): string {
@@ -892,7 +902,8 @@ function normalizePhone(raw: string): string {
   return "62" + digits;
 }
 
-function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
+function CartPopover({ variant, waPhone, brandName, onSubmitLead, language, payments }: {
+  variant?: string;
   waPhone: string;
   brandName?: string;
   language?: "id" | "en";
@@ -1106,19 +1117,25 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
 
   if (!open) return null;
 
+  const shell = CART_SHELLS[variant as keyof typeof CART_SHELLS] ?? CART_SHELLS.popover;
+
   return (
+    <>
+    {shell.backdrop && (
+      <div className="fixed inset-0 z-[399] bg-black/50" aria-hidden onClick={() => setOpen(false)} />
+    )}
     <div
       ref={panelRef}
-      className="fixed top-20 right-4 z-[400] w-80 max-h-[85vh] flex flex-col shadow-2xl transition-all duration-300"
+      className={`fixed z-[400] flex flex-col shadow-2xl transition-all duration-300 ${shell.className}`}
       role="dialog"
       aria-modal
       aria-label={isEN ? "Order Cart" : "Keranjang Pesanan"}
       style={{
         background: "var(--dt-bg, #fff)",
         color: "var(--dt-text, #1e293b)",
-        borderRadius: "var(--dt-radius, 0.75rem)",
+        borderRadius: shell.radius,
         border: "1px solid color-mix(in srgb, var(--dt-text, #1e293b) 10%, transparent)",
-        maxWidth: "calc(100vw - 2rem)",
+        maxWidth: shell.maxWidth,
       }}
     >
       {isSuccess ? (
@@ -1696,5 +1713,6 @@ function CartPopover({ waPhone, brandName, onSubmitLead, language, payments }: {
         </>
       )}
     </div>
+    </>
   );
 }

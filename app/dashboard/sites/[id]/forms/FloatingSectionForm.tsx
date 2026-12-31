@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { useI18n } from "@/lib/i18n/context";
 import { SIDEBAR_FIELD_CLASS } from "./shared";
 import { buildWaUrl, isWhatsAppUrl } from "@/lib/wa-phone";
+import { SECTION_VARIANT_OPTIONS } from "@/components/sections/variant-registry";
 import type { BaseSectionFormProps } from "./types";
 
 export function FloatingSectionForm({
@@ -84,6 +85,30 @@ export function FloatingSectionForm({
             ✨ {t("dashboard.sitesEditor.floatingProHint")}
           </p>
         )}
+      </div>
+
+      <div className="space-y-2 pt-2 border-t border-border">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-sidebar-subtle-foreground">
+          {t("dashboard.sitesEditor.cartStyle")}
+        </p>
+        {SECTION_VARIANT_OPTIONS.cart.map((opt) => {
+          const isActive = (designToken?.layout?.section_variants?.cart ?? "popover") === opt.value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => {
+                updateDesignTokenLayout?.("section_variants", { ...designToken?.layout?.section_variants, cart: opt.value });
+                updateDesignTokenLayout?.("section_variants_manual", { ...designToken?.layout?.section_variants_manual, cart: true });
+              }}
+              className={`w-full p-3 rounded-xl border text-left cursor-pointer ${isActive ? "border-primary bg-primary/15" : "border-border bg-muted/40 hover:bg-muted/70"}`}
+            >
+              <p className="text-[11px] font-bold text-sidebar-foreground">{t(`dashboard.sitesEditor.${opt.labelKey}`)}</p>
+              <p className="text-[10px] text-sidebar-subtle-foreground">{t(`dashboard.sitesEditor.${opt.descriptionKey}`)}</p>
+            </button>
+          );
+        })}
       </div>
 
       {(designToken?.layout?.floating_button === "whatsapp" ||

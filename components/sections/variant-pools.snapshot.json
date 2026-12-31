@@ -32,6 +32,11 @@
     "list",
     "minimal"
   ],
+  "cart": [
+    "bottom-sheet",
+    "drawer",
+    "popover"
+  ],
   "catalog": [
     "editorial-grid",
     "grid",
@@ -91,11 +96,14 @@
     "video-grid"
   ],
   "header": [
+    "announcement-bar",
     "brand-block-nav",
     "centered-logo",
+    "editorial-masthead",
     "floating-capsule",
     "left-logo-inline-nav",
     "logo-with-cta-button",
+    "split-navigation",
     "split-utility",
     "stacked-logo-tagline",
     "transparent-overlay"
