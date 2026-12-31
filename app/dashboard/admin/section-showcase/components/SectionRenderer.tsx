@@ -142,7 +142,7 @@ export function SectionRenderer({
     case "catalog-card-styles": {
       const CARD_STYLES: { key: "grid" | "overlay" | "magazine" | "horizontal" | "minimal"; label: string; desc: string; wide?: boolean }[] = [
         { key: "grid",       label: "Standard",   desc: "Foto atas, teks di bawah — grid default" },
-        { key: "overlay",    label: "Overlay",    desc: "Panel info di bawah foto, badge 🔥" },
+        { key: "overlay",    label: "Overlay",    desc: "Foto penuh, info di atas foto, tombol bulat" },
         { key: "minimal",    label: "Minimal",    desc: "Tanpa kotak, foto tinggi, info seperlunya" },
         { key: "magazine",   label: "Magazine",   desc: "Foto portrait kiri, info kanan", wide: true },
         { key: "horizontal", label: "Horizontal", desc: "Baris ringkas, foto kecil, tombol kecil", wide: true },

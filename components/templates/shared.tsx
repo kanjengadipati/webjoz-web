@@ -2222,7 +2222,7 @@ function MenuCatalogCard({
         {isEditorMode && onDelete && (
           <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2 right-2 z-40" />
         )}
-        <div className="shrink-0 self-start w-28 h-28 overflow-hidden rounded-xl [&>div]:!h-full [&>div]:!w-full [&_.relative.overflow-hidden]:!h-full [&_img]:!h-full [&_img]:!w-full [&_img]:!aspect-square [&_img]:!object-cover">
+        <div className="shrink-0 self-start w-28 h-28 overflow-hidden rounded-xl [&>div]:!h-full [&>div]:!w-full [&_.relative.overflow-hidden]:!h-full [&_img]:!h-full [&_img]:!w-full [&_img]:!aspect-square [&_img]:!object-cover [&_span.z-20]:!top-1 [&_span.z-20]:!left-1 [&_span.z-20]:!text-[8px] [&_span.z-20]:!px-1.5 [&_span.z-20]:!py-0.5 [&_span.z-20]:!tracking-normal">
           {imageNode}
         </div>
         <div className="flex-1 min-w-0 flex flex-col gap-1">
@@ -2232,6 +2232,7 @@ function MenuCatalogCard({
           {tagsAndPlatforms}
           <div className="mt-auto pt-1 self-end" onClick={(e) => e.stopPropagation()}>
             <AddToCartButton
+              icon="only"
               itemId={itemId}
               itemName={itemName}
               itemPrice={displayPrice ?? null}
@@ -2242,8 +2243,8 @@ function MenuCatalogCard({
               discountLabel={discountLabel}
               category={category}
               variant_groups={variant_groups}
-              className="min-w-24 py-2 px-4 rounded-full text-xs font-bold cursor-pointer transition-all hover:brightness-110 active:scale-[0.98]"
-              style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
+              className="h-10 min-w-10 rounded-full text-xs font-bold shadow-sm cursor-pointer transition-all hover:brightness-95 active:scale-95"
+              style={{ background: "color-mix(in srgb, var(--dt-primary) 12%, transparent)", color: "var(--dt-primary)", border: "none" }}
               disabled={isOutOfStock}
             />
           </div>
@@ -2268,10 +2269,11 @@ function MenuCatalogCard({
           {imageNode}
         </div>
         <div className="flex-grow flex flex-col pt-3 min-w-0">
-          {header}
-          {tagsAndPlatforms}
-          <div className="mt-auto pt-2 self-start" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-end gap-2 mt-auto">
+            <div className="flex-1 min-w-0">{header}</div>
+            <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
             <AddToCartButton
+              icon="only"
               itemId={itemId}
               itemName={itemName}
               itemPrice={displayPrice ?? null}
@@ -2282,11 +2284,13 @@ function MenuCatalogCard({
               discountLabel={discountLabel}
               category={category}
               variant_groups={variant_groups}
-              className="min-w-24 py-2 px-4 rounded-full text-xs font-bold cursor-pointer transition-all hover:brightness-110 active:scale-[0.98]"
-              style={{ background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
+              className="h-10 min-w-10 rounded-full text-xs font-bold shadow-sm cursor-pointer transition-all hover:brightness-95 active:scale-95"
+              style={{ background: "color-mix(in srgb, var(--dt-primary) 12%, transparent)", color: "var(--dt-primary)", border: "none" }}
               disabled={isOutOfStock}
             />
+            </div>
           </div>
+          {tagsAndPlatforms}
         </div>
         {quickViewModal}
       </div>
@@ -2295,11 +2299,6 @@ function MenuCatalogCard({
 
   // ── Overlay: fullbleed image, text overlaid at bottom — kuliner visual ──
   if (layout === "overlay") {
-    const overlayFeatures = (() => {
-      const hasMax = typeof maxFeatures === "number";
-      return hasMax && !isEditorMode ? (features ?? []).slice(0, maxFeatures) : (features ?? []);
-    })();
-
     return (
       <div
         className={`relative group cursor-pointer flex flex-col h-full overflow-hidden ${className || ""}`}
@@ -2311,10 +2310,10 @@ function MenuCatalogCard({
         )}
 
         {/* Image area — fullbleed with dark gradient & overlaid title + price */}
-        <div className="relative shrink-0 aspect-[4/5] overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full">
+        <div className="relative grow shrink-0 aspect-[4/5] overflow-hidden [&_img]:!aspect-auto [&_img]:!h-full [&_.relative]:!h-full [&_.overflow-hidden]:!h-full">
           {imageNode}
           <div
-            className="absolute inset-x-0 bottom-0 z-10 px-4 pt-12 pb-3.5 flex flex-col gap-1 pointer-events-none"
+            className="absolute inset-x-0 bottom-0 z-10 pl-4 pr-16 pt-12 pb-3.5 flex flex-col gap-1 pointer-events-none"
             style={{ background: "linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.36) 58%, transparent 100%)" }}
           >
             <div className="pointer-events-auto" onClick={(e) => { if (isEditorMode) e.stopPropagation(); }}>
@@ -2369,52 +2368,29 @@ function MenuCatalogCard({
               </div>
             )}
           </div>
-        </div>
-
-        {/* Bottom surface panel — features (optional) + CTA */}
-        <div
-          className="relative z-10 flex flex-col px-4 pt-3 pb-4 gap-2.5"
-          style={{ background: "var(--dt-bg, #fff)", borderTop: "1px solid color-mix(in srgb, var(--dt-text) 8%, transparent)" }}
-        >
-          {overlayFeatures.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {overlayFeatures.slice(0, 3).map((feat, idx) => (
-                <span
-                  key={idx}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full"
-                  style={{
-                    background: "color-mix(in srgb, var(--dt-primary) 10%, transparent)",
-                    color: "var(--dt-text)",
-                  }}
-                >
-                  <Check className="w-3 h-3 shrink-0" style={{ color: "var(--dt-primary)" }} />
-                  <span className="truncate max-w-[140px]">{feat}</span>
-                </span>
-              ))}
-              {moreFeatures(Math.min(overlayFeatures.length, 3))}
-            </div>
-          )}
-          <div onClick={(e) => e.stopPropagation()}>{tagsAndPlatforms}</div>
-
-          {/* CTA Button */}
-          <div onClick={(e) => e.stopPropagation()}>
-          <AddToCartButton
-            itemId={itemId}
-            itemName={itemName}
-            itemPrice={displayPrice ?? null}
-            itemPriceAmount={itemPriceAmount}
-            itemPriceDisplay={displayPrice}
-            itemPromoPriceAmount={itemPromoPriceAmount}
-            itemPromoPriceDisplay={itemPromoPriceDisplay}
-            discountLabel={discountLabel}
-            category={category}
-            variant_groups={variant_groups}
-            className={buttonClassName ?? "w-full py-2.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-[0.98]"}
-            style={buttonStyle ?? { background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
-            disabled={isOutOfStock}
-          />
+          <div className="absolute bottom-3 right-3 z-20" onClick={(e) => e.stopPropagation()}>
+            <AddToCartButton
+              icon="only"
+              itemId={itemId}
+              itemName={itemName}
+              itemPrice={displayPrice ?? null}
+              itemPriceAmount={itemPriceAmount}
+              itemPriceDisplay={displayPrice}
+              itemPromoPriceAmount={itemPromoPriceAmount}
+              itemPromoPriceDisplay={itemPromoPriceDisplay}
+              discountLabel={discountLabel}
+              category={category}
+              variant_groups={variant_groups}
+              className="h-10 min-w-10 rounded-full text-xs font-bold shadow-sm cursor-pointer transition-all hover:brightness-95 active:scale-95"
+              style={{ background: "#fff", color: "#111827", border: "none" }}
+              disabled={isOutOfStock}
+            />
           </div>
         </div>
+
+        {Boolean(tags?.length || delivery_platforms?.length) && (
+          <div className="px-4 pb-3" onClick={(e) => e.stopPropagation()}>{tagsAndPlatforms}</div>
+        )}
         {quickViewModal}
       </div>
     );
@@ -2441,17 +2417,17 @@ function MenuCatalogCard({
         )}
 
         {/* Top row: image left + info right */}
-        <div className="flex flex-row gap-0 flex-1 min-h-0 p-4 pb-3">
+        <div className="flex flex-row flex-1 min-h-0">
           {/* Image col — portrait, rounded-xl, ~45% width */}
           <div
             className="relative shrink-0 overflow-hidden [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_.relative]:!h-full [&_.overflow-hidden]:!h-full"
-            style={{ width: "44%", borderRadius: "14px", aspectRatio: "3/4", alignSelf: "stretch" }}
+            style={{ width: "44%", aspectRatio: "3/4", alignSelf: "stretch" }}
           >
             {imageNode}
           </div>
 
           {/* Info col */}
-          <div className="flex-1 min-w-0 flex flex-col gap-2 pl-4 justify-center">
+          <div className="flex-1 min-w-0 flex flex-col gap-2 p-4 justify-center">
             {/* Product name */}
             <InlineText
               section={editSection ?? ""}
@@ -2557,12 +2533,9 @@ function MenuCatalogCard({
             )}
             {moreFeatures(Math.min(magFeatures.length, 2))}
             <div onClick={(e) => e.stopPropagation()}>{tagsAndPlatforms}</div>
-          </div>
-        </div>
-
-        {/* CTA Button — full-width at bottom */}
-        <div className="px-4 pb-4" onClick={(e) => e.stopPropagation()}>
+            <div className="pt-1" onClick={(e) => e.stopPropagation()}>
           <AddToCartButton
+            icon="leading"
             itemId={itemId}
             itemName={itemName}
             itemPrice={displayPrice ?? null}
@@ -2577,6 +2550,8 @@ function MenuCatalogCard({
             style={buttonStyle ?? { background: "var(--dt-primary)", color: "var(--dt-cta-text, #fff)", border: "none" }}
             disabled={isOutOfStock}
           />
+            </div>
+          </div>
         </div>
         {quickViewModal}
       </div>
@@ -2588,7 +2563,7 @@ function MenuCatalogCard({
       {isEditorMode && onDelete && (
         <InlineDeleteButton onDelete={onDelete} groupName="item" className="absolute top-2.5 right-2.5 z-40" />
       )}
-      {imageNode}
+      <div className="p-3 pb-0 [&>*]:rounded-xl [&>*]:overflow-hidden">{imageNode}</div>
       <div className={`${contentClassName || ""} flex-grow flex flex-col`} style={contentStyle}>
         {header}
         {descriptionElement}
@@ -2687,6 +2662,7 @@ function MenuCatalogCard({
         {tagsAndPlatforms}
         <div className="mt-auto pt-3" onClick={(e) => e.stopPropagation()}>
           <AddToCartButton
+            icon="leading"
             itemId={itemId}
             itemName={itemName}
             itemPrice={displayPrice ?? null}

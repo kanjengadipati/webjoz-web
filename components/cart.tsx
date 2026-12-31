@@ -354,13 +354,15 @@ interface AddToCartButtonProps {
   disabled?: boolean;
   /** Optional variant groups for customization */
   variant_groups?: ItemVariantGroup[] | null;
+  /** "only": tombol ikon tanpa teks; "leading": ikon keranjang + teks */
+  icon?: "only" | "leading";
 }
 
 // ─── Add-to-Cart Button ────────────────────────────────────────────────────────
 
 export function AddToCartButton({
   itemId, itemName, itemPrice, itemPriceAmount, itemPriceDisplay, itemPromoPriceAmount, itemPromoPriceDisplay, discountLabel, itemDescription, category,
-  className, style, variant = "dynamic", disabled = false, variant_groups,
+  className, style, variant = "dynamic", disabled = false, variant_groups, icon,
 }: AddToCartButtonProps) {
   const { items, add, increment, decrement } = useCart();
   const ordering = useContext(OrderingContext);
@@ -373,6 +375,10 @@ export function AddToCartButton({
     ctaMode === "inquiry" ? (isEN ? "Choose" : "Pilih") :
     ctaMode === "booking" ? (isEN ? "Book" : "Pesan") :
     (isEN ? "Add" : "Tambah");
+
+  // Ikon keranjang hanya untuk jenis yang memang masuk keranjang
+  const LeadIcon = icon && ctaMode === "cart" ? ShoppingCart : Plus;
+  const iconOnly = icon === "only";
 
   const hasVariants = Boolean(variant_groups && variant_groups.length > 0);
 
@@ -417,8 +423,10 @@ export function AddToCartButton({
           style={style}
           aria-label={`${isEN ? "Choose options for" : "Pilih opsi untuk"} ${itemName}`}
         >
-          <Plus className="w-3.5 h-3.5 shrink-0" />
-          <span>{totalItemQty > 0 ? `${isEN ? "Choose Options" : "Pilih Opsi"} (${totalItemQty})` : (isEN ? "Choose Options" : "Pilih Opsi")}</span>
+          <LeadIcon className="w-3.5 h-3.5 shrink-0" />
+          {iconOnly
+            ? totalItemQty > 0 && <span className="text-xs font-bold tabular-nums">{totalItemQty}</span>
+            : <span>{totalItemQty > 0 ? `${isEN ? "Choose Options" : "Pilih Opsi"} (${totalItemQty})` : (isEN ? "Choose Options" : "Pilih Opsi")}</span>}
         </button>
         {selectorOpen && (
           <VariantSelectorModal
@@ -460,14 +468,14 @@ export function AddToCartButton({
         style={style}
         aria-label={`${addLabel} ${itemName}${ctaMode === "cart" ? (isEN ? " to cart" : " ke keranjang") : ""}`}
       >
-        <Plus className="w-3.5 h-3.5 shrink-0" />
-        <span>{addLabel}</span>
+        <LeadIcon className={`${iconOnly ? "w-4 h-4" : "w-3.5 h-3.5"} shrink-0`} />
+        {!iconOnly && <span>{addLabel}</span>}
       </button>
     );
   }
 
   return (
-    <div className={`${className ?? "w-full flex items-center rounded-xl"} !justify-between !gap-0 !px-0`} role="group" aria-label={`${isEN ? "Quantity" : "Jumlah"} ${itemName}`} style={style}>
+    <div className={`${className ?? "w-full flex items-center rounded-xl"} flex items-center !justify-between !gap-0 !px-0`} role="group" aria-label={`${isEN ? "Quantity" : "Jumlah"} ${itemName}`} style={style}>
       <button
         type="button"
         onClick={() => decrement(itemId)}
