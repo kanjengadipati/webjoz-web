@@ -1,5 +1,5 @@
 "use client";
-import { PreviewEditProvider } from "../editor-chrome-context";
+import { PreviewEditProvider, useAddRealTestimonial } from "../editor-chrome-context";
 import React, { useCallback } from "react";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import { useI18n } from "@/lib/i18n/context";
@@ -46,6 +46,7 @@ export default function TestimonialsSection({
   language?: string;
 }) {
   const { locale } = useI18n();
+  const addReal = useAddRealTestimonial();
   const effectiveLang = language || locale || "id";
   const L = testimonialsStrings(effectiveLang);
   const variant = design_token?.layout?.section_variants?.testimonials ?? "carousel";
@@ -76,13 +77,27 @@ export default function TestimonialsSection({
 
   const body = (
     <div style={{ position: "relative" }}>
-      {isPreviewExample && (
-        <p
-          className="pointer-events-none absolute right-4 top-4 z-10 rounded-full border px-3 py-1 text-[11px] font-semibold"
-          style={{ background: "var(--dt-surface)", color: "var(--dt-text-muted)", borderColor: "color-mix(in srgb, var(--dt-text) 15%, transparent)" }}
-        >
-          {effectiveLang.toLowerCase().startsWith("en") ? "Sample testimonials, not published" : "Contoh testimoni, belum tayang"}
-        </p>
+      {(isPreviewExample || addReal) && (
+        <div className="pointer-events-none absolute right-4 top-4 z-10 flex flex-col items-end gap-1.5">
+          {isPreviewExample && (
+            <p
+              className="rounded-full border px-3 py-1 text-[11px] font-semibold"
+              style={{ background: "var(--dt-surface)", color: "var(--dt-text-muted)", borderColor: "color-mix(in srgb, var(--dt-text) 15%, transparent)" }}
+            >
+              {effectiveLang.toLowerCase().startsWith("en") ? "Sample testimonials, not published" : "Contoh testimoni, belum tayang"}
+            </p>
+          )}
+          {addReal && (
+            <button
+              type="button"
+              data-add-testimonial="true"
+              onClick={(e) => { e.stopPropagation(); addReal(); }}
+              className="pointer-events-auto cursor-pointer rounded-full border border-white/20 bg-slate-900/90 px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg"
+            >
+              + {locale === "en" ? "Add a real testimonial" : "Tambah testimoni asli"}
+            </button>
+          )}
+        </div>
       )}
       <Renderer
         testimonials={testimonials}

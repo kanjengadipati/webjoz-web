@@ -7,7 +7,8 @@ import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { isPaidPlan, hasSEO } from "@/lib/plan";
 import { previewSetByPath } from "@/lib/preview-set-by-path";
-import { carryAutoSample, sampleKeys } from "@/lib/sample-content";
+import { carryAutoSample, sampleKeys, sampleTextMarks } from "@/lib/sample-content";
+import { SampleMarksProvider } from "@/components/sections/editor-chrome-context";
 import { mergeInboxTestimonials } from "@/lib/merge-testimonials";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { request } from "@/lib/api/client";
@@ -3405,7 +3406,7 @@ export default function SiteEditorPage() {
               >
                 {(() => {
                   const canvasSite = (
-                    <>
+                    <SampleMarksProvider value={sampleTextMarks(content)}>
                       <TemplateComponent
                         content={content}
                         design_token={previewDesignToken ?? null}
@@ -3430,7 +3431,7 @@ export default function SiteEditorPage() {
                         onSelectSection={handlePreviewSelectSection}
                         tenantDomain={siteDetails?.subdomain ? tenantHost(siteDetails.subdomain) : ""}
                       />
-                    </>
+                    </SampleMarksProvider>
                   );
 
                   if (device === "mobile") {

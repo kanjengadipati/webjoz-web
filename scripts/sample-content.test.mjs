@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   listSamples, sampleKeys, confirmSample, removeSamples, stampSample, isSampleItem,
-  rememberAutoValue, carryAutoSample, fingerprint, SAMPLE_KEY, itemizeExampleWorks,
+  rememberAutoValue, carryAutoSample, fingerprint, SAMPLE_KEY, itemizeExampleWorks, sampleTextMarks, withRealTestimonial,
 } from "../lib/sample-content.ts";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/sample_fixtures.json", import.meta.url), "utf8"));
@@ -121,4 +121,21 @@ test("karya contoh baru milik pemilik setelah judulnya diganti", () => {
   assert.equal(listSamples({ works: edit({ title: "Proyek saya" }) }).length, 1);
   const moved = carryAutoSample("works", section, { ...section, items: [section.items[1], section.items[0]] });
   assert.equal(listSamples({ works: moved }).length, 2);
+});
+
+test("harga contoh tetap contoh sampai harganya diganti", () => {
+  const section = { categories: [{ name: "Kopi", items: [stampSample("menu.prices", { name: "Latte", price: "20000" })] }] };
+  const edit = (patch) => carryAutoSample("menu", section, { categories: [{ name: "Kopi", items: [{ ...section.categories[0].items[0], ...patch }] }] });
+  assert.equal(listSamples({ menu: edit({ name: "Kopi Susu" }) }).length, 1);
+  assert.equal(listSamples({ menu: edit({ price: "22000" }) }).length, 0);
+  assert.deepEqual([...sampleTextMarks({ menu: section })], ["menu:categories.0.items.0.price"]);
+});
+
+test("testimoni asli menggantikan semua contoh", () => {
+  const real = { name: "Budi", quote: "Mantap", role: "" };
+  const sample = stampSample("testimonials", { name: "Contoh", quote: "Bagus", role: "Klien" });
+  assert.deepEqual(withRealTestimonial({ _is_example: true, items: [{ name: "x", quote: "y" }] }, { name: "Sari Dewi", quote: " Enak " }).map((i) => [i.name, i.quote, i.avatar_initials]), [["Sari Dewi", "Enak", "SD"]]);
+  const items = withRealTestimonial({ items: [sample, real] }, { name: "Ani", quote: "Cepat" });
+  assert.deepEqual(items.map((i) => i.name), ["Budi", "Ani"]);
+  assert.equal(listSamples({ testimonials: { items } }).length, 0);
 });

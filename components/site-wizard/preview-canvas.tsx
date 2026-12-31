@@ -15,7 +15,8 @@ import { useWizardPreview } from "./use-wizard-preview";
 import { useWizardDevice } from "./use-wizard-device";
 import { useI18n } from "@/lib/i18n/context";
 import type { useThemeDraft } from "./use-theme-draft";
-import { EditorChromeProvider, PreviewEditProvider } from "@/components/sections/editor-chrome-context";
+import { sampleTextMarks } from "@/lib/sample-content";
+import { EditorChromeProvider, PreviewEditProvider, SampleMarksProvider } from "@/components/sections/editor-chrome-context";
 
 interface PreviewCanvasProps {
   chat: ReturnType<typeof useWizardChat>;
@@ -173,6 +174,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenReques
     {/* Tampil seperti website jadi; teks dan foto bisa diedit, struktur di Editor. */}
     <EditorChromeProvider value={false}>
     <PreviewEditProvider value={previewEdit}>
+    <SampleMarksProvider value={sampleTextMarks(shownContent)}>
     {/* eslint-disable-next-line react-hooks/static-components */}
     <TemplateComponent
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -188,6 +190,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenReques
       arrivedSections={isStreamingLive ? arrivedSections : undefined}
       onSubmitLead={async () => { }}
     />
+    </SampleMarksProvider>
     </PreviewEditProvider>
     </EditorChromeProvider>
     </PreviewErrorBoundary>

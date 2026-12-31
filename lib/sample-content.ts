@@ -332,7 +332,7 @@ function changedLeaves(before: any, after: any): unknown[] {
  * berubah karena isi otomatis ditandai contoh lagi.
  */
 export function carryAutoSample(section: string, prev: Obj, next: Obj): Obj {
-  let out = keepUntitledWorks(section, prev, next);
+  let out = keepExamplePrices(section, prev, keepUntitledWorks(section, prev, next));
   for (const entry of listSamples({ [section]: prev })) {
     const rule = ruleFor(entry);
     if (rule.kind === "field") {
@@ -381,6 +381,45 @@ function keepUntitledWorks(section: string, prev: Obj, next: Obj): Obj {
 }
 
 /**
+ * Harga contoh tetap contoh sampai harganya diganti: mengubah nama item saja
+ * tidak boleh ikut menerbitkan harga karangan.
+ */
+function keepExamplePrices(section: string, prev: Obj, next: Obj): Obj {
+  const key = section === "menu" ? "menu.prices" : section === "catalog" ? "catalog.prices" : "";
+  if (!key || !Array.isArray(next.categories) || !Array.isArray(prev.categories)) return next;
+  const items = (s: Obj): Obj[] => s.categories.flatMap((c: Obj) => (Array.isArray(c?.items) ? c.items : []));
+  const samples = items(prev).filter((item) => isSampleItem(key, item));
+  if (!samples.length) return next;
+  let changed = false;
+  const categories = next.categories.map((cat: Obj) => {
+    if (!Array.isArray(cat?.items)) return cat;
+    return {
+      ...cat,
+      items: cat.items.map((item: unknown) => {
+        if (!isObj(item) || !item[SAMPLE_KEY] || isSampleItem(key, item)) return item;
+        const samePrice = samples.some(
+          (s) => s[SAMPLE_KEY] === item[SAMPLE_KEY] && canonical(s.price) === canonical(item.price),
+        );
+        if (!samePrice) return item;
+        changed = true;
+        return stampSample(key, item);
+      }),
+    };
+  });
+  return changed ? { ...next, categories } : next;
+}
+
+/** Field teks yang diberi chip "Contoh" di kanvas, berbentuk "section:path.field". */
+export function sampleTextMarks(content: Obj | null | undefined): Set<string> {
+  const fieldOf: Record<string, string> = { "faq.claims": "question", "menu.prices": "price", "catalog.prices": "price" };
+  return new Set(
+    listSamples(content)
+      .filter((e) => fieldOf[e.key])
+      .map((e) => `${e.section}:${e.path.join(".")}.${fieldOf[e.key]}`),
+  );
+}
+
+/**
  * Format lama `works._is_example` (seluruh section contoh) menjadi tanda per
  * item, sama seperti NormalizeSampleMarkers di API. Dipakai preview wizard agar
  * satu karya yang diedit tidak ikut membebaskan atau menahan yang lain.
@@ -411,4 +450,21 @@ function markStockPhotos(section: string, prev: Obj, next: Obj): Obj {
     if (marked.some((item: Obj, i: number) => item !== items[i])) out = { ...out, [listName]: marked };
   }
   return out;
+}
+
+/**
+ * Daftar testimoni setelah pemilik menambah yang asli: semua contoh keluar,
+ * testimoni asli yang sudah ada tetap.
+ */
+export function withRealTestimonial(section: unknown, input: { name: string; quote: string; role?: string }): Record<string, unknown>[] {
+  const s = (section ?? {}) as { _is_example?: boolean; items?: Record<string, unknown>[] };
+  const kept = s._is_example ? [] : (s.items ?? []).filter((item) => !isSampleItem("testimonials", item));
+  const name = input.name.trim();
+  return [...kept, {
+    name,
+    quote: input.quote.trim(),
+    role: input.role?.trim() ?? "",
+    avatar_initials: name.split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join(""),
+    avatar_color: "var(--dt-primary)",
+  }];
 }

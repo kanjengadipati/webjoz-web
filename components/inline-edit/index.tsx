@@ -21,7 +21,7 @@ import { AiRefreshIcon, SparkleGenAI } from "webjoz-ui";
 import { uploadImageFile } from "@/components/file-upload";
 import { createDeferredImageUrl } from "@/lib/deferred-image";
 import { useToast } from "@/components/toast-provider";
-import { useEditorChromeEnabled, usePreviewEdit } from "@/components/sections/editor-chrome-context";
+import { useEditorChromeEnabled, usePreviewEdit, useIsSampleText } from "@/components/sections/editor-chrome-context";
 import { useImageContext } from "./image-context";
 import { pickStockPhoto } from "@/lib/stock-photo-pool";
 import { rememberAutoValue } from "@/lib/sample-content";
@@ -212,6 +212,7 @@ export function InlineText({
   const onRegen = onRegenProp;
   // Preview wizard: teks yang sudah ada isinya bisa diedit; yang kosong tetap tersembunyi.
   const previewEdit = usePreviewEdit();
+  const isSampleText = useIsSampleText(section, fieldKey);
   const inPreview = !isEditorModeProp && !!previewEdit && !!(value || (typeof children === "string" && children));
   const isEditorMode = isEditorModeProp || inPreview;
   // Prop didahulukan: sebagian komponen memakai adapter (indeks slide, daftar terfilter).
@@ -637,6 +638,15 @@ export function InlineText({
       }}
     >
       {editableEl}
+      {isSampleText && isEditorMode && !isFocused && (
+        <span
+          data-sample-chip="true"
+          title={locale === "en" ? "Example: not published until you change it" : "Contoh: tidak ikut terbit sampai Anda ganti"}
+          className="absolute -top-2.5 left-0 z-20 rounded-full bg-amber-400 px-1.5 text-[9px] font-bold not-italic normal-case leading-[14px] tracking-normal text-slate-900 shadow-sm whitespace-nowrap"
+        >
+          {locale === "en" ? "Sample" : "Contoh"}
+        </span>
+      )}
 
       {/* Dynamic Corner Action Button:
           - Idle on Mobile: Reveals Pencil icon after tap (not scroll)

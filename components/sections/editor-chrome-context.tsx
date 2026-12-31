@@ -76,3 +76,21 @@ export const PreviewEditProvider = PreviewEditContext.Provider;
 export function usePreviewEdit(): PreviewEdit | null {
   return React.useContext(PreviewEditContext);
 }
+
+/** Field teks yang isinya masih contoh (lihat sampleTextMarks); InlineText memberi chip. */
+const SampleMarksContext = React.createContext<ReadonlySet<string> | null>(null);
+
+export const SampleMarksProvider = SampleMarksContext.Provider;
+
+export function useIsSampleText(section: string, fieldKey: string): boolean {
+  return !!React.useContext(SampleMarksContext)?.has(`${section}:${fieldKey}`);
+}
+
+/** Preview wizard: buka form "tambah testimoni asli" (formnya di luar kanvas). */
+const AddTestimonialContext = React.createContext<(() => void) | null>(null);
+
+export const AddTestimonialProvider = AddTestimonialContext.Provider;
+
+export function useAddRealTestimonial(): (() => void) | null {
+  return React.useContext(AddTestimonialContext);
+}
