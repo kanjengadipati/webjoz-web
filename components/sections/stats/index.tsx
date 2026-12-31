@@ -58,7 +58,7 @@ export default function StatsSection(props: {
       <section className="relative">
         <Renderer {...props} stats={props.stats} />
         {props.isEditorMode && props.onUpdateField && (
-          <div className="flex justify-center py-4" style={{ background: "color-mix(in srgb, var(--dt-primary) 4%, var(--dt-bg))" }}>
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
             <InlineAddTile
               label={isEN ? "Add stat" : "Tambah statistik"}
               onClick={onAddItem}
