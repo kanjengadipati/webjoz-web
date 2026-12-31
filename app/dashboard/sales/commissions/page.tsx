@@ -5,7 +5,7 @@ import { useAuthToken } from "@/lib/auth-store";
 import { usePermissions } from "@/hooks/use-permissions";
 import { fetchMyCommissions, Commission, CommissionSummary, getCommissionConfig, CommissionConfig } from "@/lib/api/commissions";
 import { fetchMyBonuses, SalesBonus, BonusSummary } from "@/lib/api/bonuses";
-import { Button, Card, CardContent, CardHeader, CardTitle, Pagination } from "webjoz-ui";
+import { Button, Card, CardContent, CardHeader, CardTitle, Pagination, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import {
   DollarSign,
@@ -247,48 +247,47 @@ export default function MyCommissionsPage() {
                 <p className="text-xs opacity-75">{t("dashboard.salesCommissions.noCommissionsDesc")}</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border/20 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
-                      <th className="px-6 py-4">{t("dashboard.salesCommissions.thDate")}</th>
-                      <th className="px-6 py-4">{t("dashboard.salesCommissions.thOrderId")}</th>
-                      <th className="px-6 py-4 text-center">{t("dashboard.salesCommissions.thTenantId")}</th>
-                      <th className="px-6 py-4 text-right">{t("dashboard.salesCommissions.thGross")}</th>
-                      <th className="px-6 py-4 text-center">{t("dashboard.salesCommissions.thRate")}</th>
-                      <th className="px-6 py-4 text-right">{t("dashboard.salesCommissions.thCommission")}</th>
-                      <th className="px-6 py-4 text-center">{t("dashboard.salesCommissions.thStatus")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("dashboard.salesCommissions.thDate")}</TableHead>
+                      <TableHead>{t("dashboard.salesCommissions.thOrderId")}</TableHead>
+                      <TableHead align="center">{t("dashboard.salesCommissions.thTenantId")}</TableHead>
+                      <TableHead align="right">{t("dashboard.salesCommissions.thGross")}</TableHead>
+                      <TableHead align="center">{t("dashboard.salesCommissions.thRate")}</TableHead>
+                      <TableHead align="right">{t("dashboard.salesCommissions.thCommission")}</TableHead>
+                      <TableHead align="center">{t("dashboard.salesCommissions.thStatus")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {commissions.map((c) => (
-                      <tr key={c.id} className="border-b border-border/10 hover:bg-muted/30 transition-colors">
-                        <td className="px-6 py-4 text-xs font-mono text-muted-foreground">
+                      <TableRow key={c.id} interactive>
+                        <TableCell className="text-xs font-mono text-muted-foreground">
                           {new Date(c.created_at).toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
                             day: "numeric",
                             month: "short",
                             year: "numeric",
                           })}
-                        </td>
-                        <td className="px-6 py-4 font-mono text-xs font-semibold">
+                        </TableCell>
+                        <TableCell className="font-mono text-xs font-semibold">
                           {c.order_id}
-                        </td>
-                        <td className="px-6 py-4 text-center text-xs text-muted-foreground">
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground" align="center">
                           #{c.tenant_id}
-                        </td>
-                        <td className="px-6 py-4 text-right font-medium">
+                        </TableCell>
+                        <TableCell className="font-medium" align="right">
                           Rp {c.gross_amount.toLocaleString("id-ID")}
-                        </td>
-                        <td className="px-6 py-4 text-center text-xs">
+                        </TableCell>
+                        <TableCell className="text-xs" align="center">
                           <span className="inline-flex flex-col items-center leading-tight">
                             <span className="font-bold text-foreground">{t("dashboard.salesCommissions.tierLabel", undefined, { tier: String(c.tier) })}</span>
                             <span className="text-[11px] text-muted-foreground">{(c.rate * 100).toFixed(0)}%</span>
                           </span>
-                        </td>
-                        <td className="px-6 py-4 text-right font-bold text-foreground">
+                        </TableCell>
+                        <TableCell className="font-bold text-foreground" align="right">
                           Rp {c.amount.toLocaleString("id-ID")}
-                        </td>
-                        <td className="px-6 py-4 text-center">
+                        </TableCell>
+                        <TableCell align="center">
                           <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${
                             c.status === "pending"
                               ? "border-emerald-500/30 text-emerald-600 bg-emerald-500/10"
@@ -296,12 +295,11 @@ export default function MyCommissionsPage() {
                           }`}>
                             {c.status}
                           </span>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableBody>
+                </Table>
             )}
 
             <Pagination
@@ -329,28 +327,27 @@ export default function MyCommissionsPage() {
                 <p className="text-xs opacity-75">{t("dashboard.salesCommissions.noBonusesDesc")}</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border/20 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
-                      <th className="px-6 py-4">{t("dashboard.salesCommissions.thDate")}</th>
-                      <th className="px-6 py-4">{t("dashboard.salesCommissions.thBonusType")}</th>
-                      <th className="px-6 py-4 text-center">{t("dashboard.salesCommissions.thDetail")}</th>
-                      <th className="px-6 py-4 text-right">{t("dashboard.salesCommissions.thAmount")}</th>
-                      <th className="px-6 py-4 text-center">{t("dashboard.salesCommissions.thStatus")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("dashboard.salesCommissions.thDate")}</TableHead>
+                      <TableHead>{t("dashboard.salesCommissions.thBonusType")}</TableHead>
+                      <TableHead align="center">{t("dashboard.salesCommissions.thDetail")}</TableHead>
+                      <TableHead align="right">{t("dashboard.salesCommissions.thAmount")}</TableHead>
+                      <TableHead align="center">{t("dashboard.salesCommissions.thStatus")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {bonuses.map((b) => (
-                      <tr key={b.id} className="border-b border-border/10 hover:bg-muted/30 transition-colors">
-                        <td className="px-6 py-4 text-xs font-mono text-muted-foreground">
+                      <TableRow key={b.id} interactive>
+                        <TableCell className="text-xs font-mono text-muted-foreground">
                           {new Date(b.created_at).toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
                             day: "numeric",
                             month: "short",
                             year: "numeric",
                           })}
-                        </td>
-                        <td className="px-6 py-4">
+                        </TableCell>
+                        <TableCell>
                           <div className="flex items-center gap-2">
                             {b.type === "onboarding" ? (
                               <Gift className="size-4 text-primary" />
@@ -359,16 +356,16 @@ export default function MyCommissionsPage() {
                             )}
                             <span className="font-semibold capitalize">{t("dashboard.salesCommissions.bonusTypeLabel", undefined, { type: b.type })}</span>
                           </div>
-                        </td>
-                        <td className="px-6 py-4 text-center text-xs font-mono text-muted-foreground">
+                        </TableCell>
+                        <TableCell className="text-xs font-mono text-muted-foreground" align="center">
                           {b.type === "onboarding"
                             ? t("dashboard.salesCommissions.bonusTenant", undefined, { id: String(b.tenant_id) })
                             : t("dashboard.salesCommissions.bonusPeriod", undefined, { period: b.period || "", tier: String(b.tier) })}
-                        </td>
-                        <td className="px-6 py-4 text-right font-bold text-foreground">
+                        </TableCell>
+                        <TableCell className="font-bold text-foreground" align="right">
                           Rp {b.amount.toLocaleString("id-ID")}
-                        </td>
-                        <td className="px-6 py-4 text-center">
+                        </TableCell>
+                        <TableCell align="center">
                           <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${
                             b.status === "pending"
                               ? "border-amber-500/30 text-amber-600 bg-amber-500/10"
@@ -378,12 +375,11 @@ export default function MyCommissionsPage() {
                           }`}>
                             {b.status}
                           </span>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableBody>
+                </Table>
             )}
 
             <Pagination

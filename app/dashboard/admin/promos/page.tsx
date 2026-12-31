@@ -5,7 +5,7 @@ import { useAuthToken } from "@/lib/auth-store";
 import { request } from "@/lib/api/client";
 import { usePermissions } from "@/hooks/use-permissions";
 import { Loader2, Plus, Pencil, Trash2, Percent, Tag, Calendar, Hash, Shield, Ban, CheckCircle, XCircle } from "lucide-react";
-import { Button, Card, CardContent, CardHeader, CardTitle, Dialog, FormField, Input, Textarea, Label, CustomSelect, Pagination } from "webjoz-ui";
+import { Button, Card, CardContent, CardHeader, CardTitle, Dialog, FormField, Input, Textarea, Label, CustomSelect, Pagination, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { useConfirm } from "@/components/confirm-dialog";
@@ -284,27 +284,27 @@ export default function AdminPromosPage() {
 
               {/* Desktop: Table layout */}
               <div className="hidden sm:block overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border/20 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
-                      <th className="px-6 py-4">Kode</th>
-                      <th className="px-6 py-4">Diskon</th>
-                      <th className="px-6 py-4 hidden md:table-cell">Mata Uang</th>
-                      <th className="px-6 py-4 hidden lg:table-cell">Billing</th>
-                      <th className="px-6 py-4 hidden lg:table-cell">Min. Bayar</th>
-                      <th className="px-6 py-4 hidden md:table-cell">Berlaku Hingga</th>
-                      <th className="px-6 py-4">Status</th>
-                      <th className="px-6 py-4"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Kode</TableHead>
+                      <TableHead>Diskon</TableHead>
+                      <TableHead className="hidden md:table-cell">Mata Uang</TableHead>
+                      <TableHead className="hidden lg:table-cell">Billing</TableHead>
+                      <TableHead className="hidden lg:table-cell">Min. Bayar</TableHead>
+                      <TableHead className="hidden md:table-cell">Berlaku Hingga</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {promos.map((p) => (
-                      <tr key={p.id} className="border-b border-border/10 hover:bg-muted/30 transition-colors">
-                        <td className="px-6 py-4">
+                      <TableRow key={p.id} interactive>
+                        <TableCell>
                           <div className="font-mono font-bold">{p.code}</div>
                           <div className="text-xs text-muted-foreground max-w-[200px] truncate">{p.description}</div>
-                        </td>
-                        <td className="px-6 py-4">
+                        </TableCell>
+                        <TableCell>
                           <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
                             {p.discount_type === "percentage" ? (
                               <><Percent className="size-3" />{p.discount_value}%</>
@@ -317,26 +317,26 @@ export default function AdminPromosPage() {
                               Max {p.max_uses_per_user}x per user
                             </div>
                           )}
-                        </td>
-                        <td className="px-6 py-4 hidden md:table-cell">
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">
                           <span className="text-xs text-muted-foreground">
                             {p.currency_scope === "both" ? "IDR + USD" : p.currency_scope.toUpperCase()}
                           </span>
-                        </td>
-                        <td className="px-6 py-4 hidden lg:table-cell">
+                        </TableCell>
+                        <TableCell className="hidden lg:table-cell">
                           <span className="text-xs text-muted-foreground capitalize">
                             {p.billing_cycle_scope === "all" ? "Semua" : p.billing_cycle_scope}
                           </span>
-                        </td>
-                        <td className="px-6 py-4 hidden lg:table-cell">
+                        </TableCell>
+                        <TableCell className="hidden lg:table-cell">
                           <span className="text-xs text-muted-foreground">
                             {p.min_amount > 0 ? `Rp ${p.min_amount.toLocaleString("id-ID")}` : "-"}
                           </span>
-                        </td>
-                        <td className="px-6 py-4 hidden md:table-cell">
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">
                           <span className="text-xs text-muted-foreground">{formatDate(p.valid_until)}</span>
-                        </td>
-                        <td className="px-6 py-4">
+                        </TableCell>
+                        <TableCell>
                           {isExpired(p) ? (
                             <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 px-2.5 py-0.5 text-xs font-medium text-amber-600">
                               <Calendar className="size-3" />
@@ -353,8 +353,8 @@ export default function AdminPromosPage() {
                               Nonaktif
                             </span>
                           )}
-                        </td>
-                        <td className="px-6 py-4 text-right">
+                        </TableCell>
+                        <TableCell align="right">
                           <div className="flex items-center justify-end gap-1">
                             <Button variant="ghost" size="icon" className="size-8" onClick={() => openEdit(p)}>
                               <Pencil className="size-3.5" />
@@ -363,11 +363,11 @@ export default function AdminPromosPage() {
                               <Trash2 className="size-3.5" />
                             </Button>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </>
           )}

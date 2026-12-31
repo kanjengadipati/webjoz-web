@@ -18,7 +18,7 @@ import {
   SalesBonus,
   BonusRule,
 } from "@/lib/api/bonuses";
-import { Button, Card, CardContent, CardHeader, CardTitle, Pagination } from "webjoz-ui";
+import { Button, Card, CardContent, CardHeader, CardTitle, Pagination, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "webjoz-ui";
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import {
@@ -366,36 +366,34 @@ export default function AdminCommissionsPage() {
                 <p className="text-sm">{t("dashboard.adminCommissions.noCommissions")}</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border/20 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
-                      <th className="px-6 py-4">{t("dashboard.adminCommissions.colDate")}</th>
-                      <th className="px-6 py-4">{t("dashboard.adminCommissions.colSalesUser")}</th>
-                      <th className="px-6 py-4">{t("dashboard.adminCommissions.colTenantId")}</th>
-                      <th className="px-6 py-4">{t("dashboard.adminCommissions.colOrderId")}</th>
-                      <th className="px-6 py-4 text-right">{t("dashboard.adminCommissions.colGrossAmount")}</th>
-                      <th className="px-6 py-4 text-center">{t("dashboard.adminCommissions.colRate")}</th>
-                      <th className="px-6 py-4 text-right">{t("dashboard.adminCommissions.colCommission")}</th>
-                      <th className="px-6 py-4 text-center">{t("dashboard.adminCommissions.colStatus")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("dashboard.adminCommissions.colDate")}</TableHead>
+                      <TableHead>{t("dashboard.adminCommissions.colSalesUser")}</TableHead>
+                      <TableHead>{t("dashboard.adminCommissions.colTenantId")}</TableHead>
+                      <TableHead>{t("dashboard.adminCommissions.colOrderId")}</TableHead>
+                      <TableHead align="right">{t("dashboard.adminCommissions.colGrossAmount")}</TableHead>
+                      <TableHead align="center">{t("dashboard.adminCommissions.colRate")}</TableHead>
+                      <TableHead align="right">{t("dashboard.adminCommissions.colCommission")}</TableHead>
+                      <TableHead align="center">{t("dashboard.adminCommissions.colStatus")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {commissions.map((c) => (
-                      <tr key={c.id} className="border-b border-border/10 hover:bg-muted/30 transition-colors">
-                        <td className="px-6 py-4 text-xs font-mono text-muted-foreground">{new Date(c.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
-                        <td className="px-6 py-4"><span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold bg-muted/50 px-2.5 py-1 rounded-md"><Users className="size-3 text-muted-foreground" />User #{c.sales_user_id}</span></td>
-                        <td className="px-6 py-4 font-mono text-xs text-muted-foreground">Tenant #{c.tenant_id}</td>
-                        <td className="px-6 py-4 font-mono text-xs font-semibold">{c.order_id}</td>
-                        <td className="px-6 py-4 text-right font-medium">Rp {c.gross_amount.toLocaleString("id-ID")}</td>
-                        <td className="px-6 py-4 text-center text-xs"><span className="inline-flex flex-col items-center leading-tight"><span className="font-bold text-emerald-600 dark:text-emerald-400">{t("dashboard.adminCommissions.tier")} {c.tier}</span><span className="text-[11px] text-muted-foreground">{(c.rate * 100).toFixed(0)}%</span></span></td>
-                        <td className="px-6 py-4 text-right font-bold text-emerald-600 dark:text-emerald-400">Rp {c.amount.toLocaleString("id-ID")}</td>
-                        <td className="px-6 py-4 text-center"><span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${c.status === "pending" ? "border-emerald-500/30 text-emerald-600 bg-emerald-500/10" : "border-destructive/30 text-destructive bg-destructive/10"}`}>{c.status}</span></td>
-                      </tr>
+                      <TableRow key={c.id} interactive>
+                        <TableCell className="text-xs font-mono text-muted-foreground">{new Date(c.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
+                        <TableCell><span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold bg-muted/50 px-2.5 py-1 rounded-md"><Users className="size-3 text-muted-foreground" />User #{c.sales_user_id}</span></TableCell>
+                        <TableCell className="font-mono text-xs text-muted-foreground">Tenant #{c.tenant_id}</TableCell>
+                        <TableCell className="font-mono text-xs font-semibold">{c.order_id}</TableCell>
+                        <TableCell className="font-medium" align="right">Rp {c.gross_amount.toLocaleString("id-ID")}</TableCell>
+                        <TableCell className="text-xs" align="center"><span className="inline-flex flex-col items-center leading-tight"><span className="font-bold text-emerald-600 dark:text-emerald-400">{t("dashboard.adminCommissions.tier")} {c.tier}</span><span className="text-[11px] text-muted-foreground">{(c.rate * 100).toFixed(0)}%</span></span></TableCell>
+                        <TableCell className="font-bold text-emerald-600 dark:text-emerald-400" align="right">Rp {c.amount.toLocaleString("id-ID")}</TableCell>
+                        <TableCell align="center"><span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${c.status === "pending" ? "border-emerald-500/30 text-emerald-600 bg-emerald-500/10" : "border-destructive/30 text-destructive bg-destructive/10"}`}>{c.status}</span></TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableBody>
+                </Table>
             )}
             <Pagination
               page={page}
@@ -445,50 +443,48 @@ export default function AdminCommissionsPage() {
                 <p className="text-sm">{t("dashboard.adminCommissions.noBonuses")}</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border/20 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+              <Table>
+                  <TableHeader>
+                    <TableRow>
                       {isSuperAdmin && (
-                        <th className="pl-6 pr-3 py-4">
+                        <TableHead className="pl-6 pr-3">
                           <input type="checkbox" checked={allPendingSelected} onChange={toggleSelectAllPending} className="h-4 w-4 rounded border-border accent-emerald-600 cursor-pointer" title={t("dashboard.adminCommissions.selectAllPending")} />
-                        </th>
+                        </TableHead>
                       )}
-                      <th className="px-6 py-4">{t("dashboard.adminCommissions.colDate")}</th>
-                      <th className="px-6 py-4">{t("dashboard.adminCommissions.colSalesUser")}</th>
-                      <th className="px-6 py-4">{t("dashboard.adminCommissions.colBonusType")}</th>
-                      <th className="px-6 py-4 text-center">{t("dashboard.adminCommissions.colDetailPeriod")}</th>
-                      <th className="px-6 py-4 text-right">{t("dashboard.adminCommissions.colBonusAmount")}</th>
-                      <th className="px-6 py-4 text-center">{t("dashboard.adminCommissions.colStatus")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                      <TableHead>{t("dashboard.adminCommissions.colDate")}</TableHead>
+                      <TableHead>{t("dashboard.adminCommissions.colSalesUser")}</TableHead>
+                      <TableHead>{t("dashboard.adminCommissions.colBonusType")}</TableHead>
+                      <TableHead align="center">{t("dashboard.adminCommissions.colDetailPeriod")}</TableHead>
+                      <TableHead align="right">{t("dashboard.adminCommissions.colBonusAmount")}</TableHead>
+                      <TableHead align="center">{t("dashboard.adminCommissions.colStatus")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {bonuses.map((b) => (
-                      <tr key={b.id} className={`border-b border-border/10 hover:bg-muted/30 transition-colors ${selectedBonusIds.has(b.id) ? "bg-emerald-500/5" : ""}`}>
+                      <TableRow key={b.id} interactive className={selectedBonusIds.has(b.id) ? "bg-emerald-500/5" : ""}>
                         {isSuperAdmin && (
-                          <td className="pl-6 pr-3 py-4">
+                          <TableCell className="pl-6 pr-3">
                             {b.status === "pending" ? (
                               <input type="checkbox" checked={selectedBonusIds.has(b.id)} onChange={() => toggleBonusSelect(b.id)} className="h-4 w-4 rounded border-border accent-emerald-600 cursor-pointer" />
                             ) : (
                               <span className="size-4 inline-block" />
                             )}
-                          </td>
+                          </TableCell>
                         )}
-                        <td className="px-6 py-4 text-xs font-mono text-muted-foreground">{new Date(b.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
-                        <td className="px-6 py-4"><span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold bg-muted/50 px-2.5 py-1 rounded-md"><Users className="size-3 text-muted-foreground" />User #{b.sales_user_id}</span></td>
-                        <td className="px-6 py-4"><div className="flex items-center gap-2">{b.type === "onboarding" ? <Gift className="size-4 text-emerald-500" /> : <Target className="size-4 text-amber-500" />}<span className="font-semibold capitalize">{b.type} {t("dashboard.adminCommissions.bonus")}</span></div></td>
-                        <td className="px-6 py-4 text-center text-xs font-mono text-muted-foreground">{b.type === "onboarding" ? `${t("dashboard.adminCommissions.tenant")} #${b.tenant_id}` : `${t("dashboard.adminCommissions.period")} ${b.period} (${t("dashboard.adminCommissions.tier")} ${b.tier})`}</td>
-                        <td className="px-6 py-4 text-right font-bold text-amber-600 dark:text-amber-400">Rp {b.amount.toLocaleString("id-ID")}</td>
-                        <td className="px-6 py-4 text-center">
+                        <TableCell className="text-xs font-mono text-muted-foreground">{new Date(b.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</TableCell>
+                        <TableCell><span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold bg-muted/50 px-2.5 py-1 rounded-md"><Users className="size-3 text-muted-foreground" />User #{b.sales_user_id}</span></TableCell>
+                        <TableCell><div className="flex items-center gap-2">{b.type === "onboarding" ? <Gift className="size-4 text-emerald-500" /> : <Target className="size-4 text-amber-500" />}<span className="font-semibold capitalize">{b.type} {t("dashboard.adminCommissions.bonus")}</span></div></TableCell>
+                        <TableCell className="text-xs font-mono text-muted-foreground" align="center">{b.type === "onboarding" ? `${t("dashboard.adminCommissions.tenant")} #${b.tenant_id}` : `${t("dashboard.adminCommissions.period")} ${b.period} (${t("dashboard.adminCommissions.tier")} ${b.tier})`}</TableCell>
+                        <TableCell className="font-bold text-amber-600 dark:text-amber-400" align="right">Rp {b.amount.toLocaleString("id-ID")}</TableCell>
+                        <TableCell align="center">
                           <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${b.status === "pending" ? "border-amber-500/30 text-amber-600 bg-amber-500/10" : b.status === "paid" ? "border-emerald-500/30 text-emerald-600 bg-emerald-500/10" : "border-destructive/30 text-destructive bg-destructive/10"}`}>
                             {b.status}
                           </span>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableBody>
+                </Table>
             )}
             <Pagination
               page={bonusPage}

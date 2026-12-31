@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Loader2, Search, RotateCcw, AlertCircle, FileText, ExternalLink } from "lucide-react";
-import { Card, CustomSelect, Pagination } from "webjoz-ui";
+import { Card, CustomSelect, Pagination, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "webjoz-ui";
 import { cn } from "@/lib/utils";
 import { useAuthToken } from "@/lib/auth-store";
 import { listPayments, forceUpdateStatus, processRefund, type PaymentResponse } from "@/lib/api/payments";
@@ -199,35 +199,35 @@ export default function AdminPaymentsPage() {
           <div className="text-center py-20 text-muted-foreground text-sm">No payments found.</div>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border/60">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border/30 bg-muted/20 text-left">
+            <Table density="compact">
+              <TableHeader className="bg-muted/20">
+                <TableRow>
                   {["ID", "Order ID", "Tenant", "Type", "Amount", "Status", "Gateway", "Date", "Actions"].map(h => (
-                    <th key={h} className="px-4 py-3 text-xs font-semibold text-muted-foreground whitespace-nowrap">{h}</th>
+                    <TableHead key={h}>{h}</TableHead>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {payments.map(p => {
                   const isPaid = p.status === "settlement" || p.status === "success";
                   const isRefundable = isPaid && p.reference_type !== "domain";
                   return (
-                    <tr key={p.id} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
-                      <td className="px-4 py-3 text-muted-foreground">{p.id}</td>
-                      <td className="px-4 py-3 font-mono text-xs">{p.order_id}</td>
-                      <td className="px-4 py-3 text-muted-foreground">{p.tenant_id}</td>
-                      <td className="px-4 py-3">{p.reference_type === "domain" ? "Domain" : "Subscription"}</td>
-                      <td className="px-4 py-3 font-semibold whitespace-nowrap">
+                    <TableRow key={p.id} interactive>
+                      <TableCell className="text-muted-foreground">{p.id}</TableCell>
+                      <TableCell className="font-mono text-xs">{p.order_id}</TableCell>
+                      <TableCell className="text-muted-foreground">{p.tenant_id}</TableCell>
+                      <TableCell>{p.reference_type === "domain" ? "Domain" : "Subscription"}</TableCell>
+                      <TableCell className="font-semibold whitespace-nowrap">
                         {fmtAmount(p.gross_amount ?? p.amount, p.currency)}
-                      </td>
-                      <td className="px-4 py-3">
+                      </TableCell>
+                      <TableCell>
                         <span className={cn("px-2 py-0.5 rounded-full text-xs font-semibold", STATUS_STYLE[p.status] ?? "")}>
                           {p.status}
                         </span>
-                      </td>
-                      <td className="px-4 py-3 capitalize">{p.gateway}</td>
-                      <td className="px-4 py-3 text-muted-foreground text-xs whitespace-nowrap">{fmtDate(p.created_at)}</td>
-                      <td className="px-4 py-3">
+                      </TableCell>
+                      <TableCell className="capitalize">{p.gateway}</TableCell>
+                      <TableCell className="text-muted-foreground text-xs whitespace-nowrap">{fmtDate(p.created_at)}</TableCell>
+                      <TableCell>
                         <div className="flex items-center gap-1.5">
                           {isPaid && (
                             <a
@@ -256,12 +256,12 @@ export default function AdminPaymentsPage() {
                             </button>
                           )}
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
 
