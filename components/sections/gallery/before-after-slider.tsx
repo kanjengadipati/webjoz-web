@@ -1,5 +1,7 @@
 "use client";
 import React, { useState, useRef, useCallback, useEffect } from "react";
+import { ItemToolbar, listActions } from "../item-toolbar";
+import { useEditorChromeEnabled } from "../editor-chrome-context";
 import type { GalleryVariantProps } from "./shared";
 import { GallerySectionHeader, useGalleryUpload, GalleryAddTile, getRadius } from "./shared";
 import { InlineText } from "../../templates/shared";
@@ -29,7 +31,9 @@ function BeforeAfterSlider({
   onReplaceAfter,
   onEditingStateChange,
   collapseSheetForInlineEdit,
+  toolbar,
 }: {
+  toolbar?: React.ReactNode;
   beforeUrl: string;
   afterUrl: string;
   caption?: string | null;
@@ -89,7 +93,8 @@ function BeforeAfterSlider({
   const placeholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='800' height='500' fill='%23333'/%3E%3C/svg%3E";
 
   return (
-    <div style={{ position: "relative" }}>
+    <div className="group/item relative">
+      {toolbar}
       {/* Slider container */}
       <div
         ref={containerRef}
@@ -331,6 +336,7 @@ export default function GalleryBeforeAfterSlider({
   onEditingStateChange,
 }: Props) {
   const radius = getRadius(design_token);
+  const chromeEnabled = useEditorChromeEnabled();
 
   // Derive before_after_items from gallery.items (pair adjacent items) or explicit field
   const rawItems = gallery.items ?? [];
@@ -356,6 +362,32 @@ export default function GalleryBeforeAfterSlider({
       });
     }
   }
+
+  // Toolbar bekerja per pasangan: daftar eksplisit apa adanya, atau items dipotong dua-dua.
+  // Foto sisa (jumlah ganjil) tidak ikut digeser supaya pasangan lain tidak tergeser.
+  const explicit: BeforeAfterItem[] = gallery.before_after_items ?? [];
+  const chunks = Array.from({ length: Math.floor(rawItems.length / 2) }, (_, i) => rawItems.slice(i * 2, i * 2 + 2));
+  const leftover = rawItems.slice(chunks.length * 2);
+  const pairToolbar = (idx: number) => {
+    if (!isEditorMode || !chromeEnabled || !onUpdateField) return null;
+    const actions = explicit.length
+      ? listActions(explicit, idx, (next) => onUpdateField("gallery", "before_after_items", next))
+      : idx < chunks.length
+        ? listActions(chunks, idx, (next) => onUpdateField("gallery", "items", [...next.flat(), ...leftover]))
+        : undefined;
+    const remove = () =>
+      explicit.length
+        ? onUpdateField("gallery", "before_after_items", explicit.filter((_, i) => i !== idx))
+        : onUpdateField("gallery", "items", rawItems.filter((_, i) => i < idx * 2 || i > idx * 2 + 1));
+    return (
+      <ItemToolbar
+        groupName="item"
+        className="absolute top-10 right-3 z-20"
+        actions={actions}
+        onDelete={pairs.length > 1 ? remove : undefined}
+      />
+    );
+  };
 
   const onAddPair = useCallback(() => {
     const newItems = [
@@ -410,6 +442,7 @@ export default function GalleryBeforeAfterSlider({
               return (
                 <BeforeAfterSlider
                   key={idx}
+                  toolbar={pairToolbar(idx)}
                   beforeUrl={pair.before_url ?? ""}
                   afterUrl={pair.after_url ?? ""}
                   caption={pair.caption}
