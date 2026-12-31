@@ -5,7 +5,7 @@ import { ItemToolbar, listActions } from "./item-toolbar";
 import { ADD_PILL_CLASS } from "./inline-add";
 
 /**
- * Toolbar item untuk statistik dan paket harga.
+ * Toolbar item untuk daftar tanpa drag & drop (statistik, paket harga, tim, mitra, dst).
  * Induknya harus punya kelas `group/item relative`.
  */
 export function ItemControls<T>({
@@ -14,6 +14,7 @@ export function ItemControls<T>({
   items,
   index,
   onUpdateField,
+  allowEmpty = false,
 }: {
   section: string;
   listKey: string;
@@ -21,6 +22,8 @@ export function ItemControls<T>({
   index: number;
   onUpdateField?: (section: string, key: string, value: unknown) => void;
   language?: "id" | "en";
+  /** Boleh menghapus item terakhir (section tetap tampil dan punya tombol tambah). */
+  allowEmpty?: boolean;
 }) {
   const chromeEnabled = useEditorChromeEnabled();
   if (!chromeEnabled || !onUpdateField) return null;
@@ -31,7 +34,7 @@ export function ItemControls<T>({
       actions={listActions(items, index, (next) => onUpdateField(section, listKey, next))}
       // section hilang dari canvas kalau list kosong, jadi item terakhir dipertahankan
       onDelete={
-        items.length > 1
+        allowEmpty || items.length > 1
           ? () => onUpdateField(section, listKey, items.filter((_, i) => i !== index))
           : undefined
       }

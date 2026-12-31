@@ -2,6 +2,7 @@ import React from "react";
 import { InlineText } from "../../templates/shared";
 import { safeHref } from "@/lib/safe-url";
 import type { AboutVariantProps } from "./classic";
+import { ItemControls } from "../item-controls";
 
 const STRINGS = {
   id: { education: "Pendidikan", certifications: "Sertifikasi", view: "Lihat sertifikat" },
@@ -49,7 +50,8 @@ export function AboutCredentials({ about, language, ...edit }: Props) {
           <div className="flex-1 space-y-3">
             <h3 style={heading}>{L.education}</h3>
             {education.map((item, i) => !item.school?.trim() ? null : (
-              <div key={i} style={card}>
+              <div key={i} className="group/item relative" style={card}>
+                {edit.isEditorMode && <ItemControls section="about" listKey="education" items={education} index={i} onUpdateField={edit.onUpdateField} />}
                 <p style={{ fontWeight: 700 }}>{text(`education.${i}.school`, item.school)}</p>
                 {item.degree && <p style={muted}>{text(`education.${i}.degree`, item.degree)}</p>}
                 {item.period && <p style={muted}>{text(`education.${i}.period`, item.period)}</p>}
@@ -61,7 +63,8 @@ export function AboutCredentials({ about, language, ...edit }: Props) {
           <div className="flex-1 space-y-3">
             <h3 style={heading}>{L.certifications}</h3>
             {certifications.map((item, i) => !item.name?.trim() ? null : (
-              <div key={i} style={card}>
+              <div key={i} className="group/item relative" style={card}>
+                {edit.isEditorMode && <ItemControls section="about" listKey="certifications" items={certifications} index={i} onUpdateField={edit.onUpdateField} />}
                 <p style={{ fontWeight: 700 }}>{text(`certifications.${i}.name`, item.name)}</p>
                 {item.issuer && <p style={muted}>{text(`certifications.${i}.issuer`, item.issuer)}</p>}
                 {item.year && <p style={muted}>{text(`certifications.${i}.year`, item.year)}</p>}

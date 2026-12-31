@@ -62,7 +62,7 @@ export default function AboutTeamGrid({
             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.transform = "translateY(-3px)"; }}
             onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.transform = "none"; }}
           >
-            <ItemControls section="about" listKey="team_members" items={members} index={ti} onUpdateField={onUpdateField} />
+            <ItemControls section="about" listKey="team_members" items={members} index={ti} onUpdateField={onUpdateField} allowEmpty />
             {m.photo_url || isEditorMode ? (
               <InlineImage
                 section="about"
