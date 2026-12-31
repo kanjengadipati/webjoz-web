@@ -3,6 +3,8 @@ import React from "react";
 import { WorksCard, WorksAddTile } from "./shared";
 import type { WorksRackProps } from "./shared";
 import { InlineItemList, InlineSortableItem } from "@/components/inline-edit";
+import { useContext } from "react";
+import { DuplicateItemContext } from "../item-toolbar";
 
 export default function WorksGrid({
   items,
@@ -18,6 +20,7 @@ export default function WorksGrid({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: WorksRackProps) {
+  const duplicate = useContext(DuplicateItemContext);
   const ids = items.map((_, i) => `works-grid-${i}`);
   const handleMove = (from: number, to: number) => {
     if (!onMoveItem || to < 0 || to >= items.length || from === to) return;
@@ -35,6 +38,7 @@ export default function WorksGrid({
           total={items.length}
           isEditorMode={isEditorMode}
           onMove={handleMove}
+          onDuplicate={duplicate}
           onDelete={onRemoveItem ? () => onRemoveItem(idx) : undefined}
         >
         <WorksCard

@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { createContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Copy, GripVertical, MoreHorizontal, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 
@@ -26,14 +26,26 @@ const STRINGS = {
   },
 } as const;
 
+const MOVE = {
+  up: { label: "moveUp", icon: <ChevronUp className="w-3.5 h-3.5" /> },
+  down: { label: "moveDown", icon: <ChevronDown className="w-3.5 h-3.5" /> },
+  left: { label: "moveLeft", icon: <ChevronLeft className="w-3.5 h-3.5" /> },
+  right: { label: "moveRight", icon: <ChevronRight className="w-3.5 h-3.5" /> },
+} as const;
+
 /** Aksi list untuk satu item. Ditempelkan ke handler hapus lewat `withActions`. */
 export type ItemActions = {
   index: number;
   total: number;
   onMove: (from: number, to: number) => void;
   onDuplicate?: () => void;
+  /** Penanda daftar, untuk mencari posisi item tetangga di canvas. */
+  listId?: string;
 };
 export type DeleteHandler = (() => void) & Partial<ItemActions>;
+
+/** Duplikat item untuk daftar yang variannya menerima handler per indeks (Galeri, Karya). */
+export const DuplicateItemContext = createContext<((idx: number) => void) | undefined>(undefined);
 
 export function withActions(onDelete: () => void, actions: ItemActions): DeleteHandler {
   return Object.assign(onDelete, actions);
@@ -51,10 +63,43 @@ export function cloneWithNewIds<T>(value: T): T {
   ) as T;
 }
 
+const listIds = new WeakMap<object, string>();
+let nextListId = 0;
+function listIdOf(list: object): string {
+  let id = listIds.get(list);
+  if (!id) listIds.set(list, (id = `l${++nextListId}`));
+  return id;
+}
+
+type Direction = "up" | "down" | "left" | "right";
+
+/** Arah dari item `from` ke item `to`: satu baris -> kiri/kanan, beda baris -> atas/bawah. */
+function directionTo(from: DOMRect, to: DOMRect): Direction {
+  const overlap = Math.min(from.bottom, to.bottom) - Math.max(from.top, to.top);
+  if (overlap > Math.min(from.height, to.height) / 2) return to.left < from.left ? "left" : "right";
+  return to.top < from.top ? "up" : "down";
+}
+
+/** Induk toolbar item ke-`index` di daftar yang sama, dicari dari leluhur terdekat. */
+function neighborHost(toolbar: HTMLElement, index: number): HTMLElement | null {
+  const { itemList = "", itemTotal } = toolbar.dataset;
+  const selector = `[data-item-toolbar][data-item-index="${index}"][data-item-total="${itemTotal}"]`;
+  for (let el = toolbar.parentElement?.parentElement; el; el = el.parentElement) {
+    for (const other of el.querySelectorAll<HTMLElement>(selector)) {
+      if ((other.dataset.itemList ?? "") !== itemList) continue;
+      const host = other.parentElement;
+      if (host && host.getClientRects().length) return host;
+    }
+    if (el.tagName === "SECTION") break;
+  }
+  return null;
+}
+
 export function listActions<T>(list: T[], index: number, commit: (next: T[]) => void): ItemActions {
   return {
     index,
     total: list.length,
+    listId: listIdOf(list),
     onMove: (from, to) => {
       if (to < 0 || to >= list.length) return;
       const next = [...list];
@@ -107,22 +152,40 @@ export function ItemToolbar({
   const rootRef = useRef<HTMLSpanElement>(null);
   const coarse = useSyncExternalStore(subscribeCoarse, () => window.matchMedia(COARSE).matches, () => false);
   const [small, setSmall] = useState(false);
-  const [vertical, setVertical] = useState(false);
+  const [prevDir, setPrevDir] = useState<Direction>("left");
+  const [nextDir, setNextDir] = useState<Direction>("right");
+  const { index = 0, total = 0, onMove, onDuplicate, listId } = actions ?? {};
   const [open, setOpen] = useState(false);
 
-  // Ukur item tempat toolbar menempel: kecil -> ringkas; tersusun ke bawah -> panah atas/bawah.
+  // Ukur item tempat toolbar menempel: kecil -> ringkas; panah menunjuk ke posisi item tetangga.
   useLayoutEffect(() => {
-    const host = rootRef.current?.parentElement;
-    if (!host) return;
+    const toolbar = rootRef.current;
+    const host = toolbar?.parentElement;
+    if (!toolbar || !host) return;
     const measure = () => {
       setSmall(host.offsetWidth < 240 || host.offsetHeight < 96);
-      const sib = (host.previousElementSibling ?? host.nextElementSibling) as HTMLElement | null;
-      setVertical(!!sib && Math.abs(sib.offsetLeft - host.offsetLeft) < host.offsetWidth / 2);
+      if (!onMove) return;
+      const own = host.getBoundingClientRect();
+      const prev = index > 0 ? neighborHost(toolbar, index - 1) : null;
+      const next = index < total - 1 ? neighborHost(toolbar, index + 1) : null;
+      let before = prev ? directionTo(own, prev.getBoundingClientRect()) : null;
+      let after = next ? directionTo(own, next.getBoundingClientRect()) : null;
+      // Ujung daftar: tombolnya nonaktif, pakai kebalikan arah tombol satunya.
+      const opposite = { up: "down", down: "up", left: "right", right: "left" } as const;
+      before ??= after ? opposite[after] : "left";
+      after ??= opposite[before];
+      setPrevDir(before);
+      setNextDir(after);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(host);
-    return () => observer.disconnect();
+    // Gambar yang baru termuat bisa memindahkan tetangga: ukur lagi saat disorot.
+    host.addEventListener("pointerenter", measure);
+    return () => {
+      observer.disconnect();
+      host.removeEventListener("pointerenter", measure);
+    };
   });
 
   useEffect(() => {
@@ -134,7 +197,6 @@ export function ItemToolbar({
     return () => document.removeEventListener("pointerdown", close, true);
   }, [open]);
 
-  const { index = 0, total = 0, onMove, onDuplicate } = actions ?? {};
   const hasMore = Boolean(onMove || onDuplicate || dragHandleProps);
   const collapsed = hasMore && (coarse || small) && !open;
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
@@ -169,6 +231,9 @@ export function ItemToolbar({
     <span
       ref={rootRef}
       data-item-toolbar
+      data-item-list={listId}
+      data-item-index={onMove ? index : undefined}
+      data-item-total={onMove ? total : undefined}
       style={style}
       onClick={stop}
       onPointerDown={stop}
@@ -195,16 +260,16 @@ export function ItemToolbar({
           {onMove && (
             <>
               {button(
-                vertical ? L.moveUp : L.moveLeft,
+                L[MOVE[prevDir].label],
                 act(() => onMove(index, index - 1)),
-                vertical ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />,
+                MOVE[prevDir].icon,
                 "",
                 index <= 0,
               )}
               {button(
-                vertical ? L.moveDown : L.moveRight,
+                L[MOVE[nextDir].label],
                 act(() => onMove(index, index + 1)),
-                vertical ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />,
+                MOVE[nextDir].icon,
                 "",
                 index >= total - 1,
               )}

@@ -11,8 +11,9 @@ import { SparkleIcon } from "@/components/sparkle-icon";
 import { safeHref, isExternalHref } from "@/lib/safe-url";
 import { useI18n } from "@/lib/i18n/context";
 import { useEditCapabilities } from "../editor-chrome-context";
-import { ItemToolbar } from "../item-toolbar";
+import { DuplicateItemContext, ItemToolbar } from "../item-toolbar";
 import { isSampleItem } from "@/lib/sample-content";
+import { useContext } from "react";
 
 export interface WorksVariantProps {
   works: {
@@ -726,6 +727,8 @@ export function WorksCard({
   const { structure } = useEditCapabilities();
   const onRemoveItem = structure ? onRemoveItemProp : undefined;
   const onMoveItem = structure ? onMoveItemProp : undefined;
+  const duplicateItem = useContext(DuplicateItemContext);
+  const duplicate = structure ? duplicateItem : undefined;
 
   const viewLabel = isEN ? "View Project" : "Lihat Proyek";
 
@@ -746,11 +749,17 @@ export function WorksCard({
       }`}
       style={{ borderRadius: radius }}
     >
-      {isEditorMode && (onRemoveItem || onMoveItem) && total > 1 && (
+      {/* Tanpa handler hapus/geser, toolbar datang dari pembungkus sortable (varian grid). */}
+      {isEditorMode && (onRemoveItem || onMoveItem) && (total > 1 || duplicate) && (
         <ItemToolbar
           className="absolute top-3 right-3 z-30"
-          actions={onMoveItem ? { index: idx, total, onMove: (from: number, to: number) => onMoveItem(from, to > from ? 1 : -1) } : undefined}
-          onDelete={onRemoveItem ? () => onRemoveItem(idx) : undefined}
+          actions={{
+            index: idx,
+            total,
+            onMove: onMoveItem && total > 1 ? (from: number, to: number) => onMoveItem(from, to > from ? 1 : -1) : undefined,
+            onDuplicate: duplicate ? () => duplicate(idx) : undefined,
+          }}
+          onDelete={onRemoveItem && total > 1 ? () => onRemoveItem(idx) : undefined}
         />
       )}
       <div

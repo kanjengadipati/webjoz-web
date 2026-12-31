@@ -8,6 +8,7 @@ import { ExampleBadgeWrap } from "../example-badge";
 import PreviewExampleLabel from "../preview-example-label";
 import { useShowEditorOnly } from "../editor-chrome-context";
 import type { WorksVariantProps } from "./shared";
+import { DuplicateItemContext, cloneWithNewIds } from "../item-toolbar";
 
 const WorksGrid = dynamic(() => import("./grid"));
 const WorksMasonry = dynamic(() => import("./masonry"));
@@ -85,6 +86,15 @@ export default function WorksSection({
     [works.items, onUpdateItems]
   );
 
+  const onDuplicateItem = useCallback(
+    (idx: number) => {
+      const items = works.items || [];
+      if (!items[idx]) return;
+      onUpdateItems([...items.slice(0, idx + 1), cloneWithNewIds(items[idx]), ...items.slice(idx + 1)]);
+    },
+    [works.items, onUpdateItems]
+  );
+
   const onAddItem = useCallback(
     (url: string) => {
       const items = works.items || [];
@@ -121,6 +131,7 @@ export default function WorksSection({
   return (
     <PreviewExampleLabel content={works} language={language}>
     <ExampleBadgeWrap show={isExample} language={language}>
+    <DuplicateItemContext.Provider value={onDuplicateItem}>
     <section
       id="works"
       className="py-16 md:py-24 px-4 md:px-8"
@@ -171,6 +182,7 @@ export default function WorksSection({
         )}
       </div>
     </section>
+    </DuplicateItemContext.Provider>
     </ExampleBadgeWrap>
     </PreviewExampleLabel>
   );

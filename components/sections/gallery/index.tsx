@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import type { GalleryItem } from "@/components/templates/types";
 import { GallerySectionHeader, Lightbox, getRadius, GalleryAddTile } from "./shared";
 import type { GalleryVariantProps } from "./shared";
+import { DuplicateItemContext, cloneWithNewIds } from "../item-toolbar";
 
 const GalleryGrid = dynamic(() => import("./grid"));
 const GalleryMasonry = dynamic(() => import("./masonry"));
@@ -97,6 +98,15 @@ const onUpdateCredit = useCallback(
     [gallery.items, onUpdateItems]
   );
 
+  const onDuplicateItem = useCallback(
+    (idx: number) => {
+      const items = gallery.items || [];
+      if (!items[idx]) return;
+      onUpdateItems([...items.slice(0, idx + 1), cloneWithNewIds(items[idx]), ...items.slice(idx + 1)]);
+    },
+    [gallery.items, onUpdateItems]
+  );
+
   const onAddItem = useCallback(
     (url: string) => {
       onUpdateItems([...(gallery.items || []), { image_url: url, caption: "" }]);
@@ -159,6 +169,7 @@ const onUpdateCredit = useCallback(
   };
 
   return (
+    <DuplicateItemContext.Provider value={onDuplicateItem}>
     <section
       id="gallery"
       className="py-16 md:py-24 px-4 md:px-8"
@@ -226,5 +237,6 @@ const onUpdateCredit = useCallback(
         />
       )}
     </section>
+    </DuplicateItemContext.Provider>
   );
 }

@@ -6,7 +6,8 @@ import { safeHref, isExternalHref } from "@/lib/safe-url";
 import { WorksAddTile, WorksSampleBadge } from "./shared";
 import type { WorksRackProps } from "./shared";
 import { worksStrings } from "./works-strings";
-import { ItemToolbar } from "../item-toolbar";
+import { DuplicateItemContext, ItemToolbar } from "../item-toolbar";
+import { useContext } from "react";
 
 export default function WorksEditorial({
   items,
@@ -21,6 +22,7 @@ export default function WorksEditorial({
   collapseSheetForInlineEdit,
   onEditingStateChange,
 }: WorksRackProps) {
+  const duplicate = useContext(DuplicateItemContext);
   const L = worksStrings(isEN ? "en" : "id");
 
   return (
@@ -174,12 +176,17 @@ export default function WorksEditorial({
               )}
             </div>
 
-            {isEditorMode && onRemoveItem && items.length > 1 && (
+            {isEditorMode && onRemoveItem && (items.length > 1 || duplicate) && (
               <ItemToolbar
                 className="absolute top-3 right-2 z-10"
-                actions={onMoveItem ? { index: idx, total: items.length, onMove: (from: number, to: number) => onMoveItem(from, to > from ? 1 : -1) } : undefined}
+                actions={{
+                  index: idx,
+                  total: items.length,
+                  onMove: onMoveItem && items.length > 1 ? (from: number, to: number) => onMoveItem(from, to > from ? 1 : -1) : undefined,
+                  onDuplicate: duplicate ? () => duplicate(idx) : undefined,
+                }}
                 deleteTitle={L.deleteProject}
-                onDelete={() => onRemoveItem(idx)}
+                onDelete={items.length > 1 ? () => onRemoveItem(idx) : undefined}
               />
             )}
           </article>

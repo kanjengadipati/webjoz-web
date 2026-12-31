@@ -15,7 +15,8 @@ import { useToast } from "@/components/toast-provider";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import { useEditorChromeEnabled } from "../editor-chrome-context";
 import { galleryStrings } from "./gallery-strings";
-import { ItemToolbar } from "../item-toolbar";
+import { DuplicateItemContext, ItemToolbar } from "../item-toolbar";
+import { useContext } from "react";
 
 export interface GalleryVariantProps {
   gallery: {
@@ -197,6 +198,7 @@ export function GalleryTileOverlay({
   collapseSheetForInlineEdit?: () => void;
   language?: "id" | "en";
 }) {
+  const duplicate = useContext(DuplicateItemContext);
   const L = galleryStrings(language);
   const {
     fileInputRef,
@@ -320,11 +322,16 @@ export function GalleryTileOverlay({
           </button>
         </div>
       )}
-      {(onRemove || onMove) && total > 1 && chromeEnabled && (
+      {(((onRemove || onMove) && total > 1) || duplicate) && chromeEnabled && (
         <ItemToolbar
           className="!opacity-100 !pointer-events-auto"
-          actions={onMove ? { index: idx, total, onMove: (from: number, to: number) => onMove(from, to > from ? 1 : -1) } : undefined}
-          onDelete={onRemove ? () => onRemove(idx) : undefined}
+          actions={{
+            index: idx,
+            total,
+            onMove: onMove && total > 1 ? (from: number, to: number) => onMove(from, to > from ? 1 : -1) : undefined,
+            onDuplicate: duplicate ? () => duplicate(idx) : undefined,
+          }}
+          onDelete={onRemove && total > 1 ? () => onRemove(idx) : undefined}
         />
       )}
     </div>
