@@ -122,6 +122,27 @@ export default function FaqSidebarCategory({
   const categories = [...new Set(items.map(i => i.category).filter(Boolean))] as string[];
   const [activeCat, setActiveCat] = useState(categories[0] || "");
 
+  const isVisible = (item: { category: string }) => !activeCat || !item.category || item.category === activeCat;
+  // Geser hanya di antara pertanyaan yang tampil, supaya tidak tertukar dengan kategori lain yang tersembunyi.
+  const itemActions = (idx: number) => {
+    const list = faq.items ?? [];
+    const commit = (next: typeof list) => onUpdateField?.("faq", "items", next);
+    const visible = items.flatMap((item, i) => (isVisible(item) ? [i] : []));
+    return {
+      ...listActions(list, idx, commit),
+      index: visible.indexOf(idx),
+      total: visible.length,
+      onMove: (from: number, to: number) => {
+        const a = visible[from];
+        const b = visible[to];
+        if (a === undefined || b === undefined) return;
+        const next = [...list];
+        [next[a], next[b]] = [next[b], next[a]];
+        commit(next);
+      },
+    };
+  };
+
   const handleUpdateItem = (index: number, field: string, value: string) => {
     const nextItems = [...items];
     nextItems[index] = { ...nextItems[index], [field]: value };
@@ -215,14 +236,14 @@ export default function FaqSidebarCategory({
         )}
         <div style={{ maxWidth: "48rem", margin: "0 auto", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
           {items.map((item, idx) => {
-            if (activeCat && item.category && item.category !== activeCat) return null;
+            if (!isVisible(item)) return null;
             return (
               <DynamicFaqItem
                 key={idx}
                 item={item}
                 index={idx}
                 onUpdateItem={handleUpdateItem}
-                onDelete={onDeleteItem ? withActions(() => onDeleteItem(idx), listActions(faq.items ?? [], idx, (next) => onUpdateField?.("faq", "items", next))) : undefined}
+                onDelete={onDeleteItem ? withActions(() => onDeleteItem(idx), itemActions(idx)) : undefined}
                 section="faq"
                 isEditorMode={isEditorMode}
                 isSelected={isSelected}
