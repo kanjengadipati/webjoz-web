@@ -10,9 +10,9 @@ import { useSectionDrop, SectionDragControls } from "./section-reorder";
 import { useSectionVisibility, SectionVisibilityButton, HiddenSectionNotice } from "./section-visibility";
 import { useEditorChromeEnabled } from "@/components/sections/editor-chrome-context";
 import { CustomSelect, type CustomSelectOption, VisualVariantPanel } from "webjoz-ui";
-import { VariantWireframe } from "@/app/dashboard/sites/[id]/components/SectionVariantWireframe";
 import { useVariantEligibility } from "@/hooks/use-variant-eligibility";
-import { eligibilityBadges, orderByEligibility, viewFor } from "@/lib/variant-eligibility";
+import { VariantOptionPreview } from "@/app/dashboard/sites/[id]/components/VariantOptionPreview";
+import { orderByEligibility, viewFor } from "@/lib/variant-eligibility";
 import { SeoEditorPreview } from "./shared";
 
 // ---------------------------------------------------------------------------
@@ -819,29 +819,12 @@ export const PreviewSectionWrapper: React.FC<{
                             section === "hero" ? heroImageCount : undefined,
                             currentVariant,
                           );
-                          const badges = eligibilityBadges(view, locale);
                           return {
                             value: v.value,
                             label: getVariantLabel(section, v.value, t),
                             group: v.group ? getVariantGroupLabel(v.group, locale) : undefined,
                             description: getVariantDescription(section, v.value, t),
-                            preview: badges.length > 0 ? (
-                              <div className="relative">
-                                <VariantWireframe section={section} variant={v.value} />
-                                <div className="absolute top-1 right-1 flex flex-col items-end gap-0.5">
-                                  {badges.map((b) => (
-                                    <span
-                                      key={b}
-                                      className={`rounded-full bg-slate-950/85 border border-white/15 px-1.5 py-px text-[8px] font-semibold leading-tight ${view.status === "fit" && b === badges[0] ? "text-emerald-300" : "text-amber-300"}`}
-                                    >
-                                      {b}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-                            ) : (
-                              <VariantWireframe section={section} variant={v.value} />
-                            ),
+                            preview: <VariantOptionPreview section={section} variant={v.value} view={view} locale={locale} />,
                           };
                         })}
                         allLabel={t("dashboard.sitesEditor.allVariants", "Semua")}

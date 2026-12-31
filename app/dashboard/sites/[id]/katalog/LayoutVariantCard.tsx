@@ -1,17 +1,24 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { request } from "@/lib/api/client";
+import { useAuthToken } from "@/lib/auth-store";
+import { useActiveTenant } from "@/lib/tenant-store";
+import { VariantEligibilityProvider, type VariantEligibilityContextValue } from "@/hooks/use-variant-eligibility";
 import { useI18n } from "@/lib/i18n/context";
 import { getEnabledVariants } from "@/lib/design-assets-config";
 import { SectionVariantBridge } from "../components/SectionVariantBridge";
 
 /** Pilihan tampilan katalog/menu untuk seller, tanpa perlu membuka Editor. */
 export function LayoutVariantCard({
+  siteId,
   sectionKey,
   designToken,
   onChange,
   saving,
   disabled,
 }: {
+  siteId: number;
   sectionKey: "catalog" | "menu";
   designToken: Record<string, any> | null;
   onChange: (variant: string) => void;
@@ -22,6 +29,30 @@ export function LayoutVariantCard({
   const tr = (idText: string, enText: string) => (locale === "en" ? enText : idText);
   const isMenu = sectionKey === "menu";
   const locked = saving || disabled;
+
+  // Jenis bisnis situs menentukan rekomendasi, sama seperti di Editor.
+  const token = useAuthToken();
+  const { activeTenantId } = useActiveTenant();
+  const [business, setBusiness] = useState<VariantEligibilityContextValue | null>(null);
+  useEffect(() => {
+    if (!token || !activeTenantId || !siteId) return;
+    let active = true;
+    request<{ business_archetype?: string; business_industry_id?: string }>(
+      `/sites/${siteId}`,
+      { headers: { "X-Tenant-ID": String(activeTenantId) } },
+      token,
+    )
+      .then((res) => {
+        if (active) {
+          setBusiness({ archetype: res.data?.business_archetype, industryId: res.data?.business_industry_id });
+        }
+      })
+      // Tanpa data bisnis, pilihan tetap tampil tanpa badge.
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [token, activeTenantId, siteId]);
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -42,23 +73,25 @@ export function LayoutVariantCard({
         className={`w-full sm:w-72 shrink-0 [&>div]:mb-0 ${locked ? "pointer-events-none opacity-60" : ""}`}
         aria-busy={saving}
       >
-        <SectionVariantBridge
-          sectionKey={sectionKey}
-          // Tanpa pilihan tersimpan, situs menampilkan "grid".
-          designToken={{
-            ...designToken,
-            layout: {
-              ...designToken?.layout,
-              section_variants: { [sectionKey]: "grid", ...designToken?.layout?.section_variants },
-            },
-          }}
-          updateSectionVariant={(_section, value) => {
-            if (!locked) onChange(value);
-          }}
-          getEnabledVariants={getEnabledVariants}
-          t={t}
-          hintText={tr("Pilihan disimpan sebagai draf.", "Your choice is saved as a draft.")}
-        />
+        <VariantEligibilityProvider value={business}>
+          <SectionVariantBridge
+            sectionKey={sectionKey}
+            // Tanpa pilihan tersimpan, situs menampilkan "grid".
+            designToken={{
+              ...designToken,
+              layout: {
+                ...designToken?.layout,
+                section_variants: { [sectionKey]: "grid", ...designToken?.layout?.section_variants },
+              },
+            }}
+            updateSectionVariant={(_section, value) => {
+              if (!locked) onChange(value);
+            }}
+            getEnabledVariants={getEnabledVariants}
+            t={t}
+            hintText={tr("Pilihan disimpan sebagai draf.", "Your choice is saved as a draft.")}
+          />
+        </VariantEligibilityProvider>
       </div>
     </div>
   );

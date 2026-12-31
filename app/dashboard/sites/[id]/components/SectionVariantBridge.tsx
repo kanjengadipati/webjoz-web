@@ -13,7 +13,9 @@ import React, { useMemo } from "react";
 import { CustomSelect, type CustomSelectOption } from "webjoz-ui";
 import { SECTION_VARIANT_OPTIONS, getVariantGroupLabel, getVariantLabel } from "@/components/sections/variant-registry";
 import { getHeroStyle } from "@/components/sections/hero/meta";
-import { VariantWireframe } from "./SectionVariantWireframe";
+import { VariantOptionPreview } from "./VariantOptionPreview";
+import { useVariantEligibility } from "@/hooks/use-variant-eligibility";
+import { orderByEligibility, viewFor } from "@/lib/variant-eligibility";
 import { useI18n } from "@/lib/i18n/context";
 
 interface SectionVariantBridgeProps {
@@ -50,13 +52,17 @@ export function SectionVariantBridge({
       ? (getHeroStyle(designToken) || enabledOpts[0]?.value)
       : designToken?.layout?.section_variants?.[sectionKey]) || enabledOpts[0]?.value;
 
+  // Rekomendasi per bisnis; tanpa VariantEligibilityProvider daftarnya apa adanya.
+  const { rows, heroImageCount } = useVariantEligibility(sectionKey);
+  const imageCount = sectionKey === "hero" ? heroImageCount : undefined;
+
   // Hide if no variants or only one option
   if (!SECTION_VARIANT_OPTIONS[sectionKey] || enabledOpts.length <= 1) {
     return null;
   }
 
   // Map to VariantOption[] for VariantPicker
-  const options: CustomSelectOption[] = enabledOpts.map((opt) => {
+  const options: CustomSelectOption[] = orderByEligibility(enabledOpts, rows, imageCount, currentVal).map((opt) => {
     const groupLabel = opt.group ? getVariantGroupLabel(opt.group, locale) : undefined;
     // Same label rules as the old picker (strips the "Hero:" prefix, falls back to opt.label).
     const label = getVariantLabel(sectionKey, opt.value, t);
@@ -70,7 +76,12 @@ export function SectionVariantBridge({
       group: groupLabel,
       description,
       preview: (
-        <VariantWireframe section={sectionKey} variant={opt.value} />
+        <VariantOptionPreview
+          section={sectionKey}
+          variant={opt.value}
+          view={viewFor(rows, opt.value, imageCount, currentVal)}
+          locale={locale}
+        />
       ),
     };
   });
