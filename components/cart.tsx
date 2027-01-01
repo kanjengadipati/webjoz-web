@@ -1161,7 +1161,7 @@ function CartPopover({ isDemo, variant, waPhone, brandName, onSubmitLead, langua
     >
       {isSuccess ? (
         /* Success Screen */
-        <div className="flex flex-col items-center justify-center py-10 px-6 text-center gap-4">
+        <div className="min-h-0 overflow-y-auto flex flex-col items-center justify-center py-10 px-6 text-center gap-4">
           <div className="w-14 h-14 rounded-full flex items-center justify-center"
             style={{
               background: "color-mix(in srgb, var(--dt-primary, var(--primary, #4F46E5)) 15%, transparent)",
@@ -1470,7 +1470,7 @@ function CartPopover({ isDemo, variant, waPhone, brandName, onSubmitLead, langua
           </div>
 
           {/* Items */}
-          <div className="flex-1 overflow-y-auto px-4 py-2 space-y-1">
+          <div className="flex-1 min-h-24 overflow-y-auto px-4 py-2 space-y-1">
             {items.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-10 gap-2">
                 <ShoppingCart className="w-8 h-8 opacity-20" />
@@ -1585,7 +1585,7 @@ function CartPopover({ isDemo, variant, waPhone, brandName, onSubmitLead, langua
 
           {/* Footer */}
           {items.length > 0 && (
-            <div className="px-4 py-3 shrink-0 space-y-2"
+            <div className="px-4 py-3 min-h-0 overflow-y-auto space-y-2"
               style={{ borderTop: "1px solid color-mix(in srgb, var(--dt-text, #1e293b) 8%, transparent)" }}
             >
               {/* Subtotal row */}

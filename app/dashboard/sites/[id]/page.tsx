@@ -1586,6 +1586,20 @@ export default function SiteEditorPage() {
     }
   };
 
+  // Tanpa pindah ke TEMPLATE_DYNAMIC: semua template sudah membaca varian cart.
+  const selectCartVariant = (variant: string) => {
+    pushGlobalUndo({ scope: "design" });
+    pushDesignUndo();
+    setDesignToken((prev: any) => ({
+      ...(prev || {}),
+      layout: {
+        ...(prev?.layout || {}),
+        section_variants: { ...(prev?.layout?.section_variants || {}), cart: variant },
+        section_variants_manual: { ...(prev?.layout?.section_variants_manual || {}), cart: true },
+      },
+    }));
+  };
+
   const applyTypographyBatch = (fields: Record<string, any>) => {
     pushGlobalUndo();
     pushDesignUndo();
@@ -2786,6 +2800,7 @@ export default function SiteEditorPage() {
                     onUpgradeRequired={() => setUpgradePromptOpen(true)}
                     designToken={designToken}
                     updateDesignTokenLayout={(key, value) => updateDesignTokenField("layout", key, value)}
+                    onSelectCartVariant={selectCartVariant}
                     onAiSuccess={refreshTenantUsage}
                     subdomain={siteDetails?.subdomain}
                     language={siteDetails?.language}
@@ -3763,6 +3778,7 @@ export default function SiteEditorPage() {
                     onUpgradeRequired={() => setUpgradePromptOpen(true)}
                     designToken={designToken}
                     updateDesignTokenLayout={(key, value) => updateDesignTokenField("layout", key, value)}
+                    onSelectCartVariant={selectCartVariant}
                     onAiSuccess={refreshTenantUsage}
                     subdomain={siteDetails?.subdomain}
                     language={siteDetails?.language}

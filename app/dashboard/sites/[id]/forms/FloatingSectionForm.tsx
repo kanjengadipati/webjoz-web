@@ -12,6 +12,7 @@ export function FloatingSectionForm({
   updateField,
   designToken,
   updateDesignTokenLayout,
+  onSelectCartVariant,
   isPremium,
   onUpgradeRequired,
 }: BaseSectionFormProps) {
@@ -98,10 +99,7 @@ export function FloatingSectionForm({
               key={opt.value}
               type="button"
               aria-pressed={isActive}
-              onClick={() => {
-                updateDesignTokenLayout?.("section_variants", { ...designToken?.layout?.section_variants, cart: opt.value });
-                updateDesignTokenLayout?.("section_variants_manual", { ...designToken?.layout?.section_variants_manual, cart: true });
-              }}
+              onClick={() => onSelectCartVariant?.(opt.value)}
               className={`w-full p-3 rounded-xl border text-left cursor-pointer ${isActive ? "border-primary bg-primary/15" : "border-border bg-muted/40 hover:bg-muted/70"}`}
             >
               <p className="text-[11px] font-bold text-sidebar-foreground">{t(`dashboard.sitesEditor.${opt.labelKey}`)}</p>

@@ -83,6 +83,7 @@ export interface SectionFormsProps {
   siteId?: number | null;
   designToken?: any;
   updateDesignTokenLayout?: (key: string, value: any) => void;
+  onSelectCartVariant?: (variant: string) => void;
   isPremium?: boolean;
   onUpgradeRequired?: () => void;
   onAiSuccess?: () => void;
@@ -330,6 +331,7 @@ export default function SectionForms({
   siteId,
   designToken,
   updateDesignTokenLayout,
+  onSelectCartVariant,
   isPremium = false,
   onUpgradeRequired,
   onAiSuccess,
@@ -1476,6 +1478,7 @@ export default function SectionForms({
           fieldClass={fieldClass}
           designToken={designToken}
           updateDesignTokenLayout={updateDesignTokenLayout}
+          onSelectCartVariant={onSelectCartVariant}
           isPremium={isPremium}
           onUpgradeRequired={onUpgradeRequired}
         />

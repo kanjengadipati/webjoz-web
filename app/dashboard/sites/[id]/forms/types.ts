@@ -19,6 +19,7 @@ export interface BaseSectionFormProps {
   handleAiText?: (section: string, fieldKey: string, prompt: string, label: string) => void;
   aiLoadingField?: string | null;
   updateDesignTokenLayout?: (key: string, value: any) => void;
+  onSelectCartVariant?: (variant: string) => void;
   token?: string | null;
   activeTenantId?: number | string | null;
   siteId?: number | null;
