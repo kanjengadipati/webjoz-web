@@ -35,7 +35,20 @@ interface InlineSocialEditorProps {
   renderItem?: (link: SocialLinkItem, index: number) => React.ReactNode;
   /** Form sebagai dialog di tengah layar: untuk wadah yang memotong popover. */
   modal?: boolean;
+  /** Platform contoh: klik membuka form tambah untuk platform itu. Tidak disimpan. */
+  examples?: Array<{ platform: string; node: React.ReactNode }>;
+  /** Tautan terisi ditampilkan di tempat lain oleh pemanggil. */
+  hideLinks?: boolean;
+  hideAdd?: boolean;
+  addClassName?: string;
+  addInPreview?: boolean;
 }
+
+const URL_PREFIX: Record<string, string> = {
+  whatsapp: "https://wa.me/",
+  linkedin: "https://linkedin.com/in/",
+  behance: "https://behance.net/",
+};
 
 export default function InlineSocialEditor({
   links = [],
@@ -51,6 +64,11 @@ export default function InlineSocialEditor({
   containerClassName = "flex flex-wrap items-center gap-2.5",
   renderItem,
   modal = false,
+  examples,
+  hideLinks,
+  hideAdd,
+  addClassName,
+  addInPreview,
 }: InlineSocialEditorProps) {
   const isEN = useI18n().locale === "en";
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -145,7 +163,7 @@ export default function InlineSocialEditor({
     setTimeout(() => urlInputRef.current?.focus(), 50);
   };
 
-  const openAddNew = (e?: React.MouseEvent) => {
+  const openAddNew = (e?: React.MouseEvent, platform = "instagram") => {
     e?.preventDefault();
     e?.stopPropagation();
     collapseSheetForInlineEdit?.();
@@ -153,9 +171,9 @@ export default function InlineSocialEditor({
 
     setActiveIndex(null);
     setIsAddingNew(true);
-    setEditingPlatform("instagram");
-    setIsCustomPlatform(false);
-    setEditingUrl("https://instagram.com/");
+    setEditingPlatform(platform);
+    setIsCustomPlatform(!getSocialPlatformDef(platform));
+    setEditingUrl(URL_PREFIX[platform] ?? `https://${platform}.com/`);
 
     setTimeout(() => urlInputRef.current?.focus(), 50);
   };
@@ -268,7 +286,7 @@ export default function InlineSocialEditor({
   return (
     <div className="relative" ref={setRoot}>
       <div className={containerClassName}>
-        {links.map((link, i) => {
+        {!hideLinks && links.map((link, i) => {
           const def = getSocialPlatformDef(link.platform);
           const label = def?.label || link.platform;
           const isCurrentActive = activeIndex === i;
@@ -316,12 +334,29 @@ export default function InlineSocialEditor({
           );
         })}
 
+        {examples?.map((ex) => (
+          <button
+            key={ex.platform}
+            type="button"
+            onClick={(e) => openAddNew(e, ex.platform)}
+            className="cursor-pointer border-0 bg-transparent p-0"
+            title={isEN ? "Example: click to add your link" : "Contoh: klik untuk isi tautan Anda"}
+          >
+            {ex.node}
+          </button>
+        ))}
+
         {/* Add Button */}
-        <InlineAddTile
-          compact
-          label={links.length === 0 ? (isEN ? "Add Social Media" : "Tambah Media Sosial") : (isEN ? "Add" : "Tambah")}
-          onClick={openAddNew}
-        />
+        {!hideAdd && (
+          <div className={addClassName}>
+            <InlineAddTile
+              compact
+              inPreview={addInPreview}
+              label={links.length === 0 ? (isEN ? "Add Social Media" : "Tambah Media Sosial") : (isEN ? "Add" : "Tambah")}
+              onClick={() => openAddNew()}
+            />
+          </div>
+        )}
       </div>
 
       {/* Inline Popover Editor */}

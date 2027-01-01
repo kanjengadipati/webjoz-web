@@ -1,7 +1,8 @@
 "use client";
+import ContactField, { CONTACT_ROW_CLASS, useContactExamples } from "./contact-field";
 import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import React from "react";
-import { MapPin, Navigation, ExternalLink } from "lucide-react";
+import { MapPin, Navigation, ExternalLink, Phone, Mail } from "lucide-react";
 import type { ContactVariantProps } from "./types";
 import DynamicLeadForm from "./lead-form";
 import InlineMapPicker from "./inline-map-picker";
@@ -13,6 +14,7 @@ function mapsDirUrl(c: ContactVariantProps["contact"]): string {
 }
 
 export default function OverlayMap({ contact: c, onSubmitLead, leadSubmitting, leadSuccess, leadError, language = "id", onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, footer, linkSuggestions }: ContactVariantProps) {
+  const examples = useContactExamples(isEditorMode);
   const isEN = language === "en";
   const hasLeadForm = Boolean(c.show_lead_form && onSubmitLead);
   const showMap = c.show_map !== false;
@@ -48,6 +50,16 @@ export default function OverlayMap({ contact: c, onSubmitLead, leadSubmitting, l
         {!hasLeadForm && (
           <div style={{ alignSelf: "flex-end" }}>
             <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} />
+            {(c.phone || c.email || examples) && (
+              <div className="flex flex-col gap-1.5" style={{ background: "var(--dt-surface)", padding: "0.75rem 1rem", borderRadius: "0.75rem", border: "1px solid color-mix(in srgb, var(--dt-primary) 15%, transparent)", fontSize: "0.8rem", color: "var(--dt-text)" }}>
+                {(c.phone || examples) && (
+                  <span className={CONTACT_ROW_CLASS}><Phone className="mr-1.5 inline h-3.5 w-3.5 align-middle" /><ContactField field="phone" language={language} value={c.phone} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
+                )}
+                {(c.email || examples) && (
+                  <span className={CONTACT_ROW_CLASS}><Mail className="mr-1.5 inline h-3.5 w-3.5 align-middle" /><ContactField field="email" language={language} value={c.email} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
+                )}
+              </div>
+            )}
           </div>
         )}
         {hasLeadForm && (
@@ -70,18 +82,18 @@ export default function OverlayMap({ contact: c, onSubmitLead, leadSubmitting, l
               error={leadError}
               language={language}
             />
-            {(c.phone || c.email || isEditorMode) && (
+            {(c.phone || c.email || examples) && (
             <div style={{ marginTop: "1rem", paddingTop: "0.75rem", borderTop: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", fontSize: "0.7rem", color: "var(--dt-text-muted)" }}>
-              {(c.phone || isEditorMode) && (
-                <div>
+              {(c.phone || examples) && (
+                <div className={CONTACT_ROW_CLASS}>
                   <p style={{ fontWeight: 700, textTransform: "uppercase", fontSize: "0.6rem", letterSpacing: "0.1em", margin: "0 0 0.125rem", color: "var(--dt-text-muted)" }}>{isEN ? "Phone" : "Telepon"}</p>
-                  <p style={{ margin: 0 }}><InlineText section="contact" fieldKey="phone" value={c.phone ?? ""} placeholder={isEN ? "Add phone or WhatsApp..." : "Tambah telepon / WA..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></p>
+                  <p style={{ margin: 0 }}><ContactField field="phone" language={language} value={c.phone} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></p>
                 </div>
               )}
-              {(c.email || isEditorMode) && (
-                <div>
+              {(c.email || examples) && (
+                <div className={CONTACT_ROW_CLASS}>
                   <p style={{ fontWeight: 700, textTransform: "uppercase", fontSize: "0.6rem", letterSpacing: "0.1em", margin: "0 0 0.125rem", color: "var(--dt-text-muted)" }}>Email</p>
-                  <p style={{ margin: 0 }}><InlineText section="contact" fieldKey="email" value={c.email ?? ""} placeholder={isEN ? "Add email address..." : "Tambah alamat email..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></p>
+                  <p style={{ margin: 0 }}><ContactField field="email" language={language} value={c.email} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></p>
                 </div>
               )}
             </div>

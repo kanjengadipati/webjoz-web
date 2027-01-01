@@ -26,8 +26,8 @@ export default function ContactSection(props: ContactVariantProps) {
         {section}
         <p className="border-y border-dashed px-4 py-3 text-center text-sm" style={{ background: "var(--dt-surface)", color: "var(--dt-text)" }}>
           {language === "en"
-            ? "No contact yet. Add a WhatsApp number or email so visitors can reach you."
-            : "Belum ada kontak. Tambahkan nomor WhatsApp atau email supaya pengunjung bisa menghubungi Anda."}
+            ? "The contacts above are samples and won't be published. Replace them with your WhatsApp number or email."
+            : "Kontak di atas masih contoh dan tidak ikut terbit. Ganti dengan nomor WhatsApp atau email Anda."}
         </p>
       </>
     );

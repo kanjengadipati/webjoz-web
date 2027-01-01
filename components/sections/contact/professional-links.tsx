@@ -1,4 +1,5 @@
 "use client";
+import ContactField, { CONTACT_ROW_CLASS, useContactExamples } from "./contact-field";
 import InlineSocialEditor from "../footer/inline-social-editor";
 import { useSocialEditing } from "./use-social-editing";
 import ContactLinks, { type PreviewContactSample } from "./contact-links";
@@ -67,6 +68,7 @@ export default function ProfessionalLinks({
   onEditingStateChange,
   language = "id", linkSuggestions,
 }: ContactVariantProps) {
+  const examples = useContactExamples(isEditorMode);
   const isEN = language === "en";
 
   const primary     = "var(--dt-primary)";
@@ -89,13 +91,13 @@ export default function ProfessionalLinks({
     : "Pilih cara yang paling mudah untuk terhubung.";
 
   // ── CTA tiles ──────────────────────────────────────────────────────────────
-  type Tile = { icon: React.ComponentType<any>; label: string; value: string; href: string; primary?: boolean };
+  type Tile = { icon: React.ComponentType<any>; label: string; value: string; href: string; primary?: boolean; field?: "phone" | "email" };
   const tiles: Tile[] = [];
 
-  if (c.email || isEditorMode)
-    tiles.push({ icon: Mail,  label: "Email",    value: c.email  || "nama@email.com", href: c.email ? `mailto:${c.email}` : "#" });
-  if (c.phone || isEditorMode)
-    tiles.push({ icon: Phone, label: isEN ? "Phone / WhatsApp" : "Telepon / WhatsApp", value: c.phone || "+62 ...", href: (c.phone || "").replace(/\D/g, "") ? `https://wa.me/${(c.phone || "").replace(/\D/g, "")}` : "#" });
+  if (c.email || examples)
+    tiles.push({ icon: Mail, field: "email", label: "Email", value: c.email || "", href: c.email ? `mailto:${c.email}` : "#" });
+  if (c.phone || examples)
+    tiles.push({ icon: Phone, field: "phone", label: isEN ? "Phone / WhatsApp" : "Telepon / WhatsApp", value: c.phone || "", href: (c.phone || "").replace(/\D/g, "") ? `https://wa.me/${(c.phone || "").replace(/\D/g, "")}` : "#" });
   if (cvUrl)
     tiles.push({ icon: FileText, label: cvLabel || (isEN ? "Download CV" : "Unduh CV"), value: isEN ? "Resume / CV" : "Resume / CV", href: cvUrl || "#" });
 
@@ -267,7 +269,8 @@ export default function ProfessionalLinks({
               return (
                 <a
                   key={i}
-                  href={tile.href}
+                  className={CONTACT_ROW_CLASS}
+                  href={tile.href === "#" ? undefined : tile.href}
                   target={tile.href.startsWith("mailto") ? undefined : "_blank"}
                   rel="noopener noreferrer"
                   style={{
@@ -306,7 +309,9 @@ export default function ProfessionalLinks({
                     {tile.label}
                   </span>
                   <span style={{ fontSize: "0.875rem", fontWeight: 500, wordBreak: "break-all" }}>
-                    {tile.value}
+                    {tile.field ? (
+                      <ContactField field={tile.field} language={language} value={tile.value} pencilAs="span" onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+                    ) : tile.value}
                   </span>
                 </a>
               );
@@ -315,7 +320,7 @@ export default function ProfessionalLinks({
         )}
 
         {/* ── Social / Professional Links ── */}
-        {(socials.length > 0 || isEditorMode) && (
+        {socials.length > 0 && (
           <div
             style={{
               borderRadius: radiusLg,
@@ -339,14 +344,6 @@ export default function ProfessionalLinks({
             </div>
 
             <div style={{ padding: "0.5rem 0" }}>
-              {socials.length === 0 && isEditorMode && (
-                <div style={{ padding: "1.5rem", textAlign: "center", color: muted, fontSize: "0.8rem" }}>
-                  {isEN
-                    ? "No social links yet. Add them in Footer → Social Links in the sidebar editor."
-                    : "Belum ada social link. Tambahkan di Footer → Social Links di editor sidebar."}
-                </div>
-              )}
-
               {editing && socialLinks.length > 0 ? (
                 <InlineSocialEditor
                   links={socialLinks}

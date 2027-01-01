@@ -1,4 +1,5 @@
 "use client";
+import ContactField, { CONTACT_ROW_CLASS, useContactExamples } from "./contact-field";
 import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import React from "react";
 import { MessageCircle, Phone, Mail, MapPin, ArrowRight, ShieldCheck, Clock } from "lucide-react";
@@ -34,14 +35,47 @@ export default function WhatsAppDirect({
   onEditingStateChange,
   language = "id", footer, linkSuggestions,
 }: ContactVariantProps) {
+  const examples = useContactExamples(isEditorMode);
   const isEN = language === "en";
-  const hasPhone = Boolean(c.phone && c.phone.trim()) || isEditorMode;
-  const hasEmail = Boolean(c.email && c.email.trim()) || isEditorMode;
+  const showPhoneRow = Boolean(c.phone?.trim()) || examples;
+  const hasEmail = Boolean(c.email && c.email.trim()) || examples;
   const hasAddress = Boolean(c.address && c.address.trim()) || isEditorMode;
   const hasLeadForm = Boolean(c.show_lead_form && onSubmitLead);
   const showWhatsappCard = c.show_whatsapp_card !== false;
   const waMessage = ((c as unknown as { wa_message?: string }).wa_message || "").trim() || defaultWaMessage(isEN);
   const waUrl = formatWhatsAppUrl(c.phone, waMessage);
+
+  // Nomor muncul di baris info bila kartu WhatsApp mati; saat mengedit selalu, agar bisa diubah lagi.
+  const showPhoneInStrip = showPhoneRow && (!showWhatsappCard || examples);
+  const infoStrip = (hasAddress || hasEmail || showPhoneInStrip) && (
+              <div
+                className="w-full p-4 rounded-xl flex flex-wrap items-center justify-center gap-6 text-xs"
+                style={{
+                  background: "var(--dt-surface)",
+                  border: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)",
+                  color: "var(--dt-text-muted)",
+                }}
+              >
+                {showPhoneInStrip && (
+                  <div className={`flex items-center gap-2 ${CONTACT_ROW_CLASS}`}>
+                    <Phone className="w-3.5 h-3.5 text-primary" />
+                    <span><ContactField field="phone" language={language} value={c.phone} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
+                  </div>
+                )}
+                {hasEmail && (
+                  <div className={`flex items-center gap-2 ${CONTACT_ROW_CLASS}`}>
+                    <Mail className="w-3.5 h-3.5 text-primary" />
+                    <span><ContactField field="email" language={language} value={c.email} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
+                  </div>
+                )}
+                {hasAddress && (
+                  <div className={`flex items-center gap-2 ${CONTACT_ROW_CLASS}`}>
+                    <MapPin className="w-3.5 h-3.5 text-primary" />
+                    <span><InlineText section="contact" fieldKey="address" value={c.address ?? ""} placeholder={isEN ? "Add address / location..." : "Tambah alamat bisnis..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" multiline collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
+                  </div>
+                )}
+              </div>
+            );
 
   return (
     <section
@@ -202,9 +236,9 @@ export default function WhatsAppDirect({
 
             {/* Direct WhatsApp Action Button */}
             <div className="mt-8">
-              {hasPhone ? (
+              {c.phone?.trim() || examples ? (
                 <a
-                  href={waUrl}
+                  href={c.phone?.trim() ? waUrl : undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl font-bold text-white text-sm transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-[0_8px_24px_rgba(37,211,102,0.35)] cursor-pointer"
@@ -263,36 +297,9 @@ export default function WhatsAppDirect({
               />
             </div>
           ) : (
-            (hasAddress || hasEmail || (hasPhone && !showWhatsappCard)) && (
-              <div
-                className="w-full mt-4 p-4 rounded-xl flex flex-wrap items-center justify-center gap-6 text-xs"
-                style={{
-                  background: "var(--dt-surface)",
-                  border: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)",
-                  color: "var(--dt-text-muted)",
-                }}
-              >
-                {hasPhone && !showWhatsappCard && (
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-primary" />
-                    <span><InlineText section="contact" fieldKey="phone" value={c.phone ?? ""} placeholder={isEN ? "Add phone or WhatsApp..." : "Tambah nomor telepon / WA..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
-                  </div>
-                )}
-                {hasEmail && (
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-primary" />
-                    <span><InlineText section="contact" fieldKey="email" value={c.email ?? ""} placeholder={isEN ? "Add email address..." : "Tambah alamat email..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
-                  </div>
-                )}
-                {hasAddress && (
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-primary" />
-                    <span><InlineText section="contact" fieldKey="address" value={c.address ?? ""} placeholder={isEN ? "Add address / location..." : "Tambah alamat bisnis..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" multiline collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} /></span>
-                  </div>
-                )}
-              </div>
-            )
+            infoStrip
           )}
+          {hasLeadForm && infoStrip}
         </div>
       </div>
     </section>

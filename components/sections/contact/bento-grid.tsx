@@ -1,4 +1,5 @@
 "use client";
+import ContactField, { CONTACT_ROW_CLASS, useContactExamples } from "./contact-field";
 import InlineSocialEditor from "../footer/inline-social-editor";
 import { useSocialEditing } from "./use-social-editing";
 import ContactLinks, { type PreviewContactSample } from "./contact-links";
@@ -29,6 +30,7 @@ export default function BentoGrid({
   collapseSheetForInlineEdit,
   onEditingStateChange, linkSuggestions,
 }: ContactVariantProps) {
+  const examples = useContactExamples(isEditorMode);
   const str = contactStrings(language);
   const hasLeadForm = c.show_lead_form !== false;
   const showMap = c.show_map !== false;
@@ -166,8 +168,8 @@ export default function BentoGrid({
               fontSize: "0.8rem",
             }}
           >
-            {(c.email || isEditorMode) && (
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            {(c.email || examples) && (
+              <div className={CONTACT_ROW_CLASS} style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
                 <div style={iconBox}>
                   <Mail style={{ width: 14, height: 14 }} />
                 </div>
@@ -185,11 +187,9 @@ export default function BentoGrid({
                     {str.emailLabel}
                   </p>
                   <p style={{ fontWeight: 500, color: "var(--dt-text)", margin: 0 }}>
-                    <InlineText
-                      section="contact"
-                      fieldKey="email"
-                      value={c.email ?? ""}
-                      placeholder={str.emailPlaceholder}
+                    <ContactField
+                      field="email" language={language}
+                      value={c.email}
                       onUpdateField={onUpdateField}
                       isEditorMode={isEditorMode}
                       isSelected={isSelected}
@@ -201,8 +201,8 @@ export default function BentoGrid({
                 </div>
               </div>
             )}
-            {(c.phone || isEditorMode) && (
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            {(c.phone || examples) && (
+              <div className={CONTACT_ROW_CLASS} style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
                 <div style={iconBox}>
                   <Phone style={{ width: 14, height: 14 }} />
                 </div>
@@ -220,11 +220,9 @@ export default function BentoGrid({
                     {str.phoneLabel}
                   </p>
                   <p style={{ fontWeight: 500, color: "var(--dt-text)", margin: 0 }}>
-                    <InlineText
-                      section="contact"
-                      fieldKey="phone"
-                      value={c.phone ?? ""}
-                      placeholder={str.phonePlaceholder}
+                    <ContactField
+                      field="phone" language={language}
+                      value={c.phone}
                       onUpdateField={onUpdateField}
                       isEditorMode={isEditorMode}
                       isSelected={isSelected}

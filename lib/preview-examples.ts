@@ -26,11 +26,10 @@ export function showExampleSections<T extends object>(content: T): T {
 export const showExampleTestimonials = showExampleSections;
 export const showExamplePortfolio = showExampleSections;
 
-/** Contoh tautan kontak sesuai jenis usaha, bila pemilik belum punya tautan sendiri. */
+/** Contoh tautan kontak sesuai jenis usaha; platform yang sudah diisi disaring saat render. */
 export function showExampleContactLinks<T extends { contact?: unknown; footer?: unknown; hero?: unknown; works?: unknown }>(content: T, business: string): T {
   const contact = content?.contact as Record<string, unknown> | undefined;
-  const social = (content?.footer as { social_links?: unknown[] } | undefined)?.social_links;
-  if (!contact || (social?.length ?? 0) > 0) return content;
+  if (!contact) return content;
 
   const kind = business.toLowerCase();
   let links = ["whatsapp", "instagram", "email"];

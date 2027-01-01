@@ -1,4 +1,5 @@
 "use client";
+import ContactField, { CONTACT_ROW_CLASS, useContactExamples } from "./contact-field";
 import React from "react";
 import { MapPin, Mail, Navigation, Phone } from "lucide-react";
 import type { ContactVariantProps } from "./types";
@@ -8,6 +9,7 @@ import InlineMapPicker from "./inline-map-picker";
 import { InlineText } from "../../templates/shared";
 
 export default function DarkSplit({ contact: c, footer, linkSuggestions, onSubmitLead, leadSubmitting, leadSuccess, leadError, language = "id", onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange }: ContactVariantProps) {
+  const examples = useContactExamples(isEditorMode);
   const isEN = language === "en";
   const hasLeadForm = Boolean(c.show_lead_form && onSubmitLead);
   const showMap = c.show_map !== false;
@@ -44,28 +46,28 @@ export default function DarkSplit({ contact: c, footer, linkSuggestions, onSubmi
 
           <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} />
           <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
-            {(c.phone || isEditorMode) && (
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
+            {(c.phone || examples) && (
+              <div className={CONTACT_ROW_CLASS} style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
                 <div style={{ padding: "0.5rem", borderRadius: "0.5rem", background: "color-mix(in srgb, var(--dt-primary) 12%, transparent)", color: "var(--dt-primary)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <Phone style={{ width: 16, height: 16 }} />
                 </div>
                 <div>
                   <p style={{ fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-text-muted)", margin: 0 }}>{isEN ? "Phone / WhatsApp" : "Telepon / WhatsApp"}</p>
                   <p style={{ fontSize: "0.8rem", color: "var(--dt-text)", margin: "0.125rem 0 0" }}>
-                    <InlineText section="contact" fieldKey="phone" value={c.phone ?? ""} placeholder={isEN ? "Add phone or WhatsApp..." : "Tambah nomor telepon / WA..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+                    <ContactField field="phone" language={language} value={c.phone} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
                   </p>
                 </div>
               </div>
             )}
-            {(c.email || isEditorMode) && (
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
+            {(c.email || examples) && (
+              <div className={CONTACT_ROW_CLASS} style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
                 <div style={{ padding: "0.5rem", borderRadius: "0.5rem", background: "color-mix(in srgb, var(--dt-primary) 12%, transparent)", color: "var(--dt-primary)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <Mail style={{ width: 16, height: 16 }} />
                 </div>
                 <div>
                   <p style={{ fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--dt-text-muted)", margin: 0 }}>Email</p>
                   <p style={{ fontSize: "0.8rem", color: "var(--dt-text)", margin: "0.125rem 0 0" }}>
-                    <InlineText section="contact" fieldKey="email" value={c.email ?? ""} placeholder={isEN ? "Add email address..." : "Tambah alamat email..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+                    <ContactField field="email" language={language} value={c.email} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
                   </p>
                 </div>
               </div>

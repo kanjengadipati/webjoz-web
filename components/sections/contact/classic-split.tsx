@@ -1,4 +1,5 @@
 "use client";
+import ContactField, { CONTACT_ROW_CLASS, useContactExamples } from "./contact-field";
 import React from "react";
 import { Mail, Phone, MapPin, Globe } from "lucide-react";
 import type { ContactVariantProps } from "./types";
@@ -22,6 +23,7 @@ export default function ClassicSplit({
   onEditingStateChange,
   language = "id",
 }: ContactVariantProps) {
+  const examples = useContactExamples(isEditorMode);
   const isEN = language === "en";
   const hasLeadForm = Boolean(c.show_lead_form && onSubmitLead);
   const showMap = c.show_map !== false;
@@ -98,21 +100,21 @@ export default function ClassicSplit({
             />
             <ContactLinks links={footer?.social_links} sample={(c as { _preview_contact?: PreviewContactSample })._preview_contact} suggestions={linkSuggestions} onUpdateField={onUpdateField} isEditorMode={isEditorMode} onEditingStateChange={onEditingStateChange} language={language} />
             <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-              {c.phone || isEditorMode ? (
-                <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem" }}>
+              {c.phone || examples ? (
+                <div className={CONTACT_ROW_CLASS} style={{ display: "flex", alignItems: "flex-start", gap: "1rem" }}>
                   <div style={iconBox}><Phone style={{ width: 18, height: 18 }} /></div>
                   <div>
                     <h4 style={{ fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--dt-text-muted)", margin: 0 }}>{isEN ? "Phone" : "Telepon / WhatsApp"}</h4>
-                    <InlineText section="contact" fieldKey="phone" value={c.phone ?? ""} placeholder={isEN ? "Add phone or WhatsApp..." : "Tambah nomor telepon / WA..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="p" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} style={{ fontSize: "0.875rem", color: "var(--dt-text)", margin: "0.125rem 0 0" }} />
+                    <ContactField field="phone" language={language} value={c.phone} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="p" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} style={{ fontSize: "0.875rem", color: "var(--dt-text)", margin: "0.125rem 0 0" }} />
                   </div>
                 </div>
               ) : null}
-              {c.email || isEditorMode ? (
-                <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem" }}>
+              {c.email || examples ? (
+                <div className={CONTACT_ROW_CLASS} style={{ display: "flex", alignItems: "flex-start", gap: "1rem" }}>
                   <div style={iconBox}><Mail style={{ width: 18, height: 18 }} /></div>
                   <div>
                     <h4 style={{ fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--dt-text-muted)", margin: 0 }}>Email</h4>
-                    <InlineText section="contact" fieldKey="email" value={c.email ?? ""} placeholder={isEN ? "Add email address..." : "Tambah alamat email..."} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="p" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} style={{ fontSize: "0.875rem", color: "var(--dt-text)", margin: "0.125rem 0 0" }} />
+                    <ContactField field="email" language={language} value={c.email} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="p" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} style={{ fontSize: "0.875rem", color: "var(--dt-text)", margin: "0.125rem 0 0" }} />
                   </div>
                 </div>
               ) : null}

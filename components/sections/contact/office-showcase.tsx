@@ -1,4 +1,5 @@
 "use client";
+import ContactField, { CONTACT_ROW_CLASS, useContactExamples } from "./contact-field";
 import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import React from "react";
 import { Phone, Mail, MapPin, Clock, ArrowRight, Building2 } from "lucide-react";
@@ -19,6 +20,7 @@ export default function ContactOfficeShowcase({
   onEditingStateChange,
   language = "id", footer, linkSuggestions,
 }: ContactVariantProps) {
+  const examples = useContactExamples(isEditorMode);
   const L = contactStrings((language?.toLowerCase().startsWith("en") ? "en" : "id"));
   const alignVal = c.align || "left";
   const textAlignStyle: React.CSSProperties["textAlign"] =
@@ -171,8 +173,8 @@ export default function ContactOfficeShowcase({
 
           {/* Contact Info List */}
           <div className="w-full flex flex-col gap-3.5 mb-6" style={{ textAlign: "left" }}>
-            {(c.phone || isEditorMode) && (
-              <div className="flex items-start gap-3">
+            {(c.phone || examples) && (
+              <div className={`flex items-start gap-3 ${CONTACT_ROW_CLASS}`}>
                 <span
                   className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                   style={{
@@ -189,11 +191,9 @@ export default function ContactOfficeShowcase({
                   >
                     {L.phoneLabel}
                   </p>
-                  <InlineText
-                    section="contact"
-                    fieldKey="phone"
-                    value={c.phone ?? ""}
-                    placeholder={L.phonePlaceholder}
+                  <ContactField
+                    field="phone" language={language}
+                    value={c.phone}
                     onUpdateField={onUpdateField}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}
@@ -206,8 +206,8 @@ export default function ContactOfficeShowcase({
               </div>
             )}
 
-            {(c.email || isEditorMode) && (
-              <div className="flex items-start gap-3">
+            {(c.email || examples) && (
+              <div className={`flex items-start gap-3 ${CONTACT_ROW_CLASS}`}>
                 <span
                   className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                   style={{
@@ -224,11 +224,9 @@ export default function ContactOfficeShowcase({
                   >
                     {L.emailLabel}
                   </p>
-                  <InlineText
-                    section="contact"
-                    fieldKey="email"
-                    value={c.email ?? ""}
-                    placeholder={L.emailPlaceholder}
+                  <ContactField
+                    field="email" language={language}
+                    value={c.email}
                     onUpdateField={onUpdateField}
                     isEditorMode={isEditorMode}
                     isSelected={isSelected}

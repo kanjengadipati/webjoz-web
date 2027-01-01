@@ -87,6 +87,7 @@ export function InlineAddTile({
   variant = "card",
   style,
   className,
+  inPreview = false,
 }: {
   label: string;
   onClick: () => void;
@@ -94,6 +95,8 @@ export function InlineAddTile({
   variant?: "card" | "bar" | "pill";
   style?: React.CSSProperties;
   className?: string;
+  /** Tetap tampil di preview wizard (tombol tambah yang memang ditawarkan di sana). */
+  inPreview?: boolean;
 }) {
   const handleKey = useCallback(
     (e: React.KeyboardEvent) => {
@@ -109,7 +112,7 @@ export function InlineAddTile({
 
   // Structural "add item" chrome is not part of the wizard's inline-edit scope.
   const chromeEnabled = useEditorChromeEnabled();
-  if (!chromeEnabled) return null;
+  if (!chromeEnabled && !inPreview) return null;
 
   if (variant === "pill") {
     return (

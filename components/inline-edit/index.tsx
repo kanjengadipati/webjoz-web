@@ -157,6 +157,8 @@ export interface InlineTextProps {
   collapseSheetForInlineEdit?: () => void;
   onEditingStateChange?: (isEditing: boolean) => void;
   placeholder?: string;
+  /** Placeholder adalah isi contoh: tampil normal, berchip, bisa diklik di preview wizard. */
+  example?: boolean;
   children?: React.ReactNode;
   /**
    * Callback AI rewrite. Jika disediakan dan field cukup panjang (multiline
@@ -200,6 +202,7 @@ export function InlineText({
   collapseSheetForInlineEdit,
   onEditingStateChange: onEditingStateChangeProp,
   placeholder,
+  example = false,
   children,
   onAiRewrite,
   onRegen: onRegenProp,
@@ -213,7 +216,7 @@ export function InlineText({
   // Preview wizard: teks yang sudah ada isinya bisa diedit; yang kosong tetap tersembunyi.
   const previewEdit = usePreviewEdit();
   const isSampleText = useIsSampleText(section, fieldKey);
-  const inPreview = !isEditorModeProp && !!previewEdit && !!(value || (typeof children === "string" && children));
+  const inPreview = !isEditorModeProp && !!previewEdit && !!(value || (typeof children === "string" && children) || (example && placeholder));
   const isEditorMode = isEditorModeProp || inPreview;
   // Prop didahulukan: sebagian komponen memakai adapter (indeks slide, daftar terfilter).
   const onUpdateField = inPreview ? onUpdateFieldProp ?? previewEdit?.onUpdateField : onUpdateFieldProp;
@@ -400,7 +403,27 @@ export function InlineText({
 
   const Comp = (Component || "span") as React.ElementType;
 
+  // `example`: placeholder adalah isi contoh, tampil seperti isi asli dengan chip "Contoh".
+  const showsExample = example && !hasValue && !!placeholder;
+  const exampleChip = (
+    <span
+      data-sample-chip="true"
+      title={locale === "en" ? "Example: not published until you change it" : "Contoh: tidak ikut terbit sampai Anda ganti"}
+      className="ml-1.5 inline-block rounded-full bg-amber-400 px-1.5 align-middle text-[9px] font-bold not-italic normal-case leading-[14px] tracking-normal text-slate-900 shadow-sm whitespace-nowrap"
+    >
+      {locale === "en" ? "Sample" : "Contoh"}
+    </span>
+  );
+
   if (!isEditorMode || !onUpdateField) {
+    if (showsExample) {
+      return (
+        <Comp id={id} className={className} style={style}>
+          {placeholder}
+          {exampleChip}
+        </Comp>
+      );
+    }
     return (
       <Comp id={id} className={className} style={style}>
         {children ?? value ?? placeholder}
@@ -569,7 +592,7 @@ export function InlineText({
         isFocused
           ? "ring-1 ring-sky-400/80 rounded-[2px] cursor-text select-text"
           : "outline-none select-none"
-      } ${isShowingPlaceholder ? "opacity-50 italic" : ""} ${className}`}
+      } ${isShowingPlaceholder && !example ? "opacity-50 italic" : ""} ${className}`}
       style={{
         cursor: isFocused ? "text" : "inherit",
         ...style,
@@ -581,6 +604,12 @@ export function InlineText({
               minHeight: "1.25em",
               display: style?.display || (multiline ? "block" : "inline-block"),
             }
+          : {}),
+        // Label "Contoh" sebaris dengan teksnya, juga bila elemennya <p>.
+        ...(showsExample && !isFocused ? { display: "inline-block" } : {}),
+        // Contoh dikosongkan saat mulai mengetik: kotaknya jangan ikut menciut.
+        ...(example && isFocused && !hasValue
+          ? { minWidth: "14ch", minHeight: "1.25em", display: style?.display || "inline-block" }
           : {}),
       }}
       title={isFocused ? undefined : t("dashboard.sitesEditor.inlineClickToEdit")}
@@ -638,6 +667,7 @@ export function InlineText({
       }}
     >
       {editableEl}
+      {showsExample && !isFocused && exampleChip}
       {isSampleText && isEditorMode && !isFocused && (
         <span
           data-sample-chip="true"
