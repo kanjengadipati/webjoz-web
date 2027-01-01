@@ -4,6 +4,9 @@ import type { DesignToken, TemplateProps } from "../../templates/types";
 
 import { resolveVariant } from "../variant-meta";
 import { FAQ_VARIANTS } from "./variants";
+import { useEditorChromeEnabled, usePreviewEdit } from "../editor-chrome-context";
+import { InlineAddTile } from "../inline-add";
+import { stampPlaceholderQuestion } from "@/lib/sample-content";
 
 export default function FaqSection({
   faq,
@@ -28,12 +31,23 @@ export default function FaqSection({
   const Renderer = resolveVariant<any>(FAQ_VARIANTS, variant, "accordion");
   const isEditor = !!isEditorMode;
 
+  // Preview wizard: struktur diatur di Editor, kecuali tambah pertanyaan.
+  const preview = usePreviewEdit();
+  const chrome = useEditorChromeEnabled();
+  const inWizard = !chrome && !!preview;
+  const write = inWizard ? preview?.onUpdateField : onUpdateField;
+
   const onAddItem = useCallback(() => {
-    if (!onUpdateField) return;
+    if (!write) return;
+    const isEN = language === "en";
     const items = [...(faq?.items ?? [])];
-    items.push({ question: "Pertanyaan yang sering ditanya?", answer: "Jawaban pertanyaan di sini", category: null });
-    onUpdateField("faq", "items", items);
-  }, [faq?.items, onUpdateField]);
+    items.push(stampPlaceholderQuestion({
+      question: isEN ? "A frequently asked question?" : "Pertanyaan yang sering ditanya?",
+      answer: isEN ? "Write the answer here" : "Jawaban pertanyaan di sini",
+      category: null,
+    }));
+    write("faq", "items", items);
+  }, [faq?.items, write, language]);
 
   const onDeleteItem = useCallback(
     (index: number) => {
@@ -44,7 +58,7 @@ export default function FaqSection({
     [faq?.items, onUpdateField]
   );
 
-  return (
+  const body = (
     <Renderer
       faq={faq}
       design_token={design_token}
@@ -57,5 +71,20 @@ export default function FaqSection({
       onAddItem={isEditor ? onAddItem : undefined}
       onDeleteItem={isEditor ? onDeleteItem : undefined}
     />
+  );
+  if (!inWizard) return body;
+  return (
+    <div className="group/faq relative">
+      {body}
+      <div data-add-question="true" className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap">
+        <InlineAddTile
+          variant="pill"
+          inPreview
+          className="md:group-hover/faq:opacity-100"
+          label={language === "en" ? "Add question" : "Tambah pertanyaan"}
+          onClick={onAddItem}
+        />
+      </div>
+    </div>
   );
 }

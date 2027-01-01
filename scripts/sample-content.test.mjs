@@ -5,8 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   listSamples, sampleKeys, confirmSample, removeSamples, stampSample, isSampleItem,
-  rememberAutoValue, carryAutoSample, fingerprint, SAMPLE_KEY, itemizeExampleWorks, sampleTextMarks, withRealTestimonial,
-} from "../lib/sample-content.ts";
+  rememberAutoValue, carryAutoSample, fingerprint, SAMPLE_KEY, itemizeExampleWorks, sampleTextMarks, withRealTestimonial, stampPlaceholderQuestion } from "../lib/sample-content.ts";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/sample_fixtures.json", import.meta.url), "utf8"));
 
@@ -63,7 +62,11 @@ test("AI rewrite or random photo keeps a sample a sample; typing does not", () =
   const edit = (quote) => ({ items: [{ ...prev.items[0], quote }] });
   rememberAutoValue("hasil AI");
   assert.equal(listSamples({ testimonials: carryAutoSample("testimonials", prev, edit("hasil AI")) }).length, 1);
-  assert.equal(listSamples({ testimonials: carryAutoSample("testimonials", prev, edit("ketikan pemilik")) }).length, 0);
+  // Testimoni: kutipan saja belum cukup, nama juga harus diganti.
+  const half = carryAutoSample("testimonials", prev, edit("ketikan pemilik"));
+  assert.equal(listSamples({ testimonials: half }).length, 1);
+  const full = carryAutoSample("testimonials", half, { items: [{ ...half.items[0], name: "Sari Dewi" }] });
+  assert.equal(listSamples({ testimonials: full }).length, 0);
 
   const gallery = { items: [stampSample("gallery", { image_url: "a.jpg", caption: "" })] };
   rememberAutoValue("stok.jpg");
@@ -159,4 +162,28 @@ test("mengunggah logo menjadikan partner contoh milik pemilik", () => {
   const next = carryAutoSample("partners", { items: [item] }, { items: [{ ...item, logo_url: "https://x/logo.png" }] });
   assert.equal(listSamples({ partners: next }).length, 0);
   assert.equal(next.items[0].name, "");
+});
+
+test("a half-edited testimonial stays unpublishable, in any field order", () => {
+  const start = { items: [stampSample("testimonials", { quote: "contoh", name: "Klien", role: "R", avatar_initials: "KL" })] };
+  const put = (prev, patch) => carryAutoSample("testimonials", prev, { items: [{ ...prev.items[0], ...patch }] });
+  const named = put(start, { name: "Sari Dewi" });
+  assert.equal(named.items[0].avatar_initials, "SD");
+  assert.equal(listSamples({ testimonials: put(named, { role: "Pembeli" }) }).length, 1);
+  assert.equal(listSamples({ testimonials: put(named, { quote: "" }) }).length, 1);
+  assert.equal(listSamples({ testimonials: put(named, { quote: "contoh" }) }).length, 1);
+  const done = put(named, { quote: "Enak sekali" });
+  assert.equal(listSamples({ testimonials: done }).length, 0);
+  assert.equal(done.items[0]._sample_orig, undefined);
+});
+
+test("a new placeholder question needs both texts; an AI claim only needs one", () => {
+  const added = { items: [stampPlaceholderQuestion({ question: "Tanya?", answer: "Jawab di sini" })] };
+  const put = (prev, patch) => carryAutoSample("faq", prev, { items: [{ ...prev.items[0], ...patch }] });
+  const asked = put(added, { question: "Buka jam berapa?" });
+  assert.equal(listSamples({ faq: asked }).length, 1);
+  assert.equal(listSamples({ faq: put(asked, { answer: "Jam 8" }) }).length, 0);
+
+  const claim = { items: [stampSample("faq.claims", { question: "Garansi?", answer: "Ada 1 tahun" })] };
+  assert.equal(listSamples({ faq: put(claim, { answer: "Tidak ada" }) }).length, 0);
 });

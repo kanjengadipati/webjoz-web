@@ -7,7 +7,7 @@ import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
 import { isPaidPlan, hasSEO } from "@/lib/plan";
 import { previewSetByPath } from "@/lib/preview-set-by-path";
-import { carryAutoSample, sampleKeys, sampleTextMarks } from "@/lib/sample-content";
+import { carryAutoSample, itemizeExample, sampleKeys, sampleTextMarks } from "@/lib/sample-content";
 import { SampleMarksProvider } from "@/components/sections/editor-chrome-context";
 import { mergeInboxTestimonials } from "@/lib/merge-testimonials";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -1346,7 +1346,8 @@ export default function SiteEditorPage() {
     let sectionAfter: unknown;
 
     setContent((prev: any) => {
-      const before = prev?.[section] ?? {};
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- sama dengan `prev` di atas
+      const before: any = itemizeExample(section, prev?.[section] ?? {});
       const next = segs.length > 1 ? previewSetByPath(before, segs, val) : { ...before, [key]: val };
       sectionBefore = prev?.[section];
       sectionAfter = carryAutoSample(section, before, next);

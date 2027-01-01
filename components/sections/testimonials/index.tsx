@@ -1,5 +1,6 @@
 "use client";
-import { PreviewEditProvider, useAddRealTestimonial } from "../editor-chrome-context";
+import { useAddRealTestimonial } from "../editor-chrome-context";
+import { InlineAddTile } from "../inline-add";
 import React, { useCallback } from "react";
 import type { DesignToken, TemplateProps } from "../../templates/types";
 import { useI18n } from "@/lib/i18n/context";
@@ -7,7 +8,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { resolveVariant } from "../variant-meta";
 import { testimonialsStrings } from "./testimonials-strings";
 import { TESTIMONIALS_VARIANTS } from "./variants";
-import { stampSample } from "@/lib/sample-content";
+import { isSampleItem, stampSample } from "@/lib/sample-content";
 
 export type TestimonialVariantProps = {
   testimonials: TemplateProps["content"]["testimonials"];
@@ -53,7 +54,9 @@ export default function TestimonialsSection({
   const Renderer = resolveVariant<TestimonialVariantProps>(TESTIMONIALS_VARIANTS, variant, "carousel");
   const isEditor = !!(isEditorMode && (editorChrome ?? true));
   const isExample = testimonials?._is_example === true;
-  const isPreviewExample = (testimonials as { _preview_example?: boolean } | undefined)?._preview_example === true;
+  // Preview wizard: status contoh per kartu.
+  const items = testimonials?.items ?? [];
+  const samples = addReal ? items.filter((item) => isSampleItem("testimonials", item)).length : 0;
 
   const onAddItem = useCallback(() => {
     if (!onUpdateField) return;
@@ -76,27 +79,28 @@ export default function TestimonialsSection({
   if (isExample && !isEditorMode) return null;
 
   const body = (
-    <div style={{ position: "relative" }}>
-      {(isPreviewExample || addReal) && (
+    <div className="group/testi" style={{ position: "relative" }}>
+      {addReal && (
         <div className="pointer-events-none absolute right-4 top-4 z-10 flex flex-col items-end gap-1.5">
-          {isPreviewExample && (
+          {samples > 0 && (
             <p
-              className="rounded-full border px-3 py-1 text-[11px] font-semibold"
+              className="max-w-[16rem] rounded-2xl border px-3 py-1 text-right text-[11px] font-semibold"
               style={{ background: "var(--dt-surface)", color: "var(--dt-text-muted)", borderColor: "color-mix(in srgb, var(--dt-text) 15%, transparent)" }}
             >
-              {effectiveLang.toLowerCase().startsWith("en") ? "Sample testimonials, not published" : "Contoh testimoni, belum tayang"}
+              {effectiveLang.toLowerCase().startsWith("en")
+                ? "Samples: change both quote and name to publish"
+                : "Contoh: ganti kutipan dan nama agar tayang"}
             </p>
           )}
-          {addReal && (
-            <button
-              type="button"
-              data-add-testimonial="true"
-              onClick={(e) => { e.stopPropagation(); addReal(); }}
-              className="pointer-events-auto cursor-pointer rounded-full border border-white/20 bg-slate-900/90 px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg"
-            >
-              + {locale === "en" ? "Add a real testimonial" : "Tambah testimoni asli"}
-            </button>
-          )}
+          <div data-add-testimonial="true" className="pointer-events-auto">
+            <InlineAddTile
+              variant="pill"
+              inPreview
+              className="md:group-hover/testi:opacity-100"
+              label={locale === "en" ? "Add a real testimonial" : "Tambah testimoni asli"}
+              onClick={addReal}
+            />
+          </div>
         </div>
       )}
       <Renderer
@@ -115,6 +119,5 @@ export default function TestimonialsSection({
       />
     </div>
   );
-  // Contoh hanya untuk dilihat: editannya tidak akan ikut terbit.
-  return isPreviewExample ? <PreviewEditProvider value={null}>{body}</PreviewEditProvider> : body;
+  return body;
 }

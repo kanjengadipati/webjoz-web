@@ -1,6 +1,6 @@
-import { itemizeExampleWorks } from "./sample-content";
+import { itemizeExample } from "./sample-content";
 
-const EXAMPLE_SECTIONS = ["testimonials", "skills", "stats", "partners", "pricing"] as const;
+const EXAMPLE_SECTIONS = ["skills", "stats", "partners", "pricing"] as const;
 
 /**
  * Preview wizard: section contoh tetap terlihat (dengan label) walau bukan mode
@@ -16,9 +16,11 @@ export function showExampleSections<T extends object>(content: T): T {
     void _is_example;
     next[key] = { ...rest, _preview_example: true };
   }
-  // Karya bisa diedit langsung: statusnya per item, bukan per section.
-  const works = next.works as Record<string, unknown> | undefined;
-  if (works) next.works = itemizeExampleWorks(works);
+  // Karya dan testimoni bisa diedit langsung: statusnya per item, bukan per section.
+  for (const name of ["works", "testimonials"]) {
+    const section = next[name] as Record<string, unknown> | undefined;
+    if (section) next[name] = itemizeExample(name, section);
+  }
   return next as T;
 }
 

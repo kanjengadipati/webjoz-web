@@ -589,7 +589,7 @@ export function InlineText({
         isFocused
           ? "ring-1 ring-sky-400/80 rounded-[2px] cursor-text select-text"
           : "outline-none select-none"
-      } ${isShowingPlaceholder && !example ? "opacity-50 italic" : ""} ${className}`}
+      } ${isShowingPlaceholder && !example ? "opacity-50 italic" : ""} ${(showsExample || isSampleText) && !isFocused ? "opacity-60 underline decoration-dashed underline-offset-4 hover:opacity-100 hover:decoration-solid" : ""} ${className}`}
       style={{
         cursor: isFocused ? "text" : "inherit",
         ...style,
@@ -664,7 +664,7 @@ export function InlineText({
       }}
     >
       {editableEl}
-      {showsExample && !isFocused && (
+      {(showsExample || isSampleText) && !isFocused && (
         <span data-sample-chip="true" title={exampleTitle} className="sr-only">
           {exampleTitle}
         </span>

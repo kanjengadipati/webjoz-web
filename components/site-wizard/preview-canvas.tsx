@@ -102,7 +102,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenReques
     inlineUpdateRef.current = (section, key, value) => {
       if (!canEdit || !previewData) return;
       const stored = previewData.content as Record<string, Record<string, unknown> | undefined>;
-      if (section !== "works" && isExampleSection(stored[section])) return;
+      if (section !== "works" && section !== "testimonials" && isExampleSection(stored[section])) return;
       // Nama usaha, WhatsApp, dan email juga dipakai di luar previewData (header, tombol, simpan).
       const text = typeof value === "string" ? value.trim() : "";
       if (key === "brand_name") {

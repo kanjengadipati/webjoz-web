@@ -13,6 +13,8 @@ export const SAMPLE_FIELDS_KEY = "_sample_fields";
 export const SAMPLE_PHOTO_KEY = "_sample_photo";
 /** Seluruh kartu adalah contoh; terpisah dari SAMPLE_KEY yang menyidik angkanya. */
 export const SAMPLE_CARD_KEY = "_sample_card";
+/** Isi asli contoh yang baru menjadi milik pemilik bila SEMUA field ini diganti (hanya web). */
+export const SAMPLE_ORIG_KEY = "_sample_orig";
 
 type Kind = "list" | "object" | "field";
 
@@ -372,7 +374,55 @@ export function carryAutoSample(section: string, prev: Obj, next: Obj): Obj {
         })
       : { ...out, [SAMPLE_KEY]: mark };
   }
-  return markStockPhotos(section, prev, claimLogoPartners(section, prev, out));
+  return markStockPhotos(section, prev, claimLogoPartners(section, prev, keepHalfEdited(section, prev, out)));
+}
+
+/**
+ * Testimoni contoh baru menjadi milik pemilik setelah kutipan DAN namanya diganti,
+ * agar ucapan atau nama karangan tidak ikut terbit. Pertanyaan baru dari tombol
+ * tambah (bertanda `_sample_orig`) begitu juga untuk pertanyaan dan jawabannya.
+ * Selama belum, tandanya disidik ulang sehingga publish di API tetap menahannya.
+ */
+const BOTH_FIELDS: Record<string, { key: string; fields: string[]; all: boolean }> = {
+  testimonials: { key: "testimonials", fields: ["quote", "name"], all: true },
+  faq: { key: "faq.claims", fields: ["question", "answer"], all: false },
+};
+
+const originalsOf = (item: Obj, fields: string[]): Obj =>
+  Object.fromEntries(fields.map((f) => [f, canonical(item[f])]));
+
+const initialsOf = (name: unknown) =>
+  trimmed(name).split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("");
+
+function keepHalfEdited(section: string, prev: Obj, next: Obj): Obj {
+  const cfg = BOTH_FIELDS[section];
+  if (!cfg || !Array.isArray(next.items) || !Array.isArray(prev.items)) return next;
+  const samples = prev.items.filter((item: unknown) => isSampleItem(cfg.key, item)) as Obj[];
+  if (!samples.length) return next;
+  let changed = false;
+  const items = next.items.map((item: unknown) => {
+    if (!isObj(item) || !item[SAMPLE_KEY] || isSampleItem(cfg.key, item)) return item;
+    const before = samples.find((s) => s[SAMPLE_KEY] === item[SAMPLE_KEY]);
+    if (!before || (!cfg.all && !before[SAMPLE_ORIG_KEY])) return item;
+    changed = true;
+    const orig: Obj = before[SAMPLE_ORIG_KEY] ?? originalsOf(before, cfg.fields);
+    const out: Obj = { ...item };
+    if (section === "testimonials" && canonical(item.name) !== canonical(before.name) && initialsOf(item.name)) {
+      out.avatar_initials = initialsOf(item.name);
+    }
+    if (cfg.fields.every((f) => canonical(out[f]) && canonical(out[f]) !== orig[f])) {
+      delete out[SAMPLE_KEY];
+      delete out[SAMPLE_ORIG_KEY];
+      return out;
+    }
+    return stampSample(cfg.key, { ...out, [SAMPLE_ORIG_KEY]: orig });
+  });
+  return changed ? { ...next, items } : next;
+}
+
+/** Item baru dari tombol tambah: tidak terbit sampai pertanyaan dan jawabannya diisi. */
+export function stampPlaceholderQuestion<T extends object>(item: T): T {
+  return stampSample("faq.claims", { ...item, [SAMPLE_ORIG_KEY]: originalsOf(item as Obj, BOTH_FIELDS.faq.fields) });
 }
 
 /**
@@ -477,7 +527,7 @@ function keepExamplePrices(section: string, prev: Obj, next: Obj): Obj {
 
 /** Field teks yang diberi chip "Contoh" di kanvas, berbentuk "section:path.field". */
 export function sampleTextMarks(content: Obj | null | undefined): Set<string> {
-  const fieldOf: Record<string, string> = { "faq.claims": "question", "menu.prices": "price", "catalog.prices": "price" };
+  const fieldOf: Record<string, string> = { testimonials: "name", "faq.claims": "question", "menu.prices": "price", "catalog.prices": "price" };
   return new Set(
     listSamples(content)
       .filter((e) => fieldOf[e.key])
@@ -491,10 +541,16 @@ export function sampleTextMarks(content: Obj | null | undefined): Set<string> {
  * satu karya yang diedit tidak ikut membebaskan atau menahan yang lain.
  */
 export function itemizeExampleWorks<T extends Obj>(section: T): T {
+  return itemizeExample("works", section);
+}
+
+/** Sama untuk daftar lain yang bisa diedit per item (karya, testimoni). */
+export function itemizeExample<T extends Obj>(name: string, section: T): T {
+  if (name !== "works" && name !== "testimonials") return section;
   if (section._is_example !== true || !Array.isArray(section.items) || !section.items.length) return section;
   const { _is_example, ...rest } = section;
   void _is_example;
-  return { ...rest, items: section.items.map((item: Obj) => stampSample("works", item)) } as unknown as T;
+  return { ...rest, items: section.items.map((item: Obj) => stampSample(name, item)) } as unknown as T;
 }
 
 /** Foto yang baru berubah menjadi foto stok ditandai, di item baru maupun lama. */
@@ -524,7 +580,8 @@ function markStockPhotos(section: string, prev: Obj, next: Obj): Obj {
  */
 export function withRealTestimonial(section: unknown, input: { name: string; quote: string; role?: string }): Record<string, unknown>[] {
   const s = (section ?? {}) as { _is_example?: boolean; items?: Record<string, unknown>[] };
-  const kept = s._is_example ? [] : (s.items ?? []).filter((item) => !isSampleItem("testimonials", item));
+  // Contoh yang sudah diganti sebagian disimpan: itu ketikan pemilik.
+  const kept = s._is_example ? [] : (s.items ?? []).filter((item) => !isSampleItem("testimonials", item) || !!item[SAMPLE_ORIG_KEY]);
   const name = input.name.trim();
   return [...kept, {
     name,
