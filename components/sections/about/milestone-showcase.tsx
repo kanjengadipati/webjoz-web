@@ -7,6 +7,7 @@ import { InlineIcon } from "@/components/inline-edit";
 import { InlineAddTile } from "../inline-add";
 import AboutClassic, { type AboutVariantProps } from "./classic";
 import { aboutStrings } from "./about-strings";
+import { useShowEditorOnly } from "../editor-chrome-context";
 
 const defaultMilestones = [
   { year: "2018", title: "Berdiri", description: "Mulai melayani pelanggan dengan integritas." },
@@ -29,9 +30,10 @@ export default function AboutMilestoneShowcase({
   language,
 }: AboutVariantProps) {
   const L = aboutStrings(language);
+  const showEditorOnly = useShowEditorOnly(isEditorMode);
   const py = { paddingTop: "var(--dt-spacing)", paddingBottom: "var(--dt-spacing)" } as any;
-  // Never show invented milestones on the public site; defaults are an editor-only placeholder.
-  const milestones = a.milestones && a.milestones.length > 0 ? a.milestones : isEditorMode ? defaultMilestones : [];
+  // Never show invented milestones on the public site; defaults are shown in editor & wizard preview only.
+  const milestones = a.milestones && a.milestones.length > 0 ? a.milestones : showEditorOnly ? defaultMilestones : [];
   // Timeline kosong di situs publik: judul & paragraf asli tetap tampil (layout classic).
   // Hanya bila keduanya juga kosong, section disembunyikan.
   if (milestones.length === 0) {
