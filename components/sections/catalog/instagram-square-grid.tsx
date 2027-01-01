@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { Utensils, Image as _ImageIcon, Heart, Bookmark, Eye } from "lucide-react";
+import { Utensils, Image as _ImageIcon, Eye } from "lucide-react";
 import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
 import { useProductKind } from "../product/kind-config";
@@ -200,16 +200,8 @@ export default function CatalogInstagramSquareGrid({ catalog, onUpdateField, isE
                       )}
                     </div>
 
-                    {/* Social Interaction & Price Bar */}
-                    <div className="flex items-center justify-between gap-2 pt-2.5 px-1">
-                      <div className="flex items-center gap-2.5 text-neutral-400">
-                        <span className="flex items-center hover:text-red-500 transition-colors">
-                          <Heart className="w-4 h-4 fill-current/10" />
-                        </span>
-                        <span className="flex items-center hover:text-neutral-700 sdark:hover:text-neutral-200 transition-colors">
-                          <Bookmark className="w-4 h-4" />
-                        </span>
-                      </div>
+                    {/* Price Bar */}
+                    <div className="flex items-center justify-end gap-2 pt-2.5 px-1">
 
                       {/* IG Shop Price Tag Badge */}
                       {(item.price || item.price_display || isEditorMode) && (

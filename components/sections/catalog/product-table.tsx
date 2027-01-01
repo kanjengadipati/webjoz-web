@@ -211,6 +211,10 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
                         className="transition-colors hover:bg-[color-mix(in_srgb,var(--dt-primary)_5%,transparent)] cursor-pointer"
                         style={{ borderBottom: "1px solid var(--dt-border)", position: "relative" }}
                         onClick={() => setQuickView({ catIdx, itemIdx })}
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && e.target === e.currentTarget) setQuickView({ catIdx, itemIdx });
+                        }}
                       >
                         <td className="px-3 py-3 align-middle">
                           <div className="w-14 h-14 overflow-hidden" style={{ borderRadius: "var(--dt-radius)" }}>
@@ -313,6 +317,10 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
                       className="relative flex gap-3 p-3 border cursor-pointer"
                       style={{ borderColor: "var(--dt-border)", backgroundColor: "var(--dt-surface)", borderRadius: "var(--dt-radius)" }}
                       onClick={() => setQuickView({ catIdx, itemIdx })}
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && e.target === e.currentTarget) setQuickView({ catIdx, itemIdx });
+                      }}
                     >
                       <div className="w-20 h-20 shrink-0 overflow-hidden" style={{ borderRadius: "var(--dt-radius)" }}>
                         <InlineImage

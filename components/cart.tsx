@@ -183,6 +183,8 @@ interface CartProviderProps {
   waPhone: string;
   brandName?: string;
   previewMode?: boolean;
+  /** Pratinjau dashboard: panel selalu terbuka berisi item ini, tanpa mengunci scroll halaman. */
+  demoItems?: CartItem[];
   /** section_variants.cart; unknown or empty = popover */
   variant?: string;
   /** Resolved primary color (hex/rgb), used directly in CartPopover buttons to avoid CSS-var scope issues */
@@ -206,9 +208,11 @@ interface CartProviderProps {
   }) => Promise<string | void>;
 }
 
-export function CartProvider({ children, waPhone, brandName, previewMode, primaryColor, primaryFg, language, payments, onSubmitLead, variant }: CartProviderProps) {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [open, setOpen] = useState(false);
+export function CartProvider({ children, waPhone, brandName, previewMode, primaryColor, primaryFg, language, payments, onSubmitLead, variant, demoItems }: CartProviderProps) {
+  const [items, setItems] = useState<CartItem[]>(demoItems ?? []);
+  const [openState, setOpen] = useState(false);
+  const isDemo = Boolean(demoItems);
+  const open = isDemo || openState;
 
   // Persist the cart to localStorage so it survives a page refresh. Scoped per
   // site (phone/brand, falling back to the current URL) so carts from different
@@ -292,7 +296,7 @@ export function CartProvider({ children, waPhone, brandName, previewMode, primar
       <SitePaymentsContext.Provider value={{ payments, language }}>
         {children}
       </SitePaymentsContext.Provider>
-      {ordering && <CartPopover variant={variant} waPhone={waPhone} brandName={brandName} onSubmitLead={onSubmitLead} language={language} payments={payments} />}
+      {ordering && <CartPopover isDemo={isDemo} variant={variant} waPhone={waPhone} brandName={brandName} onSubmitLead={onSubmitLead} language={language} payments={payments} />}
     </CartContext.Provider>
   );
 }
@@ -406,7 +410,7 @@ export function AddToCartButton({
       <button
         type="button"
         disabled
-        className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${className ?? ""} opacity-50 cursor-not-allowed`}
+        className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-h-11 sm:min-h-0 ${className ?? ""} opacity-50 cursor-not-allowed`}
         style={style}
         aria-label={`${itemName} ${isEN ? "unavailable" : "tidak tersedia"}`}
         title={isEN ? "Item unavailable" : "Item tidak tersedia"}
@@ -423,7 +427,7 @@ export function AddToCartButton({
         <button
           type="button"
           onClick={() => setSelectorOpen(true)}
-          className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${className ?? ""}`}
+          className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-h-11 sm:min-h-0 ${className ?? ""}`}
           style={style}
           aria-label={`${isEN ? "Choose options for" : "Pilih opsi untuk"} ${itemName}`}
         >
@@ -468,7 +472,7 @@ export function AddToCartButton({
           price_display: effectiveDisplay ?? null,
           category,
         })}
-        className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${className ?? ""}`}
+        className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-h-11 sm:min-h-0 ${className ?? ""}`}
         style={style}
         aria-label={`${addLabel} ${itemName}${ctaMode === "cart" ? (isEN ? " to cart" : " ke keranjang") : ""}`}
       >
@@ -904,7 +908,8 @@ function normalizePhone(raw: string): string {
   return "62" + digits;
 }
 
-function CartPopover({ variant, waPhone, brandName, onSubmitLead, language, payments }: {
+function CartPopover({ isDemo, variant, waPhone, brandName, onSubmitLead, language, payments }: {
+  isDemo?: boolean;
   variant?: string;
   waPhone: string;
   brandName?: string;
@@ -1120,7 +1125,7 @@ function CartPopover({ variant, waPhone, brandName, onSubmitLead, language, paym
   const shell = CART_SHELLS[variant as keyof typeof CART_SHELLS] ?? CART_SHELLS.popover;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || isDemo) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
@@ -1131,7 +1136,7 @@ function CartPopover({ variant, waPhone, brandName, onSubmitLead, language, paym
       window.removeEventListener("keydown", onKeyDown);
       if (shell.backdrop) document.body.style.overflow = prevOverflow;
     };
-  }, [open, shell.backdrop, setOpen]);
+  }, [open, isDemo, shell.backdrop, setOpen]);
 
   if (!open) return null;
 

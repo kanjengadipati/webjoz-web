@@ -65,7 +65,7 @@ export default function ProductCompact({
                 return (
                   <div
                     key={item.id || itemIdx}
-                    className="group relative flex items-center gap-3 p-3 rounded-xl transition-all duration-200 border cursor-pointer hover:shadow-md"
+                    className="group relative flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 rounded-xl transition-all duration-200 border cursor-pointer hover:shadow-md"
                     onClick={() => setQuickView({ catIdx, itemIdx })}
                     style={{
                       background: "var(--dt-surface, #fff)",
@@ -73,6 +73,13 @@ export default function ProductCompact({
                       opacity: isAvailable ? 1 : 0.65,
                     }}
                   >
+                    <button
+                      type="button"
+                      className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-xs focus:font-bold focus:text-neutral-900 focus:shadow-lg"
+                      onClick={(e) => { e.stopPropagation(); setQuickView({ catIdx, itemIdx }); }}
+                    >
+                      Lihat detail {item.name}
+                    </button>
                     {/* Compact Thumbnail (if image exists or in editor mode) */}
                     {(item.image_url || isEditorMode) && (
                       <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-lg overflow-hidden relative bg-neutral-100 sdark:bg-neutral-800">
@@ -104,7 +111,7 @@ export default function ProductCompact({
                           collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                           onEditingStateChange={onEditingStateChange}
                           as="span"
-                          className="font-semibold text-sm leading-tight truncate max-w-full"
+                          className="font-semibold text-sm leading-tight line-clamp-2 break-words max-w-full"
                           style={{ color: brandText, fontFamily: headingFont }}
                         />
                         {(item.badge || isEditorMode) && (
@@ -162,7 +169,7 @@ export default function ProductCompact({
                     </div>
 
                     {/* Right Action Column: 2. Tampilkan stok & 3. Tombol lebih kecil */}
-                    <div className="flex flex-col items-end gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex w-full flex-row items-center justify-between gap-1.5 sm:w-auto sm:flex-col sm:items-end shrink-0" onClick={(e) => e.stopPropagation()}>
                       {/* Stock badge */}
                       <span
                         className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap"

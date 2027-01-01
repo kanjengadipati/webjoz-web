@@ -16,6 +16,7 @@ import { StoreChecklist } from "@/components/store-checklist";
 import { ContentLoadError } from "@/components/save-status";
 import { PaymentGatewayCard } from "@/components/payment-gateway-card";
 import { useI18n } from "@/lib/i18n/context";
+import { CartLayoutCard } from "./CartLayoutCard";
 import { decodeSiteId, encodeSiteId } from "@/lib/sqids";
 
 interface StoreSettings {
@@ -164,6 +165,8 @@ export default function StoreSettingsPage() {
     <SitePageShell siteId={siteId}>
 
       <StoreChecklist siteId={siteId} />
+
+      <CartLayoutCard siteId={siteId} />
 
       {/* Order intake */}
       <Card className="border-border/40 shadow-sm">
