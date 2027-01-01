@@ -250,7 +250,7 @@ export function WizardPreviewPane({
             </div>
           )}
 
-          {preview.previewState === "result" && !device.isMobile && (
+          {preview.previewState === "result" && !(device.isMobile && device.mobileScreen === "preview") && (
             <div className="flex absolute bottom-6 right-6 z-40 gap-2.5 items-end">
               {/* Toggle Brand Panel */}
               <button
