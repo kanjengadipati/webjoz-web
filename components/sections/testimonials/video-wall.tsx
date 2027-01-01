@@ -385,19 +385,17 @@ export default function TestimonialsVideoWall({
               </div>
             );
           })}
-
-          {isEditorMode && onAddItem && (
-            <div className="mb-4 break-inside-avoid">
-              <InlineAddTile
-                label={labelAdd}
-                variant="card"
-                className="rounded-2xl min-h-[220px] w-full"
-                style={{ borderRadius: "var(--dt-radius-lg)" }}
-                onClick={onAddItem}
-              />
-            </div>
-          )}
         </div>
+
+        {isEditorMode && onAddItem && (
+          <div className="flex justify-center mt-6">
+            <InlineAddTile
+              label={labelAdd}
+              variant="pill"
+              onClick={onAddItem}
+            />
+          </div>
+        )}
 
         {isEditorMode && items.length === 0 && !onAddItem && (
           <p style={{ textAlign: "center", color: "var(--dt-text-muted)", fontSize: "0.8rem", marginTop: "2rem" }}>

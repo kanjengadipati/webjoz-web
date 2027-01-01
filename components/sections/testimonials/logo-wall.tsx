@@ -122,12 +122,10 @@ export default function TestimonialsLogoWall({
           </p>
         )}
         {isEditorMode && onAddItem && (
-          <div style={{ display: "flex", justifyContent: "center", marginTop: "2rem" }}>
+          <div className="flex justify-center mt-6">
             <InlineAddTile
               label={L.addTestimonial}
-              variant="card"
-              className="rounded-2xl min-h-[160px] w-full max-w-sm"
-              style={{ borderRadius: "var(--dt-radius-lg)" }}
+              variant="pill"
               onClick={onAddItem}
             />
           </div>
