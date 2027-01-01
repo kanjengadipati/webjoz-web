@@ -3,6 +3,7 @@ import ContactField, { CONTACT_ROW_CLASS, useContactExamples } from "./contact-f
 import InlineSocialEditor from "../footer/inline-social-editor";
 import { useSocialEditing } from "./use-social-editing";
 import ContactLinks, { type PreviewContactSample } from "./contact-links";
+import { InlineContactDialog } from "./inline-contact-dialog";
 import React from "react";
 import {
   Mail,
@@ -80,6 +81,7 @@ export default function ProfessionalLinks({
   const radiusLg    = "var(--dt-radius-lg, 1rem)";
 
   const socialLinks  = footer?.social_links ?? [];
+  const [editingField, setEditingField] = React.useState<"email" | "phone" | null>(null);
   const editing      = useSocialEditing(isEditorMode, onUpdateField, onEditingStateChange);
   const cvUrl        = (c as any).cv_url as string | undefined;
   const cvLabel      = (c as any).cv_label as string | undefined;
@@ -273,6 +275,15 @@ export default function ProfessionalLinks({
                   href={tile.href === "#" ? undefined : tile.href}
                   target={tile.href.startsWith("mailto") ? undefined : "_blank"}
                   rel="noopener noreferrer"
+                  onClick={
+                    tile.field && (isEditorMode || examples) && onUpdateField
+                      ? (e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setEditingField(tile.field!);
+                        }
+                      : undefined
+                  }
                   style={{
                     display: "flex",
                     flexDirection: "column",
@@ -362,6 +373,15 @@ export default function ProfessionalLinks({
         )}
 
       </div>
+      {editingField && onUpdateField && (
+        <InlineContactDialog
+          field={editingField}
+          initialValue={editingField === "email" ? (c.email ?? "") : (c.phone ?? "")}
+          language={language}
+          onSave={(val) => onUpdateField("contact", editingField, val)}
+          onClose={() => setEditingField(null)}
+        />
+      )}
     </section>
   );
 }
