@@ -75,7 +75,7 @@ export default function TransparentOverlay({
         style={{ height: top ? H : Hs, marginBottom: -(top ? H : Hs) }}
       >
     <header
-      className="wj-header-overlay pointer-events-auto relative px-4 sm:px-8 flex items-center justify-between gap-4"
+      className="wj-header-overlay pointer-events-auto relative"
       style={{
         height: top ? H : Hs,
         transition: `height ${ease}, background-color ${ease}, box-shadow ${ease}, backdrop-filter ${ease}`,
@@ -90,115 +90,117 @@ export default function TransparentOverlay({
         color: textColor,
       }}
     >
-      <div
-        className="min-w-0 text-base sm:text-lg font-bold tracking-wide flex items-center gap-2.5"
-        style={{ color: textColor, transition: `color ${ease}` }}
-      >
-        <LogoImage
-          url={lightOnHero && header?.logo_url_light ? header.logo_url_light : header?.logo_url}
-          icon={header?.icon}
-          defaultIcon={Globe}
-          iconClass={`w-5 h-5 shrink-0 ${lightOnHero ? "text-white" : "text-[var(--dt-primary)]"}`}
-          imgClass={`w-auto shrink-0 object-contain transition-all duration-300 ${top ? "h-9" : "h-7"}`}
-          section="header"
-          onUpdateField={onUpdateField}
-          isEditorMode={isEditorMode && editorChrome !== false}
-          isSelected={isSelected}
-          collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-          lightOnHero={lightOnHero}
-        />
-        <div className="min-w-0 flex flex-col justify-center">
-          <InlineText
+      <div className="wj-container h-full flex items-center justify-between gap-4">
+        <div
+          className="min-w-0 text-base sm:text-lg font-bold tracking-wide flex items-center gap-2.5"
+          style={{ color: textColor, transition: `color ${ease}` }}
+        >
+          <LogoImage
+            url={lightOnHero && header?.logo_url_light ? header.logo_url_light : header?.logo_url}
+            icon={header?.icon}
+            defaultIcon={Globe}
+            iconClass={`w-5 h-5 shrink-0 ${lightOnHero ? "text-white" : "text-[var(--dt-primary)]"}`}
+            imgClass={`w-auto shrink-0 object-contain transition-all duration-300 ${top ? "h-9" : "h-7"}`}
             section="header"
-            fieldKey="brand_name"
-            value={header?.brand_name || (language === "en" ? "Our Brand" : "Brand Kami")}
+            onUpdateField={onUpdateField}
+            isEditorMode={isEditorMode && editorChrome !== false}
+            isSelected={isSelected}
+            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+            lightOnHero={lightOnHero}
+          />
+          <div className="min-w-0 flex flex-col justify-center">
+            <InlineText
+              section="header"
+              fieldKey="brand_name"
+              value={header?.brand_name || (language === "en" ? "Our Brand" : "Brand Kami")}
+              onUpdateField={onUpdateField}
+              isEditorMode={isEditorMode && editorChrome !== false}
+              isSelected={isSelected}
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              onEditingStateChange={onEditingStateChange}
+              as="span"
+              className="truncate block leading-tight"
+            />
+            {(header?.tagline || isEditorMode) && (
+              <InlineText
+                section="header"
+                fieldKey="tagline"
+                value={header.tagline}
+                placeholder={language === "en" ? "+ Add tagline" : "+ Tambah tagline"}
+                onUpdateField={onUpdateField}
+                isEditorMode={isEditorMode}
+                isSelected={isSelected}
+                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                onEditingStateChange={onEditingStateChange}
+                as="span"
+                className="block text-[11px] font-normal tracking-wide truncate leading-tight mt-0.5"
+                style={{ color: lightOnHero ? "rgba(255,255,255,0.85)" : "var(--dt-text-muted)" }}
+              />
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {!header?.nav_cta_hidden && (
+            <HeaderAction
+              header={header}
+              design_token={design_token}
+              language={language}
+              onUpdateField={onUpdateField}
+              isEditorMode={isEditorMode}
+              editorChrome={editorChrome}
+              isSelected={isSelected}
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              onEditingStateChange={onEditingStateChange}
+              className="order-1 md:order-2 shrink-0 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-[var(--dt-radius)] text-xs sm:text-sm font-medium hover:opacity-85 transition-all shadow-sm inline-flex items-center justify-center max-w-[125px] sm:max-w-none truncate focus:outline-none focus:ring-2 focus:ring-[var(--dt-primary)] focus:ring-offset-2"
+              style={{
+              background: lightOnHero ? "rgba(255,255,255,0.14)" : "var(--dt-primary)",
+              color: lightOnHero ? "#fff" : "var(--dt-primary-foreground)",
+              border: lightOnHero ? "1px solid rgba(255,255,255,0.45)" : "1px solid transparent",
+              backdropFilter: lightOnHero ? "blur(8px)" : undefined,
+              transition: `background-color ${ease}, color ${ease}, border-color ${ease}`,
+              }}
+            />
+          )}
+          <NavMenu
+            sectionOrder={sectionOrder}
+            hiddenSections={hiddenSections}
+            extraLinks={extraLinks}
+            language={language}
+            linkClass={navLinkClass || (lightOnHero ? "text-white/90 hover:text-white" : "text-[var(--dt-text)]")}
+            containerStyle={navPillStyle}
+            drawerStyle={
+              drawerStyle || {
+                background: "var(--dt-bg)",
+                color: "var(--dt-text)",
+                borderTop: "1px solid var(--dt-border)",
+              }
+            }
+            nav_labels={header?.nav_labels}
             onUpdateField={onUpdateField}
             isEditorMode={isEditorMode && editorChrome !== false}
             isSelected={isSelected}
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
             onEditingStateChange={onEditingStateChange}
-            as="span"
-            className="truncate block leading-tight"
-          />
-          {(header?.tagline || isEditorMode) && (
-            <InlineText
-              section="header"
-              fieldKey="tagline"
-              value={header.tagline}
-              placeholder={language === "en" ? "+ Add tagline" : "+ Tambah tagline"}
-              onUpdateField={onUpdateField}
-              isEditorMode={isEditorMode}
-              isSelected={isSelected}
-              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-              onEditingStateChange={onEditingStateChange}
-              as="span"
-              className="block text-[11px] font-normal tracking-wide truncate leading-tight mt-0.5"
-              style={{ color: lightOnHero ? "rgba(255,255,255,0.85)" : "var(--dt-text-muted)" }}
-            />
-          )}
-        </div>
-      </div>
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        {!header?.nav_cta_hidden && (
-          <HeaderAction
-            header={header}
-            design_token={design_token}
-            language={language}
-            onUpdateField={onUpdateField}
-            isEditorMode={isEditorMode}
-            editorChrome={editorChrome}
-            isSelected={isSelected}
-            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            onEditingStateChange={onEditingStateChange}
-            className="order-1 md:order-2 shrink-0 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-[var(--dt-radius)] text-xs sm:text-sm font-medium hover:opacity-85 transition-all shadow-sm inline-flex items-center justify-center max-w-[125px] sm:max-w-none truncate focus:outline-none focus:ring-2 focus:ring-[var(--dt-primary)] focus:ring-offset-2"
-            style={{
-            background: lightOnHero ? "rgba(255,255,255,0.14)" : "var(--dt-primary)",
-            color: lightOnHero ? "#fff" : "var(--dt-primary-foreground)",
-            border: lightOnHero ? "1px solid rgba(255,255,255,0.45)" : "1px solid transparent",
-            backdropFilter: lightOnHero ? "blur(8px)" : undefined,
-            transition: `background-color ${ease}, color ${ease}, border-color ${ease}`,
-            }}
-          />
-        )}
-        <NavMenu
-          sectionOrder={sectionOrder}
-          hiddenSections={hiddenSections}
-          extraLinks={extraLinks}
-          language={language}
-          linkClass={navLinkClass || (lightOnHero ? "text-white/90 hover:text-white" : "text-[var(--dt-text)]")}
-          containerStyle={navPillStyle}
-          drawerStyle={
-            drawerStyle || {
-              background: "var(--dt-bg)",
-              color: "var(--dt-text)",
-              borderTop: "1px solid var(--dt-border)",
+            ctaButton={
+              !header?.nav_cta_hidden ? (
+                <HeaderAction
+                  header={header}
+                  design_token={design_token}
+                  language={language}
+                  onUpdateField={onUpdateField}
+                  isEditorMode={isEditorMode}
+                  editorChrome={editorChrome}
+                  isSelected={isSelected}
+                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                  onEditingStateChange={onEditingStateChange}
+                  className="w-full py-2.5 px-4 bg-[var(--dt-primary)] rounded-[var(--dt-radius)] text-sm font-semibold text-center flex items-center justify-center hover:opacity-90 transition-all shadow-sm"
+                  style={{ color: "var(--dt-primary-foreground)" }}
+                  mobile
+                />
+              ) : undefined
             }
-          }
-          nav_labels={header?.nav_labels}
-          onUpdateField={onUpdateField}
-          isEditorMode={isEditorMode && editorChrome !== false}
-          isSelected={isSelected}
-          collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-          onEditingStateChange={onEditingStateChange}
-          ctaButton={
-            !header?.nav_cta_hidden ? (
-              <HeaderAction
-                header={header}
-                design_token={design_token}
-                language={language}
-                onUpdateField={onUpdateField}
-                isEditorMode={isEditorMode}
-                editorChrome={editorChrome}
-                isSelected={isSelected}
-                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                onEditingStateChange={onEditingStateChange}
-                className="w-full py-2.5 px-4 bg-[var(--dt-primary)] rounded-[var(--dt-radius)] text-sm font-semibold text-center flex items-center justify-center hover:opacity-90 transition-all shadow-sm"
-                style={{ color: "var(--dt-primary-foreground)" }}
-                mobile
-              />
-            ) : undefined
-          }
-        />
+          />
+        </div>
       </div>
     </header>
       </div>

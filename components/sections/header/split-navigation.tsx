@@ -24,13 +24,13 @@ export default function SplitNavigationHeader({
   return (
     <header
       ref={ref}
-      className={`sticky top-0 z-50 backdrop-blur-md px-4 sm:px-6 transition-all duration-300 ${scrolled ? "py-2 shadow-[0_6px_24px_rgba(0,0,0,0.08)]" : "py-3"}`}
+      className={`sticky top-0 z-50 backdrop-blur-md transition-all duration-300 ${scrolled ? "py-2 shadow-[0_6px_24px_rgba(0,0,0,0.08)]" : "py-3"}`}
       style={{
         background: scrolled ? "var(--dt-bg)" : "color-mix(in srgb, var(--dt-bg) 88%, transparent)",
         borderBottom: "1px solid var(--dt-border)",
       }}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div className="wj-container flex items-center justify-between gap-4">
         {/* Left Nav (desktop) */}
         <div className="hidden md:flex flex-1 items-center justify-start">
           <NavMenu
