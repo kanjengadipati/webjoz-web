@@ -149,7 +149,7 @@ export default function CatalogSplitHeroCatalog({ catalog, onUpdateField, isEdit
                   />
                 )}
                 <span className="text-xs text-neutral-400 font-mono">
-                  {category.items?.length} items
+                  {category.items?.length} {isEN ? "items" : "produk"}
                 </span>
               </div>
 

@@ -839,6 +839,7 @@ export function InlineImage({
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const [urlError, setUrlError] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const urlInputRef = useRef<HTMLInputElement>(null);
   // Touch device: tap to reveal overlay, auto-dismiss after 2.5s
   const [isTouched, setIsTouched] = useState(false);
@@ -911,6 +912,14 @@ export function InlineImage({
 
   if (!isEditorMode || !onUpdateField) {
     if (!src) return null;
+    // Gambar gagal dimuat: tampilkan placeholder, bukan ikon rusak dan teks alt.
+    if (failedSrc === src) {
+      return (
+        <span role="img" aria-label={alt} className={className} style={{ ...style, display: "flex", alignItems: "center", justifyContent: "center", background: "color-mix(in srgb, currentColor 8%, transparent)" }}>
+          {fallbackIcon}
+        </span>
+      );
+    }
     
     // Read initial objectPosition from style, or positionFieldKey if provided,
     // or default for hero section
@@ -928,6 +937,9 @@ export function InlineImage({
       <img
         src={src}
         alt={alt}
+        onError={() => setFailedSrc(src)}
+        // Error yang terjadi sebelum hydration tidak memicu onError.
+        ref={(el) => { if (el && el.complete && el.naturalWidth === 0 && !/\.svg|^data:/i.test(src)) setFailedSrc(src); }}
         className={className}
         style={{
           ...style,

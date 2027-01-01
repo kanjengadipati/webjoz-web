@@ -128,7 +128,7 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
 
 
               <span className="text-xs font-mono" style={{ color: "var(--dt-text-muted)" }}>
-                {category.items?.length || 0} ITEMS
+                {category.items?.length || 0} {isEN ? "ITEMS" : "PRODUK"}
               </span>
             </div>
 

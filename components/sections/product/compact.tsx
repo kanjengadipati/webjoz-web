@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Image as ImageIcon } from "lucide-react";
 import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
-import { AddToCartButton } from "@/components/cart";
+import { AddToCartButton, useSitePayments } from "@/components/cart";
 import { ItemPrice } from "../item-price";
 import { SectionHeader, pillEyebrowStyle, headerTitleStyle } from "../section-header";
 import { productCategories, type ProductVariantProps } from "./types";
@@ -19,6 +19,7 @@ export default function ProductCompact({
   const kind = useProductKind();
   const kindS = productKindStrings(language, kind);
   const isMenu = kind === "menu";
+  const { language: siteLanguage } = useSitePayments();
   const [quickView, setQuickView] = useState<{ catIdx: number; itemIdx: number } | null>(null);
   if (!data) return null;
   const brandPrimary = "var(--dt-primary)";
@@ -78,7 +79,7 @@ export default function ProductCompact({
                       className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-xs focus:font-bold focus:text-neutral-900 focus:shadow-lg"
                       onClick={(e) => { e.stopPropagation(); setQuickView({ catIdx, itemIdx }); }}
                     >
-                      Lihat detail {item.name}
+                      {siteLanguage === "en" ? "View details" : "Lihat detail"} {item.name}
                     </button>
                     {/* Compact Thumbnail (if image exists or in editor mode) */}
                     {(item.image_url || isEditorMode) && (
