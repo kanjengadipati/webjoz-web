@@ -103,7 +103,8 @@ export function ColorModeFloatingToggle({
         onClick={onToggle}
         aria-label={toggleLabel}
         title={toggleLabel}
-        className={`${className} flex items-center justify-center w-10 h-10 rounded-xl border backdrop-blur-md shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
+        style={{ borderRadius: "0.75rem" }}
+        className={`${className} flex items-center justify-center w-10 h-10 !rounded-xl border backdrop-blur-md shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
           isDark
             ? "bg-zinc-900/85 text-zinc-100 border-white/15 hover:bg-zinc-800"
             : "bg-white/90 text-zinc-900 border-zinc-900/15 hover:bg-white"
