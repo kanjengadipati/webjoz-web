@@ -1,9 +1,10 @@
 "use client";
 import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Pencil } from "lucide-react";
 import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
+import { SOCIAL_PLATFORMS } from "../social-platforms";
 import { InlineText } from "../../templates/shared";
 import { footerStrings } from "./footer-strings";
 import { footerNavContext } from "./nav-context";
@@ -139,23 +140,53 @@ export default function ColumnsWithNav({
 
           {/* Kolom 3: Media Sosial & Back to Top */}
           <div className="space-y-4">
-            {(links.length > 0 || isEditorMode) && (
-              <div className="space-y-2">
-                <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "var(--dt-primary)" }}>
-                  {isEN ? "Social Media" : "Media Sosial"}
-                </p>
-                <InlineSocialEditor
-                  links={links}
-                  onUpdateField={onUpdateField}
-                  isEditorMode={isEditorMode}
-                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                  onEditingStateChange={onEditingStateChange}
-                  pill
-                  iconSize={13}
-                  labelClass="text-[11px]"
-                />
-              </div>
-            )}
+            {(links.length > 0 || isEditorMode) && (() => {
+              const used = new Set(links.map((l) => l.platform.toLowerCase()));
+              const exampleKeys = isEditorMode
+                ? ["whatsapp", "instagram", "tiktok"].filter((k) => !used.has(k))
+                : [];
+              const examples = exampleKeys.map((key) => {
+                const def = SOCIAL_PLATFORMS[key];
+                const Icon = def.icon;
+                return {
+                  platform: key,
+                  node: (
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold group/chip relative opacity-60 hover:opacity-100 transition-opacity border border-dashed hover:border-solid"
+                      style={{ borderColor: "color-mix(in srgb, var(--dt-primary) 35%, transparent)", color: "var(--dt-text)" }}
+                      title={isEN ? "Not set yet — click to add link" : "Belum diisi — klik untuk isi tautan"}
+                    >
+                      <Icon size={13} />
+                      {def.label}
+                      <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-white opacity-0 shadow transition-opacity group-hover/chip:opacity-100">
+                        <Pencil size={9} />
+                      </span>
+                    </span>
+                  ),
+                };
+              });
+              return (
+                <div className="space-y-2">
+                  <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "var(--dt-primary)" }}>
+                    {isEN ? "Social Media" : "Media Sosial"}
+                  </p>
+                  <InlineSocialEditor
+                    links={links}
+                    onUpdateField={onUpdateField}
+                    isEditorMode={isEditorMode}
+                    collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                    onEditingStateChange={onEditingStateChange}
+                    pill
+                    modal
+                    examples={examples}
+                    addInPreview
+                    addClassName="opacity-0 [footer:hover_&]:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity"
+                    iconSize={13}
+                    labelClass="text-[11px]"
+                  />
+                </div>
+              );
+            })()}
 
             {/* Back to top button */}
             <div>

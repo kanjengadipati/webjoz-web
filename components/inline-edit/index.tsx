@@ -403,24 +403,21 @@ export function InlineText({
 
   const Comp = (Component || "span") as React.ElementType;
 
-  // `example`: placeholder adalah isi contoh, tampil seperti isi asli dengan chip "Contoh".
+  // `example`: placeholder adalah isi contoh, tampil redup dengan garis bawah putus-putus tanpa badge kuning.
   const showsExample = example && !hasValue && !!placeholder;
-  const exampleChip = (
-    <span
-      data-sample-chip="true"
-      title={locale === "en" ? "Example: not published until you change it" : "Contoh: tidak ikut terbit sampai Anda ganti"}
-      className="ml-1.5 inline-block rounded-full bg-amber-400 px-1.5 align-middle text-[9px] font-bold not-italic normal-case leading-[14px] tracking-normal text-slate-900 shadow-sm whitespace-nowrap"
-    >
-      {locale === "en" ? "Sample" : "Contoh"}
-    </span>
-  );
+  const exampleTitle = locale === "en" ? "Example: not published until you change it" : "Contoh: tidak ikut terbit sampai Anda ganti";
 
   if (!isEditorMode || !onUpdateField) {
     if (showsExample) {
       return (
-        <Comp id={id} className={className} style={style}>
+        <Comp
+          id={id}
+          data-sample-chip="true"
+          title={exampleTitle}
+          className={`${className ?? ""} opacity-60 underline decoration-dashed underline-offset-4 hover:opacity-100 hover:decoration-solid transition-opacity`}
+          style={style}
+        >
           {placeholder}
-          {exampleChip}
         </Comp>
       );
     }
@@ -667,7 +664,11 @@ export function InlineText({
       }}
     >
       {editableEl}
-      {showsExample && !isFocused && exampleChip}
+      {showsExample && !isFocused && (
+        <span data-sample-chip="true" title={exampleTitle} className="sr-only">
+          {exampleTitle}
+        </span>
+      )}
       {isSampleText && isEditorMode && !isFocused && (
         <span
           data-sample-chip="true"
