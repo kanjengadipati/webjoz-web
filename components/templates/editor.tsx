@@ -684,8 +684,8 @@ export const PreviewSectionWrapper: React.FC<{
           isGalleryOpen ? "z-[80]" : section === "header" ? (isSelected ? "z-40" : "z-30") : (isSelected ? "z-20" : "z-10")
         } ${chromeEnabled
           ? isSelected
-            ? "outline outline-2 outline-primary/60 outline-offset-[-2px]"
-            : "hover:outline hover:outline-1 hover:outline-slate-300/40 hover:outline-offset-[-1px]"
+            ? "after:content-[''] after:pointer-events-none after:absolute after:inset-0 after:z-[60] after:ring-2 after:ring-inset after:ring-primary/60"
+            : "hover:after:content-[''] hover:after:pointer-events-none hover:after:absolute hover:after:inset-0 hover:after:z-[60] hover:after:ring-1 hover:after:ring-inset hover:after:ring-slate-300/40"
           : ""
           }`}
       >
