@@ -36,7 +36,8 @@ export default function CongratsModal({
       const host = typeof window !== "undefined" ? window.location.host : "";
       let domainPart = "webjoz.com";
       if (host && !host.includes("localhost") && !host.includes("127.0.0.1")) {
-        domainPart = host.substring(host.indexOf(".") + 1) || "webjoz.com";
+        const parts = host.split(".");
+        domainPart = parts.length > 2 ? parts.slice(1).join(".") : host;
       }
       return `${site.subdomain}.${domainPart}`;
     })();
@@ -50,7 +51,8 @@ export default function CongratsModal({
       if (host.includes("localhost") || host.includes("127.0.0.1")) {
         return `http://localhost:3000/s/${subdomain}`;
       }
-      const domainPart = host.substring(host.indexOf(".") + 1);
+      const parts = host.split(".");
+      const domainPart = parts.length > 2 ? parts.slice(1).join(".") : host;
       return `https://${subdomain}.${domainPart || "webjoz.com"}`;
     })();
 
