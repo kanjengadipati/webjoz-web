@@ -704,7 +704,7 @@ export const PreviewSectionWrapper: React.FC<{
                 : "top-full pt-1 left-1/2 -translate-x-1/2"
               : "top-2 left-2.5"
           } ${isGalleryOpen ? "z-[90]" : "z-[70]"} transition-all duration-150 ${
-            isGalleryOpen ? "opacity-100 pointer-events-auto" : `opacity-0 pointer-events-none group-hover/section:opacity-100 group-hover/section:pointer-events-auto has-[:focus-visible]:opacity-100 has-[:focus-visible]:pointer-events-auto${isSelected ? " pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto" : ""}`
+            isGalleryOpen ? "opacity-100 pointer-events-auto" : `opacity-0 pointer-events-none group-hover/section:opacity-100 group-hover/section:pointer-events-auto${isSelected ? " pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto" : ""}`
           }`}
         >
           {/* Relative wrapper lives OUTSIDE the pill so the gallery panel is not clipped */}
