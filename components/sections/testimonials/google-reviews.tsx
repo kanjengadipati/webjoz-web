@@ -239,16 +239,16 @@ export default function TestimonialsGoogleReviews({
               </div>
             );
           })}
-          {isEditorMode && onAddItem && (
+        </div>
+        {isEditorMode && onAddItem && (
+          <div className="flex justify-center mt-5">
             <InlineAddTile
               label={L.addTestimonial}
-              variant="card"
-              className="rounded-2xl min-h-[220px] w-full h-full"
-              style={{ borderRadius: "var(--dt-radius-lg)" }}
+              variant="pill"
               onClick={onAddItem}
             />
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );
