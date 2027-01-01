@@ -669,15 +669,6 @@ export function InlineText({
           {exampleTitle}
         </span>
       )}
-      {isSampleText && isEditorMode && !isFocused && (
-        <span
-          data-sample-chip="true"
-          title={locale === "en" ? "Example: not published until you change it" : "Contoh: tidak ikut terbit sampai Anda ganti"}
-          className="absolute -top-2.5 left-0 z-20 rounded-full bg-amber-400 px-1.5 text-[9px] font-bold not-italic normal-case leading-[14px] tracking-normal text-slate-900 shadow-sm whitespace-nowrap"
-        >
-          {locale === "en" ? "Sample" : "Contoh"}
-        </span>
-      )}
 
       {/* Dynamic Corner Action Button:
           - Idle on Mobile: Reveals Pencil icon after tap (not scroll)
