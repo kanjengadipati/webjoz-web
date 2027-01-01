@@ -125,7 +125,7 @@ export function SocialIcon({ platform, className, size = 16 }: { platform: strin
   return <Icon className={className} size={size} />;
 }
 
-export function SocialPlatformSelect({ value, onChange, className }: { value: string; onChange: (v: string) => void; className?: string }) {
+export function SocialPlatformSelect({ value, onChange, className, isEN }: { value: string; onChange: (v: string) => void; className?: string; isEN?: boolean }) {
   const normalizedValue = value ? value.trim().toLowerCase() : "";
   const isPredefined = POPULAR_PLATFORMS.includes(normalizedValue);
   const selectValue = isPredefined ? normalizedValue : (value ? "__custom__" : "");
@@ -136,11 +136,11 @@ export function SocialPlatformSelect({ value, onChange, className }: { value: st
       onChange={(e) => onChange(e.target.value)}
       className={className || "w-full px-2 py-1.5 border rounded-md text-[12px] outline-none focus:border-primary/60 bg-transparent"}
     >
-      <option value="">-- Pilih Platform --</option>
+      <option value="">{isEN ? "-- Choose platform --" : "-- Pilih Platform --"}</option>
       {POPULAR_PLATFORMS.map((key) => (
         <option key={key} value={key}>{SOCIAL_PLATFORMS[key].label}</option>
       ))}
-      <option value="__custom__">Lainnya...</option>
+      <option value="__custom__">{isEN ? "Other..." : "Lainnya..."}</option>
     </select>
   );
 }

@@ -1,4 +1,6 @@
 "use client";
+import InlineSocialEditor from "../footer/inline-social-editor";
+import { useSocialEditing } from "./use-social-editing";
 import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import React from "react";
 import { MapPin, Phone, Mail, Clock, ExternalLink } from "lucide-react";
@@ -7,7 +9,6 @@ import DynamicLeadForm from "./lead-form";
 import InlineMapPicker from "./inline-map-picker";
 import { InlineText } from "../../templates/shared";
 import { contactStrings } from "./contact-strings";
-import { EditableActionLink } from "../../inline-edit";
 
 function mapsDirUrl(c: ContactVariantProps["contact"]): string {
   if (!c.address) return "";
@@ -32,6 +33,7 @@ export default function BentoGrid({
   const hasLeadForm = c.show_lead_form !== false;
   const showMap = c.show_map !== false;
   const socialLinks = footer?.social_links ?? [];
+  const editing = useSocialEditing(isEditorMode, onUpdateField, onEditingStateChange);
   const hasHours = Boolean(c.opening_hours?.trim() || isEditorMode);
   const hasSocial = socialLinks.length > 0;
   const hasBlock4 = hasHours || hasSocial;
@@ -447,8 +449,17 @@ export default function BentoGrid({
                   {str.socialMediaLabel}
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.375rem" }}>
-                  {socialLinks.map((s, si) => (
-                    <EditableActionLink editable={Boolean(isEditorMode)}
+                  {editing ? (
+                    <InlineSocialEditor
+                      links={socialLinks}
+                      onUpdateField={editing.onUpdateField}
+                      onEditingStateChange={editing.onEditingStateChange}
+                      isEditorMode
+                      modal
+                      pill
+                    />
+                  ) : socialLinks.map((s, si) => (
+                    <a
                       key={`${s.platform}-${si}`}
                       href={s.url}
                       target="_blank"
@@ -463,19 +474,8 @@ export default function BentoGrid({
                         fontWeight: 500,
                       }}
                     >
-                      <InlineText
-                        section="footer"
-                        fieldKey={"social_links." + si + ".platform"}
-                        value={s.platform ?? ""}
-                        placeholder="Instagram"
-                        onUpdateField={onUpdateField}
-                        isEditorMode={isEditorMode}
-                        isSelected={isSelected}
-                        collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                        onEditingStateChange={onEditingStateChange}
-                        as="span"
-                      />
-                    </EditableActionLink>
+                      {s.platform}
+                    </a>
                   ))}
                 </div>
               </div>

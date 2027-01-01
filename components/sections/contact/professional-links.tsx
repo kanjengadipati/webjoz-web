@@ -1,4 +1,6 @@
 "use client";
+import InlineSocialEditor from "../footer/inline-social-editor";
+import { useSocialEditing } from "./use-social-editing";
 import ContactLinks, { type PreviewContactSample } from "./contact-links";
 import React from "react";
 import {
@@ -76,6 +78,7 @@ export default function ProfessionalLinks({
   const radiusLg    = "var(--dt-radius-lg, 1rem)";
 
   const socialLinks  = footer?.social_links ?? [];
+  const editing      = useSocialEditing(isEditorMode, onUpdateField, onEditingStateChange);
   const cvUrl        = (c as any).cv_url as string | undefined;
   const cvLabel      = (c as any).cv_label as string | undefined;
 
@@ -104,6 +107,63 @@ export default function ProfessionalLinks({
 
   // ── Social link cards ─────────────────────────────────────────────────────
   const socials = socialLinks.filter((s) => s.url?.trim());
+
+  const renderSocial = (s: { platform: string; url: string }, i: number, total: number) => {
+                const Icon = platformIcon(s.platform);
+                const label = platformLabel(s.platform);
+                return (
+                  <a
+                    key={i}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      padding: "0.875rem 1.5rem",
+                      color: text,
+                      textDecoration: "none",
+                      borderBottom: i < total - 1
+                        ? `1px solid color-mix(in srgb, ${primary} 7%, transparent)`
+                        : "none",
+                      transition: "background 0.12s ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.background =
+                        `color-mix(in srgb, ${primary} 6%, transparent)`;
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.background = "";
+                    }}
+                  >
+                    <span style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                      <span
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "2rem",
+                          height: "2rem",
+                          borderRadius: radius,
+                          background: `color-mix(in srgb, ${primary} 10%, transparent)`,
+                        }}
+                      >
+                        <Icon className="w-4 h-4" style={{ color: primary }} />
+                      </span>
+                      <span>
+                        <span style={{ display: "block", fontWeight: 600, fontSize: "0.9rem" }}>
+                          {label}
+                        </span>
+                        <span style={{ display: "block", fontSize: "0.75rem", color: muted, wordBreak: "break-all" }}>
+                          {s.url.replace(/^https?:\/\/(www\.)?/, "")}
+                        </span>
+                      </span>
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5" style={{ color: muted, flexShrink: 0 }} />
+                  </a>
+                );
+  };
 
   return (
     <section
@@ -287,62 +347,19 @@ export default function ProfessionalLinks({
                 </div>
               )}
 
-              {socials.map((s, i) => {
-                const Icon = platformIcon(s.platform);
-                const label = platformLabel(s.platform);
-                return (
-                  <a
-                    key={i}
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      padding: "0.875rem 1.5rem",
-                      color: text,
-                      textDecoration: "none",
-                      borderBottom: i < socials.length - 1
-                        ? `1px solid color-mix(in srgb, ${primary} 7%, transparent)`
-                        : "none",
-                      transition: "background 0.12s ease",
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.background =
-                        `color-mix(in srgb, ${primary} 6%, transparent)`;
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.background = "";
-                    }}
-                  >
-                    <span style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                      <span
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          width: "2rem",
-                          height: "2rem",
-                          borderRadius: radius,
-                          background: `color-mix(in srgb, ${primary} 10%, transparent)`,
-                        }}
-                      >
-                        <Icon className="w-4 h-4" style={{ color: primary }} />
-                      </span>
-                      <span>
-                        <span style={{ display: "block", fontWeight: 600, fontSize: "0.9rem" }}>
-                          {label}
-                        </span>
-                        <span style={{ display: "block", fontSize: "0.75rem", color: muted, wordBreak: "break-all" }}>
-                          {s.url.replace(/^https?:\/\/(www\.)?/, "")}
-                        </span>
-                      </span>
-                    </span>
-                    <ExternalLink className="w-3.5 h-3.5" style={{ color: muted, flexShrink: 0 }} />
-                  </a>
-                );
-              })}
+              {editing && socialLinks.length > 0 ? (
+                <InlineSocialEditor
+                  links={socialLinks}
+                  onUpdateField={editing.onUpdateField}
+                  onEditingStateChange={editing.onEditingStateChange}
+                  isEditorMode
+                  modal
+                  containerClassName="flex flex-col [&>button]:mx-6 [&>button]:my-2 [&>button]:self-start"
+                  renderItem={(s, i) => renderSocial(s, i, socialLinks.length)}
+                />
+              ) : (
+                socials.map((s, i) => renderSocial(s, i, socials.length))
+              )}
             </div>
           </div>
         )}

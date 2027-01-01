@@ -1,9 +1,10 @@
 "use client";
-import React, { useState } from "react";
-import { Globe, Mail, MapPin, Palette, Plus } from "lucide-react";
+import React from "react";
+import { Globe, Mail, MapPin, Palette } from "lucide-react";
 import { SOCIAL_PLATFORMS } from "../social-platforms";
-import { useShowEditorOnly } from "../editor-chrome-context";
-import { normalizeWebUrl, safeHref } from "@/lib/safe-url";
+import { useSocialEditing } from "./use-social-editing";
+import InlineSocialEditor from "../footer/inline-social-editor";
+import { safeHref } from "@/lib/safe-url";
 
 export interface PreviewContactSample {
   links: string[];
@@ -39,30 +40,14 @@ interface Props {
 const chip = "inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold";
 const chipStyle: React.CSSProperties = { border: "1px solid color-mix(in srgb, var(--dt-primary) 25%, transparent)", color: "var(--dt-text)", textDecoration: "none" };
 
-export default function ContactLinks({ links = [], sample, suggestions = [], onUpdateField, isEditorMode, onEditingStateChange, language, center, hideFilled }: Props) {
-  const canEdit = useShowEditorOnly(isEditorMode) && Boolean(onUpdateField);
-  const [adding, setAdding] = useState<string | null>(null);
-  const [url, setUrl] = useState("");
-  const [invalid, setInvalid] = useState(false);
+export default function ContactLinks({ links = [], sample, onUpdateField, isEditorMode, onEditingStateChange, language, center, hideFilled }: Props) {
+  const editing = useSocialEditing(isEditorMode, onUpdateField, onEditingStateChange);
   const isEN = language === "en";
 
-  const filled = hideFilled ? [] : links.filter((l) => safeHref(l.url, ""));
-  const missing = canEdit ? suggestions.filter((s) => !links.some((l) => l.platform.toLowerCase() === s)) : [];
-  if (!sample && filled.length === 0 && missing.length === 0) return null;
-
-  const close = () => {
-    setAdding(null);
-    setUrl("");
-    setInvalid(false);
-    onEditingStateChange?.(false);
-  };
-  const save = (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = normalizeWebUrl(url);
-    if (!adding || !clean) return setInvalid(true);
-    onUpdateField?.("footer", "social_links", [...links, { platform: adding, url: clean }]);
-    close();
-  };
+  // Varian dengan daftar sendiri mengedit di daftar itu; di sini hanya bila belum ada tautan.
+  const showEditor = !!editing && (!hideFilled || links.length === 0);
+  const filled = hideFilled || editing ? [] : links.filter((l) => safeHref(l.url, ""));
+  if (!sample && filled.length === 0 && !showEditor) return null;
 
   return (
     <div className={`flex flex-col gap-3 my-5 ${center ? "items-center" : "items-start"}`}>
@@ -97,41 +82,16 @@ export default function ContactLinks({ links = [], sample, suggestions = [], onU
             </span>
           );
         })}
-        {missing.map((key) => (
-          <button
-            key={key}
-            type="button"
-            className={`${chip} cursor-pointer`}
-            style={{ ...chipStyle, borderStyle: "dashed", background: "transparent" }}
-            onClick={(e) => {
-              e.stopPropagation();
-              setAdding(key);
-              setUrl("");
-              setInvalid(false);
-              onEditingStateChange?.(true);
-            }}
-          >
-            <Plus size={13} />
-            {platformDef(key).label}
-          </button>
-        ))}
       </div>
-      {canEdit && adding && (
-        <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="flex flex-wrap items-center gap-2">
-          <input
-            autoFocus
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            onKeyDown={(e) => e.key === "Escape" && close()}
-            aria-label={`Link ${platformDef(adding).label}`}
-            placeholder={isEN ? `Paste your ${platformDef(adding).label} link` : `Tempel link ${platformDef(adding).label}`}
-            className="rounded-lg px-3 py-2 text-xs"
-            style={{ background: "var(--dt-surface)", color: "var(--dt-text)", border: "1px solid var(--dt-border)", minWidth: "16rem" }}
-          />
-          <button type="submit" className={`${chip} cursor-pointer`} style={chipStyle}>{isEN ? "Save" : "Simpan"}</button>
-          <button type="button" onClick={close} className="text-xs cursor-pointer" style={{ color: "var(--dt-text-muted)" }}>{isEN ? "Cancel" : "Batal"}</button>
-          {invalid && <span role="alert" className="text-xs w-full" style={{ color: "#f87171" }}>{isEN ? "That link is not valid." : "Link belum valid."}</span>}
-        </form>
+      {showEditor && editing && (
+        <InlineSocialEditor
+          links={links}
+          onUpdateField={editing.onUpdateField}
+          onEditingStateChange={editing.onEditingStateChange}
+          isEditorMode
+          modal
+          pill
+        />
       )}
     </div>
   );

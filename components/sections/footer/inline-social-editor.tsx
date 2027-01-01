@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useI18n } from "@/lib/i18n/context";
 import { Plus, X, Trash2, Check, Globe } from "lucide-react";
 import {
@@ -10,6 +11,7 @@ import {
 } from "../social-platforms";
 import { ownerWin, outsideDocs } from "@/lib/frame-dom";
 import { normalizeWebUrl } from "@/lib/safe-url";
+import { isPlaceholderLink } from "@/lib/placeholder-link";
 
 export interface SocialLinkItem {
   platform: string;
@@ -28,6 +30,10 @@ interface InlineSocialEditorProps {
   pill?: boolean;
   labelClass?: string;
   containerClassName?: string;
+  /** Tampilan item milik pemanggil (mis. kartu); kliknya membuka form edit. */
+  renderItem?: (link: SocialLinkItem, index: number) => React.ReactNode;
+  /** Form sebagai dialog di tengah layar: untuk wadah yang memotong popover. */
+  modal?: boolean;
 }
 
 export default function InlineSocialEditor({
@@ -42,6 +48,8 @@ export default function InlineSocialEditor({
   pill = false,
   labelClass,
   containerClassName = "flex flex-wrap items-center gap-2.5",
+  renderItem,
+  modal = false,
 }: InlineSocialEditorProps) {
   const isEN = useI18n().locale === "en";
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -51,6 +59,7 @@ export default function InlineSocialEditor({
   const [urlError, setUrlError] = useState<string | null>(null);
   const [isCustomPlatform, setIsCustomPlatform] = useState(false);
   const popoverRef = useRef<HTMLDivElement | null>(null);
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const urlInputRef = useRef<HTMLInputElement | null>(null);
 
   const closePopover = () => {
@@ -81,7 +90,7 @@ export default function InlineSocialEditor({
       }
     };
     docs.forEach((d) => {
-      d.addEventListener("pointerdown", handleClickOutside);
+      if (!modal) d.addEventListener("pointerdown", handleClickOutside);
       d.addEventListener("keydown", handleKeyDown as EventListener);
     });
     return () => {
@@ -90,13 +99,13 @@ export default function InlineSocialEditor({
         d.removeEventListener("keydown", handleKeyDown as EventListener);
       });
     };
-  }, [activeIndex, isAddingNew, onEditingStateChange]);
+  }, [activeIndex, isAddingNew, onEditingStateChange, modal]);
 
   const showPopover = activeIndex !== null || isAddingNew;
 
   // Ensure popover stays within horizontal viewport and scrolls into view if near screen bottom
   useEffect(() => {
-    if (showPopover && popoverRef.current) {
+    if (!modal && showPopover && popoverRef.current) {
       const win = ownerWin(popoverRef.current);
       const rect = popoverRef.current.getBoundingClientRect();
       if (rect.right > win.innerWidth - 16) {
@@ -105,7 +114,7 @@ export default function InlineSocialEditor({
       }
       popoverRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-  }, [showPopover]);
+  }, [showPopover, modal]);
 
   // Lepas status "mengedit" bila komponen di-unmount saat popover terbuka.
   const showPopoverRef = useRef(false);
@@ -158,6 +167,11 @@ export default function InlineSocialEditor({
     const normalized = normalizeWebUrl(editingUrl); // "" kosong, null tidak valid, selain itu http(s)
     if (!normalized) {
       setUrlError(isEN ? "Enter a valid http(s) URL." : "Masukkan URL http(s) yang valid.");
+      return;
+    }
+    // "https://github.com/" saja belum menunjuk profil siapa pun dan tidak ikut terbit.
+    if (isPlaceholderLink(normalized)) {
+      setUrlError(isEN ? "Add your profile name to the link." : "Lengkapi link dengan nama profil Anda.");
       return;
     }
     setUrlError(null);
@@ -234,14 +248,33 @@ export default function InlineSocialEditor({
     );
   }
 
+  // Portal ke body dokumen kanvas: panel bawah wizard dan kartu overflow:hidden
+  // tidak boleh menutupi dialog. Klik latar dihentikan agar section tidak terpilih.
+  const place = (panel: React.ReactElement) => {
+    if (!modal || !root) return panel;
+    return createPortal(
+      <div
+        className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-4 sm:items-center"
+        onClick={(e) => { e.stopPropagation(); closePopover(); }}
+      >
+        {panel}
+      </div>,
+      root.ownerDocument.body,
+    );
+  };
+
   // In Editor Mode: Interactive items with popover
   return (
-    <div className="relative">
+    <div className="relative" ref={setRoot}>
       <div className={containerClassName}>
         {links.map((link, i) => {
           const def = getSocialPlatformDef(link.platform);
           const label = def?.label || link.platform;
           const isCurrentActive = activeIndex === i;
+
+          if (renderItem) {
+            return <div key={i} onClickCapture={(e) => openEdit(i, e)}>{renderItem(link, i)}</div>;
+          }
 
           if (pill) {
             return (
@@ -255,7 +288,7 @@ export default function InlineSocialEditor({
                     : "border-white/10 bg-muted/40 hover:border-primary/50 hover:bg-white/[0.08]"
                 }`}
                 style={{ color: defaultColor || "var(--dt-text)" }}
-                title={`Klik untuk edit ${label}`}
+                title={isEN ? `Click to edit ${label}` : `Klik untuk edit ${label}`}
               >
                 <SocialIcon platform={link.platform} size={iconSize} />
                 <span className={labelClass || "text-[11px]"}>{label}</span>
@@ -274,7 +307,7 @@ export default function InlineSocialEditor({
                   : "hover:bg-white/10"
               }`}
               style={{ color: isCurrentActive ? undefined : defaultColor }}
-              title={`Klik untuk edit ${label}`}
+              title={isEN ? `Click to edit ${label}` : `Klik untuk edit ${label}`}
             >
               <SocialIcon platform={link.platform} size={iconSize} />
               <span className={labelClass}>{label}</span>
@@ -295,11 +328,11 @@ export default function InlineSocialEditor({
       </div>
 
       {/* Inline Popover Editor */}
-      {showPopover && (
+      {showPopover && place(
         <div
           ref={popoverRef}
           onClick={(e) => e.stopPropagation()}
-          className="absolute left-0 top-full mt-2 z-50 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-border/80 bg-popover text-popover-foreground p-3.5 shadow-2xl backdrop-blur-xl animate-in fade-in-0 zoom-in-95 duration-150"
+          className={`${modal ? "" : "absolute left-0 top-full mt-2 z-50 "}w-72 max-w-[calc(100vw-2rem)] text-left rounded-xl border border-border/80 bg-popover text-popover-foreground p-3.5 shadow-2xl backdrop-blur-xl animate-in fade-in-0 zoom-in-95 duration-150`}
           style={{
             boxShadow: "0 16px 40px -8px rgba(0,0,0,0.4), 0 0 0 1px var(--border)",
           }}
@@ -314,7 +347,7 @@ export default function InlineSocialEditor({
               ) : (
                 <>
                   <SocialIcon platform={editingPlatform} size={14} className="text-primary" />
-                  Edit Media Sosial
+                  {isEN ? "Edit Social Media" : "Edit Media Sosial"}
                 </>
               )}
             </span>
@@ -365,6 +398,7 @@ export default function InlineSocialEditor({
                     )}
                   </div>
                   <SocialPlatformSelect
+                    isEN={isEN}
                     value={editingPlatform}
                     onChange={(v) => {
                       if (v === "__custom__") {
@@ -390,7 +424,7 @@ export default function InlineSocialEditor({
             {/* URL Input */}
             <div>
               <label className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                Tautan / URL
+                {isEN ? "Link / URL" : "Tautan / URL"}
               </label>
               <input
                 ref={urlInputRef}
