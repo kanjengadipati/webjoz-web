@@ -117,7 +117,7 @@ export function ExampleThumbnailCard({
       className={`relative transition-all duration-200 ${
         expanded
           ? "rounded-2xl border border-white/12 px-3 py-2.5 backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.06]"
-          : "px-1 py-0.5"
+          : "rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/20 px-3 py-2"
       }`}
       style={expanded ? { background: "rgba(20, 23, 30, 0.94)" } : undefined}
     >
@@ -127,7 +127,7 @@ export function ExampleThumbnailCard({
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className="flex flex-1 items-center gap-2 min-w-0 text-left cursor-pointer group focus:outline-none"
+          className="flex flex-1 items-center gap-2.5 min-w-0 text-left cursor-pointer group focus:outline-none"
         >
           <motion.span
             className="shrink-0 inline-flex items-center justify-center"
@@ -135,21 +135,28 @@ export function ExampleThumbnailCard({
               reduceMotion
                 ? undefined
                 : {
-                    scale: [1, 1.15, 1],
+                    scale: [1, 1.25, 1],
+                    opacity: [0.7, 1, 0.7],
                     filter: [
-                      "drop-shadow(0 0 0px rgba(251,191,36,0))",
-                      "drop-shadow(0 0 6px rgba(251,191,36,0.75))",
-                      "drop-shadow(0 0 0px rgba(251,191,36,0))",
+                      "drop-shadow(0 0 0px rgba(255,255,255,0))",
+                      "drop-shadow(0 0 10px rgba(255,255,255,0.95))",
+                      "drop-shadow(0 0 0px rgba(255,255,255,0))",
                     ],
                   }
             }
-            transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
           >
-            <Lightbulb className="w-3.5 h-3.5 text-amber-400/90 group-hover:text-amber-300 transition-colors" />
+            <Lightbulb className="w-4 h-4 text-white transition-opacity" />
           </motion.span>
           <span className="text-xs font-semibold text-white truncate flex-1">
-            {t("dashboard.wizard.exampleCardTitle", isIndonesian ? "Inspirasi Website Untukmu" : "Website Inspiration for You")}
+            {t("dashboard.wizard.exampleCardTitle", isIndonesian ? "Contoh website siap pakai" : "Ready-made website examples")}
           </span>
+          {!expanded && (
+            <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] group-hover:bg-white/12 px-2 py-0.5 text-[10.5px] font-semibold text-white/80 group-hover:text-white transition-colors whitespace-nowrap">
+              {effectiveSites.length} {isIndonesian ? "contoh" : "examples"}
+              <ChevronRight className="w-3 h-3" />
+            </span>
+          )}
         </button>
         {expanded && (
           <div className="shrink-0 flex items-center gap-1.5">

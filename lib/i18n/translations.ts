@@ -9011,8 +9011,8 @@ export const translations: Record<Locale, Translations> = {
         btnSeeExamples: "Lihat contoh",
         wireframeStyleSelectedBanner:
           "Gaya visual terpilih — lengkapi profil bisnis di chat",
-        exampleCardTitle: "Inspirasi Website Untukmu",
-        exampleCardSubtitle: "Pilih gaya yang cocok buatmu",
+        exampleCardTitle: "Contoh website siap pakai",
+        exampleCardSubtitle: "Cek contoh & langsung pakai gayanya",
         exampleCardSeeAll: "Lihat semua",
       retry: "Coba lagi",
       optional: "opsional",
@@ -14109,8 +14109,8 @@ export const translations: Record<Locale, Translations> = {
         btnSeeExamples: "See examples",
         wireframeStyleSelectedBanner:
           "Visual style selected — complete your business profile in chat",
-        exampleCardTitle: "Website Inspiration for You",
-        exampleCardSubtitle: "Pick a style that fits you",
+        exampleCardTitle: "Ready-made website examples",
+        exampleCardSubtitle: "Browse examples & use any style",
         exampleCardSeeAll: "See all",
       retry: "Try again",
       optional: "optional",
