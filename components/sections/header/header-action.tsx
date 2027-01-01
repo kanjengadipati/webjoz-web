@@ -111,16 +111,16 @@ export default function HeaderAction({
             fileInputRef.current?.click();
           }}
           aria-label={strings.addCvAria}
-          title={isEN ? "Upload PDF CV (public link when published)" : "Upload CV PDF (link publik saat publish)"}
-          className={className}
+          title={isEN ? "Not set yet — click to upload PDF CV" : "Belum diisi — klik untuk upload CV PDF"}
+          className={`${className} opacity-60 border border-dashed hover:opacity-100 hover:border-solid transition-opacity`}
           style={style}
         >
           {uploading ? (
             <Loader2 className={`${mobile ? "mr-2" : "mr-1.5"} h-3.5 w-3.5 animate-spin`} aria-hidden="true" />
           ) : (
-            <Plus className={`${mobile ? "mr-2" : "mr-1.5"} h-3.5 w-3.5`} aria-hidden="true" />
+            <Download className={`${mobile ? "mr-2" : "mr-1.5"} h-3.5 w-3.5`} aria-hidden="true" />
           )}
-          <span className="truncate">{header?.nav_cta_text || strings.addCvLabel}</span>
+          <span className="truncate">{header?.cv_label || strings.cvLabel}</span>
         </button>
       </>
     );
