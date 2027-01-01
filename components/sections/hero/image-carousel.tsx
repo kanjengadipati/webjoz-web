@@ -151,7 +151,7 @@ export default function HeroImageCarousel({
         overflow: "hidden",
         background: "var(--dt-bg, #0B0E17)",
       }}
-      className="group/hero px-6 sm:px-12 md:px-16 lg:px-24 py-24 md:py-32"
+      className="group/hero py-24 md:py-32"
     >
       {/* ── 1. Slideshow Background Images ─────────────────────────── */}
       <div
@@ -230,180 +230,160 @@ export default function HeroImageCarousel({
       />
 
       {/* ── 3. Content container (left-aligned) ────────────────────────── */}
-      <div
-        style={{
-          position: "relative",
-          zIndex: 10,
-          maxWidth: "700px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-          gap: "1.5rem",
-          textAlign: "left",
-        }}
-      >
-        {/* Eyebrow / Badge */}
-        {(h.eyebrow || h.badge_text || isEditorMode) && (
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-lg"
-            style={{
-              background: "rgba(10, 14, 23, 0.65)",
-              color: "color-mix(in srgb, var(--dt-primary, #34D399) 55%, #FFFFFF)",
-              border: "1px solid color-mix(in srgb, var(--dt-primary, #34D399) 35%, rgba(255, 255, 255, 0.25))",
-              boxShadow: "0 4px 16px rgba(0,0,0,0.35)",
-            }}
-          >
-            <SparkleIcon
-              className="size-3.5 shrink-0"
+      <div className="wj-container" style={{ position: "relative", zIndex: 10 }}>
+        <div
+          style={{
+            position: "relative",
+            zIndex: 10,
+            maxWidth: "700px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+            gap: "1.5rem",
+            textAlign: "left",
+          }}
+        >
+          {/* Eyebrow / Badge */}
+          {(h.eyebrow || h.badge_text || isEditorMode) && (
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-lg"
               style={{
-                color: "color-mix(in srgb, var(--dt-primary, #34D399) 75%, #FFFFFF)",
-                filter: "drop-shadow(0 0 4px color-mix(in srgb, var(--dt-primary, #34D399) 60%, transparent))",
+                background: "rgba(10, 14, 23, 0.65)",
+                color: "color-mix(in srgb, var(--dt-primary, #34D399) 55%, #FFFFFF)",
+                border: "1px solid color-mix(in srgb, var(--dt-primary, #34D399) 35%, rgba(255, 255, 255, 0.25))",
+                boxShadow: "0 4px 16px rgba(0,0,0,0.35)",
               }}
-            />
-            <InlineText
-              section="hero"
-              fieldKey={h.eyebrow ? "eyebrow" : "badge_text"}
-              value={h.eyebrow || h.badge_text}
-              onUpdateField={onUpdateField}
-              isEditorMode={isEditorMode}
-              isSelected={isSelected}
-              as="span"
-              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-              onEditingStateChange={onEditingStateChange}
-            />
-          </motion.div>
-        )}
+            >
+              <SparkleIcon
+                className="size-3.5 shrink-0"
+                style={{
+                  color: "color-mix(in srgb, var(--dt-primary, #34D399) 75%, #FFFFFF)",
+                  filter: "drop-shadow(0 0 4px color-mix(in srgb, var(--dt-primary, #34D399) 60%, transparent))",
+                }}
+              />
+              <InlineText
+                section="hero"
+                fieldKey={h.eyebrow ? "eyebrow" : "badge_text"}
+                value={h.eyebrow || h.badge_text}
+                onUpdateField={onUpdateField}
+                isEditorMode={isEditorMode}
+                isSelected={isSelected}
+                as="span"
+                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                onEditingStateChange={onEditingStateChange}
+              />
+            </motion.div>
+          )}
 
-        {/* Headline */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          style={{ width: "100%" }}
-        >
-          <InlineText
-            section="hero"
-            fieldKey="headline"
-            value={h.headline}
-            onUpdateField={onUpdateField}
-            isEditorMode={isEditorMode}
-            isSelected={isSelected}
-            as="h1"
-            style={{
-              fontFamily: "var(--dt-heading-font)",
-              fontWeight: "var(--dt-heading-weight, 700)" as React.CSSProperties["fontWeight"],
-              fontStyle: "var(--dt-heading-style, normal)" as React.CSSProperties["fontStyle"],
-              fontSize: HERO_HEADING_SIZE.lg,
-              lineHeight: 1.15,
-              letterSpacing: "-0.025em",
-              color: "#FFFFFF",
-              margin: 0,
-              textShadow: "0 2px 24px rgba(0, 0, 0, 0.5)",
-            }}
-            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            onEditingStateChange={onEditingStateChange}
-          />
-        </motion.div>
-
-        {/* Subheadline */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          style={{ width: "100%" }}
-        >
-          <InlineText
-            section="hero"
-            fieldKey="subheadline"
-            value={h.subheadline}
-            onUpdateField={onUpdateField}
-            isEditorMode={isEditorMode}
-            isSelected={isSelected}
-            as="p"
-            style={{
-              fontSize: "clamp(1rem, 1.8vw, 1.25rem)",
-              color: "rgba(241, 245, 249, 0.88)",
-              lineHeight: 1.7,
-              maxWidth: "38rem",
-              margin: 0,
-              textShadow: "0 1px 12px rgba(0, 0, 0, 0.4)",
-            }}
-            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            onEditingStateChange={onEditingStateChange}
-          />
-        </motion.div>
-
-        {/* Opening Hours Badge (optional) */}
-        {Boolean(h.opening_hours?.trim()) && (
+          {/* Headline */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.25 }}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium backdrop-blur-md"
-            style={{
-              background: "rgba(255, 255, 255, 0.08)",
-              color: "#FFFFFF",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
-            }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            style={{ width: "100%" }}
           >
-            <Clock className="size-3.5 text-white/70" />
             <InlineText
               section="hero"
-              fieldKey="opening_hours"
-              value={h.opening_hours}
-              placeholder="Atur jam operasional..."
+              fieldKey="headline"
+              value={h.headline}
               onUpdateField={onUpdateField}
               isEditorMode={isEditorMode}
               isSelected={isSelected}
-              as="span"
+              as="h1"
+              style={{
+                fontFamily: "var(--dt-heading-font)",
+                fontWeight: "var(--dt-heading-weight, 700)" as React.CSSProperties["fontWeight"],
+                fontStyle: "var(--dt-heading-style, normal)" as React.CSSProperties["fontStyle"],
+                fontSize: HERO_HEADING_SIZE.lg,
+                lineHeight: 1.15,
+                letterSpacing: "-0.025em",
+                color: "#FFFFFF",
+                margin: 0,
+                textShadow: "0 2px 24px rgba(0, 0, 0, 0.5)",
+              }}
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
               onEditingStateChange={onEditingStateChange}
             />
           </motion.div>
-        )}
 
-        {/* Action Buttons Row */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="flex flex-wrap items-center gap-3.5 pt-2"
-        >
-          <HeroCta
-            href={h.cta_url}
-            label={h.cta_text || defaultCta}
-            fieldKey="cta_text"
-            icon={<ArrowRight className="size-4 md:size-5 transition-transform duration-200 group-hover:translate-x-1" />}
-            className="group inline-flex items-center gap-2 px-6 py-3.5 text-sm md:text-base font-bold rounded-xl transition-all duration-300 shadow-2xl hover:scale-[1.02] active:scale-[0.98]"
-            style={{
-              background: "#FFFFFF",
-              color: "#0F172A",
-              borderRadius: "var(--dt-radius, 12px)",
-              boxShadow: "0 12px 30px -4px rgba(0, 0, 0, 0.4), 0 4px 8px -2px rgba(0, 0, 0, 0.2)",
-              textDecoration: "none",
-            }}
-            onUpdateField={onUpdateField}
-            isEditorMode={isEditorMode}
-            isSelected={isSelected}
-            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            onEditingStateChange={onEditingStateChange}
-          />
-
-          {hasSecondary && (
-            <HeroCta
-              href={h.cta_secondary_url}
-              label={h.cta_secondary_text}
-              fieldKey="cta_secondary_text"
-              icon={null}
-              className="inline-flex items-center gap-2 px-5 py-3.5 text-sm md:text-base font-medium rounded-xl transition-all duration-300 backdrop-blur-md hover:bg-white/15 active:scale-[0.98]"
+          {/* Subheadline */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            style={{ width: "100%" }}
+          >
+            <InlineText
+              section="hero"
+              fieldKey="subheadline"
+              value={h.subheadline}
+              onUpdateField={onUpdateField}
+              isEditorMode={isEditorMode}
+              isSelected={isSelected}
+              as="p"
               style={{
-                color: "#FFFFFF",
-                border: "1px solid rgba(255, 255, 255, 0.25)",
+                fontSize: "clamp(1rem, 1.8vw, 1.25rem)",
+                color: "rgba(241, 245, 249, 0.88)",
+                lineHeight: 1.7,
+                maxWidth: "38rem",
+                margin: 0,
+                textShadow: "0 1px 12px rgba(0, 0, 0, 0.4)",
+              }}
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              onEditingStateChange={onEditingStateChange}
+            />
+          </motion.div>
+
+          {/* Opening Hours Badge (optional) */}
+          {Boolean(h.opening_hours?.trim()) && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.25 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium backdrop-blur-md"
+              style={{
                 background: "rgba(255, 255, 255, 0.08)",
+                color: "#FFFFFF",
+                border: "1px solid rgba(255, 255, 255, 0.12)",
+              }}
+            >
+              <Clock className="size-3.5 text-white/70" />
+              <InlineText
+                section="hero"
+                fieldKey="opening_hours"
+                value={h.opening_hours}
+                placeholder="Atur jam operasional..."
+                onUpdateField={onUpdateField}
+                isEditorMode={isEditorMode}
+                isSelected={isSelected}
+                as="span"
+                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                onEditingStateChange={onEditingStateChange}
+              />
+            </motion.div>
+          )}
+
+          {/* Action Buttons Row */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="flex flex-wrap items-center gap-3.5 pt-2"
+          >
+            <HeroCta
+              href={h.cta_url}
+              label={h.cta_text || defaultCta}
+              fieldKey="cta_text"
+              icon={<ArrowRight className="size-4 md:size-5 transition-transform duration-200 group-hover:translate-x-1" />}
+              className="group inline-flex items-center gap-2 px-6 py-3.5 text-sm md:text-base font-bold rounded-xl transition-all duration-300 shadow-2xl hover:scale-[1.02] active:scale-[0.98]"
+              style={{
+                background: "#FFFFFF",
+                color: "#0F172A",
                 borderRadius: "var(--dt-radius, 12px)",
+                boxShadow: "0 12px 30px -4px rgba(0, 0, 0, 0.4), 0 4px 8px -2px rgba(0, 0, 0, 0.2)",
                 textDecoration: "none",
               }}
               onUpdateField={onUpdateField}
@@ -412,18 +392,40 @@ export default function HeroImageCarousel({
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
               onEditingStateChange={onEditingStateChange}
             />
-          )}
-        </motion.div>
 
-        {/* Hero Accessory / Pill strip */}
-        <HeroAccessory
-          accessory={h.accessory}
-          onUpdateField={onUpdateField}
-          isEditorMode={isEditorMode}
-          isSelected={isSelected}
-          collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-          onEditingStateChange={onEditingStateChange}
-        />
+            {hasSecondary && (
+              <HeroCta
+                href={h.cta_secondary_url}
+                label={h.cta_secondary_text}
+                fieldKey="cta_secondary_text"
+                icon={null}
+                className="inline-flex items-center gap-2 px-5 py-3.5 text-sm md:text-base font-medium rounded-xl transition-all duration-300 backdrop-blur-md hover:bg-white/15 active:scale-[0.98]"
+                style={{
+                  color: "#FFFFFF",
+                  border: "1px solid rgba(255, 255, 255, 0.25)",
+                  background: "rgba(255, 255, 255, 0.08)",
+                  borderRadius: "var(--dt-radius, 12px)",
+                  textDecoration: "none",
+                }}
+                onUpdateField={onUpdateField}
+                isEditorMode={isEditorMode}
+                isSelected={isSelected}
+                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+                onEditingStateChange={onEditingStateChange}
+              />
+            )}
+          </motion.div>
+
+          {/* Hero Accessory / Pill strip */}
+          <HeroAccessory
+            accessory={h.accessory}
+            onUpdateField={onUpdateField}
+            isEditorMode={isEditorMode}
+            isSelected={isSelected}
+            collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+            onEditingStateChange={onEditingStateChange}
+          />
+        </div>
       </div>
 
       {/* ── 4. Carousel Navigation Controls & Indicators ────────────── */}
