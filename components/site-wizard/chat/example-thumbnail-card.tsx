@@ -148,7 +148,7 @@ export function ExampleThumbnailCard({
             <Lightbulb className="w-3.5 h-3.5 text-amber-400/90 group-hover:text-amber-300 transition-colors" />
           </motion.span>
           <span className="text-xs font-semibold text-white truncate flex-1">
-            {t("dashboard.wizard.exampleCardTitle", isIndonesian ? "Inspirasi Website" : "Website Inspiration")}
+            {t("dashboard.wizard.exampleCardTitle", isIndonesian ? "Inspirasi Website Untukmu" : "Website Inspiration for You")}
           </span>
         </button>
         {expanded && (
