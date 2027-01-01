@@ -1,7 +1,8 @@
 "use client";
 import React from "react";
-import { Globe, Palette, Pencil } from "lucide-react";
+import { Globe, Palette } from "lucide-react";
 import { SOCIAL_PLATFORMS } from "../social-platforms";
+import { SocialExampleChip } from "../social-example-chip";
 import { useSocialEditing } from "./use-social-editing";
 import InlineSocialEditor from "../footer/inline-social-editor";
 import { useContactExamples } from "./contact-field";
@@ -59,23 +60,17 @@ export default function ContactLinks({ links = [], sample, suggestions, onUpdate
     : [];
   const examples = exampleKeys.map((key) => {
     const def = platformDef(key);
-    const Icon = def.icon;
     return {
       platform: key,
       node: (
-        <span
-          className={`${chip} group/chip relative opacity-60 hover:opacity-100 transition-opacity border border-dashed hover:border-solid`}
-          style={{ borderColor: "color-mix(in srgb, var(--dt-primary) 35%, transparent)", color: "var(--dt-text)", textDecoration: "none" }}
-          title={isEN ? "Not set yet — click to add link" : "Belum diisi — klik untuk isi tautan"}
-        >
-          <Icon size={15} />
-          {def.label}
-          {editing && (
-            <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-white opacity-0 shadow transition-opacity group-hover/chip:opacity-100">
-              <Pencil size={10} />
-            </span>
-          )}
-        </span>
+        <SocialExampleChip
+          icon={def.icon}
+          label={def.label}
+          isEN={isEN}
+          iconSize={15}
+          showPencil={!!editing}
+          className="py-2"
+        />
       ),
     };
   });

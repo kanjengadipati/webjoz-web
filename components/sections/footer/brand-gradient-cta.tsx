@@ -4,6 +4,7 @@ import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
+import { buildSocialExamples } from "../social-example-chip";
 import { EditableActionLink } from "../../inline-edit";
 import { InlineText, LogoImage, navCtaHref } from "../../templates/shared";
 import { footerStrings } from "./footer-strings";
@@ -185,6 +186,10 @@ export default function BrandGradientCta({
               defaultColor="rgba(255, 255, 255, 0.75)"
               hoverColor="#ffffff"
               pill={true}
+              modal
+              examples={buildSocialExamples(links, { enabled: isEditorMode, isEN: isEn, color: "rgba(255, 255, 255, 0.75)", borderColor: "rgba(255, 255, 255, 0.4)" })}
+              addInPreview
+              addClassName="opacity-0 [footer:hover_&]:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity"
             />
           </div>
         </div>

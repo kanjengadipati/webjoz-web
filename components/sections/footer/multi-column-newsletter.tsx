@@ -4,6 +4,7 @@ import { usePreviewEdit } from "../editor-chrome-context";
 import React, { useState } from "react";
 import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
+import { buildSocialExamples } from "../social-example-chip";
 import { InlineText } from "../../templates/shared";
 import { footerStrings } from "./footer-strings";
 import { footerNavContext } from "./nav-context";
@@ -174,6 +175,10 @@ export default function MultiColumnNewsletter({
               onEditingStateChange={onEditingStateChange}
               defaultColor={TXT_LOW}
               hoverColor={TXT_HIGH}
+              modal
+              examples={buildSocialExamples(links, { enabled: isEditorMode, isEN: isEn, pill: false, color: TXT_LOW })}
+              addInPreview
+              addClassName="opacity-0 [footer:hover_&]:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity"
             />
           </div>
 

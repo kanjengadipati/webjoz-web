@@ -3,6 +3,7 @@ import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
+import { buildSocialExamples } from "../social-example-chip";
 import { InlineText } from "../../templates/shared";
 import { footerStrings } from "./footer-strings";
 
@@ -78,6 +79,10 @@ export default function ColumnsWithSocial({
               defaultColor={TXT_SOCIAL}
               hoverColor={TXT_SOCIAL_HOVER}
               iconSize={14}
+              modal
+              examples={buildSocialExamples(links, { enabled: isEditorMode, isEN, pill: false, iconSize: 14, color: TXT_SOCIAL })}
+              addInPreview
+              addClassName="opacity-0 [footer:hover_&]:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity"
             />
           </div>
         )}

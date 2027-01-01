@@ -4,6 +4,7 @@ import { usePreviewEdit } from "../editor-chrome-context";
 import React from "react";
 import type { FooterVariantProps } from "./types";
 import InlineSocialEditor from "./inline-social-editor";
+import { buildSocialExamples } from "../social-example-chip";
 import { EditableActionLink } from "../../inline-edit";
 import { InlineText, navCtaHref } from "../../templates/shared";
 import { footerStrings } from "./footer-strings";
@@ -121,6 +122,10 @@ export default function SocialPillCta({
               defaultColor={TXT_LOW}
               hoverColor={TXT_HIGH}
               pill={true}
+              modal
+              examples={buildSocialExamples(links, { enabled: isEditorMode, isEN: isEn, color: TXT_LOW })}
+              addInPreview
+              addClassName="opacity-0 [footer:hover_&]:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity"
             />
           </div>
 
