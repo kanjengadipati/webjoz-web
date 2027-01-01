@@ -2985,6 +2985,16 @@ export interface Translations {
       seoPreviewBannerTitle: string;
       seoPreviewBannerDesc: string;
       seoEditInSidebar: string;
+      seoInfoBtn: string;
+      seoInfoIntro: string;
+      seoInfoBenefitsTitle: string;
+      seoInfoBenefit1Title: string;
+      seoInfoBenefit1Desc: string;
+      seoInfoBenefit2Title: string;
+      seoInfoBenefit2Desc: string;
+      seoInfoBenefit3Title: string;
+      seoInfoBenefit3Desc: string;
+      seoInfoTip: string;
       windowClose: string;
       windowMinimize: string;
       windowMaximize: string;
@@ -7684,6 +7694,16 @@ export const translations: Record<Locale, Translations> = {
         seoPreviewBannerDesc:
           "Hanya dibaca mesin pencari & saat link dibagikan di media sosial.",
         seoEditInSidebar: "Edit di Sidebar",
+        seoInfoBtn: "Apa itu SEO?",
+        seoInfoIntro: "SEO (Search Engine Optimization) adalah cara mengoptimalkan website agar lebih mudah ditemukan di Google dan terlihat menarik saat link-nya dibagikan di WhatsApp atau media sosial.",
+        seoInfoBenefitsTitle: "Kegunaan SEO untuk website Anda",
+        seoInfoBenefit1Title: "Mudah ditemukan di Google:",
+        seoInfoBenefit1Desc: "Calon pelanggan yang mencari jasa atau produk Anda bisa menemukan website secara gratis (organik).",
+        seoInfoBenefit2Title: "Tampilan link lebih profesional:",
+        seoInfoBenefit2Desc: "Judul, deskripsi, dan gambar muncul rapi saat dibagikan ke WhatsApp atau media sosial.",
+        seoInfoBenefit3Title: "Meningkatkan kepercayaan & klik:",
+        seoInfoBenefit3Desc: "Judul dan deskripsi yang jelas membuat orang lebih yakin untuk membuka website Anda.",
+        seoInfoTip: "Tips: Usahakan judul sekitar 50–60 karakter dan deskripsi sekitar 120–155 karakter agar tidak terpotong di hasil pencarian.",
         windowClose: "Tutup",
         windowMinimize: "Kecilkan",
         windowMaximize: "Perbesar",
@@ -12179,34 +12199,6 @@ export const translations: Record<Locale, Translations> = {
         platformUrlPlaceholder: "https://...",
         photoPrimary: "Primary Photo",
         photoGallery: "Additional Photo Gallery",
-        photoGalleryCount: "Photo Gallery ({count})",
-        photoGalleryHelp:
-          "Upload extra photos from different angles or product variations.",
-        photoSetPrimary: "Set as Primary",
-        photoAdd: "Photo",
-        photoUploading: "Uploading...",
-        variantsTitle: "Variants & Add-ons",
-        variantsSubtitle:
-          "Customize product options like Size, Extra Topping, Sweetness, or Add-ons.",
-        variantsAddGroup: "Add Variant Group",
-        variantsNoGroups: "No variants or add-ons added for this item.",
-        variantsGroupName: "Group Name",
-        variantsGroupNamePlaceholder:
-          "e.g. Portion Size, Extra Topping, Spicy Level",
-        variantsTypeSingle: "Single Choice (Radio)",
-        variantsTypeMultiple: "Multiple Choice (Checkbox)",
-        variantsRequired: "Required for Visitors",
-        variantsMin: "Min",
-        variantsMax: "Max",
-        variantsMaxPlaceholder: "all",
-        variantsOptionsTitle: "Option Choices",
-        variantsOptionName: "Option Name",
-        variantsOptionNamePlaceholder: "e.g. Regular, Large, Extra Cheese",
-        variantsOptionDelta: "+Price Delta",
-        variantsAddOption: "Add Option",
-        variantsOptionMarkAvailable: "Mark as available",
-        variantsOptionMarkSoldOut: "Mark as sold out",
-        allChangesSaved: "All changes are automatically and securely saved",
         paymentTitle: "Payment Methods & Shipping",
         paymentSubtitle:
           "Show payment and shipping info in your visitors' shopping cart. No payment gateway needed yet — just static account/QRIS details.",
@@ -12775,6 +12767,16 @@ export const translations: Record<Locale, Translations> = {
         seoPreviewBannerDesc:
           "Only read by search engines & when links are shared on social media.",
         seoEditInSidebar: "Edit in Sidebar",
+        seoInfoBtn: "What is SEO?",
+        seoInfoIntro: "SEO (Search Engine Optimization) is how you optimize your website so it appears higher on Google and looks attractive when shared on WhatsApp or social media.",
+        seoInfoBenefitsTitle: "Why it matters",
+        seoInfoBenefit1Title: "Easier to find on Google:",
+        seoInfoBenefit1Desc: "Customers searching for your business or products can discover your site organically.",
+        seoInfoBenefit2Title: "Better link previews:",
+        seoInfoBenefit2Desc: "Title, description, and image appear neatly when shared on WhatsApp, Instagram, or Facebook.",
+        seoInfoBenefit3Title: "More trust & clicks:",
+        seoInfoBenefit3Desc: "Clear, relevant metadata encourages more visitors to click and contact you.",
+        seoInfoTip: "Tip: Keep the title around 50–60 characters and the description around 120–155 characters for optimal display.",
         windowClose: "Close",
         windowMinimize: "Minimize",
         windowMaximize: "Maximize",

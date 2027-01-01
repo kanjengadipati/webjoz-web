@@ -12,8 +12,9 @@ import { productSlug } from "@/lib/product-page";
 import {
   Check, ArrowRight, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Star, Menu, X, Send,
   MapPin, Phone, Mail, Globe, Pencil, Upload, Loader2, Camera, Link2, ImagePlus, Trash2,
-  Search, Lock, RotateCw, Copy, ExternalLink, Sparkles, MessageCircle, MoreVertical, ShieldCheck, Share2, Code2, Image,
+  Search, Lock, RotateCw, Copy, ExternalLink, Sparkles, MessageCircle, MoreVertical, ShieldCheck, Share2, Code2, Image, HelpCircle,
 } from "lucide-react";
+import { Dialog } from "webjoz-ui";
 import * as LucideIcons from "lucide-react";
 import { CartProvider, CartFab, AddToCartButton, isPlaceholderPrice } from "@/components/cart";
 import { uploadImageFile } from "@/components/file-upload";
@@ -3966,13 +3967,15 @@ const SeoEditorPreview = ({
   };
   domain?: string;
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const isEN = locale === "en";
   const chromeEnabled = useEditorChromeEnabled();
   const [activeTab, setActiveTab] = useState<"google" | "whatsapp" | "meta">("google");
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
+  const [seoInfoOpen, setSeoInfoOpen] = useState(false);
 
   if (!chromeEnabled) return null;
 
@@ -4033,8 +4036,23 @@ const SeoEditorPreview = ({
 
         {/* Top Info & Quick Actions Banner */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs bg-muted/40 border border-border backdrop-blur-sm">
-          <p className="text-muted-foreground leading-relaxed truncate sm:whitespace-normal min-w-0">
-            <span className="font-semibold text-foreground">{t("dashboard.sitesEditor.seoPreviewBannerTitle")}</span> {t("dashboard.sitesEditor.seoPreviewBannerDesc")}
+          <p className="text-muted-foreground leading-relaxed truncate sm:whitespace-normal min-w-0 flex items-center gap-1.5 flex-wrap">
+            <span>
+              <span className="font-semibold text-foreground">{t("dashboard.sitesEditor.seoPreviewBannerTitle")}</span> {t("dashboard.sitesEditor.seoPreviewBannerDesc")}
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSeoInfoOpen(true);
+              }}
+              aria-label={t("dashboard.sitesEditor.seoInfoBtn")}
+              title={t("dashboard.sitesEditor.seoInfoBtn")}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>{t("dashboard.sitesEditor.seoInfoBtn")}</span>
+            </button>
           </p>
           <button
             type="button"
@@ -4045,6 +4063,39 @@ const SeoEditorPreview = ({
             <span>{t("dashboard.sitesEditor.seoEditInSidebar")}</span>
           </button>
         </div>
+
+        <Dialog
+          open={seoInfoOpen}
+          onOpenChange={setSeoInfoOpen}
+          title={t("dashboard.sitesEditor.seoInfoBtn")}
+          size="md"
+        >
+          <div className="space-y-4 text-sm text-muted-foreground leading-relaxed">
+            <p className="text-foreground">{t("dashboard.sitesEditor.seoInfoIntro")}</p>
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                {t("dashboard.sitesEditor.seoInfoBenefitsTitle")}
+              </p>
+              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+                <li>
+                  <span className="font-medium text-foreground">{t("dashboard.sitesEditor.seoInfoBenefit1Title")}</span>{" "}
+                  {t("dashboard.sitesEditor.seoInfoBenefit1Desc")}
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">{t("dashboard.sitesEditor.seoInfoBenefit2Title")}</span>{" "}
+                  {t("dashboard.sitesEditor.seoInfoBenefit2Desc")}
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">{t("dashboard.sitesEditor.seoInfoBenefit3Title")}</span>{" "}
+                  {t("dashboard.sitesEditor.seoInfoBenefit3Desc")}
+                </li>
+              </ul>
+            </div>
+            <p className="text-xs rounded-lg bg-muted/50 border border-border px-3 py-2">
+              {t("dashboard.sitesEditor.seoInfoTip")}
+            </p>
+          </div>
+        </Dialog>
 
         {/* ════ REALISTIC BROWSER WINDOW ════ */}
         <div className="rounded-2xl border border-slate-700/80 bg-[#1e2029] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-200">
