@@ -11,6 +11,18 @@
    generated. Register the package explicitly as a class source. */
 @source "../node_modules/webjoz-ui";
 
+/* Lebar konten bersama untuk situs hasil generate, supaya tepi kiri header,
+   hero, dan section sejajar. Lebar isi = 80rem dikurangi padding samping. */
+@utility wj-container {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
 /* Prevent white flash on hard refresh — hard-code dark background on html.dark
    before any CSS variable or Tailwind utility loads (light theme stays default) */
 .dark {

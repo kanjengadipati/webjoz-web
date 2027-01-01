@@ -168,7 +168,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
         eyebrow={(catalog.eyebrow || isEditorMode) ? (catalog.eyebrow ?? eyebrowDefault) : undefined}
         title={catalog.title}
         subtitle={(catalog.subtitle || isEditorMode) ? (catalog.subtitle ?? "") : undefined}
-        wrapperClassName="max-w-7xl mx-auto px-4 md:px-8 mb-10 text-center"
+        wrapperClassName="wj-container mb-10 text-center"
         eyebrowClassName="text-xs uppercase tracking-widest font-semibold block mb-2"
         eyebrowStyle={{ color: "var(--dt-accent)", fontFamily: "var(--dt-heading-font)" }}
         titleClassName="text-3xl md:text-4xl font-normal tracking-tight"
@@ -201,7 +201,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
           </div>
           <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.35) 45%, rgba(0,0,0,0.05) 100%)" }} />
 
-          <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-end min-h-[65vh] sm:min-h-[72vh] py-16" style={{ color: "#fff" }}>
+          <div className="relative z-10 wj-container flex flex-col justify-end min-h-[65vh] sm:min-h-[72vh] py-16" style={{ color: "#fff" }}>
             {(heroItem.badge || isEditorMode) && (
               <span className="self-start text-[11px] uppercase tracking-widest font-bold px-3 py-1 mb-4" style={{ backgroundColor: "var(--dt-primary)", color: "var(--dt-primary-foreground)", borderRadius: "9999px" }}>
                 <InlineText section="catalog" fieldKey={heroPath + ".badge"} value={heroItem.badge ?? ""} placeholder={L.badgePlaceholder} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" />
@@ -358,7 +358,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
       )}
 
       {/* Remaining items grouped by category */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 mt-12">
+      <div className="wj-container mt-12">
         {categories.length === 0 && !isEditorMode && (
           <p className="text-center text-sm py-10" style={{ color: "var(--dt-text-muted)" }}>{labels.empty}</p>
         )}
