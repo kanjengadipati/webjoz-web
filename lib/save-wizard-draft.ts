@@ -3,6 +3,7 @@ import { buildFullContent } from "@/lib/build-full-content";
 import { materializeContentMedia } from "@/lib/materialize-content-media";
 import { materializeDraftMedia, stripPendingMedia } from "@/lib/draft-media-store";
 import { uploadImageFile } from "@/components/file-upload";
+import { materializePendingCvInContent } from "@/lib/pending-cv-store";
 
 export interface WizardDraft {
   businessName: string;
@@ -81,7 +82,7 @@ export async function saveDraftAsSite(args: {
     const matResult = await materializeContentMedia(draftMat.content, draft.previewContent);
     const failed = matResult.failed + draftMat.failed;
     if (failed > 0) onImageFailures?.(failed);
-    const content = stripPendingMedia(matResult.content);
+    const content = await materializePendingCvInContent(stripPendingMedia(matResult.content));
 
     const enriched = buildFullContent(
       { content, design_token: draft.previewDesignToken, logo_url: logo },

@@ -99,3 +99,26 @@ export async function materializePendingCvIfNeeded(cvUrl: string): Promise<strin
   clearPendingCvFromLocalStorage();
   return secureUrl;
 }
+
+/**
+ * Unggah penanda `local-cv://` di field CV (header/about/contact) dalam object content.
+ */
+export async function materializePendingCvInContent(content: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const next: Record<string, unknown> = { ...content };
+  for (const section of ["header", "about", "contact"] as const) {
+    const sec = next[section];
+    if (sec && typeof sec === "object" && !Array.isArray(sec)) {
+      const rec = sec as Record<string, unknown>;
+      const rawUrl = typeof rec.cv_url === "string" ? rec.cv_url : "";
+      if (isPendingCvUrl(rawUrl)) {
+        try {
+          const realUrl = await materializePendingCvIfNeeded(rawUrl);
+          next[section] = { ...rec, cv_url: realUrl };
+        } catch (err) {
+          console.warn(`[materializePendingCvInContent] failed to upload ${section}.cv_url`, err);
+        }
+      }
+    }
+  }
+  return next;
+}
