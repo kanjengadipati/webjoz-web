@@ -350,7 +350,7 @@ export default function InlineSocialEditor({
         {!hideAdd && (
           <div className={addClassName}>
             <InlineAddTile
-              compact
+              variant="pill"
               inPreview={addInPreview}
               label={links.length === 0 ? (isEN ? "Add Social Media" : "Tambah Media Sosial") : (isEN ? "Add" : "Tambah")}
               onClick={() => openAddNew()}
