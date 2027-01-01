@@ -72,7 +72,7 @@ export default function TransparentOverlay({
       <div
         ref={ref}
         className="sticky top-0 z-50 pointer-events-none w-full"
-        style={{ height: H, marginBottom: -H }}
+        style={{ height: top ? H : Hs, marginBottom: -(top ? H : Hs) }}
       >
     <header
       className="wj-header-overlay pointer-events-auto relative px-4 sm:px-8 flex items-center justify-between gap-4"
