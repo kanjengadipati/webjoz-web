@@ -63,14 +63,15 @@ export default function ContactLinks({ links = [], sample, suggestions, onUpdate
     return {
       platform: key,
       node: (
-        <span className={`${chip} group/chip relative`} style={chipStyle}>
+        <span
+          className={`${chip} group/chip relative opacity-60 hover:opacity-100 transition-opacity border border-dashed hover:border-solid`}
+          style={{ borderColor: "color-mix(in srgb, var(--dt-primary) 35%, transparent)", color: "var(--dt-text)", textDecoration: "none" }}
+          title={isEN ? "Not set yet — click to add link" : "Belum diisi — klik untuk isi tautan"}
+        >
           <Icon size={15} />
           {def.label}
-          <span className="rounded-full bg-amber-400 px-1.5 text-[9px] font-bold leading-[14px] text-slate-900">
-            {isEN ? "Sample" : "Contoh"}
-          </span>
           {editing && (
-            <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-white opacity-0 shadow group-hover/chip:opacity-100">
+            <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-white opacity-0 shadow transition-opacity group-hover/chip:opacity-100">
               <Pencil size={10} />
             </span>
           )}
