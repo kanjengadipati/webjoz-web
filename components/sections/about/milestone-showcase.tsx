@@ -38,7 +38,18 @@ export default function AboutMilestoneShowcase({
   // Hanya bila keduanya juga kosong, section disembunyikan.
   if (milestones.length === 0) {
     if (!a.title?.trim() && !a.body?.trim()) return null;
-    return <AboutClassic about={a} design_token={design_token} language={language} />;
+    return (
+      <AboutClassic
+        about={a}
+        design_token={design_token}
+        language={language}
+        onUpdateField={onUpdateField}
+        isEditorMode={isEditorMode}
+        isSelected={isSelected}
+        collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+        onEditingStateChange={onEditingStateChange}
+      />
+    );
   }
 
   return (
