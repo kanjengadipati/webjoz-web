@@ -383,9 +383,16 @@ export function useWizardActions({
 
   const handleSelectMood = (mood: string) => {
     if (initialDesignTokenRef.current?.mood && initialDesignTokenRef.current.mood !== mood) {
-      initialDesignTokenRef.current = null;
-      styleSourceArchetypeRef.current = null;
-      setSelectedStyleInfo(null);
+      const prevLayout = initialDesignTokenRef.current.layout;
+      if (prevLayout) {
+        // Pertahankan pola layout (hero & varian section), tapi lepas palette/typography/theme_mode
+        // agar mood baru yang menentukan estetika visual.
+        initialDesignTokenRef.current = { layout: prevLayout, mood };
+      } else {
+        initialDesignTokenRef.current = null;
+        styleSourceArchetypeRef.current = null;
+        setSelectedStyleInfo(null);
+      }
     }
     chat.handleSelectMood(mood, () => {
       // onGenerate is deferred — called via handleStartGeneration after brand-logo step
