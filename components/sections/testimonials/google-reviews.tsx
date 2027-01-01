@@ -202,13 +202,26 @@ export default function TestimonialsGoogleReviews({
                     <div>
                       <InlineText section="testimonials" fieldKey={`items.${idx}.name`} value={item.name ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="p" style={{ fontWeight: 700, color: "var(--dt-text)", fontSize: "0.875rem", margin: 0, lineHeight: 1.3 }} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
                       {(item.role || item.company || isEditorMode) && (
-                        <p style={{ color: "var(--dt-text-muted)", fontSize: "0.75rem", margin: 0, lineHeight: 1.3 }}>
-                          <InlineText section="testimonials" fieldKey={`items.${idx}.role`} value={item.role ?? ""} placeholder={L.rolePosition} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />{(item.company || isEditorMode) && (
-                          <span>
-                            {item.company ? " · " : ""}
-                            <InlineText section="testimonials" fieldKey={`items.${idx}.company`} value={item.company ?? ""} placeholder={L.company} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
-                          </span>
-                        )}
+                        <p
+                          style={{
+                            color: "var(--dt-text-muted)",
+                            fontSize: "0.75rem",
+                            margin: 0,
+                            lineHeight: 1.4,
+                            display: "flex",
+                            flexWrap: "wrap",
+                            alignItems: "center",
+                            columnGap: "0.35rem",
+                            rowGap: "0.15rem",
+                          }}
+                        >
+                          <InlineText section="testimonials" fieldKey={`items.${idx}.role`} value={item.role ?? ""} placeholder={L.rolePosition} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+                          {(item.company || isEditorMode) && (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                              <span aria-hidden="true">·</span>
+                              <InlineText section="testimonials" fieldKey={`items.${idx}.company`} value={item.company ?? ""} placeholder={L.company} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} as="span" collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
+                            </span>
+                          )}
                         </p>
                       )}
                     </div>
