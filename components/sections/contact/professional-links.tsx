@@ -157,7 +157,7 @@ export default function ProfessionalLinks({
                         <span style={{ display: "block", fontWeight: 600, fontSize: "0.9rem" }}>
                           {label}
                         </span>
-                        <span style={{ display: "block", fontSize: "0.75rem", color: muted, wordBreak: "break-all" }}>
+                        <span style={{ display: "block", fontSize: "0.75rem", color: muted, overflowWrap: "anywhere" }}>
                           {s.url.replace(/^https?:\/\/(www\.)?/, "")}
                         </span>
                       </span>
@@ -308,7 +308,7 @@ export default function ProfessionalLinks({
                   <span style={{ fontSize: "0.75rem", fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", opacity: tile.primary ? 0.85 : 1, color: tile.primary ? "inherit" : muted }}>
                     {tile.label}
                   </span>
-                  <span style={{ fontSize: "0.875rem", fontWeight: 500, wordBreak: "break-all" }}>
+                  <span style={{ fontSize: "0.875rem", fontWeight: 500, overflowWrap: "anywhere" }}>
                     {tile.field ? (
                       <ContactField field={tile.field} language={language} value={tile.value} pencilAs="span" onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />
                     ) : tile.value}
