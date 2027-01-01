@@ -8924,7 +8924,7 @@ export const translations: Record<Locale, Translations> = {
         portfolioDetailsSkip: "Lewati saja",
         portfolioDetailsSaved: "Detail profil disimpan",
         selectLanguagePrompt: "Dalam bahasa apa website ini akan dibuat?",
-        preparingWebsite: "Baik, AI sedang menyiapkan website Anda...",
+        preparingWebsite: "AI sedang menyiapkan website Anda...",
         preparingTheme: "Meracik tema & karakter visual...",
         preparingComponents: "Menyusun layout & komponen website...",
         preparingOpening: "Membuka tampilan website...",

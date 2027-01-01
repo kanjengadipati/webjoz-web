@@ -1275,7 +1275,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
     generationStartedRef.current = true;
     setMessages((prev) => [
       ...prev,
-      { id: `ai-${Date.now()}`, sender: "ai", text: t("dashboard.wizard.preparingWebsite", "Baik, AI sedang menyiapkan website Anda..."), isPreparing: true },
+      { id: `ai-${Date.now()}`, sender: "ai", text: t("dashboard.wizard.preparingWebsite", "AI sedang menyiapkan website Anda..."), isPreparing: true },
     ]);
     setChatStage("done");
     onGenerate(businessName, businessType, {
