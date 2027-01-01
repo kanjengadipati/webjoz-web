@@ -7,6 +7,7 @@ import { InlineText, navCtaHref } from "../../templates/shared";
 import { headerActionStrings } from "./header-strings";
 import { portfolioHeaderAction } from "./portfolio-goal";
 import type { HeaderVariantProps } from "./types";
+import { usePreviewEdit } from "../editor-chrome-context";
 import { useAuthToken } from "@/lib/auth-store";
 import { uploadCvFile } from "@/components/file-upload";
 import { useToast } from "@/components/toast-provider";
@@ -46,7 +47,9 @@ export default function HeaderAction({
 }: ActionProps) {
   const action = portfolioHeaderAction(header, design_token, language);
   const strings = headerActionStrings(language);
+  const previewEdit = usePreviewEdit();
   const editable = isEditorMode && editorChrome !== false;
+  const canUploadCv = editable || (!!previewEdit && !!onUpdateField);
   const isEN = language === "en";
   const token = useAuthToken();
   const { pushToast } = useToast();
@@ -92,7 +95,7 @@ export default function HeaderAction({
     }
   };
 
-  if (action.kind === "contact" && action.cvMissing && editable) {
+  if (action.kind === "contact" && action.cvMissing && canUploadCv) {
     return (
       <>
         <input
