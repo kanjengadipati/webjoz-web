@@ -12,6 +12,7 @@ import {
 import { ownerWin, outsideDocs } from "@/lib/frame-dom";
 import { normalizeWebUrl } from "@/lib/safe-url";
 import { isPlaceholderLink } from "@/lib/placeholder-link";
+import { InlineAddTile } from "../inline-add";
 
 export interface SocialLinkItem {
   platform: string;
@@ -144,9 +145,9 @@ export default function InlineSocialEditor({
     setTimeout(() => urlInputRef.current?.focus(), 50);
   };
 
-  const openAddNew = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const openAddNew = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     collapseSheetForInlineEdit?.();
     onEditingStateChange?.(true);
 
@@ -316,15 +317,11 @@ export default function InlineSocialEditor({
         })}
 
         {/* Add Button */}
-        <button
-          type="button"
+        <InlineAddTile
+          compact
+          label={links.length === 0 ? (isEN ? "Add Social Media" : "Tambah Media Sosial") : (isEN ? "Add" : "Tambah")}
           onClick={openAddNew}
-          className="inline-flex items-center gap-1 px-2 py-1 text-[11px] rounded-md border border-dashed border-border/80 bg-background/60 text-muted-foreground hover:text-foreground hover:border-primary/70 hover:bg-primary/5 transition-all cursor-pointer"
-          title={isEN ? "Add Social Media" : "Tambah Media Sosial"}
-        >
-          <Plus className="w-3 h-3 text-primary" />
-          <span>{links.length === 0 ? (isEN ? "Add Social Media" : "Tambah Media Sosial") : (isEN ? "Add" : "Tambah")}</span>
-        </button>
+        />
       </div>
 
       {/* Inline Popover Editor */}
