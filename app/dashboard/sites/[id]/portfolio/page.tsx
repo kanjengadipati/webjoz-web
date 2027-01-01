@@ -35,6 +35,7 @@ import { SkillsSectionForm } from "../forms/SkillsSectionForm";
 import { CredentialList } from "./CredentialList";
 import { PortfolioCvTab } from "./PortfolioCvTab";
 import { PortfolioPublishButton } from "./PortfolioPublishButton";
+import { PortfolioLayoutCard, type PortfolioSection } from "./PortfolioLayoutCard";
 import { PublishHistory } from "@/components/publish-history";
 import { SIDEBAR_FIELD_CLASS } from "../forms/shared";
 
@@ -145,6 +146,7 @@ export default function PortfolioPage() {
   const [content,     setContent]     = useState<any>(null);
   const [designToken, setDesignToken] = useState<any>(null);
   const [loadFailed,  setLoadFailed]  = useState(false);
+  const [savingVariant, setSavingVariant] = useState(false);
   const [saveState,   setSaveState]   = useState<SaveState>("idle");
   // null: belum diketahui (mis. API lama), lencana tidak ditampilkan.
   const [unpublished, setUnpublished] = useState<boolean | null>(null);
@@ -231,6 +233,43 @@ export default function PortfolioPage() {
     if (dirtyRef.current || conflictRef.current) return null;
     return versionRef.current ?? 0;
   }, [save]);
+
+  /** Ganti varian tampilan. Satu antrean dengan autosave, jadi versinya tidak bentrok. */
+  const changeVariant = (section: PortfolioSection, variant: string) => {
+    setSavingVariant(true);
+    save(); // ketikan yang belum tersimpan didahulukan
+    chainRef.current = chainRef.current.then(async () => {
+      try {
+        if (dirtyRef.current || conflictRef.current || !token || !activeTenantId) {
+          throw new Error("unsaved changes");
+        }
+        setSaveState("saving");
+        const res = await request<any>(
+          `/sites/${siteId}/section-variant`,
+          {
+            method: "PATCH",
+            headers: { "X-Tenant-ID": String(activeTenantId) },
+            body: JSON.stringify({ section, variant, base_version: versionRef.current }),
+          },
+          token,
+        );
+        if (typeof res.data?.content_version === "number") versionRef.current = res.data.content_version;
+        setDesignToken(res.data?.design_token ?? null);
+        setUnpublished(res.data?.has_unpublished_changes ?? null);
+        setSaveState(dirtyRef.current ? "dirty" : "saved");
+      } catch (err: any) {
+        if (err?.code === "ERR_CONTENT_CONFLICT") {
+          conflictRef.current = true;
+          setSaveState("conflict");
+        } else if (!dirtyRef.current) {
+          setSaveState("saved");
+        }
+        pushToast(tr("Tampilan belum tersimpan. Coba pilih lagi.", "Layout was not saved. Choose it again."), "error");
+      } finally {
+        setSavingVariant(false);
+      }
+    });
+  };
 
   // Tab dibuka dulu (masih dalam klik) agar tidak diblokir popup, baru diisi.
   const openPreview = async () => {
@@ -404,10 +443,22 @@ export default function PortfolioPage() {
         <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-amber-700 dark:text-amber-400">
           <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
           {tr(
-            "Gaya section About saat ini tidak menampilkan pengalaman. Pilih gaya Timeline atau Milestone di Editor.",
-            "Your current About style does not show experience. Pick the Timeline or Milestone style in the Editor.",
+            "Gaya section About saat ini tidak menampilkan pengalaman. Pilih gaya Timeline atau Pencapaian Milestone di atas.",
+            "Your current About style does not show experience. Pick the Timeline or Milestone style above.",
           )}
         </div>
+      )}
+
+      {sectionKey && (
+        <PortfolioLayoutCard
+          siteId={siteId ?? 0}
+          section={sectionKey as PortfolioSection}
+          content={content}
+          designToken={designToken}
+          onChange={(variant) => changeVariant(sectionKey as PortfolioSection, variant)}
+          saving={savingVariant}
+          disabled={saveState === "conflict"}
+        />
       )}
 
       {/* ══ Tab content ══════════════════════════════════════════════════ */}
