@@ -457,7 +457,7 @@ export default function HeroImageCarousel({
               onClick={() => setIsPaused((prev) => !prev)}
               aria-label={isPaused ? s.resumeAutoplay : s.pauseAutoplay}
               title={isPaused ? s.resumeAutoplay : s.pauseAutoplay}
-              className="text-white/60 hover:text-white transition-colors mr-1 cursor-pointer"
+              className="flex size-6 items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
             >
               {isPaused ? <Play className="size-3" /> : <Pause className="size-3" />}
             </button>
@@ -467,12 +467,16 @@ export default function HeroImageCarousel({
                 type="button"
                 onClick={(e) => handleSelectSlide(idx, e)}
                 aria-label={s.goToSlide(idx + 1)}
-                className={`transition-all duration-300 rounded-full ${
-                  idx === safeIndex
-                    ? "w-7 h-2 bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]"
-                    : "w-2 h-2 bg-white/40 hover:bg-white/70"
-                }`}
-              />
+                className="group/dot flex h-6 min-w-6 items-center justify-center cursor-pointer"
+              >
+                <span
+                  className={`block transition-all duration-300 rounded-full ${
+                    idx === safeIndex
+                      ? "w-7 h-2 bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+                      : "w-2 h-2 bg-white/40 group-hover/dot:bg-white/70"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}

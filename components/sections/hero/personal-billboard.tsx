@@ -340,12 +340,13 @@ export default function HeroPersonalBillboard({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.45 }}
             style={{
-              display: "flex",
+              display: "grid",
+              gridTemplateColumns: `repeat(${Math.min(stats.length, 3)}, auto)`,
+              justifyContent: "start",
               gap: "clamp(1.5rem, 4vw, 3rem)",
               paddingTop: "1.75rem",
               marginTop: "1rem",
               borderTop: "1px solid color-mix(in srgb, var(--dt-text) 12%, transparent)",
-              flexWrap: "wrap",
             }}
           >
             {stats.map((s, i) => (

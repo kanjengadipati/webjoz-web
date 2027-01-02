@@ -310,14 +310,18 @@ export default function HeroCarouselSplit({
                 type="button"
                 onClick={(e) => handleSelectSlide(idx, e)}
                 aria-label={`Go to slide ${idx + 1}`}
-                className="transition-all duration-300"
-                style={{
-                  width: idx === safeIndex ? 26 : 8,
-                  height: 6,
-                  borderRadius: 9999,
-                  background: idx === safeIndex ? "var(--dt-primary)" : "color-mix(in srgb, var(--dt-text) 25%, transparent)",
-                }}
-              />
+                className="flex h-6 min-w-6 items-center justify-center"
+              >
+                <span
+                  className="block transition-all duration-300"
+                  style={{
+                    width: idx === safeIndex ? 26 : 8,
+                    height: 6,
+                    borderRadius: 9999,
+                    background: idx === safeIndex ? "var(--dt-primary)" : "color-mix(in srgb, var(--dt-text) 25%, transparent)",
+                  }}
+                />
+              </button>
             ))}
           </div>
 
@@ -328,7 +332,7 @@ export default function HeroCarouselSplit({
               type="button"
               onClick={() => setIsPaused((prev) => !prev)}
               aria-label={isPaused ? "Play slideshow" : "Pause slideshow"}
-              className="p-1 rounded text-xs opacity-60 hover:opacity-100 transition-opacity"
+              className="flex size-6 items-center justify-center rounded text-xs opacity-60 hover:opacity-100 transition-opacity"
               style={{ color: "var(--dt-text-muted)" }}
             >
               {isPaused ? <Play style={{ width: 12, height: 12 }} /> : <Pause style={{ width: 12, height: 12 }} />}

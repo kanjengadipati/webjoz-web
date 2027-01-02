@@ -53,6 +53,7 @@ export default function HeroNeoBrutalist({
         }}
       />
       <div
+        className="hidden sm:block"
         style={{
           position: "absolute",
           bottom: "12%",

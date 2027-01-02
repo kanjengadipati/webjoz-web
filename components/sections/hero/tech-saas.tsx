@@ -409,6 +409,7 @@ export default function HeroTechSaaS({
           <div
             style={{
               display: "flex",
+              flexWrap: "wrap",
               gap: 0,
               borderBottom: "1px solid color-mix(in srgb, var(--dt-primary) 15%, transparent)",
               padding: "0 1rem",

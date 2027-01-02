@@ -739,6 +739,13 @@ a {
   body:has(.wj-header-overlay) .wj-hero .wj-hero-pad { padding-top: 6rem !important; }
 }
 
+/* Hero di ponsel landscape: rapatkan judul dan jarak agar CTA lebih cepat terlihat. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wj-hero h1 { font-size: clamp(1.5rem, 8svh, 2.25rem) !important; line-height: 1.15 !important; margin-bottom: 0.5rem !important; }
+  .wj-hero .wj-hero-pad { padding-top: 1rem !important; padding-bottom: 1rem !important; }
+  body:has(.wj-header-overlay) .wj-hero .wj-hero-pad { padding-top: 5rem !important; }
+}
+
 /* Tombol foto latar hero (editor & preview): di bawah tombol Regen section. */
 .wj-hero-photo-tools { padding-top: 3rem !important; }
 /* Header overlay menimpa hero: turunkan lagi. */

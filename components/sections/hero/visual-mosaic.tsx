@@ -61,7 +61,7 @@ export default function HeroVisualMosaic({
       className="flex flex-col lg:grid lg:grid-cols-12 border-b border-border/40"
     >
       {/* Kolom Kiri (50% / 6 cols): Tipografi Editorial Murni & Minimalis */}
-      <div className="wj-edge-start lg:col-span-6 flex flex-col justify-between p-8 sm:p-14 lg:p-20 order-2 lg:order-1 border-r border-border/30">
+      <div className="wj-edge-start lg:col-span-6 flex flex-col justify-between p-8 sm:p-14 lg:p-20 order-1 border-r border-border/30">
         {/* Micro-header / tags atas */}
         <div className="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted-foreground font-mono">
           <div className="flex items-center gap-2">
@@ -183,7 +183,7 @@ export default function HeroVisualMosaic({
       </div>
 
       {/* Kolom Kanan (50% / 6 cols): Dinding Mosaik Foto Multi-Rasio */}
-      <div className="lg:col-span-6 order-1 lg:order-2 bg-slate-950 p-2 sm:p-3 overflow-hidden flex items-center justify-center">
+      <div className="lg:col-span-6 order-2 bg-slate-950 p-2 sm:p-3 overflow-hidden flex items-center justify-center">
         <div className="grid grid-cols-2 gap-2 sm:gap-2.5 w-full h-full min-h-[50vh] lg:min-h-[92vh]">
           {/* Kolom Kiri Mosaik (Slot 0, 2, 4) */}
           <div className="flex flex-col gap-2 sm:gap-2.5">
