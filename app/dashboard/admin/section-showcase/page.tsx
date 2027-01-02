@@ -53,6 +53,7 @@ const SECTION_CONFIG_LIST: SectionConfigItem[] = [
   { id: "menu", name: "Menu (F&B)" },
   { id: "catalog", name: "Catalog (Produk)" },
   { id: "catalog-card-styles", name: "↳ Card Styles" },
+  { id: "catalog-cart-styles", name: "↳ Cart Styles" },
   { id: "works", name: "Works / Portfolio" },
   { id: "gallery", name: "Gallery" },
   { id: "stats", name: "Stats / Numbers" },
@@ -641,15 +642,15 @@ export default function SectionShowcasePage() {
                 })}
 
                 {availableVariants.length === 0 && (
-                  selectedSection === "catalog-card-styles" ? (
+                  selectedSection === "catalog-card-styles" || selectedSection === "catalog-cart-styles" ? (
                     <div
                       className={`${viewportWidthClass} overflow-hidden bg-background border border-border/40 shadow-xs rounded-lg`}
                       data-site-theme={resolveSiteTheme(currentToken)}
                       style={buildCssVars(currentToken) as React.CSSProperties}
                     >
                       <SectionRenderer
-                        sectionKey="catalog-card-styles"
-                        variantKey="grid"
+                        sectionKey={selectedSection}
+                        variantKey={selectedSection === "catalog-cart-styles" ? "popover" : "grid"}
                         designToken={currentToken}
                       />
                     </div>

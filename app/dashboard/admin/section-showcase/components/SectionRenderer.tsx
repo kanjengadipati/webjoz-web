@@ -26,6 +26,7 @@ import { DARK_HEROES } from "@/components/sections/header/hero-tone";
 import FooterSection from "@/components/sections/footer";
 import { BlogPostsSection } from "@/components/templates/blog-section";
 import { ProductKindProvider } from "@/components/sections/product/kind-config";
+import { CartProvider } from "@/components/cart";
 
 export interface SectionRendererProps {
   sectionKey: string;
@@ -136,6 +137,60 @@ export function SectionRenderer({
             isEditorMode={false}
           />
         </ProductKindProvider>
+      );
+    }
+
+    case "catalog-cart-styles": {
+      const CART_STYLES: { key: "popover" | "drawer" | "bottom-sheet"; label: string; desc: string }[] = [
+        { key: "popover",      label: "Popover",      desc: "Panel kecil di pojok kanan atas" },
+        { key: "drawer",       label: "Drawer",       desc: "Panel setinggi layar dari sisi kanan" },
+        { key: "bottom-sheet", label: "Lembar Bawah", desc: "Panel yang menempel di bawah layar" },
+      ];
+      const sampleItem = d.catalog.categories[0]?.items[0];
+      const demoItems = sampleItem
+        ? [
+            {
+              key: "demo-1",
+              id: sampleItem.id ?? "demo-1",
+              name: sampleItem.name,
+              price: sampleItem.price ?? "Rp 150.000",
+              priceAmount: sampleItem.price_amount ?? 150000,
+              category: d.catalog.categories[0]?.name ?? "Produk",
+              qty: 1,
+            },
+          ]
+        : [];
+      return (
+        <div className="py-10 px-6 space-y-10" style={{ background: "var(--dt-bg)", color: "var(--dt-text)" }}>
+          <div className="text-center space-y-2 max-w-xl mx-auto">
+            <h2 className="text-2xl font-black" style={{ color: "var(--dt-text)", fontFamily: "var(--dt-heading-font)" }}>Cart Styles Preview</h2>
+            <p className="text-sm" style={{ color: "color-mix(in srgb, var(--dt-text) 60%, transparent)" }}>
+              Semua varian keranjang belanja (section_variants.cart) dengan item contoh.
+            </p>
+          </div>
+          <div className="space-y-8 max-w-6xl mx-auto">
+            {CART_STYLES.map(({ key, label, desc }) => (
+              <div key={key} className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full" style={{ background: "color-mix(in srgb, var(--dt-primary) 15%, transparent)", color: "var(--dt-primary)" }}>{label}</span>
+                  <span className="text-xs" style={{ color: "color-mix(in srgb, var(--dt-text) 60%, transparent)" }}>{desc}</span>
+                </div>
+                <div className="relative h-[420px] overflow-hidden rounded-xl border border-border/60" style={{ background: "var(--dt-surface)" }}>
+                  <CartProvider
+                    waPhone="6281234567890"
+                    brandName="Demo Store"
+                    previewMode
+                    variant={key}
+                    demoItems={demoItems}
+                    primaryColor={designToken?.palette?.primary || "#2563eb"}
+                  >
+                    <div className="p-6 text-xs opacity-60">Area konten halaman…</div>
+                  </CartProvider>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       );
     }
 
