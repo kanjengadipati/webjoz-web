@@ -294,7 +294,7 @@ export default function BenefitsFeaturedGrid({
         )}
 
         {/* Rest of the items — equal-height grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-5 items-stretch ${rest.length === 2 ? "" : "lg:grid-cols-3"}`}>
           {rest.map((item, idx) => {
             const realIdx = idx + 1;
             return (
