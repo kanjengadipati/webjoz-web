@@ -32,7 +32,12 @@ export const showExamplePortfolio = showExampleSections;
  * Satu-satunya aturan contoh tautan kontak, dipakai preview wizard dan editor.
  * `business` = jenis + sub-jenis usaha; editor belum menyimpannya, jadi kosong.
  */
-export function contactLinkSuggestions(business: string, hasWorks: boolean): string[] {
+export function contactLinkSuggestions(
+  business: string,
+  hasWorks: boolean,
+  previewLinks?: string[],
+): string[] {
+  if (previewLinks && previewLinks.length > 0) return previewLinks;
   const kind = business.toLowerCase();
   if (/tokoh publik|public figure/.test(kind)) return ["instagram", "youtube", "linkedin"];
   if (hasWorks) {
