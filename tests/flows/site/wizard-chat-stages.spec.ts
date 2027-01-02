@@ -141,7 +141,7 @@ test.describe("Wizard Chat Stages", () => {
     await expect(page.getByText("Disarankan", { exact: true }).first()).toBeVisible({ timeout: 5000 });
 
     // Choosing a goal opens optional owner details; skipping it reaches logo step.
-    await page.getByText("Keduanya", { exact: true }).first().click();
+    await page.getByText("Kerja & klien", { exact: true }).first().click();
     await expect(page.getByText("Detail profil (opsional)").first()).toBeVisible({ timeout: 5000 });
     await page.getByText("Lewati saja", { exact: true }).first().click();
     await expect(page.locator("button:has-text('Upload logo')").first()).toBeVisible({ timeout: 10000 });

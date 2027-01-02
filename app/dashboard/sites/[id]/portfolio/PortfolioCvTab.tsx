@@ -431,11 +431,11 @@ export function PortfolioCvTab({
         )}
 
         {/* clients goal note */}
-        {(designToken as any)?.layout?.portfolio_goal === "clients" && (
+        {["clients", "brand"].includes((designToken as any)?.layout?.portfolio_goal) && (
           <p className="text-[11px] text-muted-foreground leading-snug">
             {tr(
-              "Tujuan situs ini mencari klien, jadi tombol di header tetap tombol kontak. CV tetap tampil di section yang mendukungnya.",
-              "Your goal is finding clients, so the header keeps the contact button. The CV still appears in sections that support it.",
+              "Dengan tujuan situs ini, tombol di header tetap tombol kontak. CV tetap tampil di section yang mendukungnya.",
+              "With this site goal, the header keeps the contact button. The CV still appears in sections that support it.",
             )}
           </p>
         )}

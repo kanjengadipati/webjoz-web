@@ -694,6 +694,7 @@ export interface Translations {
       publishContentVerifiedDesc: string;
       publishExamplesTitle: string;
       publishExamplesDesc: string;
+      publishProfileNotice: string;
       publishExampleTestimonials: string;
       publishExampleStats: string;
       publishExamplePartners: string;
@@ -3917,6 +3918,10 @@ export interface Translations {
       purposePersonalHire: string;
       purposePersonalClients: string;
       purposePersonalBrand: string;
+      purposePersonalBoth: string;
+      portfolioGoalBrand: string;
+      descriptionPromptPersonalGoalBrand: string;
+      portfolioDetailsSkillsBrand: string;
       purposePersonalSubPrompt: string;
       portfolioPurposePrompt: string;
       resetChatConfirm: string;
@@ -5234,6 +5239,7 @@ export const translations: Record<Locale, Translations> = {
         publishContentVerifiedDesc: "Mis. tahun berdiri, nama tim, statistik, testimoni, dan foto. Isi yang dibuat otomatis bisa berupa contoh; kebenaran konten menjadi tanggung jawab Anda.",
         publishExamplesTitle: "Isi contoh ini tidak akan tayang",
         publishExamplesDesc: "Isi berikut masih contoh buatan sistem, bukan data asli Anda, jadi tidak ikut dipublikasikan. Ubah, atau tandai \"Sudah benar\" di editor agar tayang.",
+        publishProfileNotice: "Jika situs ini memuat profil politik, pastikan isinya sesuai aturan dan jadwal kampanye yang berlaku. Periksa ke KPU atau Bawaslu sebelum menerbitkan.",
         publishExampleTestimonials: "Testimoni",
         publishExampleStats: "Statistik / angka pencapaian",
         publishExamplePartners: "Mitra & klien",
@@ -8837,7 +8843,11 @@ export const translations: Record<Locale, Translations> = {
         purposePersonal: "Pribadi / Portofolio",
         purposePersonalHire: "Cari kerja",
         purposePersonalClients: "Cari klien & proyek",
-        purposePersonalBrand: "Keduanya",
+        purposePersonalBrand: "Bangun personal brand",
+        purposePersonalBoth: "Kerja & klien",
+        portfolioGoalBrand: "Personal brand",
+        descriptionPromptPersonalGoalBrand: "Ceritakan siapa Anda — bidang atau peran, topik yang Anda kuasai atau perjuangkan, dan siapa yang ingin Anda jangkau. Tak perlu lengkap — nanti AI bantu rapikan.",
+        portfolioDetailsSkillsBrand: "Topik yang Anda tekuni",
         purposePersonalSubPrompt: "Fokus utama website pribadi Anda?",
         portfolioPurposePrompt: "Portofolio ini untuk apa?",
         resetChatConfirm: "Yakin? Ketuk lagi untuk mulai ulang",
@@ -10359,6 +10369,7 @@ export const translations: Record<Locale, Translations> = {
         publishContentVerifiedDesc: "E.g. founding year, team names, statistics, testimonials and photos. Auto-generated content may be sample data; you are responsible for its accuracy.",
         publishExamplesTitle: "This sample content will not go live",
         publishExamplesDesc: "The content below is still system-generated sample data, not your real data, so it is left out when publishing. Edit it, or mark it as correct in the editor, to publish it.",
+        publishProfileNotice: "If this site carries a political profile, make sure it follows the campaign rules and schedule that apply. Check with the election authorities before publishing.",
         publishExampleTestimonials: "Testimonials",
         publishExampleStats: "Statistics / achievements",
         publishExamplePartners: "Partners & clients",
@@ -13946,7 +13957,11 @@ export const translations: Record<Locale, Translations> = {
         purposePersonal: "Personal / Portfolio",
         purposePersonalHire: "Find a job",
         purposePersonalClients: "Find clients & projects",
-        purposePersonalBrand: "Both",
+        purposePersonalBrand: "Build a personal brand",
+        purposePersonalBoth: "Jobs & clients",
+        portfolioGoalBrand: "Personal brand",
+        descriptionPromptPersonalGoalBrand: "Tell us who you are — your field or role, the topics you know or champion, and who you want to reach. It does not need to be complete; AI will help tidy it up.",
+        portfolioDetailsSkillsBrand: "Topics you focus on",
         purposePersonalSubPrompt: "What is the main focus of your personal website?",
         portfolioPurposePrompt: "What is this portfolio for?",
         resetChatConfirm: "Sure? Tap again to start over",

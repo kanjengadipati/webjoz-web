@@ -88,7 +88,7 @@ export interface WizardResumeSnapshot {
 const VALID_PURPOSES: SitePurpose[] = ["business", "company_profile", "institution", "personal", "other"];
 const VALID_STAGES: ChatStage[] = ["name", "purpose", "personal-subgoal", "business-kind", "description", "type", "language", "mood", "brand-logo", "done"];
 
-const VALID_GOALS: PortfolioGoal[] = ["hire", "clients", "both"];
+const VALID_GOALS: PortfolioGoal[] = ["hire", "clients", "both", "brand"];
 
 function sanitizePortfolioDetails(value: unknown): PortfolioOwnerDetails | undefined {
   if (!value || typeof value !== "object") return undefined;

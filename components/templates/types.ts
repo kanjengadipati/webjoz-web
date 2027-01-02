@@ -270,7 +270,7 @@ export interface DesignToken {
   layout?: {
     entity?: "individual" | "organization";
     /** Individual portfolio intent chosen in the wizard; drives header/hero CTA. */
-    portfolio_goal?: "hire" | "clients" | "both";
+    portfolio_goal?: "hire" | "clients" | "both" | "brand";
     hero_style?: HeroStyle;
     section_spacing?: "compact" | "normal" | "relaxed";
     corner_radius?: "sharp" | "soft" | "rounded";

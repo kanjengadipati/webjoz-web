@@ -1,7 +1,7 @@
 import { isPendingCvUrl } from "@/lib/pending-cv-url";
 import type { PortfolioGoal, PortfolioOwnerDetails } from "./types";
 
-export const PORTFOLIO_GOALS: PortfolioGoal[] = ["hire", "clients", "both"];
+export const PORTFOLIO_GOALS: PortfolioGoal[] = ["hire", "clients", "both", "brand"];
 
 /**
  * Keyword hint for preselecting a chip only. It never overrides an explicit
@@ -27,6 +27,10 @@ export function recommendPortfolioGoal(
   if (wantsHire && wantsClients) return "both";
   if (wantsHire) return "hire";
   if (wantsClients) return "clients";
+  // Diperiksa terakhir agar saran hire/clients yang sudah ada tidak berubah.
+  if (/(personal brand(ing)?|content creator|kreator konten|public speaker|pembicara|penulis|\bauthor\b|\bwriter\b|politisi|politician)/.test(text)) {
+    return "brand";
+  }
   return null;
 }
 

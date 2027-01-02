@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Briefcase, Check, Handshake, Layers } from "lucide-react";
+import { Sparkles, Briefcase, Check, Handshake, Layers } from "lucide-react";
 import { SparkleGenAI } from "webjoz-ui";
 import { cn } from "@/lib/utils";
 import type { PortfolioGoal } from "./types";
@@ -27,6 +27,7 @@ const GOAL_ICONS: Record<PortfolioGoal, React.ComponentType<{ className?: string
   hire: Briefcase,
   clients: Handshake,
   both: Layers,
+  brand: Sparkles,
 };
 
 /** Widget pilihan tujuan portofolio. Hanya tampil untuk portofolio perorangan. */
@@ -46,7 +47,7 @@ export function PortfolioGoalWidget({
   onOpenDetails,
   onContinue,
 }: PortfolioGoalWidgetProps) {
-  const goals: PortfolioGoal[] = ["hire", "clients", "both"];
+  const goals: PortfolioGoal[] = ["hire", "clients", "both", "brand"];
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-400 space-y-2">

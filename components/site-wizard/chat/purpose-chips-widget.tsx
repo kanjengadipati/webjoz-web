@@ -7,7 +7,7 @@ import {
   Landmark,
   User,
   Handshake,
-  Award,
+  Award, Sparkles,
   MoreHorizontal,
   UtensilsCrossed,
   ShoppingBag,
@@ -48,7 +48,8 @@ export const PERSONAL_SUB_OPTIONS: {
 }[] = [
   { goal: "hire", labelKey: "dashboard.wizard.purposePersonalHire", fallback: "Cari kerja", icon: Briefcase },
   { goal: "clients", labelKey: "dashboard.wizard.purposePersonalClients", fallback: "Cari klien & proyek", icon: Handshake },
-  { goal: "both", labelKey: "dashboard.wizard.purposePersonalBrand", fallback: "Keduanya", icon: Award },
+  { goal: "both", labelKey: "dashboard.wizard.purposePersonalBoth", fallback: "Kerja & klien", icon: Award },
+  { goal: "brand", labelKey: "dashboard.wizard.purposePersonalBrand", fallback: "Bangun personal brand", icon: Sparkles },
 ];
 
 /**

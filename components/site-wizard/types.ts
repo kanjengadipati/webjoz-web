@@ -44,7 +44,7 @@ export type PreviewData = {
 
 export type ChatStage = "name" | "purpose" | "personal-subgoal" | "business-kind" | "description" | "type" | "language" | "mood" | "brand-logo" | "done";
 
-export type PortfolioGoal = "hire" | "clients" | "both";
+export type PortfolioGoal = "hire" | "clients" | "both" | "brand";
 
 /** Wizard-only owner facts. They are explicit user input and survive claim guards. */
 export type PortfolioOwnerDetails = {

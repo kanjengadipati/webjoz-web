@@ -185,6 +185,11 @@ export function WizardChatInput({
               "Cth: Fresh graduate Manajemen, berpengalaman di digital marketing",
             ];
       }
+      if (chat.portfolioGoal === "brand") {
+        return isEN
+          ? ["e.g. Tech writer and speaker on digital literacy", "e.g. Community advocate focused on education and small businesses"]
+          : ["Cth: Penulis & pembicara tentang literasi digital", "Cth: Pegiat komunitas yang fokus pada pendidikan dan UMKM"];
+      }
       if (chat.portfolioGoal === "clients") {
         return isEN
           ? [
@@ -198,12 +203,12 @@ export function WizardChatInput({
       }
       return isEN
         ? [
-            "e.g. Product builder, tech writer & indie maker",
-            "e.g. Creative director sharing design essays & case studies",
+            "e.g. Product designer, open to full-time and freelance work",
+            "e.g. Web developer looking for a role, also taking side projects",
           ]
         : [
-            "Cth: Kreator konten edukasi bisnis & pembicara publik",
-            "Cth: Arsitek & penulis yang berbagi karya serta gagasan desain",
+            "Cth: Desainer produk, terbuka untuk kerja tetap dan freelance",
+            "Cth: Web developer yang mencari kerja sekaligus menerima proyek",
           ];
     }
     if (chat.sitePurpose === "company_profile") {
@@ -343,6 +348,11 @@ export function WizardChatInput({
               },
             ];
       }
+      if (chat.portfolioGoal === "brand") {
+        return isEN
+          ? [{ label: "Personal brand", text: "I am a writer and speaker focused on career growth. I want to share my ideas and connect with young professionals." }]
+          : [{ label: "Template personal brand", text: "Saya penulis dan pembicara yang fokus pada pengembangan karier. Saya ingin berbagi gagasan dan terhubung dengan profesional muda." }];
+      }
       if (chat.portfolioGoal === "clients") {
         return isEN
           ? [
@@ -361,14 +371,14 @@ export function WizardChatInput({
       return isEN
         ? [
             {
-              label: "Personal brand",
-              text: "I am a Content Creator focusing on personal finance, sharing weekly articles & speaking notes.",
+              label: "Work & freelance",
+              text: "I am a UI/UX Designer with 3 years of experience, open to full-time roles and freelance projects.",
             },
           ]
         : [
             {
-              label: "Template profil diri",
-              text: "Saya seorang Penulis & Pembicara yang fokus membahas pengembangan karier, aktif berbagi artikel dan kelas online.",
+              label: "Kerja & freelance",
+              text: "Saya Desainer UI/UX dengan pengalaman 3 tahun, terbuka untuk kerja tetap dan proyek freelance.",
             },
           ];
     }

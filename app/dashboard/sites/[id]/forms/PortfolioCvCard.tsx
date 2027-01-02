@@ -55,11 +55,11 @@ export function PortfolioCvCard({
           className={`${SIDEBAR_FIELD_CLASS} border-border text-sidebar-foreground placeholder-sidebar-subtle-foreground`}
         />
       </div>
-      {designToken?.layout?.portfolio_goal === "clients" && (
+      {["clients", "brand"].includes(designToken?.layout?.portfolio_goal ?? "") && (
         <p className="text-[10px] text-sidebar-subtle-foreground leading-snug">
           {isEN
-            ? "Your goal is finding clients, so the header keeps the contact button. The CV still appears in sections that support it."
-            : "Tujuan situs ini mencari klien, jadi tombol di header tetap tombol kontak. CV tetap tampil di section yang mendukungnya."}
+            ? "With this site goal, the header keeps the contact button. The CV still appears in sections that support it."
+            : "Dengan tujuan situs ini, tombol di header tetap tombol kontak. CV tetap tampil di section yang mendukungnya."}
         </p>
       )}
     </div>

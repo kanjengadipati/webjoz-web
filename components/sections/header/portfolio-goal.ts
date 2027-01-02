@@ -1,7 +1,7 @@
 import { headerActionStrings, type HeaderActionLanguage } from "./header-strings";
 import type { HeaderVariantProps } from "./types";
 
-export type PortfolioGoal = "hire" | "clients" | "both";
+export type PortfolioGoal = "hire" | "clients" | "both" | "brand";
 
 export type HeaderActionState = {
   kind: "contact" | "cv";
@@ -77,6 +77,14 @@ export function portfolioHeaderAction(
       label: header?.nav_cta_text || s.clientLabel,
       ariaLabel: s.clientAria.replace("{brand}", header?.brand_name || s.clientBrandFallback),
       cvMissing: !cvUrl,
+    };
+  }
+
+  if (isIndividualPortfolio(token) && goal === "brand") {
+    return {
+      kind: "contact",
+      label: header?.nav_cta_text || s.brandConnectLabel,
+      ariaLabel: s.brandConnectAria,
     };
   }
 

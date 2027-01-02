@@ -281,7 +281,8 @@ export function PortfolioDetailsSheet({
   const pendingFilename = getPendingCvFilename(draft.cvUrl);
   const isClientGoal = goal === "clients";
   const isBothGoal = goal === "both";
-  const showCvUrlField = !isClientGoal;
+  const isBrandGoal = goal === "brand";
+  const showCvUrlField = !isClientGoal && !isBrandGoal;
 
   const renderField = (
     label: string,
@@ -511,7 +512,9 @@ export function PortfolioDetailsSheet({
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-              {isClientGoal
+              {isBrandGoal
+                ? t("dashboard.wizard.portfolioDetailsSkillsBrand", isEN ? "Topics you focus on" : "Topik yang Anda tekuni")
+                : isClientGoal
                 ? t("dashboard.wizard.portfolioDetailsSkillsClient", "Spesialisasi utama")
                 : t("dashboard.wizard.portfolioDetailsSkillsMain", isEN ? "Main skills" : "Keahlian utama")}
             </label>
@@ -648,7 +651,7 @@ export function PortfolioDetailsSheet({
         </div>
 
         {/* ── Social / Portfolio Links conditional per goal ── */}
-        {isClientGoal ? (
+        {isClientGoal || isBrandGoal ? (
           <div className="space-y-3">
             {renderField(
               t("dashboard.wizard.portfolioDetailsPortfolioUrl", "Portofolio / Tautan Karya"),

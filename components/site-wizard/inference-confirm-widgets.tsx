@@ -424,7 +424,7 @@ export function InferenceConfirmCard({
 
   const cardTitle = (() => {
     if (purpose === "personal") {
-      if (goal === "both") {
+      if (goal === "both" || goal === "brand") {
         return t("dashboard.wizard.personalProfileReady", "Profil pribadi sudah siap!");
       }
       return t("dashboard.wizard.portfolioLooksGreat", "Profil portofolio sudah siap!");

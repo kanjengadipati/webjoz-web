@@ -17,6 +17,7 @@ export interface PublishModalProps {
   site: {
     name: string;
     subdomain: string;
+    design_token?: { layout?: { portfolio_goal?: string | null } } | null;
   };
   /** Hash ID of the site being published (lets the check ignore its own subdomain). */
   siteId?: string;
@@ -329,6 +330,13 @@ export default function PublishModal({ site, siteId, sampleSections, onConfirm, 
               ))}
             </ul>
           </div>
+        )}
+
+        {/* Pengingat untuk situs personal brand (bisa saja profil politik). Tidak memblokir. */}
+        {site.design_token?.layout?.portfolio_goal === "brand" && (
+          <p className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-3.5 text-[11.5px] text-foreground/80 leading-relaxed">
+            {t("dashboard.sites.publishProfileNotice")}
+          </p>
         )}
 
         {/* Verification & Terms Agreement Checklist */}

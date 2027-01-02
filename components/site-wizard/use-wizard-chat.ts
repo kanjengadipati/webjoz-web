@@ -114,6 +114,7 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
       hire: { key: "dashboard.wizard.portfolioGoalHire", fallback: "Cari pekerjaan" },
       clients: { key: "dashboard.wizard.portfolioGoalClients", fallback: "Cari klien / proyek" },
       both: { key: "dashboard.wizard.portfolioGoalBoth", fallback: "Keduanya" },
+      brand: { key: "dashboard.wizard.portfolioGoalBrand", fallback: "Personal brand" },
     };
     return t(labels[goal].key, labels[goal].fallback);
   };
@@ -1341,6 +1342,12 @@ export function useWizardChat(prefillInput?: { businessType?: string; businessSu
             "dashboard.wizard.descriptionPromptPersonalHire",
             "Ceritakan keahlian dan pengalaman Anda — profesi, peran yang ingin Anda lamar, dan hal yang ingin Anda tonjolkan. Tak perlu lengkap — nanti AI bantu rapikan."
           )}\n[SKIP]`;
+        }
+        if (subGoal === "brand") {
+          return t(
+            "dashboard.wizard.descriptionPromptPersonalGoalBrand",
+            "Ceritakan siapa Anda — bidang atau peran, topik yang Anda kuasai atau perjuangkan, dan siapa yang ingin Anda jangkau. Tak perlu lengkap — nanti AI bantu rapikan."
+          );
         }
         if (subGoal === "clients") {
           return `${t(
