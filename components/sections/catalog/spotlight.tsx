@@ -105,6 +105,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
     catIdx: number,
     item: (typeof categories)[number]["items"][number],
     itemIdx: number,
+    wide = false,
   ) => (
         <MenuCatalogCard
           key={item.id || `${catIdx}_${itemIdx}`}
@@ -136,8 +137,8 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
           styles={{
             className: "group transition-all duration-300 flex flex-col h-full justify-between",
             style: { background: "var(--dt-surface)", border: "1px solid var(--dt-border)", borderRadius: "var(--dt-radius)", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" },
-            image: { className: "w-full aspect-[4/5] object-cover transition-transform duration-500 group-hover:scale-105" },
-            placeholder: { className: "w-full aspect-[4/5] flex items-center justify-center", style: { background: "color-mix(in srgb, var(--dt-primary) 8%, transparent)" }, iconClassName: "w-12 h-12", iconStyle: { color: "color-mix(in srgb, var(--dt-primary) 30%, transparent)", opacity: 0.6 } },
+            image: { className: `w-full aspect-[4/5] ${wide ? "lg:aspect-[4/3]" : ""} object-cover transition-transform duration-500 group-hover:scale-105` },
+            placeholder: { className: `w-full aspect-[4/5] ${wide ? "lg:aspect-[4/3]" : ""} flex items-center justify-center`, style: { background: "color-mix(in srgb, var(--dt-primary) 8%, transparent)" }, iconClassName: "w-12 h-12", iconStyle: { color: "color-mix(in srgb, var(--dt-primary) 30%, transparent)", opacity: 0.6 } },
             content: { className: "p-4 flex flex-col flex-1 justify-between min-w-0" },
             header: { className: "flex items-start justify-between gap-2 mb-2 min-w-0" },
             title: { className: "font-bold text-sm leading-tight line-clamp-2", style: { color: "var(--dt-text)", fontFamily: "var(--dt-heading-font)" } },
@@ -384,14 +385,17 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
         ) : (
           remaining.map(({ category, catIdx, items }) => {
             if (items.length === 0 && !isEditorMode) return null;
+            // Dua kartu dibagi dua kolom agar tidak ada kolom kosong; di editor kolom
+            // ketiga terisi tombol tambah.
+            const wide = items.length === 2 && !(isEditorMode && onAddItem);
             return (
               <div key={catIdx} className="mb-12">
                 <div className="flex items-center gap-2 mb-5 pb-2 border-b" style={{ borderColor: "var(--dt-border)" }}>
                   {categoryHeading(catIdx, category.name ?? "")}
                 </div>
 
-                <div className="flex flex-col gap-6 sm:grid sm:grid-cols-2 lg:grid-cols-3">
-                  {items.map(({ item, itemIdx }) => renderCard(category, catIdx, item, itemIdx))}
+                <div className={`flex flex-col gap-6 sm:grid sm:grid-cols-2 ${wide ? "" : "lg:grid-cols-3"}`}>
+                  {items.map(({ item, itemIdx }) => renderCard(category, catIdx, item, itemIdx, wide))}
 
                   {isEditorMode && onAddItem && (
                     <InlineAddTile label={labels.addItem} variant="card" className="rounded-2xl" onClick={() => onAddItem(catIdx)} />
