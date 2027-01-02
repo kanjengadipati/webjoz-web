@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { formatPriceWithAmount } from "@/lib/utils";
 import { Utensils, Image as ImageIcon } from "lucide-react";
 import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
@@ -64,7 +65,7 @@ export default function CatalogProductTable({ catalog, onUpdateField, isEditorMo
           <InlineText
             section="catalog"
             fieldKey={path + ".promo_price_display"}
-            value={item.promo_price_display ?? item.promo_price ?? ""}
+            value={item.promo_price_display || item.promo_price || formatPriceWithAmount(item.promo_price_amount as number, normalDisplay)}
             onUpdateField={onUpdateField}
             isEditorMode={isEditorMode}
             isSelected={isSelected}

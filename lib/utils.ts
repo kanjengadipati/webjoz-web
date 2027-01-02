@@ -56,3 +56,12 @@ export function formatPriceWithAmount(amount: number, template?: string | null):
 
   return `${trimmed} ${formatted}`;
 }
+
+/** Harga promo yang berlaku: ada angkanya dan lebih murah dari harga normal.
+ *  Sama dengan aturan yang dipakai server saat menghitung pesanan. */
+export function activePromoAmount(item: { price_amount?: number | null; promo_price_amount?: number | null } | null | undefined): number | null {
+  const promo = item?.promo_price_amount;
+  const base = item?.price_amount;
+  if (typeof promo !== "number" || promo <= 0) return null;
+  return typeof base !== "number" || base <= 0 || promo < base ? promo : null;
+}

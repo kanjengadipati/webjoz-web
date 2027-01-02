@@ -3168,7 +3168,7 @@ function ProductQuickViewInner({
             {(displayPrice || isEditorMode) && (
               hasPromo ? (
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xl font-bold" style={{ color: "var(--dt-primary, #4F46E5)" }}>{item.promo_price_display || displayPrice}</span>
+                  <span className="text-xl font-bold" style={{ color: "var(--dt-primary, #4F46E5)" }}>{item.promo_price_display || formatPriceWithAmount(item.promo_price_amount as number, displayPrice)}</span>
                   <span className="text-sm line-through opacity-50">{displayPrice}</span>
                   {item.discount_label && (
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: `color-mix(in srgb, var(--dt-primary, #4F46E5) 15%, transparent)`, color: "var(--dt-primary, #4F46E5)" }}>

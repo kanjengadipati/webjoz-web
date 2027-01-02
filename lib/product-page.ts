@@ -5,6 +5,8 @@
 // an item never breaks existing links: any slug with the right id still works,
 // and the canonical URL points at the current name.
 
+import { activePromoAmount } from "@/lib/utils";
+
 export interface ProductRef {
   id: string;
   slug: string;
@@ -62,9 +64,9 @@ export function findProduct(content: any, slug: string): ProductRef | null {
 }
 
 export function unitPrice(item: any): number | null {
-  const promo = item?.promo_price_amount;
+  const promo = activePromoAmount(item);
   const base = item?.price_amount;
-  if (typeof promo === "number" && promo > 0) return promo;
+  if (promo !== null) return promo;
   if (typeof base === "number" && base > 0) return base;
   return null;
 }

@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { activePromoAmount, formatPriceWithAmount } from "@/lib/utils";
 import { Utensils, Image as ImageIcon } from "lucide-react";
 import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
@@ -259,12 +260,12 @@ export default function CatalogEditorialGrid({ catalog, onUpdateField, isEditorM
                         />
                         {(item.price || item.price_display || isEditorMode) && (
                           <div className="flex items-baseline gap-2 self-start flex-wrap">
-                            {item.promo_price_amount && item.promo_price_amount > 0 ? (
+                            {activePromoAmount(item) ? (
                               <>
                                 <InlineText
                                   section="catalog"
                                   fieldKey={"categories." + catIdx + ".items." + index + ".promo_price_display"}
-                                  value={item.promo_price_display || item.promo_price || ""}
+                                  value={item.promo_price_display || item.promo_price || formatPriceWithAmount(activePromoAmount(item)!, item.price_display || item.price)}
                                   placeholder={L.promoPriceLabel}
                                   onUpdateField={onUpdateField}
                                   isEditorMode={isEditorMode}

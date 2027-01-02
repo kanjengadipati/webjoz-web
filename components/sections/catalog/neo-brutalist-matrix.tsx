@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { activePromoAmount, formatPriceWithAmount } from "@/lib/utils";
 import { Utensils, Image as _ImageIcon } from "lucide-react";
 import { InlineText, InlineImage, ProductQuickView, toQuickViewItem } from "../../templates/shared";
 import { InlineAddTile, InlineDeleteButton, CategoryAddButton } from "../inline-add";
@@ -191,12 +192,12 @@ export default function CatalogNeoBrutalistMatrix({ catalog, onUpdateField, isEd
                         {/* Large Bold Brutalist Price Tag */}
                         {(item.price || item.price_display || isEditorMode) && (
                           <div className="flex items-center gap-2 flex-wrap self-start max-w-full">
-                            {item.promo_price_amount && item.promo_price_amount > 0 ? (
+                            {activePromoAmount(item) ? (
                               <>
                                 <InlineText
                                   section="catalog"
                                   fieldKey={"categories." + catIdx + ".items." + index + ".promo_price_display"}
-                                  value={item.promo_price_display || item.promo_price || ""}
+                                  value={item.promo_price_display || item.promo_price || formatPriceWithAmount(activePromoAmount(item)!, item.price_display || item.price)}
                                   placeholder={L.promoPriceLabel}
                                   onUpdateField={onUpdateField}
                                   isEditorMode={isEditorMode}
