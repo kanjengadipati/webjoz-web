@@ -64,7 +64,7 @@ export default function HeroBentoGrid({
         }}
       />
 
-      <div style={{ position: "relative", zIndex: 1, maxWidth: "72rem", margin: "0 auto", width: "100%" }}>
+      <div style={{ position: "relative", zIndex: 1, maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto", width: "100%" }}>
         <div
           className="grid grid-cols-1 lg:grid-cols-2 gap-4"
         >
