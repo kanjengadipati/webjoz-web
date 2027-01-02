@@ -16,8 +16,8 @@ const COMMERCE_PAGES = ["/katalog", "/orders", "/store"];
  *  when the seller is already standing on one. */
 export function siteNavItems(features: SiteFeatures | null, current: string): SiteNavItem[] {
   const commerce = features?.commerce;
-  const sells = features?.salesMode === "store" || COMMERCE_PAGES.includes(current);
-  const hasList = sells || commerce === "catalog" || commerce === "menu";
+  const sells = features?.salesMode === "store" || commerce === "catalog" || commerce === "menu" || COMMERCE_PAGES.includes(current);
+  const hasList = sells;
   const isMenu = commerce === "menu";
   const items: SiteNavItem[] = [
     { href: "", labelKey: "dashboard.sites.linkEditor", icon: LayoutDashboard, group: "website" },
