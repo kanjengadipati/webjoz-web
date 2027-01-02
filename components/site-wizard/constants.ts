@@ -140,6 +140,7 @@ const TOKO_SUB_TYPES: SubTypeItem[] = [
   { value: "Minimarket & Sembako", emoji: "🏪", label: "Minimarket & Sembako" },
   { value: "Perabot & Furnitur", emoji: "🪑", label: "Furnitur" },
   { value: "Otomotif & Sparepart", emoji: "🏎️", label: "Sparepart & Aksesoris" },
+  { value: "Showroom & Jual Beli Kendaraan", emoji: "🏍️", label: "Showroom & Jual Beli Kendaraan" },
   { value: "Pertanian & Peternakan", emoji: "🌾", label: "Pertanian & Peternakan" },
   { value: "Material & Bahan Bangunan", emoji: "🧱", label: "Material & Bangunan" },
 ];

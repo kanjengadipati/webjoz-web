@@ -9258,6 +9258,7 @@ export const translations: Record<Locale, Translations> = {
           "Minimarket & Sembako": "Minimarket & Sembako",
           "Perabot & Furnitur": "Furnitur",
           "Otomotif & Sparepart": "Sparepart & Aksesoris",
+          "Showroom & Jual Beli Kendaraan": "Showroom & Jual Beli Kendaraan",
           "Pertanian & Peternakan": "Pertanian & Peternakan",
           "Material & Bahan Bangunan": "Material & Bangunan",
           // Layanan & Reservasi
@@ -12194,7 +12195,6 @@ export const translations: Record<Locale, Translations> = {
         priceDisplayPlaceholder: "e.g. $15.00 or From $10",
         priceAmount: "Numeric Price",
         priceAmountPlaceholder: "e.g. 15.00",
-        priceAmountHelp: "Used for checkout & order calculation",
         badgePlaceholder: "e.g. Best Seller, New, 20% Off",
         capacityPlaceholder: "e.g. 2 guests, 4 pax, 1 set",
         featuresPlaceholder:
@@ -14359,6 +14359,7 @@ export const translations: Record<Locale, Translations> = {
           "Minimarket & Sembako": "Convenience & Grocery",
           "Perabot & Furnitur": "Furniture",
           "Otomotif & Sparepart": "Auto Parts & Accessories",
+          "Showroom & Jual Beli Kendaraan": "Vehicle Showroom & Dealership",
           "Pertanian & Peternakan": "Agriculture & Livestock",
           "Material & Bahan Bangunan": "Building Materials & Hardware",
           // Services & Booking

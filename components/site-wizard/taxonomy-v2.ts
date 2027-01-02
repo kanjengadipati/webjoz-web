@@ -42,6 +42,7 @@ const SUB_TYPE_TO_V2: Record<string, [string, string]> = {
   "Minimarket & Sembako":               ["retail_catalog", "shop.grocery"],
   "Perabot & Furnitur":                 ["retail_catalog", "shop.furniture"],
   "Otomotif & Sparepart":               ["retail_catalog", "shop.auto_parts"],
+  "Showroom & Jual Beli Kendaraan":     ["retail_catalog", "shop.vehicle_dealer"],
   "Pertanian & Peternakan":             ["retail_catalog", "shop.agri"],
   "Material & Bahan Bangunan":          ["retail_catalog", "shop.building_materials"],
   // Layanan & Reservasi
