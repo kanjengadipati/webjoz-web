@@ -26,7 +26,7 @@ export default function EditorialMastheadHeader({
         borderBottom: "1px solid var(--dt-border)",
       }}
     >
-      <div className="wj-container flex items-center justify-between gap-4 sm:gap-6">
+      <div className="wj-container md:max-lg:!px-4 flex items-center justify-between gap-4 sm:gap-6">
         <div className="flex items-center gap-3 min-w-0">
           <div className="hidden sm:block">
             <LogoImage
@@ -64,7 +64,7 @@ export default function EditorialMastheadHeader({
           aria-hidden="true"
         />
 
-        <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+        <div className="flex items-center gap-3 sm:gap-5 shrink-0 md:max-lg:flex-1 md:max-lg:justify-end">
           <NavMenu
             sectionOrder={sectionOrder}
             hiddenSections={hiddenSections}

@@ -98,7 +98,6 @@ export default function HeroVideoBg({
       )}
 
       {/* ── 3. Readability overlays ─────────────────────────────────────── */}
-      <div className="wj-container" style={{ position: "relative", zIndex: 10 }}>
         <div
           aria-hidden
           style={{
@@ -122,6 +121,7 @@ export default function HeroVideoBg({
           }}
         />
 
+      <div className="wj-container" style={{ position: "relative", zIndex: 10 }}>
         {/* ── 4. Content ──────────────────────────────────────────────────── */}
         <div
           style={{
