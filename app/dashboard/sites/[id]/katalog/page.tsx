@@ -353,6 +353,26 @@ export default function KatalogManagerPage() {
         </div>
       </div>
 
+      {/* Cara pesan: paling atas karena menentukan tombol di semua produk. */}
+      {features && (
+        <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs space-y-2">
+          <div className="max-w-sm">
+            <SiteSalesSelect key={features.salesMode} siteId={siteId} initial={features.salesMode} />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {tr(
+              "Menentukan tombol di tiap produk pada website Anda.",
+              "Decides which button each product gets on your website.",
+            )}
+          </p>
+          {features.salesMode === "store" && (
+            <Link href={getSiteDashboardUrl(siteId, "/store") + "#payments"} className="inline-block text-sm text-primary underline underline-offset-4">
+              {tr("Atur pembayaran di Toko →", "Set up payments in Store →")}
+            </Link>
+          )}
+        </div>
+      )}
+
       {/* Harga dan stok yang dilihat pembeli baru berubah setelah diterapkan (stok langsung). */}
       <div className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">
@@ -407,24 +427,6 @@ export default function KatalogManagerPage() {
       </div>
 
       {/* Reused MenuCatalogForm in Page Mode */}
-      {features && (
-        <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs space-y-2">
-          <div className="max-w-sm">
-            <SiteSalesSelect key={features.salesMode} siteId={siteId} initial={features.salesMode} />
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {tr(
-              "Menentukan tombol di tiap produk pada website Anda.",
-              "Decides which button each product gets on your website.",
-            )}
-          </p>
-          {features.salesMode === "store" && (
-            <Link href={getSiteDashboardUrl(siteId, "/store") + "#payments"} className="inline-block text-sm text-primary underline underline-offset-4">
-              {tr("Atur pembayaran di Toko →", "Set up payments in Store →")}
-            </Link>
-          )}
-        </div>
-      )}
 
       <StockContext.Provider value={stockCtxValue}>
       <MenuCatalogForm
