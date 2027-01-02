@@ -84,58 +84,6 @@ export default function HeroChronologyBadge({
           minHeight: "55vh",
         }}
       >
-        {/* Portrait vignette */}
-        {(h.image_url || isEditorMode) && (
-          <>
-          <div
-            style={{
-              position: "absolute",
-              top: "2rem",
-              right: "2rem",
-              width: "clamp(4rem, 8vw, 6.5rem)",
-              height: "clamp(4rem, 8vw, 6.5rem)",
-              borderRadius: "50%",
-              overflow: "hidden",
-              border: "3px solid var(--dt-primary)",
-              zIndex: 2,
-            }}
-          >
-            <InlineImage
-              section="hero"
-              fieldKey="image_url"
-              src={h.image_url}
-              alt={h.headline}
-              onUpdateField={onUpdateField}
-              isEditorMode={isEditorMode}
-              isSelected={isSelected}
-              className="w-full h-full"
-              style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: (h as any).image_position || "center 20%", display: "block" }}
-              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            />
-          </div>
-          <div
-            style={{
-              position: "absolute",
-              top: "calc(2rem + clamp(4rem, 8vw, 6.5rem) + 0.35rem)",
-              right: "2rem",
-              zIndex: 2,
-              width: "clamp(4rem, 8vw, 6.5rem)",
-            }}
-          >
-            <PhotoCredit
-              credit={h.image_credit}
-              src={h.image_url}
-              language={language}
-              section="hero"
-              fieldKey="image_credit.name"
-              onUpdateField={onUpdateField}
-              isEditorMode={isEditorMode}
-              isSelected={isSelected}
-              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-            />
-          </div>
-          </>
-        )}
         {showStats && bigYear ? (
           <div style={{ position: "relative", zIndex: 1 }}>
             <p
@@ -317,6 +265,38 @@ export default function HeroChronologyBadge({
           gap: "1.75rem",
         }}
       >
+        {(h.image_url || isEditorMode) && (
+          <div className="mb-1 flex items-center gap-3">
+            <div
+              className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full overflow-hidden border-2"
+              style={{ borderColor: "var(--dt-primary)" }}
+            >
+              <InlineImage
+                section="hero"
+                fieldKey="image_url"
+                src={h.image_url}
+                alt={h.headline}
+                onUpdateField={onUpdateField}
+                isEditorMode={isEditorMode}
+                isSelected={isSelected}
+                className="w-full h-full"
+                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: (h as any).image_position || "center 20%", display: "block" }}
+                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+              />
+            </div>
+            <PhotoCredit
+              credit={h.image_credit}
+              src={h.image_url}
+              language={language}
+              section="hero"
+              fieldKey="image_credit.name"
+              onUpdateField={onUpdateField}
+              isEditorMode={isEditorMode}
+              isSelected={isSelected}
+              collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+            />
+          </div>
+        )}
         {(h.eyebrow || isEditorMode) && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}

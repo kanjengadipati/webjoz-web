@@ -9,11 +9,11 @@ import { DEFAULT_PROFILE_CUTOUT_IMAGE } from "./profile-cutout";
 import { heroStrings } from "./hero-strings";
 
 /**
- * Photo Collage — Personal & Public Figure Hero.
- * - Left: Eyebrow + headline + bio + primary CTA + badge pill.
- * - Right: Asymmetric 3-photo collage (1 main portrait + 2 stacked secondary photos).
+ * Minimal Brutalist — Personal & Creative Hero.
+ * - Left: Eyebrow + horizontal divider + bold headline + bio + primary CTA.
+ * - Right: Framed monochrome-friendly portrait with sharp border, hard offset shadow, diagonal hatch accent, and editorial index (01 / 06).
  */
-export default function HeroPhotoCollage({
+export default function HeroMinimalBrutalist({
   hero: h,
   language = "id",
   onUpdateField,
@@ -23,9 +23,7 @@ export default function HeroPhotoCollage({
   onEditingStateChange,
 }: HeroVariantProps) {
   const s = heroStrings(language);
-  const mainSrc = h.images?.[0]?.trim() || h.image_url?.trim() || DEFAULT_PROFILE_CUTOUT_IMAGE;
-  const topRightSrc = h.images?.[1]?.trim() || mainSrc;
-  const bottomRightSrc = h.images?.[2]?.trim() || mainSrc;
+  const portraitSrc = h.image_url?.trim() ? h.image_url : DEFAULT_PROFILE_CUTOUT_IMAGE;
 
   return (
     <section
@@ -36,19 +34,19 @@ export default function HeroPhotoCollage({
         color: "var(--dt-text)",
       }}
     >
-      <div className="wj-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        {/* Left: Eyebrow + Headline + Bio + CTA + Badge */}
+      <div className="wj-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* Left: Eyebrow + Rule + Headline + Bio + CTA */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.45 }}
           className="lg:col-span-6 flex flex-col justify-center"
         >
           {(h.eyebrow || isEditorMode) && (
-            <div className="mb-4 flex items-center gap-2.5">
+            <div className="mb-4 flex items-center gap-3">
               <span
-                className="h-px w-6 shrink-0"
-                style={{ background: "var(--dt-primary)" }}
+                className="h-0.5 w-6 shrink-0"
+                style={{ background: "var(--dt-text)" }}
                 aria-hidden="true"
               />
               <InlineText
@@ -61,9 +59,14 @@ export default function HeroPhotoCollage({
                 isSelected={isSelected}
                 as="span"
                 className="text-[11px] font-bold uppercase tracking-[0.18em]"
-                style={{ color: "var(--dt-primary)" }}
+                style={{ color: "var(--dt-text)" }}
                 collapseSheetForInlineEdit={collapseSheetForInlineEdit}
                 onEditingStateChange={onEditingStateChange}
+              />
+              <span
+                className="h-px flex-1 max-w-[140px]"
+                style={{ background: "color-mix(in srgb, var(--dt-text) 25%, transparent)" }}
+                aria-hidden="true"
               />
             </div>
           )}
@@ -79,7 +82,7 @@ export default function HeroPhotoCollage({
               isSelected={isSelected}
               as="h1"
               multiline
-              className="leading-[1.08] tracking-tight"
+              className="leading-[1.06] tracking-tight"
               style={{
                 fontFamily: "var(--dt-heading-font)",
                 fontWeight: "var(--dt-heading-weight, 800)" as any,
@@ -118,11 +121,11 @@ export default function HeroPhotoCollage({
                 href={h.cta_url}
                 label={h.cta_text}
                 fieldKey="cta_text"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold shadow-sm hover:opacity-90 active:scale-95 transition-all"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold transition-transform active:translate-y-0.5"
                 style={{
-                  background: "var(--dt-primary)",
-                  color: "var(--dt-primary-foreground, #fff)",
-                  borderRadius: "var(--dt-radius, 0.75rem)",
+                  background: "var(--dt-text)",
+                  color: "var(--dt-bg)",
+                  borderRadius: "var(--dt-radius, 0.5rem)",
                 }}
                 onUpdateField={onUpdateField}
                 isEditorMode={isEditorMode}
@@ -131,56 +134,30 @@ export default function HeroPhotoCollage({
                 onEditingStateChange={onEditingStateChange}
               />
             )}
-
-            {(h.badge_text || isEditorMode) && (
-              <span
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border"
-                style={{
-                  background: "color-mix(in srgb, var(--dt-primary) 10%, transparent)",
-                  color: "var(--dt-primary)",
-                  borderColor: "color-mix(in srgb, var(--dt-primary) 22%, transparent)",
-                }}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
-                <InlineText
-                  section="hero"
-                  fieldKey="badge_text"
-                  value={h.badge_text ?? ""}
-                  placeholder={s.shortLabel}
-                  onUpdateField={onUpdateField}
-                  isEditorMode={isEditorMode}
-                  isSelected={isSelected}
-                  as="span"
-                  collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-                  onEditingStateChange={onEditingStateChange}
-                />
-              </span>
-            )}
           </div>
 
           <HeroAccessory accessory={h.accessory} />
         </motion.div>
 
-        {/* Right: Asymmetric 3-Photo Collage */}
+        {/* Right: Framed Portrait + Diagonal Hatch + Index */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.08 }}
-          className="lg:col-span-6 grid grid-cols-12 gap-3 sm:gap-4"
+          transition={{ duration: 0.5, delay: 0.08 }}
+          className="lg:col-span-6 flex items-start justify-center lg:justify-end gap-4"
         >
-          {/* Main tall portrait (7 cols) */}
           <div
-            className="col-span-7 relative overflow-hidden border aspect-[3/4]"
+            className="relative w-full max-w-[360px] aspect-[3/4] overflow-hidden border-2"
             style={{
-              borderRadius: "var(--dt-radius-lg, 1.25rem)",
-              borderColor: "color-mix(in srgb, var(--dt-primary) 16%, transparent)",
+              borderColor: "var(--dt-text)",
               background: "var(--dt-surface)",
+              boxShadow: "-8px 8px 0 0 var(--dt-text)",
             }}
           >
             <HeroImage
               section="hero"
-              fieldKey={h.images?.[0] ? "images.0" : "image_url"}
-              src={mainSrc}
+              fieldKey="image_url"
+              src={portraitSrc}
               alt={h.headline || s.profilePortraitAlt}
               credit={h.image_url?.trim() ? h.image_credit : null}
               language={language}
@@ -188,57 +165,30 @@ export default function HeroPhotoCollage({
               onUpdateField={onUpdateField}
               isEditorMode={isEditorMode}
               isSelected={isSelected}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover grayscale contrast-110"
               style={{ objectPosition: (h as any).image_position || "center 20%" }}
               collapseSheetForInlineEdit={collapseSheetForInlineEdit}
             />
           </div>
 
-          {/* Two stacked secondary photos (5 cols) */}
-          <div className="col-span-5 flex flex-col gap-3 sm:gap-4">
+          {/* Side editorial index + diagonal hatch accent */}
+          <div className="hidden sm:flex flex-col justify-between self-stretch py-1 shrink-0 select-none">
             <div
-              className="relative flex-1 overflow-hidden border"
-              style={{
-                borderRadius: "var(--dt-radius-lg, 1.25rem)",
-                borderColor: "color-mix(in srgb, var(--dt-primary) 16%, transparent)",
-                background: "var(--dt-surface)",
-              }}
+              className="flex flex-col items-end leading-none"
+              style={{ fontFamily: "var(--dt-heading-font)", color: "var(--dt-text)" }}
             >
-              <HeroImage
-                section="hero"
-                fieldKey="images.1"
-                src={topRightSrc}
-                alt={s.profilePortraitAlt}
-                onUpdateField={onUpdateField}
-                isEditorMode={isEditorMode}
-                isSelected={isSelected}
-                className="w-full h-full object-cover"
-                style={{ objectPosition: "center 20%" }}
-                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-              />
+              <span className="text-xl font-black tracking-tight">01</span>
+              <span className="text-[11px] font-semibold opacity-50 mt-0.5">/ 06</span>
             </div>
-
             <div
-              className="relative flex-1 overflow-hidden border"
+              aria-hidden="true"
+              className="w-7 h-20"
               style={{
-                borderRadius: "var(--dt-radius-lg, 1.25rem)",
-                borderColor: "color-mix(in srgb, var(--dt-primary) 16%, transparent)",
-                background: "var(--dt-surface)",
+                backgroundImage:
+                  "repeating-linear-gradient(-45deg, var(--dt-text) 0 2px, transparent 2px 7px)",
+                opacity: 0.75,
               }}
-            >
-              <HeroImage
-                section="hero"
-                fieldKey="images.2"
-                src={bottomRightSrc}
-                alt={s.profilePortraitAlt}
-                onUpdateField={onUpdateField}
-                isEditorMode={isEditorMode}
-                isSelected={isSelected}
-                className="w-full h-full object-cover"
-                style={{ objectPosition: "center 20%" }}
-                collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-              />
-            </div>
+            />
           </div>
         </motion.div>
       </div>
