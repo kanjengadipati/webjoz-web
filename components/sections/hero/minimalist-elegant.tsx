@@ -33,15 +33,16 @@ export default function HeroMinimalistElegant({
         background: h.background_color || "var(--dt-bg)",
         overflow: "hidden",
       }}
-      className="flex flex-col lg:grid lg:grid-cols-2"
+      className="flex flex-col"
     >
+      <div className="wj-container flex-1 flex flex-col lg:grid lg:grid-cols-2 lg:gap-10">
       {/* Left: text content */}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          padding: "max(6rem, clamp(3rem, 8vw, 7rem)) clamp(1.5rem, 5vw, 5rem)",
+          padding: "max(6rem, clamp(3rem, 8vw, 7rem)) 0",
           gap: "1.75rem",
           position: "relative",
           zIndex: 1,
@@ -274,6 +275,7 @@ export default function HeroMinimalistElegant({
           />
         )}
       </motion.div>
+      </div>
     </section>
   );
 }
