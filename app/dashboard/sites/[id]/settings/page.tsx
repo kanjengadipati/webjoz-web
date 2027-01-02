@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "webjoz-ui";
 import { request } from "@/lib/api/client";
@@ -13,6 +14,7 @@ import { useSiteCommerce } from "@/lib/use-site-commerce";
 import { SitePageShell } from "@/components/site-page-shell";
 import { SitePortfolioToggle } from "@/components/site-portfolio-toggle";
 import { SiteSalesSelect } from "@/components/site-sales-select";
+import { getSiteDashboardUrl } from "@/lib/sqids";
 
 interface SiteInfo {
   id: number;
@@ -96,16 +98,21 @@ export default function SiteSettingsPage() {
               </div>
               <div>
                 <SiteSalesSelect
-                  key={`sales-${site.id}`}
+                  key={`sales-${site.id}-${features?.salesMode ?? ""}`}
                   siteId={site.id}
                   initial={features?.salesMode || site.sales_mode || ""}
                 />
                 <p className="mt-1.5 text-xs text-muted-foreground">
                   {tr(
-                    "Pilih apakah website ini menerima pesanan online, hanya menampilkan daftar, atau tidak berjualan.",
-                    "Choose whether this website accepts online orders, shows a list only, or is not selling.",
+                    "Menentukan tombol di tiap produk: daftar saja, chat WhatsApp, formulir ke Leads, atau keranjang.",
+                    "Decides the button on each product: list only, WhatsApp chat, form to Leads, or cart.",
                   )}
                 </p>
+                {(features?.salesMode || site.sales_mode) === "store" && (
+                  <Link href={getSiteDashboardUrl(siteId, "/store") + "#payments"} className="mt-1.5 inline-block text-sm text-primary underline underline-offset-4">
+                    {tr("Atur pembayaran di Toko →", "Set up payments in Store →")}
+                  </Link>
+                )}
               </div>
             </>
           )}
