@@ -66,8 +66,8 @@
   },
   {
     "name": "profile-cutout",
-    "imageNeed": "required",
-    "minImages": 1
+    "imageNeed": "optional",
+    "minImages": 0
   },
   {
     "name": "work-preview-strip",
