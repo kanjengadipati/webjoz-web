@@ -26,6 +26,7 @@ export interface CatalogStaticStrings {
   categoryPlaceholder: string;
   productNamePlaceholder: string;
   noProductsYet: string;
+  stockPhotoNote: string;
   noMenuItemsYet: string;
   tablePhoto: string;
   tableMenuItem: string;
@@ -66,6 +67,7 @@ const ID: CatalogStaticStrings = {
   categoryPlaceholder: "Nama kategori",
   productNamePlaceholder: "Nama produk",
   noProductsYet: "Belum ada produk.",
+  stockPhotoNote: "Sebagian foto hanya ilustrasi",
   noMenuItemsYet: "Belum ada item menu.",
   tablePhoto: "Foto",
   tableMenuItem: "Menu",
@@ -106,6 +108,7 @@ const EN: CatalogStaticStrings = {
   categoryPlaceholder: "Category name",
   productNamePlaceholder: "Product name",
   noProductsYet: "No products yet.",
+  stockPhotoNote: "Some photos are for illustration only",
   noMenuItemsYet: "No menu items yet.",
   tablePhoto: "Photo",
   tableMenuItem: "Menu Item",

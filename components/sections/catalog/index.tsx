@@ -8,6 +8,7 @@ import { resolveVariant } from "../variant-meta";
 import { CATALOG_VARIANTS } from "./variants";
 import { ProductKindProvider, resolveKind } from "../product/kind-config";
 import { catalogStrings } from "./catalog-strings";
+import { isUnsplashUrl } from "../hero/images";
 
 export type CatalogVariantProps = {
   catalog: TemplateProps["content"]["catalog"];
@@ -121,8 +122,15 @@ export default function CatalogSection({
     [catalog?.categories, onUpdateField]
   );
 
+  // Foto stok bukan foto barang yang dijual; pengunjung perlu tahu. Satu catatan
+  // untuk semua varian, menempati padding bawah section.
+  const hasStockPhoto = (catalog?.categories ?? []).some((c) =>
+    (c.items ?? []).some((it) => isUnsplashUrl(it.image_url)),
+  );
+
   return (
     <ProductKindProvider kind={resolveKind(catalog)}>
+      <div className="relative">
       <Renderer
         catalog={catalog}
         design_token={design_token}
@@ -137,6 +145,14 @@ export default function CatalogSection({
         onDeleteCategory={isEditor ? onDeleteCategory : undefined}
         language={language}
       />
+      {hasStockPhoto && !isEditorMode && (
+        <p className="pointer-events-none absolute inset-x-0 bottom-3 z-10 px-4 text-center">
+          <span className="rounded-full bg-black/60 px-3 py-1 text-[11px] text-white">
+            {catalogStrings(language).stockPhotoNote}
+          </span>
+        </p>
+      )}
+      </div>
     </ProductKindProvider>
   );
 }
