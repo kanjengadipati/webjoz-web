@@ -717,6 +717,9 @@ export interface Translations {
       publishExampleFaqClaims: string;
       publishExampleMenuPrices: string;
       publishExampleCatalogPrices: string;
+      publishExampleCatalogBadges: string;
+      publishExampleCatalogDescriptions: string;
+      publishExampleCatalogFeatures: string;
       publishExampleGalleryPhotos: string;
       publishExampleWorksPhotos: string;
       publishExampleTeamPhotos: string;
@@ -5248,6 +5251,9 @@ export const translations: Record<Locale, Translations> = {
         publishExampleFaqClaims: "Tanya jawab berisi garansi atau angka",
         publishExampleMenuPrices: "Harga menu (nama menu tetap tayang)",
         publishExampleCatalogPrices: "Harga katalog (nama produk tetap tayang)",
+        publishExampleCatalogBadges: "Label produk berisi klaim (produk tetap tayang)",
+        publishExampleCatalogDescriptions: "Deskripsi produk berisi klaim (produk tetap tayang)",
+        publishExampleCatalogFeatures: "Fitur produk berisi klaim (produk tetap tayang)",
         publishExampleGalleryPhotos: "Foto stok di galeri",
         publishExampleWorksPhotos: "Item portofolio berfoto stok",
         publishExampleTeamPhotos: "Foto stok anggota tim (nama tetap tayang)",
@@ -10362,6 +10368,9 @@ export const translations: Record<Locale, Translations> = {
         publishExampleFaqClaims: "FAQ answers with guarantees or numbers",
         publishExampleMenuPrices: "Menu prices (item names stay live)",
         publishExampleCatalogPrices: "Catalog prices (product names stay live)",
+        publishExampleCatalogBadges: "Product badges with claims (products stay live)",
+        publishExampleCatalogDescriptions: "Product descriptions with claims (products stay live)",
+        publishExampleCatalogFeatures: "Product features with claims (products stay live)",
         publishExampleGalleryPhotos: "Stock photos in the gallery",
         publishExampleWorksPhotos: "Portfolio items with a stock photo",
         publishExampleTeamPhotos: "Stock photos of team members (names stay live)",

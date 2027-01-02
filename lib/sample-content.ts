@@ -13,6 +13,10 @@ export const SAMPLE_FIELDS_KEY = "_sample_fields";
 export const SAMPLE_PHOTO_KEY = "_sample_photo";
 /** Seluruh kartu adalah contoh; terpisah dari SAMPLE_KEY yang menyidik angkanya. */
 export const SAMPLE_CARD_KEY = "_sample_card";
+/** Klaim pada teks item katalog; satu tanda per field. */
+const SAMPLE_BADGE_KEY = "_sample_badge";
+const SAMPLE_DESC_KEY = "_sample_desc";
+const SAMPLE_FEATURES_KEY = "_sample_features";
 /** Isi asli contoh yang baru menjadi milik pemilik bila SEMUA field ini diganti (hanya web). */
 export const SAMPLE_ORIG_KEY = "_sample_orig";
 
@@ -76,6 +80,9 @@ export const SAMPLE_RULES: SampleRule[] = [
   list("benefits.stats", "benefits", ["items"], ["stat", "stat_label"], ["stat", "stat_label"]),
   { ...list("menu.prices", "menu", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS), value: "price", claim: hasDigit },
   { ...list("catalog.prices", "catalog", ["categories", "*", "items"], ["name", "price"], PRICE_FIELDS), value: "price", claim: hasDigit },
+  { ...list("catalog.badge_claims", "catalog", ["categories", "*", "items"], ["badge"], ["badge"]), value: "badge", mark: SAMPLE_BADGE_KEY },
+  { ...list("catalog.desc_claims", "catalog", ["categories", "*", "items"], ["description"], ["description"]), value: "description", mark: SAMPLE_DESC_KEY },
+  { ...list("catalog.feature_claims", "catalog", ["categories", "*", "items"], ["features"], ["features"]), value: "features", mark: SAMPLE_FEATURES_KEY },
   { ...list("gallery.photos", "gallery", ["items"], ["image_url"]), photo: true },
   { ...list("works.photos", "works", ["items"], ["image_url"]), photo: true },
   { ...list("about.team_photos", "about", ["team_members"], ["photo_url"], ["photo_url", "photo_credit"]), photo: true },
@@ -167,7 +174,8 @@ function previewOf(rule: SampleRule, unit: unknown): string {
   if (typeof unit === "string") return unit;
   if (!isObj(unit)) return "";
   if (rule.strip && !rule.photo) {
-    return [unit.name ?? unit.title, rule.key === "benefits.stats" ? unit.stat : unit.price].filter(Boolean).join(" · ");
+    const claimed = rule.key === "benefits.stats" ? unit.stat : unit[rule.value ?? "price"];
+    return [unit.name ?? unit.title, Array.isArray(claimed) ? claimed.join(", ") : claimed].filter(Boolean).join(" · ");
   }
   const pick = ["quote", "value", "name", "title", "caption", "label", "year", "shipping_note"]
     .map((k) => unit[k])
@@ -306,6 +314,9 @@ export const SAMPLE_LABEL_KEYS: Record<string, string> = Object.fromEntries(
     "faq.claims": "FaqClaims",
     "menu.prices": "MenuPrices",
     "catalog.prices": "CatalogPrices",
+    "catalog.badge_claims": "CatalogBadges",
+    "catalog.desc_claims": "CatalogDescriptions",
+    "catalog.feature_claims": "CatalogFeatures",
     "gallery.photos": "GalleryPhotos",
     "works.photos": "WorksPhotos",
     "about.team_photos": "TeamPhotos",

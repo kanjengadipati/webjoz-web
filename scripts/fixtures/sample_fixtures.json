@@ -366,5 +366,65 @@
         ]
       }
     }
+  },
+  {
+    "name": "catalog item claims are removed, items stay",
+    "input": {
+      "catalog": {
+        "categories": [
+          {
+            "name": "Sedan",
+            "items": [
+              {
+                "name": "Vios",
+                "badge": "Nego Sampai Jadi",
+                "description": "Sedan irit, bebas banjir.",
+                "features": [
+                  "Bebas Banjir & Tabrakan",
+                  "AC"
+                ],
+                "_sample_badge": "021c0a8a",
+                "_sample_desc": "0cca910f",
+                "_sample_features": "bd7ef376"
+              },
+              {
+                "name": "City",
+                "badge": "Baru diedit",
+                "features": [
+                  "AC"
+                ],
+                "_sample_badge": "021c0a8a"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "keys": [
+      "catalog.badge_claims",
+      "catalog.desc_claims",
+      "catalog.feature_claims"
+    ],
+    "publish": {
+      "catalog": {
+        "categories": [
+          {
+            "name": "Sedan",
+            "items": [
+              {
+                "name": "Vios"
+              },
+              {
+                "name": "City",
+                "badge": "Baru diedit",
+                "features": [
+                  "AC"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
   }
 ]
