@@ -70,6 +70,11 @@
     "minImages": 0
   },
   {
+    "name": "typography-focus",
+    "imageNeed": "optional",
+    "minImages": 0
+  },
+  {
     "name": "work-preview-strip",
     "imageNeed": "optional",
     "minImages": 0

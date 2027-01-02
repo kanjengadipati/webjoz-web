@@ -62,6 +62,12 @@ export interface HeroStaticStrings {
   slideDeleted: string;
   resumeAutoplay: string;
   pauseAutoplay: string;
+
+  // ── typography-focus ──
+  personalBrandEyebrow: string;
+  boldStatementPlaceholder: string;
+  profileIntroPlaceholder: string;
+  profilePortraitAlt: string;
 }
 
 const ID: HeroStaticStrings = {
@@ -100,6 +106,10 @@ const ID: HeroStaticStrings = {
   slideDeleted: "Slide dihapus",
   resumeAutoplay: "Lanjutkan putar otomatis",
   pauseAutoplay: "Jeda putar otomatis",
+  personalBrandEyebrow: "PROFIL PRIBADI",
+  boldStatementPlaceholder: "Pernyataan Utama Anda",
+  profileIntroPlaceholder: "Perkenalan singkat tentang siapa Anda dan fokus karya Anda.",
+  profilePortraitAlt: "Foto profil",
 };
 
 const EN: HeroStaticStrings = {
@@ -138,6 +148,10 @@ const EN: HeroStaticStrings = {
   slideDeleted: "Slide deleted",
   resumeAutoplay: "Resume autoplay",
   pauseAutoplay: "Pause autoplay",
+  personalBrandEyebrow: "PERSONAL BRAND",
+  boldStatementPlaceholder: "Your Bold Statement Here",
+  profileIntroPlaceholder: "Short introduction about who you are and what you focus on.",
+  profilePortraitAlt: "Profile portrait",
 };
 
 export function heroStrings(language?: string): HeroStaticStrings {

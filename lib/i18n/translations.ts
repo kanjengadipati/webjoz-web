@@ -2726,6 +2726,8 @@ export interface Translations {
       heroPersonalBillboardDesc: string;
       heroProfileCutout: string;
       heroProfileCutoutDesc: string;
+      heroTypographyFocus: string;
+      heroTypographyFocusDesc: string;
       heroPortraitShowcase: string;
       heroPortraitShowcaseDesc: string;
       heroWorkPreviewStrip: string;
@@ -7433,6 +7435,8 @@ export const translations: Record<Locale, Translations> = {
         heroPersonalBillboardDesc: "Foto profil besar dengan kartu highlight pencapaian dan spesialisasi.",
         heroProfileCutout: "Hero: Profil Cutout",
         heroProfileCutoutDesc: "Foto figur/orang cutout dengan bio card perkenalan dan nama besar; ideal untuk portofolio personal & kreator.",
+        heroTypographyFocus: "Hero: Fokus Tipografi",
+        heroTypographyFocusDesc: "Headline besar mendominasi sisi kiri dengan foto potret, bio singkat, dan CTA di sisi kanan.",
         heroPortraitShowcase: "Hero: Showcase Potret",
         heroPortraitShowcaseDesc: "Potret vertikal elegan dengan ringkasan peran profesional dan kontak cepat.",
         heroWorkPreviewStrip: "Hero: Strip Karya Unggulan",
@@ -12173,12 +12177,6 @@ export const translations: Record<Locale, Translations> = {
         importDropSub: "Supports Shopee, Tokopedia, and Webjoz template",
         importReadError: "Failed to read file. Make sure it is a valid .csv or .xlsx file.",
         importFormatLabel: "Format",
-        importFormatWebjoz: "Webjoz Template",
-        importFormatUnknown: "CSV / Excel",
-        importCountNew: "new",
-        importCountUpdated: "updated",
-        importCountVariants: "variants",
-        importModeMerge: "Merge (update matching names)",
         importModeAppend: "Add all as new",
         importNotes: "notes",
         importMoreNotes: "...and {count} more",
@@ -12554,6 +12552,8 @@ export const translations: Record<Locale, Translations> = {
         heroPersonalBillboardDesc: "Large profile photo with achievement and specialization highlight cards.",
         heroProfileCutout: "Hero: Profile Cutout",
         heroProfileCutoutDesc: "Cutout portrait with intro bio card and large name; ideal for personal portfolios and creators.",
+        heroTypographyFocus: "Hero: Typography Focus",
+        heroTypographyFocusDesc: "Bold display headline on the left with a portrait, short bio, and CTA on the right.",
         heroPortraitShowcase: "Hero: Portrait Showcase",
         heroPortraitShowcaseDesc: "Elegant vertical portrait with professional role summary and quick contact.",
         heroWorkPreviewStrip: "Hero: Featured Work Strip",

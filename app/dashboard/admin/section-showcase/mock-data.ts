@@ -1165,6 +1165,7 @@ export const MOCK_SHOWCASE_DATA = {
 const PORTRAIT_HERO_VARIANTS = new Set([
   "personal-billboard",
   "profile-cutout",
+  "typography-focus",
   "portrait-showcase",
 ]);
 

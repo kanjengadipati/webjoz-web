@@ -21,6 +21,7 @@ const HeroSplitEditorial = dynamic(() => import("./split-editorial"));
 const HeroNaturalOrganic = dynamic(() => import("./natural-organic"));
 const HeroPersonalBillboard = dynamic(() => import("./personal-billboard"));
 const HeroProfileCutout = dynamic(() => import("./profile-cutout"));
+const HeroTypographyFocus = dynamic(() => import("./typography-focus"));
 const HeroPortraitShowcase = dynamic(() => import("./portrait-showcase"));
 const HeroWorkPreviewStrip = dynamic(() => import("./work-preview-strip"));
 const HeroChronologyBadge = dynamic(() => import("./chronology-badge"));
@@ -64,6 +65,7 @@ const variants: Record<HeroStyle | "carousel", ComponentType<HeroVariantProps>> 
   // Portfolio & personal-brand (5)
   "personal-billboard": HeroPersonalBillboard,
   "profile-cutout": HeroProfileCutout,
+  "typography-focus": HeroTypographyFocus,
   "portrait-showcase": HeroPortraitShowcase,
   "work-preview-strip": HeroWorkPreviewStrip,
   "chronology-badge": HeroChronologyBadge,
