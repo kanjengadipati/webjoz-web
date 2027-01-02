@@ -397,7 +397,10 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
           <MemoPreviewSectionWrapper key={key} section={key} label={label} activeSection={activeSection} currentVariant={secVariant} onSelectSection={onSelectSection} onRegenSection={onRegenSection} onUpdateVariant={onUpdateSectionVariant} isEditorMode={editorChrome ?? isEditorMode}>
             <MemoSectionContent content={{ works: w, dt, industryPreview }} render={(data) => {
               const { works: ww, industryPreview: ip } = data;
-              const isSampleWorks = Boolean((ww as { _is_example?: boolean } | undefined)?._is_example);
+              const isSampleWorks = Boolean(
+                (ww as { _is_example?: boolean } | undefined)?._is_example ||
+                  (Array.isArray(ww?.items) && ww.items.some((it) => (it as { _is_example?: boolean })._is_example)),
+              );
               const resolvedWorks = ww && isSampleWorks && (ip?.works_title || ip?.works_item_label)
                 ? {
                     ...ww,
