@@ -163,6 +163,7 @@ export default function MultiColumnNewsletter({
           </div>
 
           {/* Kolom 3: Media Sosial */}
+          {(links.length > 0 || isEditorMode) && (
           <div className="space-y-3">
             <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: TXT_HIGH }}>
               {isEn ? "Social Media" : "Media Sosial"}
@@ -181,6 +182,7 @@ export default function MultiColumnNewsletter({
               addClassName="opacity-0 [footer:hover_&]:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity"
             />
           </div>
+          )}
 
           {/* Kolom 4: Newsletter Form */}
           {showNewsletter && (

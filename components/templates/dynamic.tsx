@@ -290,13 +290,16 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
                 <ContactSectionInner
                   contact={cc}
                   footer={cf}
-                  linkSuggestions={
-                    (dt?.layout as { industry_id?: string } | undefined)?.industry_id === "creator.public_figure"
-                      ? ["instagram", "youtube", "linkedin"]
-                      : hasWorks
-                        ? ["linkedin", "behance", "dribbble"]
-                        : ["instagram", "facebook", "tiktok"]
-                  }
+                  linkSuggestions={(() => {
+                    const layout = dt?.layout as { industry_id?: string; sub_type?: string } | undefined;
+                    if (
+                      layout?.industry_id === "creator.public_figure" ||
+                      layout?.sub_type === "Tokoh Publik & Penggerak Masyarakat"
+                    ) {
+                      return ["instagram", "youtube", "linkedin"];
+                    }
+                    return hasWorks ? ["linkedin", "behance", "dribbble"] : ["instagram", "facebook", "tiktok"];
+                  })()}
                   design_token={dt}
                   onSubmitLead={osl}
                   leadSubmitting={ls}
