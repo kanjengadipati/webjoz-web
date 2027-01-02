@@ -24,6 +24,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { decodeSiteId } from "@/lib/sqids";
 import { useContentSave } from "@/lib/use-content-save";
 import { LayoutVariantCard } from "./LayoutVariantCard";
+import { ItemDetailCard } from "./ItemDetailCard";
 import { ContentLoadError, SaveStatusControls } from "@/components/save-status";
 import { SiteSalesSelect } from "@/components/site-sales-select";
 import { useSiteCommerce } from "@/lib/use-site-commerce";
@@ -126,19 +127,19 @@ export default function KatalogManagerPage() {
     (err) => pushToast((err instanceof Error && err.message) || t("dashboard.sitesKatalog.saveFailed", "Gagal menyimpan perubahan."), "error"),
   );
 
-  const changeVariant = async (variant: string) => {
+  const changeVariant = async (variant: string, key: "catalog" | "menu" | "item_detail" = sectionKey) => {
     const previous = designToken;
-    if (variant === (previous?.layout?.section_variants?.[sectionKey] ?? "grid")) return;
+    if (variant === (previous?.layout?.section_variants?.[key] ?? (key === "item_detail" ? "classic" : "grid"))) return;
     setSavingVariant(true);
     setDesignToken({
       ...previous,
       layout: {
         ...previous?.layout,
-        section_variants: { ...previous?.layout?.section_variants, [sectionKey]: variant },
+        section_variants: { ...previous?.layout?.section_variants, [key]: variant },
       },
     });
     try {
-      setDesignToken(await setSectionVariant(sectionKey, variant));
+      setDesignToken(await setSectionVariant(key, variant));
       pushToast(tr("Tampilan disimpan ke draf.", "Layout saved to draft."), "success");
     } catch (err: any) {
       setDesignToken(previous);
@@ -404,6 +405,14 @@ export default function KatalogManagerPage() {
         onChange={(variant) => void changeVariant(variant)}
         saving={savingVariant}
         disabled={status === "conflict"}
+      />
+
+      <ItemDetailCard
+        sectionKey={sectionKey}
+        data={sectionData}
+        designToken={designToken}
+        onChange={(variant) => void changeVariant(variant, "item_detail")}
+        disabled={savingVariant || status === "conflict"}
       />
 
       {/* Quick Summary Metric Cards */}

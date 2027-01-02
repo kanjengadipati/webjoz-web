@@ -3731,6 +3731,12 @@ export interface Translations {
       variantCartDrawerDesc: string;
       variantCartSheet: string;
       variantCartSheetDesc: string;
+      variantItemClassic: string;
+      variantItemClassicDesc: string;
+      variantItemSheet: string;
+      variantItemSheetDesc: string;
+      variantItemGallery: string;
+      variantItemGalleryDesc: string;
       cartStyle: string;
       variantBlogGrid: string;
       variantBlogGridDesc: string;
@@ -8593,6 +8599,12 @@ export const translations: Record<Locale, Translations> = {
         variantCartDrawerDesc: "Panel setinggi layar dari sisi kanan.",
         variantCartSheet: "Lembar Bawah",
         variantCartSheetDesc: "Panel yang menempel di bawah layar.",
+        variantItemClassic: "Klasik",
+        variantItemClassicDesc: "Popup di tengah dengan foto dan info berdampingan.",
+        variantItemSheet: "Lembar Bawah",
+        variantItemSheetDesc: "Naik dari bawah dengan tombol tambah yang menempel.",
+        variantItemGallery: "Galeri Besar",
+        variantItemGalleryDesc: "Layar penuh dengan foto yang dominan.",
         cartStyle: "Tampilan keranjang",
         variantBlogGrid: "Grid",
         variantBlogGridDesc: "Kartu dalam 3 kolom rapi.",
@@ -13693,6 +13705,12 @@ export const translations: Record<Locale, Translations> = {
         variantCartDrawerDesc: "Full-height panel on the right.",
         variantCartSheet: "Bottom Sheet",
         variantCartSheetDesc: "Panel attached to the bottom of the screen.",
+        variantItemClassic: "Classic",
+        variantItemClassicDesc: "Centered popup with photo and details side by side.",
+        variantItemSheet: "Bottom Sheet",
+        variantItemSheetDesc: "Slides up with a pinned add button.",
+        variantItemGallery: "Large Gallery",
+        variantItemGalleryDesc: "Full screen with a dominant photo.",
         cartStyle: "Cart style",
         variantBlogGrid: "Grid",
         variantBlogGridDesc: "Cards in a 3-column neat layout.",

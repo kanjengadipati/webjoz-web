@@ -280,6 +280,7 @@ export interface DesignToken {
     section_variants_manual?: Record<string, boolean>;
     section_variants?: {
       cart?: "popover" | "drawer" | "bottom-sheet";
+      item_detail?: "classic" | "bottom-sheet" | "gallery";
       hero?: HeroStyle;
       about?: AboutVariant;
       benefits?: BenefitsVariant;

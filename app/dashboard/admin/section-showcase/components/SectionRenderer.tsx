@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ShoppingBag } from "lucide-react";
+import { ItemDetailStage } from "@/components/item-detail-preview";
 import type { DesignToken } from "@/components/templates/types";
 import { MenuCatalogCard } from "@/components/templates/shared";
 import { MOCK_SHOWCASE_DATA, getShowcaseHero } from "../mock-data";
@@ -257,6 +258,16 @@ export function SectionRenderer({
         </ProductKindProvider>
       );
     }
+
+    case "item_detail":
+      return (
+        <ItemDetailStage
+          variant={variantKey}
+          item={d.catalog.categories[0]?.items[0]}
+          kind="product"
+          language="id"
+        />
+      );
 
     case "works":
       return (

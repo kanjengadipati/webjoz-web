@@ -52,7 +52,7 @@ export function useContentSave(
       },
     });
     /** Ganti varian tampilan satu section di draf; mengembalikan design token baru. */
-    const setSectionVariant = async (section: "catalog" | "menu" | "cart", variant: string) => {
+    const setSectionVariant = async (section: "catalog" | "menu" | "cart" | "item_detail", variant: string) => {
       await queue.external(async (base_version) => {
         const res = await request<ContentData>(
           `/sites/${siteId}/section-variant`,

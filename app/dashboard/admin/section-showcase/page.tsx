@@ -54,6 +54,7 @@ const SECTION_CONFIG_LIST: SectionConfigItem[] = [
   { id: "catalog", name: "Catalog (Produk)" },
   { id: "catalog-card-styles", name: "↳ Card Styles" },
   { id: "catalog-cart-styles", name: "↳ Cart Styles" },
+  { id: "item_detail", name: "↳ Popup Detail Item" },
   { id: "works", name: "Works / Portfolio" },
   { id: "gallery", name: "Gallery" },
   { id: "stats", name: "Stats / Numbers" },

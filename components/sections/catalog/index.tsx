@@ -8,6 +8,7 @@ import { resolveVariant } from "../variant-meta";
 import { CATALOG_VARIANTS } from "./variants";
 import { ProductKindProvider, resolveKind } from "../product/kind-config";
 import { catalogStrings } from "./catalog-strings";
+import { ItemDetailVariantProvider } from "@/components/item-detail-variant";
 import { isUnsplashUrl } from "../hero/images";
 
 export type CatalogVariantProps = {
@@ -129,6 +130,7 @@ export default function CatalogSection({
   );
 
   return (
+    <ItemDetailVariantProvider value={design_token?.layout?.section_variants?.item_detail}>
     <ProductKindProvider kind={resolveKind(catalog)}>
       <div className="relative">
       <Renderer
@@ -154,5 +156,6 @@ export default function CatalogSection({
       )}
       </div>
     </ProductKindProvider>
+    </ItemDetailVariantProvider>
   );
 }

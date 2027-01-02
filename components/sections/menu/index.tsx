@@ -8,6 +8,7 @@ import { MENU_VARIANTS } from "./variants";
 import { ProductKindProvider } from "../product/kind-config";
 import { menuStrings } from "./menu-strings";
 
+import { ItemDetailVariantProvider } from "@/components/item-detail-variant";
 export type MenuVariantProps = {
   menu: TemplateProps["content"]["menu"];
   design_token?: DesignToken | null;
@@ -114,21 +115,23 @@ export default function MenuSection({
   );
 
   return (
-    <ProductKindProvider kind="menu">
-      <Renderer
-        menu={menu}
-        design_token={design_token}
-        onUpdateField={onUpdateField}
-        isEditorMode={isEditorMode}
-        isSelected={isSelected}
-        collapseSheetForInlineEdit={collapseSheetForInlineEdit}
-        onEditingStateChange={onEditingStateChange}
-        onAddItem={isEditor ? onAddItem : undefined}
-        onDeleteItem={isEditor ? onDeleteItem : undefined}
-        onAddCategory={isEditor ? onAddCategory : undefined}
-        onDeleteCategory={isEditor ? onDeleteCategory : undefined}
-        language={language}
-      />
-    </ProductKindProvider>
+    <ItemDetailVariantProvider value={design_token?.layout?.section_variants?.item_detail}>
+      <ProductKindProvider kind="menu">
+        <Renderer
+          menu={menu}
+          design_token={design_token}
+          onUpdateField={onUpdateField}
+          isEditorMode={isEditorMode}
+          isSelected={isSelected}
+          collapseSheetForInlineEdit={collapseSheetForInlineEdit}
+          onEditingStateChange={onEditingStateChange}
+          onAddItem={isEditor ? onAddItem : undefined}
+          onDeleteItem={isEditor ? onDeleteItem : undefined}
+          onAddCategory={isEditor ? onAddCategory : undefined}
+          onDeleteCategory={isEditor ? onDeleteCategory : undefined}
+          language={language}
+        />
+      </ProductKindProvider>
+    </ItemDetailVariantProvider>
   );
 }

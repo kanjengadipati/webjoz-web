@@ -5,6 +5,8 @@ import type { ProductKind } from "../sections/product/kind-config";
 import { KIND_CONFIG, useProductKind } from "../sections/product/kind-config";
 
 import React, { useId, useState, useEffect, useLayoutEffect, useRef } from "react";
+import { Fragment } from "react";
+import { useItemDetailVariant, type ItemDetailVariant } from "@/components/item-detail-variant";
 import { createPortal } from "react-dom";
 import { headingVars, avatarTextColor, minVariantPriceAmount } from "./helpers";
 import { formatPriceWithAmount } from "@/lib/utils";
@@ -2793,7 +2795,34 @@ export interface ProductQuickViewProps {
   language?: "id" | "en";
   /** Gaya marker icon untuk item features */
   featureMarker?: FeatureMarkerStyle;
+  /** Pratinjau dashboard: popup digambar di dalam induknya, bukan menutupi halaman. */
+  contained?: boolean;
 }
+
+/** Bingkai per varian; isi popup sama untuk semuanya. */
+const QUICK_VIEW_SHELLS: Record<ItemDetailVariant, { overlay: string; panel: string; grid: string; photo: string; actions: string }> = {
+  classic: {
+    overlay: "items-center justify-center p-3 sm:p-6",
+    panel: "max-w-4xl max-h-[92%] rounded-3xl",
+    grid: "grid gap-0 md:grid-cols-2",
+    photo: "aspect-square",
+    actions: "mt-auto pt-3",
+  },
+  "bottom-sheet": {
+    overlay: "items-end justify-center",
+    panel: "max-w-2xl max-h-[88%] rounded-t-3xl animate-[slide-up_0.2s_ease]",
+    grid: "grid gap-0",
+    photo: "aspect-[4/3] sm:aspect-[5/2]",
+    actions: "sticky bottom-0 self-stretch mt-auto py-3 bg-[var(--dt-surface,#ffffff)]",
+  },
+  gallery: {
+    overlay: "items-stretch justify-center",
+    panel: "h-full",
+    grid: "grid gap-0 md:grid-cols-[1.5fr_1fr] md:min-h-full",
+    photo: "aspect-square md:aspect-auto md:h-full md:min-h-[30rem]",
+    actions: "sticky bottom-0 self-stretch mt-auto py-3 bg-[var(--dt-surface,#ffffff)]",
+  },
+};
 
 /** Deskripsi kartu ringkas: dibatasi 2 baris; "Selengkapnya" (hanya kalau terpotong) membuka popup. */
 function ClampedDescription({ onMore, moreLabel, className, style, children }: {
@@ -2884,7 +2913,9 @@ function ProductQuickViewInner({
   onClose, item, icon, editSection, pathBase, onUpdateField,
   isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange,
   featureMarker: explicitFeatureMarker,
+  contained,
 }: ProductQuickViewProps) {
+  const shell = QUICK_VIEW_SHELLS[useItemDetailVariant()];
   const featureMarker = useFeatureMarker(explicitFeatureMarker);
   const { t } = useI18n();
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -2946,10 +2977,13 @@ function ProductQuickViewInner({
   };
 
   useEffect(() => {
+    if (contained) return;
     const handleKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
-  }, [onClose]);
+  }, [onClose, contained]);
+
+  const Portal = contained ? Fragment : ThemedPortal;
 
   const badgeNode = item.badge ? (
     <span
@@ -2963,9 +2997,9 @@ function ProductQuickViewInner({
   ) : null;
 
   return (
-    <ThemedPortal>
+    <Portal>
     <div
-      className="fixed inset-0 z-[500] flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-[fadeIn_0.15s_ease]"
+      className={`${contained ? "absolute" : "fixed"} inset-0 z-[500] flex ${shell.overlay} bg-slate-950/70 backdrop-blur-sm animate-[fadeIn_0.15s_ease]`}
       onClick={(e) => { e.stopPropagation(); onClose(); }}
       role="dialog"
       aria-modal="true"
@@ -2973,7 +3007,7 @@ function ProductQuickViewInner({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl shadow-2xl border"
+        className={`relative w-full ${shell.panel} overflow-y-auto shadow-2xl border`}
         style={{ background: "var(--dt-surface, #ffffff)", color: "var(--dt-text, #0f172a)", borderColor: "var(--dt-border, rgba(0,0,0,0.08))" }}
       >
         {/* Close */}
@@ -2986,10 +3020,10 @@ function ProductQuickViewInner({
           <X className="w-5 h-5" />
         </button>
 
-        <div className="grid gap-0 md:grid-cols-2">
+        <div className={shell.grid}>
           {/* Gallery */}
           <div className="relative" style={{ background: "color-mix(in srgb, var(--dt-text, #0f172a) 6%, var(--dt-surface, #ffffff))" }}>
-            <div className="relative w-full aspect-square overflow-hidden">
+            <div className={`relative w-full ${shell.photo} overflow-hidden`}>
               {canInline ? (
                 <InlineImage
                   section={editSection!}
@@ -3225,7 +3259,7 @@ function ProductQuickViewInner({
             )}
 
             {/* Add to cart */}
-            <div className="mt-auto pt-3">
+            <div className={shell.actions}>
               <AddToCartButton
                 itemId={itemId}
                 itemName={itemName}
@@ -3253,7 +3287,7 @@ function ProductQuickViewInner({
         </div>
       )}
     </div>
-    </ThemedPortal>
+    </Portal>
   );
 }
 
