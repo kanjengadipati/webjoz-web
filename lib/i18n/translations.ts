@@ -12195,6 +12195,7 @@ export const translations: Record<Locale, Translations> = {
         priceDisplayPlaceholder: "e.g. $15.00 or From $10",
         priceAmount: "Numeric Price",
         priceAmountPlaceholder: "e.g. 15.00",
+        priceAmountHelp: "Used for checkout & order subtotal calculation",
         badgePlaceholder: "e.g. Best Seller, New, 20% Off",
         capacityPlaceholder: "e.g. 2 guests, 4 pax, 1 set",
         featuresPlaceholder:
