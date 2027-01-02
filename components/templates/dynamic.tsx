@@ -32,6 +32,7 @@ import { cvEditTarget, withSharedCv } from "@/lib/portfolio-cv";
 import HeaderSection from "../sections/header";
 import FooterSection from "../sections/footer";
 import { contactLinkSuggestions } from "@/lib/preview-examples";
+import { useTaxonomyV2 } from "@/hooks/use-taxonomy";
 
 // Phase 3: Dual-schema support — normalize flat content to sections[] format
 // Phase 4: Layout engine defaults
@@ -86,6 +87,9 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
   isEditorMode = false, editorChrome, arrivedSections, isPremium = false, language, tenantDomain, viewMode
 }) => {
   const dt = design_token ?? null;
+  const industryId = (dt?.layout as { industry_id?: string } | undefined)?.industry_id;
+  const { getIndustry } = useTaxonomyV2(language === "en" ? "en" : "id");
+  const previewContactLinks = industryId ? getIndustry(industryId)?.preview?.contact_links : undefined;
   // CV portofolio: header, about, dan kontak merender nilai yang sama.
   const content = React.useMemo(() => withSharedCv(savedContent, dt, language), [savedContent, dt, language]);
   const onUpdateField = React.useMemo(
@@ -291,7 +295,7 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
                 <ContactSectionInner
                   contact={cc}
                   footer={cf}
-                  linkSuggestions={contactLinkSuggestions("", hasWorks)}
+                  linkSuggestions={contactLinkSuggestions("", hasWorks, previewContactLinks)}
                   design_token={dt}
                   onSubmitLead={osl}
                   leadSubmitting={ls}
