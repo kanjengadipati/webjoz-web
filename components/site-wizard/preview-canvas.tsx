@@ -3,6 +3,7 @@
 import { showExampleContactLinks, showExampleSections } from "@/lib/preview-examples";
 import { fallbackItemsToSeed, isExampleSection } from "@/lib/preview-inline-edit";
 import React from "react";
+import { useTaxonomyV2 } from "@/hooks/use-taxonomy";
 import { PreviewData } from "./types";
 import { getTemplateComponent, getTemplatePool, resolveBusinessName } from "./helpers";
 import { buildFullContent } from "@/lib/build-full-content";
@@ -62,6 +63,8 @@ const MOOD_PREVIEW_TOKENS: Record<string, Record<string, any>> = {
 
 export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenRequest, onEditingStateChange }: PreviewCanvasProps) {
   const { locale } = useI18n();
+  const { getIndustry } = useTaxonomyV2(locale === "en" ? "en" : "id");
+  const previewContactLinks = chat.industryId ? getIndustry(chat.industryId)?.preview?.contact_links : undefined;
 
   const handleInlineRegen = React.useCallback(() => {
     onRegenRequest?.();
@@ -176,7 +179,7 @@ export function PreviewCanvas({ chat, preview, device, themeDraft, onRegenReques
     logo_url: chat.brandLogoUrl,
   };
 
-  const shownContent = showExampleContactLinks(showExampleSections(buildFullContent(displayData, previewBusinessName, chat.businessSubType || chat.businessType, chat.description, chat.whatsapp)), `${chat.businessType} ${chat.businessSubType}`);
+  const shownContent = showExampleContactLinks(showExampleSections(buildFullContent(displayData, previewBusinessName, chat.businessSubType || chat.businessType, chat.description, chat.whatsapp)), `${chat.businessType} ${chat.businessSubType}`, previewContactLinks);
 
   const templatePreview = TemplateComponent ? (
     <React.Suspense fallback={null}>

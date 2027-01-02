@@ -51,11 +51,11 @@ export function contactLinkSuggestions(
 }
 
 /** Contoh tautan kontak sesuai jenis usaha; platform yang sudah diisi disaring saat render. */
-export function showExampleContactLinks<T extends { contact?: unknown; footer?: unknown; hero?: unknown; works?: unknown }>(content: T, business: string): T {
+export function showExampleContactLinks<T extends { contact?: unknown; footer?: unknown; hero?: unknown; works?: unknown }>(content: T, business: string, previewLinks?: string[]): T {
   const contact = content?.contact as Record<string, unknown> | undefined;
   if (!contact) return content;
 
-  const links = contactLinkSuggestions(business, Boolean(content.works));
+  const links = contactLinkSuggestions(business, Boolean(content.works), previewLinks);
 
   // Status "open to work" hanya kalau memang sudah ada di konten hero.
   const accessory = (content.hero as { accessory?: { type?: string; value?: string } } | undefined)?.accessory;
