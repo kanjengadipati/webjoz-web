@@ -91,6 +91,7 @@ export default function HeroProductShowcase({
 
       {/* ── Content ───────────────────────────────────────────────── */}
       <div
+        className="wj-edge-start"
         style={{
           position: "relative", zIndex: 10,
           flex: 1,

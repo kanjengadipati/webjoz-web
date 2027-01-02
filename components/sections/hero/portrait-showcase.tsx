@@ -147,7 +147,7 @@ export default function HeroPortraitShowcase({
       </motion.div>
 
       {/* Right: text content */}
-      <div className="wj-hero-pad"
+      <div className="wj-hero-pad wj-edge-end"
         style={{
           display: "flex",
           flexDirection: "column",

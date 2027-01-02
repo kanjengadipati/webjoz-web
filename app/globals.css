@@ -17,6 +17,16 @@
   /* Lebar isi wj-container di desktop (80rem - 2 x 2rem). */
   --wj-content-width: 76rem;
 }
+/* Hero yang gambarnya sampai tepi layar: sisi teksnya tetap mengikuti tepi
+   wj-container. 100cqw = lebar hero (.wj-hero), jadi benar juga di editor. */
+@media (width >= 64rem) {
+  .wj-edge-start { padding-left: max(2rem, (100cqw - var(--wj-content-width, 76rem)) / 2) !important; }
+  .wj-edge-end { padding-right: max(2rem, (100cqw - var(--wj-content-width, 76rem)) / 2) !important; }
+  /* Sisi dalam dirapatkan agar judul tidak terbungkus terlalu banyak. */
+  .wj-edge-start:not(.wj-edge-end) { padding-right: 2rem !important; }
+  .wj-edge-end:not(.wj-edge-start) { padding-left: 2rem !important; }
+  .wj-edge-card { left: max(2rem, (100cqw - var(--wj-content-width, 76rem)) / 2) !important; }
+}
 @utility wj-container {
   width: 100%;
   max-width: 80rem;

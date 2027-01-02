@@ -54,7 +54,7 @@ export default function HeroFloatingCard({
           initial={reduce ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduce ? 0 : 0.6, ease: "easeOut" }}
-          className="relative z-10 -mt-8 mx-4 p-6 sm:p-8 lg:absolute lg:left-[6%] lg:bottom-[10%] lg:mx-0 lg:mt-0 lg:max-w-[520px]"
+          className="wj-edge-card relative z-10 -mt-8 mx-4 p-6 sm:p-8 lg:absolute lg:bottom-[10%] lg:mx-0 lg:mt-0 lg:max-w-[520px]"
           style={{
             background: "var(--dt-surface, var(--dt-bg))",
             color: "var(--dt-text)",

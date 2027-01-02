@@ -134,7 +134,7 @@ export default function HeroCarouselSplit({
 
       {/* ── Left Column: Content & Calls to Action ──────────────────── */}
       <div
-        className="relative z-10 w-full lg:col-span-5 xl:col-span-5 flex flex-col justify-center px-6 sm:px-10 lg:px-12 xl:px-16 py-12 lg:py-20"
+        className="wj-edge-start relative z-10 w-full lg:col-span-5 xl:col-span-5 flex flex-col justify-center px-6 sm:px-10 lg:px-12 xl:px-16 py-12 lg:py-20"
         style={{ gap: "1.5rem" }}
       >
         {/* Eyebrow / Category Pill */}
