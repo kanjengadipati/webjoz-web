@@ -10,14 +10,12 @@ export interface SiteNavItem {
   group: SiteNavGroup;
 }
 
-const COMMERCE_PAGES = ["/katalog", "/orders", "/store"];
-
 /** Pages of one site. Store pages only show for sites that sell something, or
  *  when the seller is already standing on one. */
 export function siteNavItems(features: SiteFeatures | null, current: string): SiteNavItem[] {
   const commerce = features?.commerce;
-  const sells = features?.salesMode === "store" || commerce === "catalog" || commerce === "menu" || COMMERCE_PAGES.includes(current);
-  const hasList = sells;
+  const sells = features?.salesMode === "store" || current === "/orders" || current === "/store";
+  const hasList = sells || commerce === "catalog" || commerce === "menu" || current === "/katalog";
   const isMenu = commerce === "menu";
   const items: SiteNavItem[] = [
     { href: "", labelKey: "dashboard.sites.linkEditor", icon: LayoutDashboard, group: "website" },
