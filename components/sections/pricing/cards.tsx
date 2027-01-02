@@ -50,7 +50,7 @@ export default function PricingCards({
         borderTop: `1px solid color-mix(in srgb, ${brandPrimary} 12%, transparent)`,
       }}
     >
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: "3.5rem" }}>
           {(pricing.eyebrow || isEditorMode) && (
             <span

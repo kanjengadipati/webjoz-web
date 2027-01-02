@@ -13,6 +13,10 @@
 
 /* Lebar konten bersama untuk situs hasil generate, supaya tepi kiri header,
    hero, dan section sejajar. Lebar isi = 80rem dikurangi padding samping. */
+:root {
+  /* Lebar isi wj-container di desktop (80rem - 2 x 2rem). */
+  --wj-content-width: 76rem;
+}
 @utility wj-container {
   width: 100%;
   max-width: 80rem;

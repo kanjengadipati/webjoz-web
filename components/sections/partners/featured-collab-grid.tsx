@@ -31,7 +31,7 @@ export default function PartnersFeaturedCollabGrid({
       id="partners"
       style={{ padding: "var(--dt-spacing) 1.5rem", background: "var(--dt-bg)" }}
     >
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
         {(partners.title || partners.eyebrow || isEditorMode) && (
           <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
             {(partners.eyebrow || isEditorMode) && (

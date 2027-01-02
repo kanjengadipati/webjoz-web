@@ -56,7 +56,7 @@ export default function BenefitsSplitFeature({
         borderBottom: `1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)`,
       }}
     >
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
           {/* Visual Column (5 cols on lg) */}
           <div className="group lg:col-span-5 relative">

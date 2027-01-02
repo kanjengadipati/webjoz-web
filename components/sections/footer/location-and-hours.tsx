@@ -27,7 +27,7 @@ export default function LocationAndHours({
       color: "var(--dt-text-muted)",
       borderTop: "1px solid color-mix(in srgb, var(--dt-primary) 12%, transparent)",
     }}>
-      <div style={{ maxWidth: "72rem", margin: "0 auto", padding: "2rem 1.5rem" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto", padding: "2rem 1.5rem" }}>
         <div style={{
           display: "grid",
           gridTemplateColumns: hasLocation || hasHours ? "repeat(auto-fit, minmax(220px, 1fr))" : "1fr",

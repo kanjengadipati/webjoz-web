@@ -43,7 +43,7 @@ export default function ContactOfficeShowcase({
     >
       <div
         className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
-        style={{ maxWidth: "72rem", margin: "0 auto" }}
+        style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}
       >
         {/* Left Column: Office / Location Photo */}
         <div className="lg:col-span-6">

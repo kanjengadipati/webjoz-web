@@ -27,7 +27,7 @@ export default function CtaSplitImage({
 }: CtaVariantProps) {
   const isEN = language === "en";
   return (
-    <section style={{ padding: `var(--dt-spacing) 1.5rem`, maxWidth: "72rem", margin: "0 auto" }}>
+    <section style={{ padding: `var(--dt-spacing) 1.5rem`, maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
       <div className="grid grid-cols-1 md:grid-cols-2" style={{ borderRadius: "var(--dt-radius-lg)", overflow: "hidden", border: `1px solid color-mix(in srgb, var(--dt-primary) 12%, transparent)` }}>
         <div style={{ padding: "clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 2.5rem)", display: "flex", flexDirection: "column", justifyContent: "center", gap: "1rem", background: `linear-gradient(135deg, var(--dt-primary), color-mix(in srgb, var(--dt-accent) 70%, var(--dt-primary)))` }}>
           <InlineText

@@ -39,7 +39,7 @@ export default function TestimonialsLogoWall({
   const items = t.items ?? [];
   return (
     <section id="testimonials" style={{ padding: `var(--dt-spacing) 1.5rem`, background: `color-mix(in srgb, var(--dt-primary) 4%, var(--dt-bg))`, borderTop: `1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)` }}>
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }} className="flex flex-col items-center text-center">
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }} className="flex flex-col items-center text-center">
         {(t.eyebrow || isEditorMode) && (
           <div className="mb-2">
             <InlineText

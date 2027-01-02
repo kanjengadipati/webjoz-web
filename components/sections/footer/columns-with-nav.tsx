@@ -53,7 +53,7 @@ export default function ColumnsWithNav({
         borderTop: `1px solid ${BORDER_LIGHT}`,
       }}
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-[76rem] mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
           {/* Kolom 1: Brand & Tagline */}
           <div className="md:col-span-2 space-y-3">

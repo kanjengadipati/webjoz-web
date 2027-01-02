@@ -131,7 +131,7 @@ export default function TestimonialsVideoWall({
         borderTop: `1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)`,
       }}
     >
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
         {/* Section header */}
         <div className="flex flex-col items-center text-center mb-10">
           {(t.eyebrow || isEditorMode) && (

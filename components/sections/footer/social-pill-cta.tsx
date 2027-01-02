@@ -54,7 +54,7 @@ export default function SocialPillCta({
         borderTop: `1px solid ${BORDER_LIGHT}`,
       }}
     >
-      <div className="max-w-6xl mx-auto space-y-8">
+      <div className="max-w-[76rem] mx-auto space-y-8">
         {/* Main Row: Brand (Left) - Social Bar (Center) - CTA (Right) */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           {/* Kiri: Brand info */}

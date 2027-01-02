@@ -66,7 +66,7 @@ export default function ProductCards({
 
   return (
     <section id={section} style={{ padding: "var(--dt-spacing) 1.5rem", background: `color-mix(in srgb, ${brandPrimary} 4%, ${brandBg})`, borderTop: `1px solid color-mix(in srgb, ${brandPrimary} 12%, transparent)` }}>
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
         <SectionHeader
           section={section}
           eyebrow={data.eyebrow ?? eyebrowDefault}

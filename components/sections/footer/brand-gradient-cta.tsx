@@ -53,7 +53,7 @@ export default function BrandGradientCta({
           "linear-gradient(135deg, var(--dt-primary) 0%, color-mix(in srgb, var(--dt-accent, var(--dt-primary)) 65%, #050b14) 100%)",
       }}
     >
-      <div className="max-w-6xl mx-auto space-y-8 relative z-10">
+      <div className="max-w-[76rem] mx-auto space-y-8 relative z-10">
         {/* Main Banner Row: Brand - Slogan - CTA */}
         <div className="flex flex-col lg:flex-row items-center justify-between gap-6 py-4">
           {/* Kiri: Brand info */}

@@ -49,7 +49,7 @@ export default function PartnersMarquee({
         borderBottom: `1px solid color-mix(in srgb, ${brandPrimary} 12%, transparent)`,
       }}
     >
-      <div style={{ maxWidth: "72rem", margin: "0 auto", padding: "0 1.5rem" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto", padding: "0 1.5rem" }}>
         {(partners.title || partners.eyebrow || isEditorMode) && (
           <div style={{ textAlign: "center", marginBottom: "2rem" }}>
             {(partners.eyebrow || isEditorMode) && (

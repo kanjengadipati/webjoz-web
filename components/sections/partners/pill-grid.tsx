@@ -45,7 +45,7 @@ export default function PartnersPillGrid({
         background: brandBg,
       }}
     >
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
           {(partners.eyebrow || isEditorMode) && (
             <span

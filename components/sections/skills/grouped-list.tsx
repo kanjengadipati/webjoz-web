@@ -37,7 +37,7 @@ export default function SkillsGroupedList({
         position: "relative",
       }}
     >
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
         {/* Section Header */}
         <div style={{ textAlign: "center", marginBottom: "3rem", display: "flex", flexDirection: "column", alignItems: "center" }}>
           {(Boolean(skills.eyebrow?.trim()) || isEditorMode) && (

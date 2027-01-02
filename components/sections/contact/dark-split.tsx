@@ -23,7 +23,7 @@ export default function DarkSplit({ contact: c, footer, linkSuggestions, onSubmi
   return (
     <section id="contact" className="relative overflow-hidden" style={{ padding: "var(--dt-spacing) 1.5rem", background: "color-mix(in srgb, var(--dt-bg) 98%, #000)", borderTop: "1px solid color-mix(in srgb, var(--dt-primary) 10%, transparent)" }}>
       <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "linear-gradient(to right, color-mix(in srgb, var(--dt-primary) 6%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--dt-primary) 6%, transparent) 1px, transparent 1px)", backgroundSize: "20px 20px", opacity: 0.4 }} />
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" style={{ maxWidth: "72rem", margin: "0 auto", position: "relative", zIndex: 1 }}>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto", position: "relative", zIndex: 1 }}>
         <div className="lg:col-span-5" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
           <div>
             <h2 style={{ fontFamily: "var(--dt-heading-font)", fontWeight: "var(--dt-heading-weight)", fontSize: "clamp(1.25rem, 4.5cqw, 2rem)", color: "var(--dt-text)", margin: "0 0 0.75rem" } as any}>

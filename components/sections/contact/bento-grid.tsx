@@ -68,7 +68,7 @@ export default function BentoGrid({
     >
       <div
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4"
-        style={{ maxWidth: "72rem", margin: "0 auto" }}
+        style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}
       >
         {/* Block 1: Title + Contact Info */}
         <div

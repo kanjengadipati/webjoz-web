@@ -45,7 +45,7 @@ export default function StatsMinimalSplit({
         borderTop: `1px solid color-mix(in srgb, ${brandPrimary} 10%, transparent)`,
       }}
     >
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left Column: Heading & Narrative */}
           <div className="lg:col-span-5 space-y-4">

@@ -44,7 +44,7 @@ export default function StatsCardGrid({
         background: brandBg,
       }}
     >
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: "3rem" }}>
           {Boolean(stats.eyebrow?.trim()) && (
             <span

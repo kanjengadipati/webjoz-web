@@ -34,7 +34,7 @@ export default function AboutFounderSpotlight({
         background: "var(--dt-bg)",
       }}
     >
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
         {/* Left Column: Portrait Photo */}
         <div className="lg:col-span-5 flex justify-center">

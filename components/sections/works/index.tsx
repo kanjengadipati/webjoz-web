@@ -141,7 +141,7 @@ export default function WorksSection({
         color: "var(--dt-text)",
       }}
     >
-      <div className="max-w-6xl mx-auto space-y-10 md:space-y-14">
+      <div className="max-w-[76rem] mx-auto space-y-10 md:space-y-14">
         <WorksSectionHeader
           works={works}
           design_token={dt}

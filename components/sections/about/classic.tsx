@@ -37,7 +37,7 @@ export default function AboutClassic({
   const hasStat = Boolean(stat?.value || stat?.label);
   return (
     <section id="about" style={{ ...py, padding: `var(--dt-spacing) 1.5rem`, background: "var(--dt-bg)" }}>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center" style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center" style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", ...alignStyle }}>
         <div className="mb-3">
           {(a.eyebrow || isEditorMode) && (

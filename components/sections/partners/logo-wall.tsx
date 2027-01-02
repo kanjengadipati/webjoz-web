@@ -42,7 +42,7 @@ export default function PartnersLogoWall({
         borderTop: `1px solid color-mix(in srgb, ${brandPrimary} 10%, transparent)`,
       }}
     >
-      <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
           {(partners.eyebrow || isEditorMode) && (
             <span

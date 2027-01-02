@@ -45,7 +45,7 @@ export function AboutCredentials({ about, language, ...edit }: Props) {
 
   return (
     <div style={{ background: "var(--dt-bg)", padding: "0 1.5rem var(--dt-spacing)" }}>
-      <div className="flex flex-col gap-8 md:flex-row" style={{ maxWidth: "72rem", margin: "0 auto" }}>
+      <div className="flex flex-col gap-8 md:flex-row" style={{ maxWidth: "var(--wj-content-width, 76rem)", margin: "0 auto" }}>
         {hasEducation && (
           <div className="flex-1 space-y-3">
             <h3 style={heading}>{L.education}</h3>
