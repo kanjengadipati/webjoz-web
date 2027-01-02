@@ -15,7 +15,7 @@ export function useContactExamples(isEditorMode?: boolean): boolean {
 export const contactExample = (field: "phone" | "email", language?: string) =>
   field === "phone"
     ? "0812-3456-7890"
-    : language === "en" ? "hello@yourbusiness.com" : "halo@usahaanda.com";
+    : language === "en" ? "hello@email.com" : "nama@email.com";
 
 /** Baris kontak: pensil muncul saat ikon atau teksnya di-hover. */
 export const CONTACT_ROW_CLASS =

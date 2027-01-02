@@ -84,7 +84,7 @@ export default function TestimonialsSection({
         <div className="pointer-events-none absolute right-4 top-4 z-10 flex flex-col items-end gap-1.5">
           {samples > 0 && (
             <p
-              className="max-w-[16rem] rounded-2xl border px-3 py-1 text-right text-[11px] font-semibold"
+              className="max-w-[16rem] rounded-2xl border px-3 py-1 text-right text-[11px] font-semibold opacity-0 group-hover/testi:opacity-100 transition-opacity"
               style={{ background: "var(--dt-surface)", color: "var(--dt-text-muted)", borderColor: "color-mix(in srgb, var(--dt-text) 15%, transparent)" }}
             >
               {effectiveLang.toLowerCase().startsWith("en")

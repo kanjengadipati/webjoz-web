@@ -20,6 +20,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
  */
 export default function BrandGradientCta({
   footer,
+  design_token,
   brand_name,
   logo_url,
   logo_icon,
@@ -33,16 +34,24 @@ export default function BrandGradientCta({
 }: FooterVariantProps) {
   const previewEditing = !!usePreviewEdit();
   const isEn = language === "en";
+  const isIndividual = design_token?.layout?.entity === "individual";
   const L = footerStrings(language);
   const displayBrand = brand_name || (isEn ? "Our Brand" : "Brand Kami");
   const displayTagline =
-    footer?.tagline || (isEn ? "Digital Works & Creative Solutions" : "Karya Digital & Solusi Bisnis Kreatif");
+    footer?.tagline ||
+    (isIndividual
+      ? (isEn ? "Personal Profile & Work" : "Profil & Karya Pribadi")
+      : (isEn ? "Digital Works & Creative Solutions" : "Karya Digital & Solusi Bisnis Kreatif"));
   const displayCopyright =
     footer?.copyright_text || `© ${new Date().getFullYear()} ${displayBrand}. ${L.copyrightSuffix}`;
-  const defaultSlogan = isEn
-    ? "Together, let's turn your digital ideas into high-impact reality."
-    : "Bersama kami, wujudkan ide digital menjadi solusi nyata.";
-  const defaultCta = isEn ? "Contact Us" : "Hubungi Kami";
+  const defaultSlogan = isIndividual
+    ? (isEn ? "Let's connect, collaborate, and start a conversation." : "Mari terhubung, berdiskusi, dan berkolaborasi bersama.")
+    : (isEn
+        ? "Together, let's turn your digital ideas into high-impact reality."
+        : "Bersama kami, wujudkan ide digital menjadi solusi nyata.");
+  const defaultCta = isIndividual
+    ? (isEn ? "Get in Touch" : "Hubungi Saya")
+    : (isEn ? "Contact Us" : "Hubungi Kami");
   const links = footer?.social_links ?? [];
 
   return (
