@@ -89,7 +89,8 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
   const dt = design_token ?? null;
   const industryId = (dt?.layout as { industry_id?: string } | undefined)?.industry_id;
   const { getIndustry } = useTaxonomyV2(language === "en" ? "en" : "id");
-  const previewContactLinks = industryId ? getIndustry(industryId)?.preview?.contact_links : undefined;
+  const industryPreview = industryId ? getIndustry(industryId)?.preview : undefined;
+  const previewContactLinks = industryPreview?.contact_links;
   // CV portofolio: header, about, dan kontak merender nilai yang sama.
   const content = React.useMemo(() => withSharedCv(savedContent, dt, language), [savedContent, dt, language]);
   const onUpdateField = React.useMemo(
@@ -394,9 +395,22 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
         const w = sec.data as TemplateProps["content"]["works"];
         return w ? (
           <MemoPreviewSectionWrapper key={key} section={key} label={label} activeSection={activeSection} currentVariant={secVariant} onSelectSection={onSelectSection} onRegenSection={onRegenSection} onUpdateVariant={onUpdateSectionVariant} isEditorMode={editorChrome ?? isEditorMode}>
-            <MemoSectionContent content={{ works: w, dt }} render={(data) => {
-              const { works: ww } = data;
-              return <WorksSection works={ww} design_token={dt} language={language} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "works"} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />;
+            <MemoSectionContent content={{ works: w, dt, industryPreview }} render={(data) => {
+              const { works: ww, industryPreview: ip } = data;
+              const isSampleWorks = Boolean((ww as { _is_example?: boolean } | undefined)?._is_example);
+              const resolvedWorks = ww && isSampleWorks && (ip?.works_title || ip?.works_item_label)
+                ? {
+                    ...ww,
+                    title: ip.works_title ?? ww.title,
+                    items: ip.works_item_label && Array.isArray(ww.items)
+                      ? ww.items.map((it, idx) => ({
+                          ...it,
+                          title: (it as { _is_example?: boolean })._is_example ? `${ip.works_item_label} ${idx + 1}` : it.title,
+                        }))
+                      : ww.items,
+                  }
+                : ww;
+              return <WorksSection works={resolvedWorks} design_token={dt} language={language} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={activeSection === "works"} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} />;
             }} />
           </MemoPreviewSectionWrapper>
         ) : null;
