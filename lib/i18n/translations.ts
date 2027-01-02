@@ -2730,6 +2730,8 @@ export interface Translations {
       heroTypographyFocusDesc: string;
       heroEditorialProfile: string;
       heroEditorialProfileDesc: string;
+      heroPhotoCollage: string;
+      heroPhotoCollageDesc: string;
       heroPortraitShowcase: string;
       heroPortraitShowcaseDesc: string;
       heroWorkPreviewStrip: string;
@@ -7441,6 +7443,8 @@ export const translations: Record<Locale, Translations> = {
         heroTypographyFocusDesc: "Headline besar mendominasi sisi kiri dengan foto potret, bio singkat, dan CTA di sisi kanan.",
         heroEditorialProfile: "Hero: Profil Editorial",
         heroEditorialProfileDesc: "Potret di atas bentuk latar lembut dengan aksen nomor indeks editorial; serbaguna untuk profil personal.",
+        heroPhotoCollage: "Hero: Kolase Foto",
+        heroPhotoCollageDesc: "Kolase 3 foto asimetris di kanan dengan headline, bio, dan CTA di kiri.",
         heroPortraitShowcase: "Hero: Showcase Potret",
         heroPortraitShowcaseDesc: "Potret vertikal elegan dengan ringkasan peran profesional dan kontak cepat.",
         heroWorkPreviewStrip: "Hero: Strip Karya Unggulan",
@@ -12181,6 +12185,12 @@ export const translations: Record<Locale, Translations> = {
         importDropSub: "Supports Shopee, Tokopedia, and Webjoz template",
         importReadError: "Failed to read file. Make sure it is a valid .csv or .xlsx file.",
         importFormatLabel: "Format",
+        importFormatWebjoz: "Webjoz Template",
+        importFormatUnknown: "CSV / Excel",
+        importCountNew: "new",
+        importCountUpdated: "updated",
+        importCountVariants: "variants",
+        importModeMerge: "Merge (update matching names)",
         importModeAppend: "Add all as new",
         importNotes: "notes",
         importMoreNotes: "...and {count} more",
@@ -12560,6 +12570,8 @@ export const translations: Record<Locale, Translations> = {
         heroTypographyFocusDesc: "Bold display headline on the left with a portrait, short bio, and CTA on the right.",
         heroEditorialProfile: "Hero: Editorial Profile",
         heroEditorialProfileDesc: "Portrait over a soft graphic backdrop with an editorial index number; versatile for personal profiles.",
+        heroPhotoCollage: "Hero: Photo Collage",
+        heroPhotoCollageDesc: "Asymmetric 3-photo collage on the right with headline, bio, and CTA on the left.",
         heroPortraitShowcase: "Hero: Portrait Showcase",
         heroPortraitShowcaseDesc: "Elegant vertical portrait with professional role summary and quick contact.",
         heroWorkPreviewStrip: "Hero: Featured Work Strip",

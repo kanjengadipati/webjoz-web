@@ -1167,6 +1167,7 @@ const PORTRAIT_HERO_VARIANTS = new Set([
   "profile-cutout",
   "typography-focus",
   "editorial-profile",
+  "photo-collage",
   "portrait-showcase",
 ]);
 

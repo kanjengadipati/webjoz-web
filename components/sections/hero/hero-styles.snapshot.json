@@ -80,6 +80,11 @@
     "minImages": 0
   },
   {
+    "name": "photo-collage",
+    "imageNeed": "optional",
+    "minImages": 0
+  },
+  {
     "name": "work-preview-strip",
     "imageNeed": "optional",
     "minImages": 0

@@ -66,10 +66,12 @@ export default function HeroPersonalBillboard({
         overflow: "hidden",
       }}
     >
-      {/* Billboard backdrop image: cukup terlihat sebagai foto (bukan bayangan),
-          dengan scrim dari sisi teks supaya headline tetap terbaca. */}
+      {/* Billboard portrait: ditempatkan di sisi kanan agar tidak menumpuk di belakang teks utama. */}
       {(h.image_url || isEditorMode) && (
-        <div style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: isEditorMode ? "auto" : "none" }}>
+        <div
+          className="absolute inset-y-0 right-0 w-full lg:w-[48%] z-0"
+          style={{ pointerEvents: isEditorMode ? "auto" : "none" }}
+        >
           <InlineImage
             section="hero"
             fieldKey="image_url"
@@ -81,7 +83,7 @@ export default function HeroPersonalBillboard({
             isBackground={true}
             positionFieldKey="image_position"
             className="w-full h-full"
-            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: (h as any).image_position || "center 20%", opacity: 0.3, mixBlendMode: "luminosity" }}
+            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: (h as any).image_position || "center 20%" }}
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
           />
           <div
@@ -91,7 +93,17 @@ export default function HeroPersonalBillboard({
               inset: 0,
               pointerEvents: "none",
               background:
-                `linear-gradient(90deg, ${heroBg} 0%, color-mix(in srgb, ${heroBg} 78%, transparent) 42%, transparent 100%)`,
+                `linear-gradient(90deg, ${heroBg} 0%, transparent 18%)`,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="lg:hidden"
+            style={{
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+              background: `color-mix(in srgb, ${heroBg} 75%, transparent)`,
             }}
           />
           <div style={{ position: "absolute", bottom: 4, right: 8, zIndex: 20 }}>
@@ -196,12 +208,12 @@ export default function HeroPersonalBillboard({
               fontFamily: "var(--dt-heading-font)",
               fontWeight: "var(--dt-heading-weight)" as any,
               fontStyle: "var(--dt-heading-style)" as any,
-              fontSize: "clamp(3rem, 9vw, 6.5rem)",
-              lineHeight: 0.98,
+              fontSize: "clamp(2.25rem, 5vw, 4rem)",
+              lineHeight: 1.05,
               letterSpacing: "-0.02em",
               color: "var(--dt-text)",
               margin: 0,
-              maxWidth: "17ch",
+              maxWidth: "15ch",
             }}
             collapseSheetForInlineEdit={collapseSheetForInlineEdit}
             onEditingStateChange={onEditingStateChange}
