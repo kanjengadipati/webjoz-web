@@ -290,7 +290,13 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
                 <ContactSectionInner
                   contact={cc}
                   footer={cf}
-                  linkSuggestions={hasWorks ? ["linkedin", "behance", "dribbble"] : ["instagram", "facebook", "tiktok"]}
+                  linkSuggestions={
+                    (dt?.layout as { industry_id?: string } | undefined)?.industry_id === "creator.public_figure"
+                      ? ["instagram", "youtube", "linkedin"]
+                      : hasWorks
+                        ? ["linkedin", "behance", "dribbble"]
+                        : ["instagram", "facebook", "tiktok"]
+                  }
                   design_token={dt}
                   onSubmitLead={osl}
                   leadSubmitting={ls}
