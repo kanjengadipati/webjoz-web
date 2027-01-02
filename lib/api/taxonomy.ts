@@ -68,7 +68,7 @@ export interface TaxonomyV2Industry {
   /** Industry-specific section list overriding archetype defaults. */
   sections_override?: string[];
   /** Preview-only metadata (e.g. suggested contact social links). */
-  preview?: { contact_links?: string[] };
+  preview?: { contact_links?: string[]; works_title?: string; works_item_label?: string };
   /** Only present when ?include=aliases */
   aliases_id?: string[];
   aliases_en?: string[];
