@@ -60,9 +60,9 @@ export default function HeroBentoHero({
         background: h.background_color || "var(--dt-bg)",
         overflow: "hidden",
       }}
-      className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+      className="py-16 sm:py-24"
     >
-      <div className="mx-auto w-full max-w-7xl">
+      <div className="wj-container">
         {/* Header Bagian Atas: Centered Headline & Subheadline */}
         <div className="text-center max-w-4xl mx-auto flex flex-col items-center mb-12 sm:mb-16">
           {(h.eyebrow || isEditorMode) && (

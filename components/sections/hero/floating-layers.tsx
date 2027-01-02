@@ -49,7 +49,7 @@ export default function HeroFloatingLayers({
         background: h.background_color || "var(--dt-bg)",
         overflow: "hidden",
       }}
-      className="flex items-center px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+      className="flex items-center py-16 sm:py-24"
     >
       {/* Dynamic ambient radial glows */}
       <div
@@ -61,7 +61,7 @@ export default function HeroFloatingLayers({
         style={{ background: "color-mix(in srgb, var(--dt-accent, #6366f1) 25%, transparent)" }}
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl">
+      <div className="wj-container relative z-10">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Kolom Kiri: Headline & CTA (lg:col-span-6) */}
           <div className="flex flex-col items-start lg:col-span-6">

@@ -31,7 +31,7 @@ export default function HeroNeoBrutalist({
         minHeight: "90vh",
         display: "flex",
         alignItems: "center",
-        padding: "5rem 1.5rem",
+        padding: "5rem 0",
         background: h.background_color || "var(--dt-bg)",
         overflow: "hidden",
       }}
@@ -69,13 +69,10 @@ export default function HeroNeoBrutalist({
 
       <div
         style={{
-          maxWidth: "1100px",
-          margin: "0 auto",
-          width: "100%",
           position: "relative",
           zIndex: 1,
         }}
-        className="flex flex-col lg:grid lg:grid-cols-2 gap-y-6 lg:gap-x-16 lg:items-center"
+        className="wj-container flex flex-col lg:grid lg:grid-cols-2 gap-y-6 lg:gap-x-16 lg:items-center"
       >
         {/* Left */}
         <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>

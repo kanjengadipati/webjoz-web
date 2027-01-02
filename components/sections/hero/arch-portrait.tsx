@@ -31,8 +31,8 @@ export default function HeroArchPortrait({
   return (
     <section id="hero" style={{ background: h.background_color || "var(--dt-bg)", overflow: "hidden" }}>
       <div
-        className="wj-hero-pad mx-auto flex flex-col gap-10 px-6 py-14 lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-24"
-        style={{ maxWidth: "1180px", minHeight: "80vh" }}
+        className="wj-hero-pad wj-container flex flex-col gap-10 py-14 lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-24"
+        style={{ minHeight: "80vh" }}
       >
         <motion.div
           initial={reduce ? false : { opacity: 0, x: -20 }}

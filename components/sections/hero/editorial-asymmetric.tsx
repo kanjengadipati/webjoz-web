@@ -47,7 +47,7 @@ export default function HeroEditorialAsymmetric({
         background: h.background_color || "var(--dt-bg)",
         overflow: "hidden",
       }}
-      className="flex items-center px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+      className="flex items-center py-16 sm:py-24"
     >
       {/* Background subtle editorial grid lines */}
       <div

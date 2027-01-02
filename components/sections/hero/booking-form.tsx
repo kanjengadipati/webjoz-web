@@ -73,7 +73,7 @@ export default function HeroBookingForm({
   return (
     <section
       id="hero"
-      className="relative overflow-hidden px-5 sm:px-8 md:px-12 py-16 md:py-24"
+      className="relative overflow-hidden py-16 md:py-24"
       style={{ background: "color-mix(in srgb, var(--dt-primary) 6%, var(--dt-bg))" }}
     >
       {/* Decorative accent */}
@@ -83,7 +83,7 @@ export default function HeroBookingForm({
         style={{ background: "var(--dt-primary)" }}
       />
 
-      <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div className="wj-container relative grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
         {/* ── Left: message + quick facts ─────────────────────────────── */}
         <div>
           {(h.eyebrow || isEditorMode) && (

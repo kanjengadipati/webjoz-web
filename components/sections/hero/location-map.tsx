@@ -57,10 +57,10 @@ export default function HeroLocationMap({
   return (
     <section
       id="hero"
-      className="wj-hero-pad relative overflow-hidden px-5 sm:px-8 md:px-12 py-16 md:py-20"
+      className="wj-hero-pad relative overflow-hidden py-16 md:py-20"
       style={{ background: "var(--dt-bg)" }}
     >
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
+      <div className="wj-container grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
         {/* ── Left: copy + contact facts ──────────────────────────────── */}
         <div>
           {(h.eyebrow || isEditorMode) && (
