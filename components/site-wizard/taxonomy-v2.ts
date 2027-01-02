@@ -86,6 +86,7 @@ const SUB_TYPE_TO_V2: Record<string, [string, string]> = {
   "Konsultan":                         ["professional_firm", "pro.consultant"],
   "Tutor & Life Coach":                ["professional_firm", "pro.coach_tutor"],
   "Public Speaker & Trainer":          ["professional_firm", "pro.speaker_trainer"],
+  "Tokoh Publik & Penggerak Masyarakat": ["portfolio_individual", "creator.public_figure"],
   "Notaris & PPAT":                    ["professional_firm", "pro.notary"],
   // Company Profile
   "Properti & Real Estate":            ["corporate_org", "corp.property_developer"],

@@ -256,6 +256,11 @@
   },
   {
     "type": "Kreatif \u0026 Profesional",
+    "subType": "Tokoh Publik \u0026 Penggerak Masyarakat",
+    "id": "creator.public_figure"
+  },
+  {
+    "type": "Kreatif \u0026 Profesional",
     "subType": "Notaris \u0026 PPAT",
     "id": "professional.notary"
   },
