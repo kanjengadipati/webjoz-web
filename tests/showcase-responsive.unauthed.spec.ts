@@ -143,7 +143,8 @@ test.describe("showcase-section responsive", () => {
   for (const section of sections) {
     test(`${section}: semua varian muat di semua viewport`, async ({ page }) => {
       test.setTimeout(15 * 60_000);
-      const variants = variantsBySection[section] ?? [];
+      // Card Styles bukan varian di registry: showcase menampilkan semua gayanya di "grid".
+      const variants = section === "catalog-card-styles" ? ["grid"] : variantsBySection[section] ?? [];
       expect(variants.length, `variant-registry.ts tidak punya varian untuk section "${section}"`).toBeGreaterThan(0);
 
       const problems: string[] = [];

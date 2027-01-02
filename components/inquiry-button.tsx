@@ -18,6 +18,13 @@ const waNumber = (raw: string) => {
   return n.length >= 8 ? n : "";
 };
 
+export function inquiryLabel(mode: InquiryMode, seller: InquirySeller, isEN: boolean, kind: "cart" | "booking" | "inquiry") {
+  if (kind === "inquiry") return isEN ? "Consult" : "Konsultasi";
+  if (kind === "booking") return isEN ? "Check availability" : "Cek ketersediaan";
+  if (mode === "chat" && waNumber(seller.waPhone)) return isEN ? "Ask on WA" : "Tanya via WA";
+  return isEN ? "I'm interested" : "Saya tertarik";
+}
+
 /** Pengganti "Tambah ke keranjang": chat WhatsApp, atau formulir yang masuk ke Leads. */
 export function InquiryButton({ mode, seller, itemName, price, isEN, kind, className, style }: {
   mode: InquiryMode;
@@ -33,10 +40,7 @@ export function InquiryButton({ mode, seller, itemName, price, isEN, kind, class
   const phone = waNumber(seller.waPhone);
   // Tanpa nomor WA, chat jatuh ke formulir agar tombolnya tidak mati.
   const chat = mode === "chat" && !!phone;
-  const label =
-    kind === "inquiry" ? (isEN ? "Consult" : "Konsultasi") :
-    kind === "booking" ? (isEN ? "Check availability" : "Cek ketersediaan") :
-    chat ? (isEN ? "Ask on WA" : "Tanya via WA") : (isEN ? "I'm interested" : "Saya tertarik");
+  const label = inquiryLabel(mode, seller, isEN, kind);
   const cls = `inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-h-11 sm:min-h-0 px-4 cursor-pointer ${className ?? ""}`;
   const about = `${itemName}${price ? ` (${price})` : ""}`;
 
@@ -91,7 +95,7 @@ function InquiryForm({ seller, about, isEN, onClose }: { seller: InquirySeller; 
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={about} className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-4 sm:items-center" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={about} className="fixed inset-0 z-[600] flex items-end justify-center bg-black/50 p-4 sm:items-center" onClick={(e) => { e.stopPropagation(); onClose(); }}>
       <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-5 text-slate-900 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm font-bold">{about}</p>

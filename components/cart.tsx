@@ -10,7 +10,7 @@
  */
 
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useMemo } from "react";
-import { InquiryButton, type InquiryMode, type InquirySeller } from "./inquiry-button";
+import { InquiryButton, inquiryLabel, type InquiryMode, type InquirySeller } from "./inquiry-button";
 import { ShoppingCart, X, Plus, Minus, Trash2, MessageSquare, ArrowLeft, CheckCircle, CreditCard, Truck, RotateCcw, Building2, QrCode, Wallet, Banknote } from "lucide-react";
 
 import type { ItemVariantGroup, PaymentConfig } from "@/components/templates/types";
@@ -409,13 +409,13 @@ export function AddToCartButton({
     .filter((i) => i.base_id === itemId || i.id === itemId)
     .reduce((s, i) => s + i.qty, 0);
 
-  if (inquiry && !disabled) {
+  if (inquiry && !disabled && !hasVariants) {
     return (
       <InquiryButton mode={inquiry} seller={seller} itemName={itemName} price={effectiveDisplay} isEN={isEN} kind={ctaMode} className={className} style={style} />
     );
   }
 
-  if (!ordering) return null;
+  if (!ordering && !inquiry) return null;
 
   if (disabled) {
     return (
@@ -443,10 +443,12 @@ export function AddToCartButton({
           style={style}
           aria-label={`${isEN ? "Choose options for" : "Pilih opsi untuk"} ${itemName}`}
         >
+          {inquiry ? <span>{inquiryLabel(inquiry, seller, isEN, ctaMode)}</span> : <>
           <LeadIcon className="w-3.5 h-3.5 shrink-0" />
           {iconOnly
             ? totalItemQty > 0 && <span className="text-xs font-bold tabular-nums">{totalItemQty}</span>
             : <span>{totalItemQty > 0 ? `${isEN ? "Choose Options" : "Pilih Opsi"} (${totalItemQty})` : (isEN ? "Choose Options" : "Pilih Opsi")}</span>}
+          </>}
         </button>
         {selectorOpen && (
           <VariantSelectorModal
@@ -460,6 +462,7 @@ export function AddToCartButton({
             itemDescription={itemDescription}
             category={category}
             variant_groups={variant_groups!}
+            inquiry={inquiry ? { mode: inquiry, seller, kind: ctaMode } : undefined}
             onClose={() => setSelectorOpen(false)}
           />
         )}
@@ -536,12 +539,14 @@ interface VariantSelectorModalProps {
   itemDescription?: string | null;
   category: string;
   variant_groups: ItemVariantGroup[];
+  /** Mode chat/formulir: pilihan varian ikut di pertanyaan, bukan masuk keranjang. */
+  inquiry?: { mode: InquiryMode; seller: InquirySeller; kind: "cart" | "booking" | "inquiry" };
   onClose: () => void;
 }
 
 export function VariantSelectorModal({
   itemId, itemName, itemPrice, itemPriceAmount, itemPriceDisplay, itemPriceNormalDisplay, hasPromo, itemDescription, category,
-  variant_groups, onClose,
+  variant_groups, inquiry, onClose,
 }: VariantSelectorModalProps) {
   const { add, primaryColor, primaryFg } = useCart();
   const { language } = useSitePayments();
@@ -768,7 +773,7 @@ export function VariantSelectorModal({
         {/* Footer */}
         <div className="p-4 border-t shrink-0 space-y-3" style={{ borderColor: "color-mix(in srgb, var(--dt-text, #1e293b) 10%, transparent)" }}>
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+            <div className={`flex items-center gap-2 ${inquiry ? "invisible" : ""}`}>
               <span className="text-xs font-bold">{isEN ? "Quantity" : "Jumlah"}</span>
               <div className="flex items-center rounded-xl border overflow-hidden" style={{ borderColor: "color-mix(in srgb, var(--dt-text, #1e293b) 15%, transparent)" }}>
                 <button
@@ -802,6 +807,22 @@ export function VariantSelectorModal({
             </div>
           </div>
 
+          {inquiry ? (
+            isValid ? (
+              <InquiryButton
+                mode={inquiry.mode}
+                seller={inquiry.seller}
+                kind={inquiry.kind}
+                isEN={isEN}
+                itemName={selectedVariants.length ? `${itemName} - ${selectedVariants.map((v) => v.option_name).join(", ")}` : itemName}
+                price={computedTotalAmount !== null ? formatPriceWithAmount(computedTotalAmount, itemPriceDisplay || itemPrice) : itemPriceDisplay || itemPrice}
+                className="w-full rounded-xl py-3 text-sm font-bold"
+                style={{ background: primaryColor, color: primaryFg }}
+              />
+            ) : (
+              <p className="text-center text-xs opacity-60">{isEN ? "Choose the required options first." : "Pilih opsi wajib dulu."}</p>
+            )
+          ) : (
           <button
             type="button"
             onClick={handleAddToCart}
@@ -815,6 +836,7 @@ export function VariantSelectorModal({
             <Plus className="w-3.5 h-3.5" />
             <span>{qty > 1 ? `${isEN ? "Add" : "Tambah"} ${qty}` : (isEN ? "Add" : "Tambah")}</span>
           </button>
+          )}
         </div>
       </div>
     </div>

@@ -32,8 +32,9 @@ export default function SplitNavigationHeader({
     >
       <div className="wj-container flex items-center justify-between gap-4">
         {/* Left Nav (desktop) */}
-        <div className="hidden md:flex flex-1 items-center justify-start">
+        <div className="hidden lg:flex flex-1 items-center justify-start">
           <NavMenu
+            menuBreakpoint="lg"
             sectionOrder={leftSections}
             hiddenSections={hiddenSections}
             extraLinks={[]}
@@ -79,8 +80,9 @@ export default function SplitNavigationHeader({
         </div>
 
         {/* Right Nav + CTA (desktop) */}
-        <div className="hidden md:flex flex-1 items-center justify-end gap-4">
+        <div className="hidden lg:flex flex-1 items-center justify-end gap-4">
           <NavMenu
+            menuBreakpoint="lg"
             sectionOrder={rightSections}
             hiddenSections={hiddenSections}
             extraLinks={extraLinks}
@@ -112,8 +114,9 @@ export default function SplitNavigationHeader({
         </div>
 
         {/* Mobile Hamburger */}
-        <div className="flex md:hidden items-center shrink-0">
+        <div className="flex lg:hidden items-center shrink-0">
           <NavMenu
+            menuBreakpoint="lg"
             sectionOrder={sectionOrder}
             hiddenSections={hiddenSections}
             extraLinks={extraLinks}

@@ -140,7 +140,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                       )}
                       {/* Name + dotted leader + price row */}
                       <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem" }}>
-                        <InlineText section="menu" fieldKey={"categories." + originalCatIdx + ".items." + originalItemIdx + ".name"} value={item.name ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" style={{ fontFamily: hFont, fontWeight: 600, fontSize: "0.9rem", color: text, flexShrink: 0 }} />
+                        <InlineText section="menu" fieldKey={"categories." + originalCatIdx + ".items." + originalItemIdx + ".name"} value={item.name ?? ""} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" style={{ fontFamily: hFont, fontWeight: 600, fontSize: "0.9rem", color: text, minWidth: 0, overflowWrap: "anywhere" }} />
                         {/* Dotted leader */}
                         <span style={{
                           flex: 1,
@@ -155,7 +155,7 @@ export default function MenuTextList({ menu, onUpdateField, isEditorMode, isSele
                         )}
                         {showPrice && (
                           hasPromo ? (
-                            <span style={{ display: "inline-flex", alignItems: "baseline", gap: "0.35rem", flexShrink: 0 }}>
+                            <span style={{ display: "inline-flex", alignItems: "baseline", justifyContent: "flex-end", flexWrap: "wrap", gap: "0.35rem", minWidth: 0 }}>
                               <InlineText section="menu" fieldKey={"categories." + originalCatIdx + ".items." + originalItemIdx + ".discount_label"} value={item.discount_label || L.promo} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: `color-mix(in srgb, ${p} 16%, transparent)`, color: p }} />
                               <InlineText section="menu" fieldKey={"categories." + originalCatIdx + ".items." + originalItemIdx + ".promo_price_display"} value={promoPriceValue} onUpdateField={onUpdateField} isEditorMode={isEditorMode} isSelected={isSelected} collapseSheetForInlineEdit={collapseSheetForInlineEdit} onEditingStateChange={onEditingStateChange} as="span" style={{ fontFamily: hFont, fontWeight: 700, fontSize: "0.875rem", color: p }} />
                               <span className="line-through opacity-45" style={{ fontSize: "0.75rem", color: muted }}>{displayPrice}</span>
