@@ -82,7 +82,7 @@ export default function HeroProfileCutout({
       />
 
       <div
-        className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12 flex flex-col lg:grid lg:grid-cols-12 lg:items-start gap-10 lg:gap-8"
+        className="wj-container relative z-10 w-full flex flex-col lg:grid lg:grid-cols-12 lg:items-start gap-10 lg:gap-8"
       >
         {/* Left Column: Personal Brand Info & Accent Bio Card (7 Cols on desktop) */}
         <motion.div

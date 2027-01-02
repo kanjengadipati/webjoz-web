@@ -59,7 +59,7 @@ export default function HeroEditorialAsymmetric({
         }}
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl">
+      <div className="wj-container relative z-10 w-full">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
           {/* Kolom Kiri: Headline & CTA (span 6-7 cols) */}
           <div className="flex flex-col items-start lg:col-span-6 xl:col-span-7">
