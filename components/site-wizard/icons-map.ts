@@ -161,6 +161,7 @@ export const SUB_TYPE_ICONS: Record<string, React.ElementType> = {
   "service.home_services": Home,
   "service.laundry": Shirt,
   // Otomotif & Transportasi
+  "shop.car_dealer": Car,
   "shop.auto_parts": Wrench,
   "service.motorcycle_repair": Wrench,
   "service.car_repair": Wrench,
