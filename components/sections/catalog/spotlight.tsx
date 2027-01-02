@@ -26,6 +26,10 @@ interface CatalogVariantProps {
   language?: "id" | "en";
 }
 
+// Foto item disimpan 400px (ukuran kartu); blok unggulan selebar layar butuh lebih.
+const fullBleedSrc = (url?: string | null) =>
+  url?.includes("images.unsplash.com/") ? url.replace(/([?&]w=)\d+/, "$11920") : url ?? undefined;
+
 export default function CatalogSpotlight({ catalog, design_token, onUpdateField, isEditorMode, isSelected, collapseSheetForInlineEdit, onEditingStateChange, onAddItem, onDeleteItem, onAddCategory, onDeleteCategory, language = "id" }: CatalogVariantProps) {
   const L = catalogStrings(language);
   const kind = useProductKind();
@@ -189,7 +193,7 @@ export default function CatalogSpotlight({ catalog, design_token, onUpdateField,
             <InlineImage
               section="catalog"
               fieldKey={heroPath + ".image_url"}
-              src={heroItem.image_url}
+              src={fullBleedSrc(heroItem.image_url)}
               alt={heroItem.name}
               onUpdateField={onUpdateField}
               isEditorMode={isEditorMode}
