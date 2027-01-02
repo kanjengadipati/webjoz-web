@@ -319,6 +319,10 @@ export function useWizardActions({
           ...(Array.isArray(chat.sellingPointsRef.current) && chat.sellingPointsRef.current.length > 0
             ? { selling_points: chat.sellingPointsRef.current }
             : {}),
+          // Personal brand berlaku juga untuk perorangan dengan usaha jasa/toko (mis. MUA).
+          ...(chat.sitePurposeRef.current === "personal" && chat.portfolioGoalRef.current === "brand" && ent !== "organization"
+            ? portfolioPayload(chat.portfolioDetails, "brand")
+            : {}),
         }),
     });
   };
