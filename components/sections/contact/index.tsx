@@ -12,7 +12,7 @@ export default function ContactSection(props: ContactVariantProps) {
   // overlay-map dibangun di sekitar peta; tanpa peta pakai layout form biasa.
   if (!showMap && variant === "overlay-map") variant = "classic-split";
   const Renderer = resolveVariant<ContactVariantProps>(CONTACT_VARIANTS, variant, "classic-split");
-  const section = <Renderer {...props} linkSuggestions={props.linkSuggestions ?? ["instagram", "facebook", "tiktok"]} language={props.language} />;
+  const section = <Renderer {...props} linkSuggestions={props.linkSuggestions ?? ["whatsapp", "instagram", "facebook"]} language={props.language} />;
 
   const { isEditorMode, onUpdateField, language } = props;
   if (!isEditorMode || !onUpdateField) return section;

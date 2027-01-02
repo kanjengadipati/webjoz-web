@@ -31,6 +31,7 @@ import PricingSectionInner from "../sections/pricing";
 import { cvEditTarget, withSharedCv } from "@/lib/portfolio-cv";
 import HeaderSection from "../sections/header";
 import FooterSection from "../sections/footer";
+import { contactLinkSuggestions } from "@/lib/preview-examples";
 
 // Phase 3: Dual-schema support — normalize flat content to sections[] format
 // Phase 4: Layout engine defaults
@@ -290,16 +291,7 @@ export const TemplateDynamic: React.FC<TemplateProps> = ({
                 <ContactSectionInner
                   contact={cc}
                   footer={cf}
-                  linkSuggestions={(() => {
-                    const layout = dt?.layout as { industry_id?: string; sub_type?: string } | undefined;
-                    if (
-                      layout?.industry_id === "creator.public_figure" ||
-                      layout?.sub_type === "Tokoh Publik & Penggerak Masyarakat"
-                    ) {
-                      return ["instagram", "youtube", "linkedin"];
-                    }
-                    return hasWorks ? ["linkedin", "behance", "dribbble"] : ["instagram", "facebook", "tiktok"];
-                  })()}
+                  linkSuggestions={contactLinkSuggestions("", hasWorks)}
                   design_token={dt}
                   onSubmitLead={osl}
                   leadSubmitting={ls}

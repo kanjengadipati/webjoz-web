@@ -28,24 +28,29 @@ export function showExampleSections<T extends object>(content: T): T {
 export const showExampleTestimonials = showExampleSections;
 export const showExamplePortfolio = showExampleSections;
 
+/**
+ * Satu-satunya aturan contoh tautan kontak, dipakai preview wizard dan editor.
+ * `business` = jenis + sub-jenis usaha; editor belum menyimpannya, jadi kosong.
+ */
+export function contactLinkSuggestions(business: string, hasWorks: boolean): string[] {
+  const kind = business.toLowerCase();
+  if (/tokoh publik|public figure/.test(kind)) return ["instagram", "youtube", "linkedin"];
+  if (hasWorks) {
+    if (/developer|programmer|software|engineer/.test(kind)) return ["linkedin", "github", "email"];
+    if (/foto|photo|video/.test(kind)) return ["instagram", "whatsapp", "email"];
+    return ["linkedin", "behance", "dribbble"];
+  }
+  if (/kuliner|makan|resto|cafe|kafe|kopi|warung|bakery|catering|food|jasa|service|bengkel|salon|laundry|klinik/.test(kind)) return ["whatsapp", "instagram", "maps"];
+  if (/toko|produk|shop|store|retail|fashion/.test(kind)) return ["whatsapp", "instagram", "tiktok"];
+  return kind ? ["whatsapp", "instagram", "email"] : ["whatsapp", "instagram", "facebook"];
+}
+
 /** Contoh tautan kontak sesuai jenis usaha; platform yang sudah diisi disaring saat render. */
 export function showExampleContactLinks<T extends { contact?: unknown; footer?: unknown; hero?: unknown; works?: unknown }>(content: T, business: string): T {
   const contact = content?.contact as Record<string, unknown> | undefined;
   if (!contact) return content;
 
-  const kind = business.toLowerCase();
-  let links = ["whatsapp", "instagram", "email"];
-  if (content.works) {
-    links = /developer|programmer|software|engineer/.test(kind)
-      ? ["linkedin", "github", "email"]
-      : /foto|photo|video/.test(kind)
-        ? ["instagram", "whatsapp", "email"]
-        : ["linkedin", "behance", "dribbble"];
-  } else if (/kuliner|makan|resto|cafe|kafe|kopi|warung|bakery|catering|food|jasa|service|bengkel|salon|laundry|klinik/.test(kind)) {
-    links = ["whatsapp", "instagram", "maps"];
-  } else if (/toko|produk|shop|store|retail|fashion/.test(kind)) {
-    links = ["whatsapp", "instagram", "tiktok"];
-  }
+  const links = contactLinkSuggestions(business, Boolean(content.works));
 
   // Status "open to work" hanya kalau memang sudah ada di konten hero.
   const accessory = (content.hero as { accessory?: { type?: string; value?: string } } | undefined)?.accessory;

@@ -55,7 +55,7 @@ export default function ContactLinks({ links = [], sample, suggestions, onUpdate
 
   const used = new Set(links.map((l) => l.platform.toLowerCase()));
   const exampleKeys = showExamples
-    ? (sample?.links ?? ["whatsapp", ...(suggestions ?? ["instagram", "tiktok"])].slice(0, 3))
+    ? (sample?.links ?? suggestions ?? ["whatsapp", "instagram", "tiktok"])
         .filter((key) => !NOT_SOCIAL.has(key) && !used.has(key))
     : [];
   const examples = exampleKeys.map((key) => {
