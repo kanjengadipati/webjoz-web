@@ -333,13 +333,16 @@ export function PortfolioDetailsSheet({
     >
       <div className="space-y-4 max-h-[calc(90dvh-170px)] overflow-y-auto -mx-1.5 px-1.5 py-1">
         <p className="text-xs text-muted-foreground leading-relaxed">
-          {t(
-            "dashboard.wizard.portfolioDetailsHint",
-            "Isi hanya yang ingin Anda tampilkan. Anda dapat mengunggah CV PDF atau mengisi manual."
-          )}
+          {goal === "brand"
+            ? (isEN ? "Only add what you want shown on your profile." : "Isi hanya yang ingin Anda tampilkan di profil.")
+            : t(
+                "dashboard.wizard.portfolioDetailsHint",
+                "Isi hanya yang ingin Anda tampilkan. Anda dapat mengunggah CV PDF atau mengisi manual."
+              )}
         </p>
 
-        {/* ── Compact Horizontal CV Dropzone ── */}
+        {/* ── Compact Horizontal CV Dropzone (hidden for personal brand goal) ── */}
+        {goal !== "brand" && (
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -400,6 +403,7 @@ export function PortfolioDetailsSheet({
             </Button>
           </div>
         </div>
+        )}
 
         {/* ── Status upload CV — tampil untuk SEMUA goal (termasuk clients, yang menyembunyikan field URL) ── */}
         <div className="space-y-1.5 empty:hidden">
@@ -657,7 +661,7 @@ export function PortfolioDetailsSheet({
               t("dashboard.wizard.portfolioDetailsPortfolioUrl", "Portofolio / Tautan Karya"),
               draft.ownerPortfolioUrl,
               (v) => setField("ownerPortfolioUrl", v),
-              "https://behance.net/username"
+              goal === "brand" ? "https://example.com" : "https://behance.net/username"
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {renderField(
