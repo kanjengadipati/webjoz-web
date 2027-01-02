@@ -10,7 +10,7 @@ import { useActiveTenant } from "@/lib/tenant-store";
 export type SiteCommerce = "catalog" | "menu" | "none";
 
 /** Selling and having a portfolio are independent: a site can do both. */
-export type SalesMode = "store" | "listing" | "none" | "";
+export type SalesMode = "store" | "chat" | "lead" | "listing" | "none" | "";
 
 export interface SiteFeatures {
   commerce: SiteCommerce;

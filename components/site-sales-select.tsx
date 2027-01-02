@@ -10,19 +10,20 @@ import { useToast } from "@/components/toast-provider";
 import { refreshSiteCommerce } from "@/lib/use-site-commerce";
 
 const OPTIONS = [
-  { value: "store", id: "Terima pesanan", en: "Accept orders" },
   { value: "listing", id: "Hanya tampilkan daftar", en: "Show list only" },
-  { value: "none", id: "Tidak berjualan", en: "Not selling" },
+  { value: "chat", id: "Chat WhatsApp", en: "WhatsApp chat" },
+  { value: "lead", id: "Formulir (masuk Leads)", en: "Form (goes to Leads)" },
+  { value: "store", id: "Keranjang", en: "Cart" },
 ];
 
-/** Hanya "store" yang menerima pesanan. */
+/** Cara pembeli memesan. Hanya "store" yang memakai keranjang. */
 export function SiteSalesSelect({ siteId, initial }: { siteId: number; initial: string }) {
   const token = useAuthToken();
   const { activeTenantId } = useActiveTenant();
   const { locale } = useI18n();
   const { pushToast } = useToast();
   const en = locale === "en";
-  const [value, setValue] = useState(initial);
+  const [value, setValue] = useState(initial === "none" ? "listing" : initial);
   const [saving, setSaving] = useState(false);
 
   const change = async (next: string) => {
@@ -47,7 +48,7 @@ export function SiteSalesSelect({ siteId, initial }: { siteId: number; initial: 
   return (
     <div className="space-y-1">
       <span className="block text-[11px] font-medium text-muted-foreground">
-        {en ? "Online orders" : "Pesanan online"}
+        {en ? "How buyers order" : "Cara pesan"}
       </span>
       <CustomSelect
         value={value}

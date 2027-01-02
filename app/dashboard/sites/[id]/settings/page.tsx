@@ -94,6 +94,8 @@ export default function SiteSettingsPage() {
                   )}
                 </p>
               </div>
+              {/* Situs berdaftar produk memilihnya di halaman Katalog/Menu. */}
+              {(features?.commerce ?? "none") === "none" && (
               <div>
                 <SiteSalesSelect
                   key={`sales-${site.id}`}
@@ -107,6 +109,7 @@ export default function SiteSettingsPage() {
                   )}
                 </p>
               </div>
+              )}
             </>
           )}
         </CardContent>

@@ -10,6 +10,7 @@
  */
 
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useMemo } from "react";
+import { InquiryButton, type InquiryMode, type InquirySeller } from "./inquiry-button";
 import { ShoppingCart, X, Plus, Minus, Trash2, MessageSquare, ArrowLeft, CheckCircle, CreditCard, Truck, RotateCcw, Building2, QrCode, Wallet, Banknote } from "lucide-react";
 
 import type { ItemVariantGroup, PaymentConfig } from "@/components/templates/types";
@@ -107,6 +108,9 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 /** false = situs tidak menerima pesanan: keranjang disembunyikan. */
 export const OrderingContext = createContext(true);
+/** "chat"/"lead": tanpa keranjang, tombol produk membuka WhatsApp atau formulir. */
+export const InquiryContext = createContext<InquiryMode | null>(null);
+const SellerContext = createContext<InquirySeller>({ waPhone: "" });
 
 export function useCart(): CartContextValue {
   const ctx = useContext(CartContext);
@@ -294,7 +298,7 @@ export function CartProvider({ children, waPhone, brandName, previewMode, primar
   return (
     <CartContext.Provider value={{ items, totalQty, add, increment, decrement, remove, setItemNote, clear, open, setOpen, previewMode: !!previewMode, primaryColor: resolvedPrimary, primaryFg: resolvedPrimaryFg }}>
       <SitePaymentsContext.Provider value={{ payments, language }}>
-        {children}
+        <SellerContext.Provider value={{ waPhone, brandName, onSubmitLead }}>{children}</SellerContext.Provider>
       </SitePaymentsContext.Provider>
       {ordering && <CartPopover isDemo={isDemo} variant={variant} waPhone={waPhone} brandName={brandName} onSubmitLead={onSubmitLead} language={language} payments={payments} />}
     </CartContext.Provider>
@@ -372,6 +376,8 @@ export function AddToCartButton({
 }: AddToCartButtonProps) {
   const { items, add, increment, decrement } = useCart();
   const ordering = useContext(OrderingContext);
+  const inquiry = useContext(InquiryContext);
+  const seller = useContext(SellerContext);
   const { language } = useSitePayments();
   const isEN = language === "en";
   const [selectorOpen, setSelectorOpen] = useState(false);
@@ -402,6 +408,12 @@ export function AddToCartButton({
   const totalItemQty = items
     .filter((i) => i.base_id === itemId || i.id === itemId)
     .reduce((s, i) => s + i.qty, 0);
+
+  if (inquiry && !disabled) {
+    return (
+      <InquiryButton mode={inquiry} seller={seller} itemName={itemName} price={effectiveDisplay} isEN={isEN} kind={ctaMode} className={className} style={style} />
+    );
+  }
 
   if (!ordering) return null;
 
@@ -955,6 +967,7 @@ function CartPopover({ isDemo, variant, waPhone, brandName, onSubmitLead, langua
   const [shippingChoice, setShippingChoice] = useState<ShippingChoice | null>(null);
   const vouchers = useContext(VoucherContext);
   const [voucher, setVoucher] = useState<AppliedVoucher | null>(null);
+  const [pickedPayment, setPickedPayment] = useState("");
 
   useEffect(() => {
     if (!open) {
@@ -985,6 +998,9 @@ function CartPopover({ isDemo, variant, waPhone, brandName, onSubmitLead, langua
   const isWaEmpty = !waPhone || waPhone.trim() === "" || waPhone.trim() === "0" || waPhone.trim() === "62";
   const isEN = language === "en";
 
+  const payMethods = payments?.show === false ? [] : (payments?.methods ?? []).filter((m) => (m.label || "").trim() && m.enabled !== false);
+  const chosenPayment = payMethods.length === 1 ? payMethods[0] : payMethods.find((m, i) => `${i}:${m.label}` === pickedPayment);
+
   const storeBlock: string | null = (() => {
     if (!storeRules) return null;
     if (!storeRules.accepting_orders) {
@@ -997,6 +1013,82 @@ function CartPopover({ isDemo, variant, waPhone, brandName, onSubmitLead, langua
     }
     return null;
   })();
+
+  /* Dipakai di keranjang dan formulir: pilihan harus terlihat saat divalidasi. */
+  const paymentBlock = () => {
+                const methods = payMethods;
+                const hasBlock = methods.length > 0 || !!payments?.shipping_note || !!payments?.return_policy;
+                if (!hasBlock || payments?.show === false) return null;
+                const blockTitle = payments?.title?.trim() || (isEN ? "Payment Methods & Shipping" : "Metode Pembayaran & Pengiriman");
+                return (
+                  <div
+                    className="rounded-2xl p-3 space-y-2.5 text-xs transition-colors"
+                    style={{
+                      background: "color-mix(in srgb, var(--dt-text, #0f172a) 3%, transparent)",
+                      border: "1px solid color-mix(in srgb, var(--dt-text, #0f172a) 8%, transparent)",
+                    }}
+                  >
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider opacity-70">
+                      <CreditCard className="w-3.5 h-3.5 shrink-0" />
+                      <span>{blockTitle}</span>
+                    </div>
+
+                    {methods.length > 0 && (
+                      <div className="space-y-1.5">
+                        {methods.map((m, mi) => {
+                          const key = `${mi}:${m.label}`;
+                          const picked = chosenPayment === m;
+                          return (
+                            <label
+                              key={key}
+                              className="block cursor-pointer rounded-xl border px-2.5 py-1.5 text-[11px]"
+                              style={{
+                                background: "color-mix(in srgb, var(--dt-surface, #ffffff) 80%, transparent)",
+                                borderColor: picked ? "var(--dt-primary, #4F46E5)" : "color-mix(in srgb, var(--dt-text, #0f172a) 8%, transparent)",
+                              }}
+                            >
+                              <span className="flex items-center gap-1.5">
+                                <input type="radio" name="wj-payment" checked={picked} onChange={() => { setPickedPayment(key); setOrderError(null); }} />
+                                <PaymentMethodIcon type={m.type} className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                                <span className="font-semibold truncate">{m.label}</span>
+                              </span>
+                              {picked && m.detail?.trim() ? (
+                                <span className="mt-1 block break-words font-mono text-[11px] opacity-80 select-all">{m.detail}</span>
+                              ) : null}
+                              {picked && m.type === "qris" && m.image?.trim() ? (
+                                <span className="mt-1.5 flex flex-col items-center gap-1">
+                                  <img src={m.image} alt={m.label} className="w-32 h-32 object-contain rounded-lg bg-white p-1" />
+                                  <span className="text-[9.5px] opacity-50">{isEN ? "Scan the QR code to pay" : "Scan QR untuk membayar"}</span>
+                                </span>
+                              ) : null}
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {(payments?.shipping_note || payments?.return_policy) && (
+                      <div
+                        className="pt-2 border-t space-y-1 text-[10.5px]"
+                        style={{ borderColor: "color-mix(in srgb, var(--dt-text, #0f172a) 8%, transparent)" }}
+                      >
+                        {payments?.shipping_note ? (
+                          <div className="flex items-start gap-1.5 opacity-75 leading-snug">
+                            <Truck className="w-3.5 h-3.5 mt-0.5 shrink-0 opacity-70" />
+                            <span>{payments.shipping_note}</span>
+                          </div>
+                        ) : null}
+                        {payments?.return_policy ? (
+                          <div className="flex items-start gap-1.5 opacity-75 leading-snug">
+                            <RotateCcw className="w-3.5 h-3.5 mt-0.5 shrink-0 opacity-70" />
+                            <span>{payments.return_policy}</span>
+                          </div>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                );
+              };
 
   const handleCheckout = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -1026,11 +1118,21 @@ function CartPopover({ isDemo, variant, waPhone, brandName, onSubmitLead, langua
       return;
     }
 
+    if (payMethods.length > 0 && !chosenPayment) {
+      setOrderError(isEN ? "Choose a payment method." : "Pilih metode pembayaran.");
+      // Daftar metode bisa berada di bawah lipatan formulir.
+      Array.from(document.querySelectorAll('input[name="wj-payment"]')).pop()?.scrollIntoView({ block: "nearest" });
+      return;
+    }
+
     const buyerName = customerName.trim();
     const buyerPhone = customerPhone.trim();
     const buyerEmail = customerEmail.trim();
     const shippingAddress = customerAddress.trim();
-    const notes = customerNotes.trim();
+    const paymentLine = chosenPayment ? `${isEN ? "Payment" : "Pembayaran"}: ${chosenPayment.label}` : "";
+    const buyerNotes = customerNotes.trim();
+    // Ikut di catatan pesanan agar penjual melihatnya tanpa perubahan API.
+    const notes = [paymentLine, buyerNotes].filter(Boolean).join("\n");
     const choice = shipping ? shippingChoice : null;
     if (choice && !shippingAddress) {
       setOrderError(isEN ? "Fill in the full shipping address." : "Isi alamat lengkap pengiriman.");
@@ -1357,6 +1459,7 @@ function CartPopover({ isDemo, variant, waPhone, brandName, onSubmitLead, langua
                 }}
               />
             </div>
+            {paymentBlock()}
           </div>
 
           {/* Footer */}
@@ -1605,106 +1708,7 @@ function CartPopover({ isDemo, variant, waPhone, brandName, onSubmitLead, langua
               <p className="text-[10px] text-center leading-relaxed opacity-50">
                 {!isWaEmpty ? (isEN ? "The order is sent to WhatsApp for availability confirmation." : "Pesanan dikirim ke WhatsApp untuk konfirmasi ketersediaan.") : (isEN ? "The order will be sent to the business owner." : "Pesanan akan dikirim ke pemilik bisnis.")}
               </p>
-              {/* Payment & shipping info block (merchant-configured, display-only) */}
-              {(() => {
-                const methods = payments?.methods?.filter((m) => (m.label || "").trim()) ?? [];
-                const hasBlock = methods.length > 0 || !!payments?.shipping_note || !!payments?.return_policy;
-                if (!hasBlock || payments?.show === false) return null;
-                const blockTitle = payments?.title?.trim() || (isEN ? "Payment Methods & Shipping" : "Metode Pembayaran & Pengiriman");
-                return (
-                  <div
-                    className="rounded-2xl p-3 space-y-2.5 text-xs transition-colors"
-                    style={{
-                      background: "color-mix(in srgb, var(--dt-text, #0f172a) 3%, transparent)",
-                      border: "1px solid color-mix(in srgb, var(--dt-text, #0f172a) 8%, transparent)",
-                    }}
-                  >
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider opacity-70">
-                      <CreditCard className="w-3.5 h-3.5 shrink-0" />
-                      <span>{blockTitle}</span>
-                    </div>
-
-                    {methods.length > 0 && (
-                      <div className="space-y-1.5">
-                        {methods.map((m, mi) => {
-                          const isQrWithImage = m.type === "qris" && !!m.image?.trim();
-                          if (isQrWithImage) {
-                            return (
-                              <div
-                                key={`${m.label}-${mi}`}
-                                className="p-2.5 rounded-xl border flex flex-col items-center gap-1.5 text-center"
-                                style={{
-                                  background: "color-mix(in srgb, var(--dt-surface, #ffffff) 80%, transparent)",
-                                  borderColor: "color-mix(in srgb, var(--dt-text, #0f172a) 8%, transparent)",
-                                }}
-                              >
-                                <div className="flex items-center justify-between w-full text-[11px]">
-                                  <span className="font-semibold inline-flex items-center gap-1.5">
-                                    <PaymentMethodIcon type={m.type} className="w-3.5 h-3.5 opacity-60 shrink-0" />
-                                    {m.label}
-                                  </span>
-                                  {m.detail?.trim() ? (
-                                    <span className="font-mono text-[10px] opacity-70 select-all">{m.detail}</span>
-                                  ) : null}
-                                </div>
-                                <div className="p-1.5 bg-white rounded-lg border border-black/10 shadow-2xs">
-                                  <img
-                                    src={m.image}
-                                    alt={m.label}
-                                    className="w-20 h-20 object-contain rounded"
-                                  />
-                                </div>
-                                <span className="text-[9.5px] opacity-50 tracking-tight">{language === "en" ? "Scan the QR code to complete payment" : "Scan QR untuk menyelesaikan pembayaran"}</span>
-                              </div>
-                            );
-                          }
-
-                          return (
-                            <div
-                              key={`${m.label}-${mi}`}
-                              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-[11px]"
-                              style={{
-                                background: "color-mix(in srgb, var(--dt-surface, #ffffff) 80%, transparent)",
-                                borderColor: "color-mix(in srgb, var(--dt-text, #0f172a) 8%, transparent)",
-                              }}
-                            >
-                              <div className="inline-flex items-center gap-1.5 min-w-0">
-                                <PaymentMethodIcon type={m.type} className="w-3.5 h-3.5 opacity-60 shrink-0" />
-                                <span className="font-semibold truncate">{m.label}</span>
-                              </div>
-                              {m.detail?.trim() ? (
-                                <span className="font-mono text-[11px] font-medium opacity-80 shrink-0 select-all tracking-tight">
-                                  {m.detail}
-                                </span>
-                              ) : null}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {(payments?.shipping_note || payments?.return_policy) && (
-                      <div
-                        className="pt-2 border-t space-y-1 text-[10.5px]"
-                        style={{ borderColor: "color-mix(in srgb, var(--dt-text, #0f172a) 8%, transparent)" }}
-                      >
-                        {payments?.shipping_note ? (
-                          <div className="flex items-start gap-1.5 opacity-75 leading-snug">
-                            <Truck className="w-3.5 h-3.5 mt-0.5 shrink-0 opacity-70" />
-                            <span>{payments.shipping_note}</span>
-                          </div>
-                        ) : null}
-                        {payments?.return_policy ? (
-                          <div className="flex items-start gap-1.5 opacity-75 leading-snug">
-                            <RotateCcw className="w-3.5 h-3.5 mt-0.5 shrink-0 opacity-70" />
-                            <span>{payments.return_policy}</span>
-                          </div>
-                        ) : null}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
+              {paymentBlock()}
               {(orderError ?? storeBlock) && (
                 <p className="text-[11px] font-medium text-red-600 bg-red-500/10 border border-red-500/20 rounded-lg px-2.5 py-1.5">
                   {orderError ?? storeBlock}

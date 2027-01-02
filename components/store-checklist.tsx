@@ -33,7 +33,7 @@ export function paymentsReady(content: any): boolean {
   const p = content?.payments;
   if (!p || p._is_example === true) return false;
   const methods = Array.isArray(p.methods) ? p.methods : [];
-  return methods.some((m: any) => String(m?.detail ?? "").trim() !== "" || !!m?.image);
+  return methods.some((m: any) => m?.enabled !== false && (String(m?.detail ?? "").trim() !== "" || !!m?.image));
 }
 
 /**
@@ -101,7 +101,7 @@ export function StoreChecklist({ siteId }: { siteId: number }) {
         label: t("dashboard.storeChecklist.payments"),
         hint: t("dashboard.storeChecklist.paymentsHint"),
         done: paymentsReady(content),
-        href: `${base}/katalog`,
+        href: `${base}/store#payments`,
       },
       {
         key: "gateway",

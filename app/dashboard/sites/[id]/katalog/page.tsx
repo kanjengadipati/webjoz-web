@@ -8,32 +8,34 @@ import { request } from "@/lib/api/client";
 import { useToast } from "@/components/toast-provider";
 import { SitePageShell } from "@/components/site-page-shell";
 import { SparkleGenAI } from "@/components/sparkle-icon";
-import { PageLoading, Switch } from "webjoz-ui";
+import { PageLoading } from "webjoz-ui";
 import Link from "next/link";
+import { getSiteDashboardUrl } from "@/lib/sqids";
 import { NotificationsBell } from "@/components/notifications-bell";
 import {
-  ChevronLeft, ShoppingBag, ClipboardList,
-  Utensils, CreditCard, Truck, RotateCcw, Plus, X, Upload,
+  ChevronLeft,
+  ShoppingBag,
+  ClipboardList,
+  Utensils,
+  Upload,
 } from "lucide-react";
 import { SparkleIcon } from "@/components/sparkle-icon";
 import { useI18n } from "@/lib/i18n/context";
-import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, paymentMethodDetailPlaceholder, paymentMethodImageField, paymentMethodTypeLabel } from "@/lib/payment-methods";
 import { decodeSiteId } from "@/lib/sqids";
 import { useContentSave } from "@/lib/use-content-save";
 import { LayoutVariantCard } from "./LayoutVariantCard";
 import { ContentLoadError, SaveStatusControls } from "@/components/save-status";
+import { SiteSalesSelect } from "@/components/site-sales-select";
+import { useSiteCommerce } from "@/lib/use-site-commerce";
 import { SitePreviewButton } from "@/components/site-preview-button";
 import { PortfolioPublishButton as SitePublishButton } from "../portfolio/PortfolioPublishButton";
 import { isPaidPlan } from "@/lib/plan";
-import { PaymentMethodsNote } from "@/components/payment-methods-note";
 import { MenuCatalogForm } from "@/components/menu-catalog-form";
 import { CatalogImportDialog } from "@/components/catalog-import-dialog";
 import type { StockSyncEntry } from "@/lib/catalog-import";
 import { StockContext } from "@/components/stock-context";
 import type { StockMap } from "@/lib/stock";
 import { setSidebarAiRewrite } from "@/components/sidebar-field";
-import FileUpload from "@/components/file-upload";
-import type { PaymentConfig, PaymentMethod } from "@/components/templates/types";
 
 export default function KatalogManagerPage() {
   const { id } = useParams();
@@ -52,11 +54,10 @@ export default function KatalogManagerPage() {
   const [sectionData, setSectionData] = useState<any>({});
 
   // Payment methods & shipping config (display block in the cart drawer)
-  const [payments, setPayments] = useState<PaymentConfig>({});
-  const paymentsRef = useRef<PaymentConfig>({});
 
   const sectionDataRef = useRef<any>({});
 
+  const features = useSiteCommerce(siteId);
   const [designToken, setDesignToken] = useState<Record<string, any> | null>(null);
   const [savingVariant, setSavingVariant] = useState(false);
 
@@ -117,9 +118,6 @@ export default function KatalogManagerPage() {
     activeTenantId,
     (content, data) => {
       setDesignToken(data.design_token ?? null);
-      const paymentsData = (content.payments && typeof content.payments === "object" ? content.payments : {}) as PaymentConfig;
-      setPayments(paymentsData);
-      paymentsRef.current = paymentsData;
       const key = content.menu && !content.catalog ? "menu" : "catalog";
       setSectionKey(key);
       setSectionData(content[key] ?? {});
@@ -215,64 +213,6 @@ export default function KatalogManagerPage() {
       setSidebarAiRewrite(null);
     };
   }, [token, activeTenantId, siteId, sectionKey, tenantHeaders]);
-
-  const commitPayments = useCallback((next: PaymentConfig) => {
-    paymentsRef.current = next;
-    setPayments(next);
-    queue.set("payments", next);
-  }, [queue]);
-
-  const updatePayments = useCallback((patch: Partial<PaymentConfig>) => {
-    commitPayments({ ...paymentsRef.current, ...patch });
-  }, [commitPayments]);
-
-  const updatePaymentMethod = useCallback((idx: number, key: keyof PaymentMethod, val: string) => {
-    const methods = [...(paymentsRef.current.methods ?? [])];
-    const current = methods[idx];
-    if (!current) return;
-    if (key === "type" && !(current.label || "").trim()) {
-      methods[idx] = { ...current, type: val, label: paymentMethodDefaultLabel(t, val) } as PaymentMethod;
-    } else {
-      methods[idx] = { ...current, [key]: val } as PaymentMethod;
-    }
-    commitPayments({ ...paymentsRef.current, methods });
-  }, [commitPayments, t]);
-
-  const addPaymentMethod = useCallback(() => {
-    updatePayments({ methods: [...(paymentsRef.current.methods ?? []), { type: "transfer", label: "", detail: "" }] });
-  }, [updatePayments]);
-
-  const removePaymentMethod = useCallback((idx: number) => {
-    updatePayments({ methods: (paymentsRef.current.methods ?? []).filter((_, i) => i !== idx) });
-  }, [updatePayments]);
-
-  const renderMethodField = (method: PaymentMethod, idx: number) => {
-    const img = paymentMethodImageField(t, method.type);
-    if (img) {
-      return (
-        <FileUpload
-          label={img.label}
-          value={method.image ?? ""}
-          onChange={(val) => updatePaymentMethod(idx, "image", val)}
-          placeholder={img.placeholder}
-          maxWidth={800}
-          maxHeight={800}
-          quality={0.85}
-          previewSize="sm"
-          objectFit="contain"
-        />
-      );
-    }
-    return (
-      <input
-        type="text"
-        value={method.detail ?? ""}
-        onChange={(e) => updatePaymentMethod(idx, "detail", e.target.value)}
-        placeholder={paymentMethodDetailPlaceholder(t, method.type)}
-        className="w-full flex-1 px-3 py-2 border border-border bg-background text-foreground rounded-xl text-xs outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition-all"
-      />
-    );
-  };
 
   // AI item description handler
   const handleAiItemDescription = useCallback(async (
@@ -467,6 +407,25 @@ export default function KatalogManagerPage() {
       </div>
 
       {/* Reused MenuCatalogForm in Page Mode */}
+      {features && (
+        <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs space-y-2">
+          <div className="max-w-sm">
+            <SiteSalesSelect key={features.salesMode} siteId={siteId} initial={features.salesMode} />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {tr(
+              "Menentukan tombol di tiap produk pada website Anda.",
+              "Decides which button each product gets on your website.",
+            )}
+          </p>
+          {features.salesMode === "store" && (
+            <Link href={getSiteDashboardUrl(siteId, "/store") + "#payments"} className="inline-block text-sm text-primary underline underline-offset-4">
+              {tr("Atur pembayaran di Toko →", "Set up payments in Store →")}
+            </Link>
+          )}
+        </div>
+      )}
+
       <StockContext.Provider value={stockCtxValue}>
       <MenuCatalogForm
         sectionKey={sectionKey}
@@ -483,130 +442,6 @@ export default function KatalogManagerPage() {
         mode="page"
       />
       </StockContext.Provider>
-
-      {/* Payment & Shipping config — display block in the cart drawer */}
-      <div className="p-5 rounded-3xl border border-border/80 bg-card shadow-xs space-y-4">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 shadow-xs">
-            <CreditCard className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-extrabold text-foreground leading-tight">
-              {t("dashboard.sitesKatalog.paymentTitle", "Metode Pembayaran & Pengiriman")}
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {t("dashboard.sitesKatalog.paymentSubtitle", "Tampilkan info pembayaran dan pengiriman di keranjang pesanan pengunjung. Belum perlu integrasi payment gateway — cukup info rekening/QRIS statis.")}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/80 bg-muted/30 px-4 py-3">
-          <div className="min-w-0 space-y-0.5">
-            <p className="text-xs font-bold text-foreground">
-              {t("dashboard.sitesKatalog.paymentsVisibleLabel", "Tampilkan blok pembayaran & pengiriman")}
-            </p>
-            <p className="text-[11px] text-muted-foreground">
-              {t("dashboard.sitesKatalog.paymentsVisibleHint", "Matikan untuk menyembunyikan info ini dari keranjang dan footer")}
-            </p>
-          </div>
-          <Switch
-            size="sm"
-            checked={payments.show !== false}
-            onCheckedChange={(checked) => updatePayments({ show: checked })}
-            className="shrink-0"
-          />
-        </div>
-
-        <div className="space-y-1">
-          <label className="block text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-            {t("dashboard.sitesKatalog.paymentTitleLabel", "Judul Header")}
-          </label>
-          <input
-            type="text"
-            value={payments.title ?? paymentBlockTitle(t)}
-            onChange={(e) => updatePayments({ title: e.target.value })}
-            className="w-full px-3 py-2 border border-border bg-background text-foreground rounded-xl text-xs outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition-all"
-          />
-        </div>
-
-        {/* Methods list */}
-        <div className="space-y-2">
-          <label className="block text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-            {t("dashboard.sitesKatalog.methodsTitle", "Metode Pembayaran")}
-          </label>
-          <PaymentMethodsNote paid={isPremium} siteId={siteId} />
-          {(payments.methods ?? []).map((method: PaymentMethod, idx: number) => (
-            <div key={idx} className="flex flex-col sm:flex-row gap-2 p-2.5 rounded-xl border border-border bg-muted/30">
-              <select
-                value={method.type ?? "transfer"}
-                onChange={(e) => updatePaymentMethod(idx, "type", e.target.value)}
-                className="w-full sm:w-40 shrink-0 px-3 py-2 border border-border bg-background text-foreground rounded-xl text-xs outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition-all"
-              >
-                {PAYMENT_METHOD_ORDER.map((type) => (
-                  <option key={type} value={type}>{paymentMethodTypeLabel(t, type)}</option>
-                ))}
-              </select>
-              <input
-                type="text"
-                value={method.label ?? ""}
-                onChange={(e) => updatePaymentMethod(idx, "label", e.target.value)}
-                placeholder={t("dashboard.sitesKatalog.methodLabelPlaceholder", "Nama metode (cth. Transfer Bank BCA)")}
-                className="w-full sm:w-48 shrink-0 px-3 py-2 border border-border bg-background text-foreground rounded-xl text-xs outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition-all"
-              />
-              {renderMethodField(method, idx)}
-              <button
-                type="button"
-                onClick={() => removePaymentMethod(idx)}
-                className="self-start sm:self-center p-1.5 rounded-lg border border-border text-muted-foreground hover:text-destructive hover:border-destructive/40 transition-colors cursor-pointer"
-                title={t("dashboard.sitesKatalog.methodRemove", "Hapus metode")}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={addPaymentMethod}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-border text-xs font-semibold text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" /> {t("dashboard.sitesKatalog.methodAdd", "Tambah Metode")}
-          </button>
-        </div>
-
-        {/* Shipping note */}
-        <div className="space-y-1.5">
-          <label className="block text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-            <Truck className="w-3 h-3 inline mr-1 -mt-0.5" />
-            {t("dashboard.sitesKatalog.shippingTitle", "Info Pengiriman")}
-          </label>
-          <textarea
-            value={payments.shipping_note ?? ""}
-            onChange={(e) => updatePayments({ shipping_note: e.target.value })}
-            placeholder={t("dashboard.sitesKatalog.shippingNotePlaceholder", "cth. Ongkir menyesuaikan lokasi. Estimasi 1–3 hari kerja.")}
-            rows={2}
-            className="w-full px-3 py-2 border border-border bg-background text-foreground rounded-xl text-xs outline-none resize-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/60"
-          />
-        </div>
-
-        {/* Return policy */}
-        <div className="space-y-1.5">
-          <label className="block text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-            <RotateCcw className="w-3 h-3 inline mr-1 -mt-0.5" />
-            {t("dashboard.sitesKatalog.returnPolicy", "Kebijakan Retur")}
-          </label>
-          <textarea
-            value={payments.return_policy ?? ""}
-            onChange={(e) => updatePayments({ return_policy: e.target.value })}
-            placeholder={t("dashboard.sitesKatalog.returnPolicyPlaceholder", "cth. Barang dapat dikembalikan/ditukar dalam 7 hari. Hubungi kami lewat WhatsApp.")}
-            rows={2}
-            className="w-full px-3 py-2 border border-border bg-background text-foreground rounded-xl text-xs outline-none resize-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/60"
-          />
-        </div>
-
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
-          {t("dashboard.sitesKatalog.paymentHint", "Perubahan tersimpan otomatis. Informasi ini hanya ditampilkan sebagai catatan — pembayaran dikonfirmasi manual lewat WhatsApp.")}
-        </p>
-      </div>
 
       {/* AI prompt modal */}
       {aiPromptModal && (

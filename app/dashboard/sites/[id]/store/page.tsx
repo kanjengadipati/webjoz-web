@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Loader2, Save } from "lucide-react";
+import { Loader2, Save } from "lucide-react";
 import { Button, Card, CardContent, Input, Label, Switch, Textarea } from "webjoz-ui";
 import { useAuthToken } from "@/lib/auth-store";
 import { useActiveTenant } from "@/lib/tenant-store";
@@ -16,8 +15,10 @@ import { StoreChecklist } from "@/components/store-checklist";
 import { ContentLoadError } from "@/components/save-status";
 import { PaymentGatewayCard } from "@/components/payment-gateway-card";
 import { useI18n } from "@/lib/i18n/context";
+import { StorePaymentsCard } from "@/components/store-payments-card";
+import { isPaidPlan } from "@/lib/plan";
 import { CartLayoutCard } from "./CartLayoutCard";
-import { decodeSiteId, encodeSiteId } from "@/lib/sqids";
+import { decodeSiteId } from "@/lib/sqids";
 
 interface StoreSettings {
   accepting_orders: boolean;
@@ -40,18 +41,11 @@ const DEFAULTS: StoreSettings = {
 const MIN_HOURS = 12;
 const MAX_HOURS = 720;
 
-interface PaymentsInfo {
-  title?: string;
-  methods?: { label?: string }[];
-  shipping_note?: string;
-  return_policy?: string;
-  _is_example?: boolean;
-}
-
 export default function StoreSettingsPage() {
   const { id } = useParams();
   const token = useAuthToken();
-  const { activeTenantId } = useActiveTenant();
+  const { activeTenantId, activeTenant } = useActiveTenant();
+  const paid = isPaidPlan(activeTenant?.tenant?.plan);
   const { pushToast } = useToast();
   const { locale } = useI18n();
   const en = locale === "en";
@@ -61,7 +55,6 @@ export default function StoreSettingsPage() {
   const headers = { "X-Tenant-ID": activeTenantId?.toString() ?? "" };
 
   const [form, setForm] = useState<StoreSettings>(DEFAULTS);
-  const [payments, setPayments] = useState<PaymentsInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -80,15 +73,7 @@ export default function StoreSettingsPage() {
         if (!cancelled) setLoadFailed(true);
         pushToast(err?.message || tr("Gagal memuat pengaturan toko.", "Failed to load store settings."), "error");
       }
-      try {
-        const res = await request<any>(`/sites/${siteId}/content`, { headers }, token);
-        const content = (res.data as any)?.content ?? res.data;
-        if (!cancelled) setPayments((content?.payments as PaymentsInfo) ?? {});
-      } catch {
-        // The summary card is optional.
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+      if (!cancelled) setLoading(false);
     })();
     return () => {
       cancelled = true;
@@ -137,29 +122,6 @@ export default function StoreSettingsPage() {
   if (loadFailed) {
     return <ContentLoadError onRetry={() => setAttempt((n) => n + 1)} />;
   }
-
-  const methodCount = (payments?.methods ?? []).filter((m) => (m.label || "").trim()).length;
-  const checklist = [
-    {
-      ok: methodCount > 0,
-      label: methodCount > 0
-        ? tr("Metode pembayaran terisi", "Payment methods filled in")
-        : tr("Metode pembayaran belum terisi", "Payment methods not filled in"),
-    },
-    {
-      ok: !!payments?.shipping_note?.trim(),
-      label: payments?.shipping_note?.trim()
-        ? tr("Info pengiriman terisi", "Shipping info filled in")
-        : tr("Info pengiriman belum terisi", "Shipping info not filled in"),
-    },
-    {
-      ok: !!payments?.return_policy?.trim(),
-      label: payments?.return_policy?.trim()
-        ? tr("Kebijakan retur terisi", "Return policy filled in")
-        : tr("Kebijakan retur belum terisi", "Return policy not filled in"),
-    },
-  ];
-  const isExample = payments?._is_example === true;
 
   return (
     <SitePageShell siteId={siteId}>
@@ -309,43 +271,7 @@ export default function StoreSettingsPage() {
         </CardContent>
       </Card>
 
-      {/* Info pembayaran checklist */}
-      <Card className="border-border/40 shadow-sm">
-        <CardContent className="p-6 space-y-4">
-          <h2 className="text-base font-semibold">
-            {tr("Info pembayaran, pengiriman & retur", "Payment, shipping & return info")}
-          </h2>
-
-          <ul className="space-y-2">
-            {checklist.map((c) => (
-              <li key={c.label} className="flex items-center gap-2 text-sm">
-                {c.ok ? (
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-                ) : (
-                  <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
-                )}
-                <span className={c.ok ? "text-foreground" : "text-muted-foreground"}>{c.label}</span>
-              </li>
-            ))}
-          </ul>
-
-          {isExample && (
-            <p className="text-xs text-amber-600">
-              {tr(
-                "Isi saat ini masih contoh bawaan. Ganti dengan data toko Anda.",
-                "Current content is still the sample text. Replace it with your own."
-              )}
-            </p>
-          )}
-
-          <Link
-            href={`/dashboard/sites/${encodeSiteId(siteId)}/katalog`}
-            className="inline-block text-sm text-primary underline underline-offset-4"
-          >
-            {tr("Edit di halaman Katalog →", "Edit on the Catalog page →")}
-          </Link>
-        </CardContent>
-      </Card>
+      <StorePaymentsCard siteId={siteId} token={token} tenantId={activeTenantId} paid={paid} />
 
       <Button onClick={save} disabled={saving || hoursInvalid} className="gap-2">
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}

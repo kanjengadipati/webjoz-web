@@ -55,6 +55,8 @@ export interface PaymentMethod {
   detail?: string;
   /** QRIS image (uploaded/base64) — shown when type === "qris" */
   image?: string;
+  /** false = tidak dicentang penjual; isiannya tetap disimpan. */
+  enabled?: boolean;
 }
 
 export interface PaymentConfig {

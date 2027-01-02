@@ -51,7 +51,9 @@ import { SocialPlatformSelect, SOCIAL_PLATFORMS, SocialIcon } from "@/components
 import { useToast } from "@/components/toast-provider";
 import { useI18n } from "@/lib/i18n/context";
 import { PaymentMethodsNote } from "@/components/payment-methods-note";
-import { PAYMENT_METHOD_ORDER, paymentBlockTitle, paymentMethodDefaultLabel, paymentMethodDetailPlaceholder, paymentMethodImageField, paymentMethodTypeLabel } from "@/lib/payment-methods";
+import { paymentBlockTitle } from "@/lib/payment-methods";
+import { PaymentMethodsChecklist } from "@/components/payment-methods-checklist";
+import type { PaymentMethod } from "@/components/templates/types";
 import { Switch, CustomSelect, SiteLoadingScreen, resolvePreloaderConfig } from "webjoz-ui";
 import { rememberAutoValue, stampSample } from "@/lib/sample-content";
 import { SamplePanel } from "./forms/SamplePanel";
@@ -552,42 +554,6 @@ export default function SectionForms({
     const payments = content.payments ?? {};
     const methods: PayMethod[] = Array.isArray(payments.methods) ? payments.methods : [];
     const setMethods = (next: PayMethod[]) => updateField("payments", "methods", next);
-    const updateMethod = (idx: number, key: string, val: string) => {
-      const next = methods.map((m, i) => {
-        if (i !== idx) return m;
-        const updated = { ...m, [key]: val };
-        if (key === "type" && !updated.label?.trim()) updated.label = paymentMethodDefaultLabel(t, val);
-        return updated;
-      });
-      setMethods(next);
-    };
-    const renderMethodField = (method: PayMethod, idx: number) => {
-      const img = paymentMethodImageField(t, method.type);
-      if (img) {
-        return (
-          <FileUpload
-            label={img.label}
-            value={method.image ?? ""}
-            onChange={(val) => updateMethod(idx, "image", val)}
-            placeholder={img.placeholder}
-            maxWidth={800}
-            maxHeight={800}
-            quality={0.85}
-            previewSize="sm"
-            objectFit="contain"
-          />
-        );
-      }
-      return (
-        <input
-          type="text"
-          value={method.detail ?? ""}
-          onChange={(e) => updateMethod(idx, "detail", e.target.value)}
-          placeholder={paymentMethodDetailPlaceholder(t, method.type)}
-          className="w-full px-2 py-1.5 border border-border rounded-md text-[12px] outline-none focus:border-primary/60 bg-transparent text-sidebar-foreground placeholder-sidebar-subtle-foreground"
-        />
-      );
-    };
     return (
       <div className="space-y-3">
         <div className="rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
@@ -636,46 +602,7 @@ export default function SectionForms({
             </label>
           </div>
           <PaymentMethodsNote paid={isPremium} siteId={siteId} compact />
-          {methods.map((method, idx) => (
-            <div key={idx} className="rounded-md border border-border bg-muted/20 p-2 space-y-1.5">
-              <div className="flex items-center gap-1.5">
-                <CustomSelect
-                  value={method.type ?? "transfer"}
-                  onChange={(val) => updateMethod(idx, "type", val)}
-                  size="sm"
-                  triggerClassName="bg-sidebar-input text-sidebar-foreground border-border text-[12px] h-9"
-                  options={PAYMENT_METHOD_ORDER.map((type) => ({
-                    value: type,
-                    label: paymentMethodTypeLabel(t, type),
-                  }))}
-                />
-                <button
-                  type="button"
-                  onClick={() => setMethods(methods.filter((_, i) => i !== idx))}
-                  className="p-1.5 rounded-md border border-border text-sidebar-muted-foreground hover:text-red-400 hover:border-red-400/40 transition-colors shrink-0"
-                  title={t("dashboard.sitesKatalog.methodRemove", "Hapus metode")}
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              <input
-                type="text"
-                value={method.label ?? ""}
-                onChange={(e) => updateMethod(idx, "label", e.target.value)}
-                placeholder={t("dashboard.sitesKatalog.methodLabelPlaceholder", "Nama metode (cth. Transfer Bank BCA)")}
-                className="w-full px-2 py-1.5 border border-border rounded-md text-[12px] outline-none focus:border-primary/60 bg-transparent text-sidebar-foreground placeholder-sidebar-subtle-foreground"
-              />
-              {renderMethodField(method, idx)}
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() => setMethods([...methods, { type: "transfer", label: "", detail: "" }])}
-            className="w-full text-center py-1.5 text-[11px] font-semibold text-primary border border-dashed border-border rounded-md hover:border-primary/60 transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
-            {t("dashboard.sitesKatalog.methodAdd", "Tambah Metode")}
-          </button>
+          <PaymentMethodsChecklist methods={methods as PaymentMethod[]} onChange={setMethods} />
         </div>
 
         <div className="space-y-1">
