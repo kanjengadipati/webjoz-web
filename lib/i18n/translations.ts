@@ -2728,6 +2728,8 @@ export interface Translations {
       heroProfileCutoutDesc: string;
       heroTypographyFocus: string;
       heroTypographyFocusDesc: string;
+      heroEditorialProfile: string;
+      heroEditorialProfileDesc: string;
       heroPortraitShowcase: string;
       heroPortraitShowcaseDesc: string;
       heroWorkPreviewStrip: string;
@@ -7437,6 +7439,8 @@ export const translations: Record<Locale, Translations> = {
         heroProfileCutoutDesc: "Foto figur/orang cutout dengan bio card perkenalan dan nama besar; ideal untuk portofolio personal & kreator.",
         heroTypographyFocus: "Hero: Fokus Tipografi",
         heroTypographyFocusDesc: "Headline besar mendominasi sisi kiri dengan foto potret, bio singkat, dan CTA di sisi kanan.",
+        heroEditorialProfile: "Hero: Profil Editorial",
+        heroEditorialProfileDesc: "Potret di atas bentuk latar lembut dengan aksen nomor indeks editorial; serbaguna untuk profil personal.",
         heroPortraitShowcase: "Hero: Showcase Potret",
         heroPortraitShowcaseDesc: "Potret vertikal elegan dengan ringkasan peran profesional dan kontak cepat.",
         heroWorkPreviewStrip: "Hero: Strip Karya Unggulan",
@@ -12554,6 +12558,8 @@ export const translations: Record<Locale, Translations> = {
         heroProfileCutoutDesc: "Cutout portrait with intro bio card and large name; ideal for personal portfolios and creators.",
         heroTypographyFocus: "Hero: Typography Focus",
         heroTypographyFocusDesc: "Bold display headline on the left with a portrait, short bio, and CTA on the right.",
+        heroEditorialProfile: "Hero: Editorial Profile",
+        heroEditorialProfileDesc: "Portrait over a soft graphic backdrop with an editorial index number; versatile for personal profiles.",
         heroPortraitShowcase: "Hero: Portrait Showcase",
         heroPortraitShowcaseDesc: "Elegant vertical portrait with professional role summary and quick contact.",
         heroWorkPreviewStrip: "Hero: Featured Work Strip",

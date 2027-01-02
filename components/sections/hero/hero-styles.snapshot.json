@@ -75,6 +75,11 @@
     "minImages": 0
   },
   {
+    "name": "editorial-profile",
+    "imageNeed": "optional",
+    "minImages": 0
+  },
+  {
     "name": "work-preview-strip",
     "imageNeed": "optional",
     "minImages": 0

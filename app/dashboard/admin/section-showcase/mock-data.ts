@@ -1166,6 +1166,7 @@ const PORTRAIT_HERO_VARIANTS = new Set([
   "personal-billboard",
   "profile-cutout",
   "typography-focus",
+  "editorial-profile",
   "portrait-showcase",
 ]);
 
