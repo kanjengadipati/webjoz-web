@@ -59,12 +59,12 @@ export default function EditorialMastheadHeader({
         </div>
 
         <div
-          className="hidden md:block h-5 w-px shrink-0"
+          className="hidden md:block h-5 w-px shrink-0 md:ml-auto"
           style={{ background: "var(--dt-border)" }}
           aria-hidden="true"
         />
 
-        <div className="flex items-center gap-3 sm:gap-5 shrink-0 md:flex-1 md:justify-end">
+        <div className="flex items-center gap-3 sm:gap-5 shrink-0">
           <NavMenu
             sectionOrder={sectionOrder}
             hiddenSections={hiddenSections}
