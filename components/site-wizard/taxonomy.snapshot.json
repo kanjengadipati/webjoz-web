@@ -96,6 +96,11 @@
   },
   {
     "type": "Toko",
+    "subType": "Showroom \u0026 Jual Beli Kendaraan",
+    "id": "shop.vehicle_dealer"
+  },
+  {
+    "type": "Toko",
     "subType": "Pertanian \u0026 Peternakan",
     "id": "shop.agri_pet"
   },
